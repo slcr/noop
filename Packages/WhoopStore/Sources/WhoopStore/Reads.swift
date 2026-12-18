@@ -313,17 +313,15 @@ extension WhoopStore {
     ///
     /// Every arm of the statement is bounded by the window. The owner's R-R read policy is the one owner-wide
     /// input, and `rr5=` records it as `isWhoop5RRSource` decides it, so a first tagged beat that flips an
-    /// unknown owner's policy still moves every cached day. For an owner the registry does not confirm (no
-    /// row, or the legacy bare "WHOOP" model), that decision still probes the owner's R-R history for a tag.
-    /// The key carries no owner-wide "has a tagged beat" flag of its own: one walked the owner's R-R history
-    /// with a table lookup per beat, about 1 GB per call on a 3.85 GB store, once per cached day.
+    /// unknown owner's policy still moves every cached day.
     ///
     /// The counts come from `witnessMemo` while no row of the nine streams reached the window since they
     /// were counted (#2314); the registry and `rr5=` are read on every call, so the value is the one a
     /// fresh count would give.
     ///
-    /// Returned as an opaque string: it is only ever compared to itself in memory, so no cross-platform or
-    /// cross-launch byte identity is required. The Kotlin twin is `WhoopDao.dayStreamFingerprint`.
+    /// Returned as an opaque string, compared across launches (#1538) by the on-disk day-scan cache: it must
+    /// remain a pure function of the store's contents, never of process state. The Kotlin twin is
+    /// `WhoopDao.dayStreamFingerprint`.
     public func dayStreamFingerprint(deviceId: String, from: Int, to: Int) async throws -> String {
         let n = try memoizedWitness(.dayStreams, deviceId: deviceId, from: from, to: to) { db in
             try Self.dayStreamCounts(db, deviceId: deviceId, from: from, to: to)
