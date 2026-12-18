@@ -55,12 +55,17 @@ final class AIProviderModelListTests: XCTestCase {
         XCTAssertEqual(GeminiClient().parseModels(json), ["gemini-3-pro"])
     }
 
-    // MARK: - existing providers unchanged
+    // MARK: - OpenAI and Anthropic
 
-    func testOpenAIFiltersToGptAndOFamilies() {
+    func testOpenAIFiltersToAvailableTextChatModels() {
         let body: [String: Any] = [
             "data": [
-                ["id": "gpt-4o"],
+                ["id": "gpt-4o", "shutdown_date": "2027-01-14"],
+                ["id": "gpt-6.3-astra"],
+                ["id": "gpt-5.5", "shutdown_date": "2026-12-12"],
+                ["id": "gpt-4.1-nano"],
+                ["id": "gpt-4o-mini-transcribe"],
+                ["id": "gpt-image-2.6-sunburst"],
                 ["id": "o3-mini"],
                 ["id": "gpt-5.4"],
                 ["id": "gpt-5.4-pro"],               // Responses only — drop
@@ -76,7 +81,8 @@ final class AIProviderModelListTests: XCTestCase {
                 ["id": ""]                         // empty — drop
             ]
         ]
-        XCTAssertEqual(OpenAIClient().parseModels(body), ["gpt-4o", "o3-mini", "gpt-5.4"])
+        let now = ISO8601DateFormatter().date(from: "2026-12-12T00:00:00Z")!
+        XCTAssertEqual(OpenAIClient().parseModels(body, now: now), ["gpt-4o", "gpt-6.3-astra", "gpt-5.4"])
     }
 
     func testAnthropicKeepsAllNonEmptyIds() {

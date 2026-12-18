@@ -83,7 +83,7 @@ struct CoachSettingsView: View {
         NoopCard(padding: 14, tint: StrandPalette.chargeColor) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text("\(coach.provider.displayName) · \(coach.model)")
+                    Text("\(coach.provider.displayName) · \(coach.modelChoice.displayName)")
                         .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
                     Spacer(minLength: 8)
                     Button {
@@ -98,42 +98,58 @@ struct CoachSettingsView: View {
                     .disabled(!coach.hasKey)
                     .accessibilityLabel("Refresh models from provider")
                 }
-                // A native `.menu` Picker is a UIMenu: it is rebuilt from its content on every parent
-                // re-render, and a long catalogue (OpenRouter returns 300+ ids) loses its scroll offset
-                // when the list is replaced underneath it — the picker jumps back to the top mid-scroll.
-                // A sheet with a frozen snapshot avoids that entirely: the list cannot change while the
-                // user is browsing it, and search makes a 300-model catalogue usable in the first place.
-                Button {
-                    modelSnapshot = coach.availableModels
-                    showModelPicker = true
-                } label: {
-                    HStack(spacing: 6) {
-                        Text(coach.model)
-                            .font(StrandFont.body)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-                        Spacer(minLength: 0)
-                        Image(systemName: "chevron.up.chevron.down")
-                            .font(StrandFont.caption)
-                            .foregroundStyle(StrandPalette.textTertiary)
+                if coach.modelChoices.contains(where: \.fastMode) {
+                    Picker("Model", selection: Binding(get: { coach.modelChoice }, set: coach.selectModel)) {
+                        ForEach(coach.modelChoices, id: \.self) { choice in
+                            Text(choice.displayName).tag(choice)
+                        }
                     }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 9)
-                    .background(StrandPalette.surfaceInset,
-                                in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .strokeBorder(StrandPalette.hairline, lineWidth: 1))
-                    .contentShape(Rectangle())
+                    .labelsHidden()
+                    .pickerStyle(.menu)
+                    .accessibilityLabel("Model")
+
+                    Text("Fast mode uses higher OpenAI API rates.")
+                        .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    // A native `.menu` Picker is a UIMenu: it is rebuilt from its content on every parent
+                    // re-render, and a long catalogue (OpenRouter returns 300+ ids) loses its scroll offset
+                    // when the list is replaced underneath it — the picker jumps back to the top mid-scroll.
+                    // A sheet with a frozen snapshot avoids that entirely: the list cannot change while the
+                    // user is browsing it, and search makes a 300-model catalogue usable in the first place.
+                    Button {
+                        modelSnapshot = coach.availableModels
+                        showModelPicker = true
+                    } label: {
+                        HStack(spacing: 6) {
+                            Text(coach.model)
+                                .font(StrandFont.body)
+                                .foregroundStyle(StrandPalette.textPrimary)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.up.chevron.down")
+                                .font(StrandFont.caption)
+                                .foregroundStyle(StrandPalette.textTertiary)
+                        }
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 9)
+                        .background(StrandPalette.surfaceInset,
+                                    in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .strokeBorder(StrandPalette.hairline, lineWidth: 1))
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Model")
+                    .accessibilityValue(coach.model)
+                    .sheet(isPresented: $showModelPicker) {
+                        CoachModelPickerSheet(models: modelSnapshot, selected: coach.model) { picked in
+                            if let picked { coach.model = picked }
+                        }
+                    }
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Model")
-                .accessibilityValue(coach.model)
-                .sheet(isPresented: $showModelPicker) {
-                    CoachModelPickerSheet(models: modelSnapshot, selected: coach.model) { picked in
-                        if let picked { coach.model = picked }
-                    }
-                }            }
+            }
         }
     }
 
