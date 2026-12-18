@@ -30,8 +30,8 @@ final class DeviceRawSourceParityTests: XCTestCase {
 
     private func fixture() throws -> Fixture {
         let testFile = URL(fileURLWithPath: #filePath)
-        let url = testFile.deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("Tools/parity_cases/device_raw_sources.json")
+        let url = testFile.deletingLastPathComponent()
+            .appendingPathComponent("Resources/device_raw_sources.json")
         XCTAssertTrue(FileManager.default.fileExists(atPath: url.path),
                       "Shared device-source parity fixture is missing; parity must fail closed")
         return try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: url))

@@ -108,11 +108,12 @@ final class HomeAssistantAPIClientTests: XCTestCase {
         let byID = Dictionary(uniqueKeysWithValues: updates.map { ($0.entityID, $0) })
 
         XCTAssertEqual(updates.count, 13)
-        XCTAssertEqual(byID["sensor.noop_heart_rate"]?.state, "68")
+        XCTAssertEqual(byID["sensor.noop_status"]?.state, "ok")
+        XCTAssertEqual(byID["sensor.noop_status"]?.attributes["heart_rate_bpm"] as? Int, 68)
         XCTAssertEqual(byID["sensor.noop_recovery"]?.state, "84.0")
-        XCTAssertEqual(byID["sensor.noop_sleep_duration"]?.state, "413")
+        XCTAssertEqual(byID["sensor.noop_sleep_hours"]?.state, String(412.6 / 60))
         XCTAssertEqual(byID["sensor.noop_sleep_efficiency"]?.state, "91.0")
-        XCTAssertEqual(byID["sensor.noop_battery"]?.state, "78.3")
+        XCTAssertEqual(byID["sensor.noop_strap_battery"]?.state, "78.3")
         XCTAssertEqual(byID["sensor.noop_spo2"]?.attributes["unit_of_measurement"] as? String, "%")
         XCTAssertEqual(byID["binary_sensor.noop_strap_charging"]?.state, "off")
         XCTAssertEqual(byID["sensor.noop_recovery"]?.attributes["noop_day"] as? String, "2026-10-11")
@@ -128,6 +129,7 @@ final class HomeAssistantAPIClientTests: XCTestCase {
         let updates = HomeAssistantPayload.states(day: day, recentHeartRate: nil,
                                                   batterySoc: .infinity, charging: nil)
 
-        XCTAssertTrue(updates.isEmpty)
+        let ids = Set(updates.map(\.entityID))
+        XCTAssertEqual(ids, ["sensor.noop_last_sync", "sensor.noop_status"])
     }
 }

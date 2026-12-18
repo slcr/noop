@@ -20,12 +20,12 @@ final class OpenAIRequestTests: XCTestCase {
         }
     }
 
-    func testGPT54IsAvailableWithoutRefreshingModels() {
-        XCTAssertTrue(AIProvider.openAI.modelOptions.contains("gpt-5.4"))
-        XCTAssertTrue(AIProvider.openAI.modelOptions.contains("gpt-5.4-mini"))
-        XCTAssertEqual(AIProvider.openAI.defaultModel, "gpt-5-mini")
-        let original = ["gpt-5", "gpt-5-mini", "gpt-5-nano", "gpt-4.1", "gpt-4.1-mini", "gpt-4.1-nano", "gpt-4o", "gpt-4o-mini", "o3", "o4-mini"]
-        XCTAssertTrue(original.allSatisfy(AIProvider.openAI.modelOptions.contains))
+    func testGPT6ModelsAreAvailableWithoutRefreshingModels() {
+        XCTAssertTrue(AIProvider.openAI.modelOptions.contains("gpt-6.3-astra"))
+        XCTAssertTrue(AIProvider.openAI.modelOptions.contains("gpt-6.1-terra"))
+        XCTAssertEqual(AIProvider.openAI.defaultModel, "gpt-6.1-terra")
+        let fallback = ["gpt-4.1", "gpt-4.1-mini", "gpt-4o", "gpt-4o-mini"]
+        XCTAssertTrue(fallback.allSatisfy(AIProvider.openAI.modelOptions.contains))
     }
 
     func testGeminiBodyPreservesExistingTemperatureAndOutputCap() throws {
