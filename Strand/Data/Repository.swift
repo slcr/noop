@@ -2164,25 +2164,12 @@ final class Repository: ObservableObject {
                 }
             }.value
         case .skinTemp:
-            let s = (try? await store.skinTempSamples(deviceId: source, from: from, to: to, limit: 200_000)) ?? []
-            // #2884: a 4.0's ADC offset is per-device, so convert with the anchor the scoring pass learns
-            // (same window, via the shared resolver), not the global reporter anchor. Without it, a strap
-            // whose learned anchor is 995 plotted a 33.2 °C night at 41.6 °C while Today showed 33.2.
-            // Fewer than `minAnchorSamples` in-band raws falls back to the global anchor, as scoring does.
-            var anchorScan: [Int] = []
-            if family == .whoop4 {
-                let now = Int(Date().timeIntervalSince1970)
-                let scan = StreamReadCap.skinAnchorScanRange(nowLocalMidnight: IntelligenceEngine.midnightLocal(
-                    now, offsetSec: TimeZone.current.secondsFromGMT()))
-                anchorScan = ((try? await store.skinTempSamples(deviceId: source, from: scan.from, to: scan.to,
-                                                                limit: StreamReadCap.skin)) ?? []).map { $0.raw }
-            }
-            return await Task.detached(priority: .utility) { [anchorScan] in
-                // #938: family-aware raw→°C — 5/MG centidegrees (raw/100, #156), 4.0 v24 raw ADC map.
-                let anchor = (family == .whoop4 ? Whoop4SkinTemp.deviceAnchorRaw(anchorScan) : nil)
-                    ?? Whoop4SkinTemp.anchorRaw
-                return s.map { Self.timelinePoint($0.ts, skinTempCelsius(raw: $0.raw, family: family,
-                                                                         anchorRaw: anchor)) }
+            var s = (try? await store.skinTempSamples(deviceId: source, from: from, to: to, limit: 200_000)) ?? []
+            // #2945: a 4.0 plots only @76 rows, and only while its default-off switch is on.
+            if family == .whoop4 { s = Whoop4SkinTemp.enabled ? s.filter { $0.src == 76 } : [] }
+            return await Task.detached(priority: .utility) { [s] in
+                // #938/#2945: family-aware raw→°C — 5/MG centidegrees (raw/100, #156), 4.0 v24 @76 raw/10.
+                s.map { Self.timelinePoint($0.ts, skinTempCelsius(raw: $0.raw, family: family)) }
             }.value
         case .respiration:
             // Two quantities share this table: a WHOOP's raw respiration ADC waveform (plotted verbatim,

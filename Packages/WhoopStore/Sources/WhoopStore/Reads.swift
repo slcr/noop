@@ -746,7 +746,7 @@ extension WhoopStore {
     public nonisolated func skinTempSamples(deviceId: String, from: Int, to: Int, limit: Int) async throws -> [SkinTempSample] {
         try syncRead { db in
             let cursor = try Row.fetchCursor(db, sql: """
-                SELECT ts, raw, aux1Raw, aux2Raw FROM skinTempSample
+                SELECT ts, raw, aux1Raw, aux2Raw, src FROM skinTempSample
                 WHERE deviceId = ? AND ts >= ? AND ts <= ?
                 ORDER BY ts ASC LIMIT ?
                 """, arguments: [deviceId, from, to, limit])
@@ -755,7 +755,7 @@ extension WhoopStore {
                 // aux1Raw/aux2Raw (v31) read back nil for any pre-v31 row and for any WHOOP 4.0 record,
                 // whose layout has no such channels. No caller reads them; they are hydrated so the
                 // carrier is a faithful view of the row rather than a lossy one.
-                out.append(SkinTempSample(ts: row[0], raw: row[1], aux1Raw: row[2], aux2Raw: row[3]))
+                out.append(SkinTempSample(ts: row[0], raw: row[1], aux1Raw: row[2], aux2Raw: row[3], src: row[4]))
             }
             return out
         }
