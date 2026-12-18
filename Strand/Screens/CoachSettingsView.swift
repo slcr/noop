@@ -145,7 +145,7 @@ struct CoachSettingsView: View {
                     .accessibilityValue(coach.model)
                     .sheet(isPresented: $showModelPicker) {
                         CoachModelPickerSheet(models: modelSnapshot, selected: coach.model) { picked in
-                            if let picked { coach.model = picked }
+                            if let picked { coach.selectModel(CoachModelChoice(id: picked)) }
                         }
                     }
                 }
