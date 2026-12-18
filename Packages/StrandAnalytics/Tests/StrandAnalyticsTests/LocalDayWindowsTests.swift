@@ -306,7 +306,7 @@ final class LocalDayWindowsTests: XCTestCase {
     /// It fails rather than skips when the file is absent: an oracle nobody can find would otherwise
     /// let both platforms stay green while they disagree, which is the whole thing this file guards.
     private func loadOracle() throws -> [String: Any] {
-        let relative = "android/app/src/test/resources/local_day_windows_oracle.json"
+        let relative = "Packages/StrandAnalytics/Tests/StrandAnalyticsTests/Fixtures/local_day_windows_oracle.json"
         var dir = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
         for _ in 0..<8 {
             let candidate = dir.appendingPathComponent(relative)

@@ -7,7 +7,7 @@ final class StepsDetailDensityTests: XCTestCase {
         StepsDetailDensity.project
 
     private func loadOracle() throws -> [[String: Any]] {
-        let relative = "android/app/src/test/resources/steps_detail_density_oracle.json"
+        let relative = "Packages/StrandAnalytics/Tests/StrandAnalyticsTests/Fixtures/steps_detail_density_oracle.json"
         var directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
         for _ in 0..<8 {
             let candidate = directory.appendingPathComponent(relative)
