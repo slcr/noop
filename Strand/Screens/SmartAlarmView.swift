@@ -97,7 +97,7 @@ struct SmartAlarmView: View {
                              time: windDownOn ? timeLabel(WindDownNudge.nudgeMinuteOfDay(forWake: wake)) : "—",
                              tint: StrandPalette.restColor)
                     Image(systemName: "arrow.right")
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(StrandFont.glyph(13, weight: .semibold))
                         .foregroundStyle(StrandPalette.textTertiary)
                         .accessibilityHidden(true)
                     // Named "Usual wake", not "Wake": it is the schedule's time, and whether anything
@@ -648,7 +648,7 @@ struct SmartAlarmView: View {
                     rearmStrapAlarmIfOn()
                 } label: {
                     Image(systemName: "arrow.uturn.backward")
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(StrandFont.glyph(12, weight: .semibold))
                         .foregroundStyle(StrandPalette.textTertiary)
                         .padding(6)
                         .contentShape(Rectangle())
