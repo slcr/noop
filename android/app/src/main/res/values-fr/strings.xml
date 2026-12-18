@@ -2861,4 +2861,5 @@
     <string name="connection_clock_status">Horloge : %1$s</string>
     <string name="today_customize_live_session_availability">Apparaît aujourd’hui si les sessions en direct sont activées dans Paramètres ou si une session est active.</string>
     <string name="l10n_app_changelog_today_your_way_heart_rate_any_5e1308b3">Aujourd\'hui à votre façon, fréquence cardiaque lisible par toute application, et l\'italien</string>
+    <string name="sleep_debt_from_whoop">De WHOOP</string>
 </resources>

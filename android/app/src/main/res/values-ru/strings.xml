@@ -2757,4 +2757,5 @@
     <string name="connection_clock_status">Часы: %1$s</string>
     <string name="today_customize_live_session_availability">Появляется сегодня, если сессии в реальном времени включены в Настройках или сеанс уже активен.</string>
     <string name="l10n_app_changelog_today_your_way_heart_rate_any_5e1308b3">«Сегодня» на ваш вкус, пульс для любого приложения и итальянский язык</string>
+    <string name="sleep_debt_from_whoop">Данные WHOOP</string>
 </resources>
