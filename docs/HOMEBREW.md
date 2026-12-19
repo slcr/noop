@@ -4,11 +4,8 @@
 > `noopapp/noop` tap referenced by older releases is gone — the upstream `noopapp` GitHub org (and its
 > `homebrew-noop` repo) no longer exists (#1069), so `brew tap noopapp/noop` fails outright.
 >
-> **Install NOOP on macOS by downloading `NOOP.app` directly from
-> [Releases](https://github.com/ryanbr/noop/releases)** — Apple Silicon + Intel, drag to Applications.
-> See **First launch on macOS** in the [README](../README.md#download) for the one-time Gatekeeper step
-> (NOOP ships anonymously and isn't notarized, so macOS blocks it on first open until you clear the
-> download quarantine flag).
+> **To run NOOP on a Mac, build it from source**: see the [build guide](BUILD.md). This fork publishes no Mac
+> downloads.
 
 The rest of this doc is a maintainer reference for **re-publishing** a tap under this fork, should that
 happen later. Until a tap exists and this notice is removed, ignore any `brew …` commands below.

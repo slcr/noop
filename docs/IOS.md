@@ -1,15 +1,9 @@
 # iOS — Install & Build
 
-> **iOS is now a direct download (v1.96).** Grab **`NOOP-v<version>-ios.ipa`** from the
-> [Releases](https://github.com/ryanbr/noop/releases) page and install it with **AltStore** or **SideStore** — see
-> **[Install (sideload)](#install-sideload)** below. No Mac, no Xcode, no App Store, and no Apple
-> Developer account needed — **and NOOP stays anonymous**, because the `.ipa` has no Apple developer
-> signature and **you** sign it on your own iPhone with your own free Apple ID. It carries only a
-> replaceable ad-hoc capability template so the sideloader can provision HealthKit and the App Group
-> shared with the widget. The app target (`NOOPiOS` +
-> `NOOPiOSWidgets`) also still builds from source in Xcode if you'd rather (**[Build from source](#build-from-source)**).
-> A CI job ([`app-build.yml`](../.github/workflows/app-build.yml)) compiles both the macOS and iOS
-> targets on every change so iOS can't silently break.
+> Download **`NOOP-v<version>-b<build>-ios.ipa`** from this fork's
+> [Releases](https://github.com/slcr/noop/releases) and install it with **Sideloadly**, **AltStore** or
+> **SideStore**, signed with your own free Apple ID. The Watch app is not included; build it from source.
+> You can also [build the iPhone app from source](#build-from-source).
 
 ## Install (sideload)
 
@@ -21,7 +15,7 @@ ID**. Nothing about this touches NOOP's identity or Apple's servers on our side.
 1. **Install a sideloader on your computer** — [AltStore](https://altstore.io) or
    [SideStore](https://sidestore.io) (both free). Follow their one-time setup (it installs a helper +
    AltStore/SideStore onto your iPhone using your own Apple ID).
-2. **Download `NOOP-v<version>-ios.ipa`** from [Releases](https://github.com/ryanbr/noop/releases) to your iPhone (or your
+2. **Download `NOOP-v<version>-b<build>-ios.ipa`** from [Releases](https://github.com/slcr/noop/releases) to your iPhone (or your
    computer, then AirDrop/transfer it).
 3. **Open the `.ipa` with AltStore/SideStore** (Share → AltStore, or the app's "+" button). It signs
    and installs NOOP. First launch may need **Settings → General → VPN & Device Management → trust
@@ -87,11 +81,7 @@ so it is written down here rather than left as a dead end.
 So you never have to manually re-download, add NOOP's **source** to AltStore/SideStore once — new
 releases then show up (and re-sign) automatically:
 
-**Source URL:** `https://raw.githubusercontent.com/ryanbr/noop/main/altstore-source.json`
-
-> Make sure you copy the **raw** URL above exactly. If a sideloader says **"given data not valid
-> JSON"** when you add the source, you've pasted a normal web page URL (which returns HTML) instead of
-> the raw file — use the `raw.githubusercontent.com` URL above.
+**Source URL:** `https://github.com/slcr/noop/releases/latest/download/altstore-source.json`
 
 - **AltStore:** open AltStore → **Browse** tab → tap **＋** (top-left) → paste the URL → **Add Source**.
   NOOP appears under the source; tap **Free** / **Get** to install. From then on it updates itself on
@@ -121,7 +111,7 @@ are very welcome.
 
 Prefer to build it yourself (which also grants HealthKit/widgets under your own Apple ID)? Run
 `xcodegen generate`, then build the **`NOOPiOS`** scheme in Xcode. The reconciliation that brought the
-[PR #42](../../../pull/42) port onto current `main` is summarised in **"Lessons from the fold-in"**
+[PR #42](https://github.com/ryanbr/noop/pull/42) port onto current `main` is summarised in **"Lessons from the fold-in"**
 below.
 
 > 🛠️ **Signing it under your own Apple ID** (thanks @gingerbeardman for the original recipe). Apple
@@ -139,10 +129,6 @@ below.
 > Skip step 1 and the build still works under the default `com.noopapp` identifiers — fine if this is
 > the only NOOP install on your device.
 
-> ℹ️ **Cross-platform engineering lives in [`CROSS_PLATFORM.md`](CROSS_PLATFORM.md)** — the shared-code
-> boundary across the macOS / iOS / Android clients, the `Platform.swift` shim convention, the
-> Swift↔Kotlin parity discipline, and the playbook for adding a feature across all three. Read that
-> first if you're building something that should land on more than one client.
 
 This document describes how NOOP — a standalone, fully offline companion app for
 WHOOP straps — is positioned for iOS, what already works, and the concrete plan
@@ -230,7 +216,7 @@ charts, and palette render on iOS as-is.
 
 The macOS app target lives in [`Strand/`](../Strand/). It is the reference
 implementation; Android ships as a full app (`android/`), and the iOS app is an
-experimental, build-from-source community port ([PR #42](../../../pull/42)). The macOS app composes
+experimental, build-from-source community port ([PR #42](https://github.com/ryanbr/noop/pull/42)). The macOS app composes
 the packages like this:
 
 - `Strand/App/StrandApp.swift` — the `@main` SwiftUI `App`. Declares a `WindowGroup`

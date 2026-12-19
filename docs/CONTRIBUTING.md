@@ -730,11 +730,7 @@ Contributions toward these are welcome — open an issue to coordinate first.
   `WhoopProtocol/Resources/whoop_protocol.json` and the framing/CRC rules are language-agnostic, so
   the wire behavior is portable; the work is a Windows BLE stack + UI re-implementation that matches
   the shared packages' behavior.
-- **Android (shipped).** A full, native Kotlin/Gradle client lives under `android/`, re-implementing
-  the same wire protocol against Android's BLE stack — it pairs, offloads, persists and scores
-  on-device, and imports WHOOP / Apple Health / Health Connect. Pre-built APKs are in
-  [Releases](https://github.com/ryanbr/noop/releases). Continued real-hardware testing across more devices is always welcome
-  (an emulator can't reach a physical strap).
+- **Android.** Removed from this fork; it lives on in [`ryanbr/noop`](https://github.com/ryanbr/noop).
 - **iOS (build-from-source target on `main`).** iOS was folded into `main` in v1.94 as a first-class
   build-from-source target — the `NOOPiOS` and `NOOPiOSWidgets` schemes (app target plus widgets, a
   Live Activity, and HealthKit), built against current code in Xcode, with CI compiling both macOS and

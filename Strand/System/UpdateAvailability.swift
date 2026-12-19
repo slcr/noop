@@ -118,9 +118,13 @@ enum UpdateWatch {
     /// project.yml MARKETING_VERSION), so a check can never compare against a hand-edited constant that
     /// has gone stale — which is exactly the bug that once told v7 users they were behind. Hoisted here
     /// from SettingsView, which had it private, so the button and the automatic check cannot disagree
-    /// about what version is installed.
+    /// about what version is installed. A published build carries its release tag ("v12.1.0-b3527"), because
+    /// releases of one marketing version differ only in their build.
     static var installedVersion: String {
-        (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? AppChangelog.currentVersion
+        if let tag = Bundle.main.infoDictionary?["NOOPReleaseTag"] as? String, tag.hasPrefix("v") {
+            return String(tag.dropFirst())
+        }
+        return (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? AppChangelog.currentVersion
     }
 
     /// Re-entrancy guard. `runIfDue` is called from `.onAppear`, which is not guaranteed to fire once,

@@ -7,7 +7,8 @@ public enum VersionCheck {
 
     /// True iff `latest` is a strictly newer version than `current`. Compares dot-separated numeric
     /// segments left to right (so `1.40 > 1.39` and `1.9 < 1.10`). Tolerant of a leading "v" and any
-    /// non-numeric suffix (e.g. build metadata or a "-demo" flavour tag).
+    /// non-numeric suffix (e.g. build metadata or a "-demo" flavour tag). Releases of the same version
+    /// differ only in their "-b<build>" suffix, which decides a tie when both sides carry one.
     public static func isNewer(_ latest: String, than current: String) -> Bool {
         let a = segments(latest)
         let b = segments(current)
@@ -16,7 +17,14 @@ public enum VersionCheck {
             let y = i < b.count ? b[i] : 0
             if x != y { return x > y }
         }
-        return false
+        guard let latestBuild = releaseBuild(latest), let currentBuild = releaseBuild(current) else { return false }
+        return latestBuild > currentBuild
+    }
+
+    /// The N of a "12.1.0-bN" release tag; nil for any other suffix.
+    private static func releaseBuild(_ s: String) -> Int? {
+        guard let marker = s.range(of: "-b", options: .backwards) else { return nil }
+        return Int(s[marker.upperBound...])
     }
 
     static func segments(_ s: String) -> [Int] {

@@ -6,8 +6,6 @@ enum ProjectInfo {
     static let appName = "NOOP"
     static let tagline = "Your strap. Your data. Your machine. Local-first, no cloud."
     static let version = "0.1.0"
-    /// Public contact for questions, feedback, bug reports. Baked into every platform.
-    static let contactEmail = "thenoopapp@gmail.com"
 
     /// Open-source reverse-engineering this is built on.
     static let attributions: [(repo: String, note: String)] = [

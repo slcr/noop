@@ -25,8 +25,8 @@ device, and works out recovery, strain, HRV and sleep there.
 > **This is a personal, modified fork for Apple platforms.** It is based on
 > [`ryanbr/noop`](https://github.com/ryanbr/noop), with a redesigned interface and the Android app
 > removed. For Android or community support, go to that project. For iPhone, this fork publishes an
-> `.ipa` for Sideloadly or AltStore under [Releases](https://github.com/slcr/noop/releases). Build
-> the Mac and Watch apps from source.
+> `.ipa` for Sideloadly or AltStore under [Releases](https://github.com/slcr/noop/releases); see
+> [how to install it](docs/IOS.md#install-sideload). Build the Mac and Watch apps from source.
 
 > **Not affiliated with WHOOP, and not a medical device.** NOOP is an unofficial interoperability
 > project, not endorsed by or connected to WHOOP, Inc. Use it only with a strap you own. Every score
@@ -197,7 +197,7 @@ your device. These features do use the network:
 
 | Feature | Default | What is sent |
 |---|---|---|
-| Update check | **On**, at most daily | A request to GitHub for the latest `ryanbr/noop` release. No health data |
+| Update check | **On**, at most daily | A request to GitHub for the latest release of this fork. No health data |
 | AI Coach | Off until you set up a provider | Your messages, plus health summaries if you allow them |
 | Home Assistant export | Off | Daily metrics, recent heart rate and strap battery, to your server |
 | Oura history import | Not in default builds | Sign-in and history requests to Oura |

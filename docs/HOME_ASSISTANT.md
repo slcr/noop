@@ -9,7 +9,7 @@ intermediary and is off until enabled.
 2. Enter the base URL of the Home Assistant instance, without an `/api` suffix. Use HTTPS when the
    instance is reachable beyond a trusted private network.
 3. Paste a Home Assistant long-lived access token and choose an optional **Entity prefix** (default
-   `noop`; use distinct prefixes such as `noop_chris` and `noop_laura` when multiple phones export
+   `noop`; use distinct prefixes such as `noop_alex` and `noop_sam` when multiple phones export
    to the same Home Assistant instance).
 4. Choose **Save connection**. NOOP stores the token in iOS Keychain
    (`AfterFirstUnlockThisDeviceOnly` so background syncs work while locked).

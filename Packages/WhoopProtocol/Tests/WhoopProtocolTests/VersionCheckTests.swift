@@ -20,4 +20,17 @@ final class VersionCheckTests: XCTestCase {
         XCTAssertFalse(VersionCheck.isNewer("1.39-demo", than: "1.39"))
         XCTAssertFalse(VersionCheck.isNewer("garbage", than: "1.39"))   // unparseable → no false alarm
     }
+
+    func testReleaseBuildDecidesATie() {
+        XCTAssertTrue(VersionCheck.isNewer("v12.1.0-b3528", than: "12.1.0-b3527"))
+        XCTAssertTrue(VersionCheck.isNewer("12.1.0-b10000", than: "12.1.0-b9999"))
+        XCTAssertFalse(VersionCheck.isNewer("12.1.0-b3527", than: "12.1.0-b3527"))
+        XCTAssertFalse(VersionCheck.isNewer("12.1.0-b3526", than: "12.1.0-b3527"))
+        // The version still wins over the build.
+        XCTAssertTrue(VersionCheck.isNewer("12.2.0-b1", than: "12.1.0-b3527"))
+        XCTAssertFalse(VersionCheck.isNewer("12.0.0-b9999", than: "12.1.0-b3527"))
+        // A build from Xcode has no release number, so the same version is not called newer.
+        XCTAssertFalse(VersionCheck.isNewer("12.1.0-b3528", than: "12.1.0"))
+        XCTAssertFalse(VersionCheck.isNewer("12.1.0-beta", than: "12.1.0-b3527"))
+    }
 }

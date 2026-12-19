@@ -8,6 +8,8 @@
 #
 # The build number is the commit count, so every release is newer than the one before it without a
 # manual bump. The tag is v<version>-b<build>. Re-running on the same commit refreshes the asset.
+# Each release also carries altstore-source.json, so AltStore and SideStore can subscribe to
+# https://github.com/slcr/noop/releases/latest/download/altstore-source.json.
 # The .ipa uses your own BUNDLE_ID_PREFIX from Config/BundleIdSecrets.xcconfig.
 # The Watch app is left out: sideloaders cannot provision it reliably. Install it from Xcode.
 set -euo pipefail
@@ -30,6 +32,7 @@ BUILD=$(git rev-list --count "$SHA")
 TAG="v${VERSION}-b${BUILD}"
 OUT="$PWD/build/release"
 IPA="$OUT/NOOP-${TAG}-ios.ipa"
+SOURCE="$OUT/altstore-source.json"
 LOG="$OUT/xcodebuild.log"
 mkdir -p "$OUT"
 
@@ -45,7 +48,7 @@ echo "→ building $TAG (log: $LOG)"
 xcodegen generate >/dev/null
 xcodebuild -project Strand.xcodeproj -scheme NOOPiOS -configuration Release \
   -destination 'generic/platform=iOS' -derivedDataPath build \
-  CURRENT_PROJECT_VERSION="$BUILD" \
+  CURRENT_PROJECT_VERSION="$BUILD" NOOP_RELEASE_TAG="$TAG" \
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
   build >"$LOG" 2>&1 || { grep -E "error:" "$LOG" | head -20 >&2; tail -5 "$LOG" >&2; exit 1; }
 
@@ -68,6 +71,8 @@ done
 rm -f "$IPA"
 (cd "$STAGE" && zip -qry "$IPA" Payload)
 echo "✓ $IPA ($(du -h "$IPA" | cut -f1))"
+python3 Tools/altstore-source.py "$APP/Info.plist" "$IPA" "$TAG" > "$SOURCE"
+echo "✓ $SOURCE"
 [ "$PUBLISH" = 1 ] || exit 0
 
 if [ "$(git rev-parse HEAD)" != "$SHA" ] || [ -n "$(git status --porcelain)" ]; then
@@ -90,7 +95,7 @@ git rev-parse -q --verify "refs/tags/$TAG" >/dev/null || git tag "$TAG" "$SHA"
   echo "✗ tag $TAG already exists on another commit" >&2; exit 1; }
 git push origin "refs/tags/$TAG"
 if gh release view "$TAG" >/dev/null 2>&1; then
-  gh release upload "$TAG" "$IPA" --clobber
+  gh release upload "$TAG" "$IPA" "$SOURCE" --clobber
 else
-  gh release create "$TAG" "$IPA" --verify-tag --title "NOOP $VERSION (build $BUILD)" --notes-file "$NOTES" --latest
+  gh release create "$TAG" "$IPA" "$SOURCE" --verify-tag --title "NOOP $VERSION (build $BUILD)" --notes-file "$NOTES" --latest
 fi

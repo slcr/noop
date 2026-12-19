@@ -7,7 +7,7 @@ import WhoopStore
 enum HomeAssistantPayload {
     static let defaultPrefix = "noop"
 
-    /// Normalize a user-supplied prefix (e.g. `"noop_chris"` or `"Chris Whoop"`) into a valid
+    /// Normalize a user-supplied prefix (e.g. `"noop_alex"` or `"Alex Whoop"`) into a valid
     /// Home Assistant entity prefix (`[a-z0-9_]+`). Falls back to `"noop"` if nothing valid remains.
     static func sanitizePrefix(_ raw: String) -> String {
         let lowered = raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()

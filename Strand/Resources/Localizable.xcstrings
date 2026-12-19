@@ -99081,60 +99081,60 @@
         }
       }
     },
-    "GitHub: code, releases, issues and the wiki.": {
+    "GitHub: code, releases and issues.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "GitHub: Code, Releases, Issues und das Wiki."
+            "value": "GitHub: Code, Releases und Issues."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "GitHub: código, versiones, issues y la wiki."
+            "value": "GitHub: código, versiones e issues."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "GitHub : code, versions, tickets et le wiki."
+            "value": "GitHub : code, versions et tickets."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "GitHub, codice, release, issue e la wiki."
+            "value": "GitHub, codice, release e issue."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "GitHub: código, releases, problemas e wiki."
+            "value": "GitHub: código, releases e problemas."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "GitHub: код, релизы, обращения и вики."
+            "value": "GitHub: код, релизы и обращения."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "GitHub，代码、发布、issue 和 wiki。"
+            "value": "GitHub，代码、发布和 issue。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "GitHub，程式碼、發布、issue 和 wiki。"
+            "value": "GitHub，程式碼、發布和 issue。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "GitHub: kod, wydania, problemy i wiki."
+            "value": "GitHub: kod, wydania i problemy."
           }
         }
       }

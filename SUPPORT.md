@@ -1,9 +1,18 @@
 # Getting help with NOOP
 
-- **🐞 Bugs → open a [GitHub issue](https://github.com/ryanbr/noop/issues/new/choose).** There's a template, and bugs are tracked, deduped and linked to fixes here. Include your **NOOP version**, **platform** and **strap model**, plus a **strap log** — NOOP runs entirely on your device, so without one we usually can't tell a real fault from a setup detail. (Android: **Settings → Strap → "Share strap log (for bug reports)"**; macOS: the **Live** screen → **Strap log** card → **Copy**/**Save…**.)
-- **💬 Questions, ideas & how-you-can-help → [GitHub Discussions](https://github.com/ryanbr/noop/discussions).** Ask, share results, and see [exactly what data would move NOOP forward](https://github.com/ryanbr/noop/discussions/147).
-- **📣 Setup help, tips & release news → [r/NOOPApp](https://www.reddit.com/r/NOOPApp/).** Every release is announced there too.
-- **📖 Docs → the [README](README.md)** covers install (macOS Gatekeeper / Android Play Protect), pairing a WHOOP 5.0/MG, privacy, and importing your history.
-- **📧 Other → thenoopapp@gmail.com**
+This is a personal, Apple-only fork, so support is best effort.
 
-NOOP is an independent, unofficial project — **not affiliated with WHOOP, Inc.** — and **not a medical device**.
+- **Bugs in this fork:** open a [GitHub issue](https://github.com/slcr/noop/issues/new/choose). Include your
+  NOOP version, device and strap model. For strap problems, use **Report** in **Settings → Test Centre** and
+  attach the file it saves.
+- **Security problems:** report them [privately](https://github.com/slcr/noop/security/advisories/new). See
+  [SECURITY.md](SECURITY.md).
+- **Setup, pairing and importing:** start with the [README](README.md) and the [FAQ](docs/FAQ.md).
+- **Android, or the original NOOP:** go to [`ryanbr/noop`](https://github.com/ryanbr/noop). Please don't
+  report problems with this fork there.
+
+Remove your strap's serial number, email address and raw health exports from anything you post. Issues are
+public.
+
+NOOP is an independent, unofficial project. It is not affiliated with WHOOP, Inc., and it is not a medical
+device.
