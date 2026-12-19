@@ -217,8 +217,7 @@ struct StrandiOSApp: App {
                 )
             }
         }
-        model.postCadenceExport = { [weak bridge, weak model] in
-            _ = await bridge?.writeBackAfterNewData()
+        model.postCadenceExport = { [weak model] in
             if let model {
                 await HomeAssistantExport.exportIfAutoEnabled(
                     repository: model.repo,

@@ -370,7 +370,7 @@ final class HealthKitBridge: ObservableObject {
     /// via the existing `sync(days:)` path. Re-aggregating the window (rather than the deltas alone)
     /// keeps every per-day average correct and idempotent — `sync` upserts are keyed by day.
     private func syncFromObserver(type: HKSampleType) async {
-        guard auth == .authorized else { return }
+        guard auth == .authorized, !syncing else { return }
         // #1578: counted before any early return, so the ratio of wakes to syncs is honest. Coalescing
         // cuts the work per wake, not the wakes — this is what shows whether the wake itself is the cost.
         HealthSyncStats.recordWake()
@@ -1130,6 +1130,11 @@ final class HealthKitBridge: ObservableObject {
         try await store.save(samples)
     }
 
+    /// UserDefaults dictionary caching the last written fingerprint per night (`keyStartTs ->
+    /// "spanStart:spanEnd:windowCount:beatCount"`) so unchanged nights skip `HKHeartbeatSeriesBuilder`
+    /// completely instead of repeating thousands of `healthd` IPC calls on every write-back.
+    private var heartbeatSeriesWrittenKey: String { "hkHeartbeatSeriesWritten.v1.\(noopDeviceId)" }
+
     /// Write clean overnight beat-to-beat tachogram blocks (`HKHeartbeatSeriesSample`) from the
     /// strap's raw R-R intervals so Apple Health readers like Bevel can compute native RMSSD
     /// directly inside each sleep window.
@@ -1137,6 +1142,8 @@ final class HealthKitBridge: ObservableObject {
     /// Dedup mirrors `writeSleep`: every block for a bridged night carries
     /// `HKMetadataKeyExternalUUID = noop:heartbeatSeries:<earliestStartTs>`, and any prior blocks
     /// authored by `HKSource.default()` for any absorbed fragment key are deleted before writing.
+    /// Bounded to the last 7 nights and cached by per-night fingerprint so repeated write-backs
+    /// stay near zero CPU.
     private func writeHeartbeatSeries(sessions: [CachedSleepSession]) async throws {
         let seriesType = HKSeriesType.heartbeat()
         guard store.authorizationStatus(for: seriesType) == .sharingAuthorized else { return }
@@ -1150,8 +1157,11 @@ final class HealthKitBridge: ObservableObject {
                                  endTs: s.endTs, stagesJSON: s.stagesJSON)
                 }
             }
-        let entries = HealthWriteback.mergedSleepPlan(groups: groups)
+        let entries = Array(HealthWriteback.mergedSleepPlan(groups: groups).suffix(7))
         guard !entries.isEmpty else { return }
+
+        var writtenCache = (UserDefaults.standard.dictionary(forKey: heartbeatSeriesWrittenKey) as? [String: String]) ?? [:]
+        var cacheChanged = false
 
         for entry in entries {
             let rrRows = await repo.rrIntervals(from: entry.spanStart, to: entry.spanEnd, limit: 60_000)
@@ -1160,13 +1170,24 @@ final class HealthKitBridge: ObservableObject {
                 sleepStart: entry.spanStart,
                 sleepEnd: entry.spanEnd
             )
+            let totalBeats = windows.reduce(0) { $0 + $1.beats.count }
+            let cacheKey = String(entry.keyStartTs)
+            let fingerprint = "\(entry.spanStart):\(entry.spanEnd):\(windows.count):\(totalBeats)"
+            if writtenCache[cacheKey] == fingerprint {
+                continue
+            }
+
             let deleteKeys = entry.allKeyStartTs.map { HealthWriteback.appleHealthHeartbeatSeriesKey(startTs: $0) }
             let pred = NSCompoundPredicate(andPredicateWithSubpredicates: [
                 HKQuery.predicateForObjects(from: HKSource.default()),
                 HKQuery.predicateForObjects(withMetadataKey: HKMetadataKeyExternalUUID, allowedValues: deleteKeys),
             ])
             _ = try? await store.deleteObjects(of: seriesType, predicate: pred)
-            guard !windows.isEmpty else { continue }
+            if windows.isEmpty {
+                writtenCache[cacheKey] = fingerprint
+                cacheChanged = true
+                continue
+            }
 
             let key = HealthWriteback.appleHealthHeartbeatSeriesKey(startTs: entry.keyStartTs)
             for window in windows {
@@ -1196,6 +1217,15 @@ final class HealthKitBridge: ObservableObject {
                 try await builder.addMetadata([HKMetadataKeyExternalUUID: key])
                 _ = try await builder.finishSeries()
             }
+            writtenCache[cacheKey] = fingerprint
+            cacheChanged = true
+        }
+
+        if cacheChanged {
+            // Prune stale entries beyond the active window so UserDefaults stays tiny.
+            let activeKeys = Set(entries.map { String($0.keyStartTs) })
+            let pruned = writtenCache.filter { activeKeys.contains($0.key) }
+            UserDefaults.standard.set(pruned, forKey: heartbeatSeriesWrittenKey)
         }
     }
 
@@ -1217,7 +1247,7 @@ final class HealthKitBridge: ObservableObject {
         guard let type = HKQuantityType.quantityType(forIdentifier: .heartRate),
               store.authorizationStatus(for: type) == .sharingAuthorized else { return }
         let cursor = UserDefaults.standard.integer(forKey: hrWriteCursorKey)
-        let windowStart = cursor > 0 ? max(fromTs, cursor - 48 * 3600) : fromTs
+        let windowStart = cursor > 0 ? max(fromTs, cursor - 6 * 3600) : fromTs
         // Use the same active/registered/canonical union as the charts (#2644). Re-pairing
         // banks HR under a registry id, so reading only `noopDeviceId` silently misses it.
         let buckets = await repo.hrBuckets(from: windowStart, to: nowTs, bucketSeconds: 60)
