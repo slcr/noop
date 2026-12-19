@@ -16,8 +16,7 @@ documented in the [privacy inventory](PRIVACY_SECURITY.md#11-network-paths-canon
 ## Repository layout
 
 The codebase is split into reusable, cross-platform Swift packages plus a thin platform-specific
-app layer. The **macOS app is the reference implementation**; **Android ships as a full app** under
-`android/`, and **iOS ships as a build-from-source target (`NOOPiOS`)** folded into main in v1.94 —
+app layer. The **macOS app is the reference implementation**; **iOS ships as a build-from-source target (`NOOPiOS`)** folded into main in v1.94 —
 built in Xcode, not distributed (no App Store / TestFlight, to stay anonymous). All reuse the same
 packages where they can.
 
@@ -297,7 +296,7 @@ swift run backfill
 iOS ships as a **build-from-source-only** target, folded into main in v1.94. There is **no App
 Store or TestFlight build** — both require a real Apple Developer identity, which is fundamentally
 at odds with NOOP staying anonymous, so the only way to run it is to build it yourself in Xcode.
-The iOS app is **newer and less battle-tested** than macOS and Android: live BLE on a real iPhone
+The iOS app is **newer and less battle-tested** than macOS: live BLE on a real iPhone
 isn't yet fully validated. It shares the same analytics packages, so once data is in, results match
 macOS.
 
@@ -340,12 +339,6 @@ Notes:
   `#if canImport(AppKit) / #elseif canImport(UIKit)`, so the palette, fonts, and components carry
   over. macOS-only surfaces (the menu-bar HR extra, screen-lock / Shortcut strap actions) have no
   iOS equivalent and are `#if os(macOS)`-gated; iOS uses a widget / Live Activity instead.
-
----
-
-## Android
-
-This fork has no Android app. It lives on in [`ryanbr/noop`](https://github.com/ryanbr/noop).
 
 ---
 

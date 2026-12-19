@@ -8,7 +8,7 @@ This is a personal, Apple-only fork, so support is best effort.
 - **Security problems:** report them [privately](https://github.com/slcr/noop/security/advisories/new). See
   [SECURITY.md](SECURITY.md).
 - **Setup, pairing and importing:** start with the [README](README.md) and the [FAQ](docs/FAQ.md).
-- **Android, or the original NOOP:** go to [`ryanbr/noop`](https://github.com/ryanbr/noop). Please don't
+- **The original NOOP:** go to [`ryanbr/noop`](https://github.com/ryanbr/noop). Please don't
   report problems with this fork there.
 
 Remove your strap's serial number, email address and raw health exports from anything you post. Issues are

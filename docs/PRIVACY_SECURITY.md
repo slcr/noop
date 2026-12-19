@@ -53,27 +53,26 @@ these are features, not a count of individual requests or destinations.
 
 | Path / platforms | Default and trigger | What is sent | Destination |
 | --- | --- | --- | --- |
-| AI Coach / macOS, iOS, Android (§1.1a) | Unconfigured initially; requests after provider setup for chat, model refresh or enabled briefs | Provider authentication when required; conversation text; health summaries only with data consent; optional chart attachment on Apple/Gemini | Chosen provider or Custom server |
-| Home Assistant export / iOS (§1.1e) | Off by default; manual export or after local data refresh when enabled | Bearer token; latest daily metric values, recent heart-rate sample and strap battery state | User-configured Home Assistant REST endpoint |
+| AI Coach / macOS, iOS (§1.1a) | Unconfigured initially; requests after provider setup for chat, model refresh or enabled briefs | Provider authentication when required; conversation text; health summaries only with data consent; optional chart attachment on Apple/Gemini | Chosen provider or Custom server |
+| Home Assistant export / iOS (§1.1d) | Off by default; manual export or after local data refresh when enabled | Bearer token; latest daily metric values, recent heart-rate sample and strap battery state | User-configured Home Assistant REST endpoint |
 | Oura history import / opt-in macOS, iOS build (§1.1b) | Compiled out by default; user starts authorization/import | OAuth credentials, authorization/refresh tokens and history query parameters; no existing NOOP health data | `cloud.ouraring.com`, `api.ouraring.com` |
-| Update check / macOS, iOS, Android (§1.1c) | Automatic check **on by default**, at most daily after onboarding/Terms; manual check on tap | Public release `GET`; no health data or app-added user/account identifier | `api.github.com` |
-| Self-hosted push / Android (§1.1d) | Experimental, **off by default**; configured export after offload/launch or on tap; explicit connection test | Bearer authentication; capability `GET`; versioned health batches with local installation/device IDs on export | User-owned HTTP(S) endpoint |
+| Update check / macOS, iOS (§1.1c) | Automatic check **on by default**, at most daily after onboarding/Terms; manual check on tap | Public release `GET`; no health data or app-added user/account identifier | `api.github.com` |
 
 **Platform services are a separate boundary.** Apple's workout route view uses `MKMapView`
 (`Strand/Screens/WorkoutDetailView.swift`), which can load map data for the displayed region.
 The route overlay is built locally; that does not guarantee the map makes no network requests.
-Opening a web link hands it to a browser; Apple Health/Health Connect and sideloaders have their
+Opening a web link hands it to a browser; Apple Health and sideloaders have their
 own network and sharing settings. This inventory does not promise those services are offline.
 
 For ordinary strap collection without NOOP's direct HTTP requests: turn off **Check automatically**
-in Settings → About, leave the AI Coach and self-hosted push unconfigured, keep Home Assistant
+in Settings → About, leave the AI Coach unconfigured, keep Home Assistant
 automatic export off, use a default build without the Oura cloud import, and do not tap the manual
 update check. This does not disable platform-service traffic such as the route map.
 
 Networking clients live in the app targets: `Strand/AI/`, `Strand/Oura/`, `Strand/System/UpdateChecker.swift`,
-`StrandiOS/Integration/`, and Android's `ai/`, `update/` and `push/` packages. The biometric pipeline and Swift packages under
+and `StrandiOS/Integration/`. The biometric pipeline and Swift packages under
 `Packages/` do not make runtime network requests; shared parsers such as `SseDeltas` only process
-already-received text. Android's Oura support is local BLE, with no equivalent to the cloud import.
+already-received text.
 
 The package manifests reference dependency *download* URLs that Swift Package Manager
 resolves at build time, never at runtime:
@@ -115,7 +114,7 @@ The AI Coach sends requests directly to the provider you choose:
   processing policies apply to what you send. The conversation is also stored locally in NOOP.
 
 Code: `Strand/AI/AICoach.swift`, `Strand/AI/AIProvider.swift`, `Strand/AI/Providers/`,
-`Strand/System/CoachBriefScheduler.swift`; Android `com.noop.ai` and `com.noop.ui.CoachViewModel`.
+`Strand/System/CoachBriefScheduler.swift`.
 
 ### 1.1b The Oura history import (compiled out by default, bring your own OAuth app)
 
@@ -160,7 +159,7 @@ If you never build the lane in, your binary cannot call `ouraring.com` — the c
 
 ### 1.1c The update check
 
-NOOP is sideloaded on every platform — there is no App Store or Play Store to update it — so an install
+NOOP is sideloaded on every platform — there is no App Store to update it — so an install
 that is never told about a release simply runs an old build indefinitely. Two paths address that, and
 both read the **same** public endpoint: `https://api.github.com/repos/slcr/noop/releases/latest`.
 
@@ -179,45 +178,9 @@ The request is a plain HTTPS call, so your IP address is visible to GitHub exact
 you opened the releases page in a browser. If that is not a trade you want, turn the toggle off; the
 manual button then remains the only way NOOP touches the network for this.
 
-Code: `Strand/System/UpdateChecker.swift` + `Strand/System/UpdateAvailability.swift` (Swift),
-`com.noop.update.UpdateCheck` + `com.noop.update.UpdateAvailability` (Android).
+Code: `Strand/System/UpdateChecker.swift` + `Strand/System/UpdateAvailability.swift`.
 
-### 1.1d Self-hosted push (Experimental, Android, off by default)
-
-Self-hosted push keeps a fresh one-way copy of selected rows on a machine the user controls. It is
-not a NOOP cloud, account, restore path, or two-way sync:
-
-- **Off until configured.** No endpoint means the worker does not send. The user supplies both the
-  HTTP(S) URL and bearer token; NOOP operates no intermediary or receiver.
-- **After offload, at launch, or explicitly now — always outside BLE sync.** Automatic work is queued
-  after a complete strap offload and at app launch to catch up; the user may also press **Export now**.
-  An unavailable or slow endpoint cannot delay BLE collection, local persistence, analytics, or UI.
-- **What is sent.** The finite, versioned stream registry in
-  [`PUSH_PROTOCOL.md`](PUSH_PROTOCOL.md) includes biometric rows and rolling snapshots of selected
-  recomputed/editable tables, scoped by a locally generated installation ID and local device ID.
-- **What comes back.** The receiver may advertise only a subset of NOOP's fixed v1 stream names, and
-  acknowledges submitted batches. NOOP never fetches health rows, remote changes, commands, URLs,
-  schemas, settings, or conflict decisions. The local database remains authoritative.
-- **Connection test.** The explicit **Test connection** action performs only the authenticated
-  capability `GET`; it does not open the health database or submit a batch, and uses the same
-  network policy as export work: Wi-Fi only by default, with an explicit option to allow mobile
-  and other connected networks.
-- **Useful diagnostics without leaking secrets.** The screen distinguishes DNS lookup, TLS
-  certificate/handshake, timeout, connection-refused, unreachable/reset connection, HTTP status,
-  capability/acknowledgement, local encoding, and local database failures. It stores and displays
-  only that stable category and (where applicable) the numeric HTTP status. Bearer tokens, response
-  bodies, health rows, endpoint-derived exception text, and stack traces are never placed in push
-  status. Retryable failures also say that backoff is scheduled; permanent failures identify the
-  configuration or receiver area to check.
-- **Credential transport.** The bearer token authenticates every capability `GET` and batch `POST`. Public cleartext endpoints
-  are rejected; HTTP is limited to numeric loopback/private/link-local/ULA addresses. Cleartext
-  hostnames are rejected, so DNS cannot move an allowed local URL to a public address. Even on an
-  allowed IP, HTTP exposes the token and batch contents locally, so HTTPS remains preferable.
-
-The repository ships the Android client and protocol document, not a server. The feature remains
-Experimental and default-off under the boundary in [`SCOPE.md`](SCOPE.md).
-
-### 1.1e Home Assistant export (iOS, off by default)
+### 1.1d Home Assistant export (iOS, off by default)
 
 The iOS app can publish a fixed set of the latest NOOP values to a Home Assistant instance the user
 configures. It is separate from BLE collection and never reads Home Assistant entities or commands:
@@ -331,9 +294,7 @@ iOS, which share the `WhoopStore` package) open it at (`Strand/Collect/StorePath
 
 Because the app is sandboxed, `<Application Support>` resolves **inside the app's
 sandbox container**, not the user's global `~/Library/Application Support`. Other
-apps cannot read it through normal filesystem access. (On Android the equivalent store
-is a Room/SQLite database in the app's private storage; the rest of this section
-describes the GRDB/SQLite store shared by the macOS and iOS apps.)
+apps cannot read it through normal filesystem access.
 
 The schema is defined by a versioned `DatabaseMigrator` in
 `Packages/WhoopStore/Sources/WhoopStore/Database.swift` (currently schema version 9).
@@ -362,11 +323,10 @@ The SQLite file is **not encrypted at rest by NOOP itself.** Confidentiality of 
 data on disk relies on the platform:
 
 - **FileVault** (full-disk encryption, on by default on modern Macs) protects the
-  database whenever the disk is at rest / the machine is powered off. On iOS and
-  Android the equivalent is the platform's on-by-default device encryption / data
+  database whenever the disk is at rest / the machine is powered off. On iOS
+  the equivalent is the platform's on-by-default device encryption / data
   protection, which guards the file while the device is locked.
-- The **sandbox container** (app container on macOS/iOS, private app storage on
-  Android) keeps other user-space apps from reading the file directly.
+- The **sandbox container** keeps other user-space apps from reading the file directly.
 
 What this does **not** protect against: an attacker with your unlocked, logged-in
 session, or a backup/Time Machine copy of the container made while FileVault is
@@ -398,14 +358,11 @@ aid.)
 
 When a strap won't connect or behaves oddly, the single most useful thing a user can
 send is the connection log. NOOP keeps one so it can be shared **without** needing
-`adb` or a developer setup (this is what made issues #17/#18 reportable), and the same
-log doubles as the primary tool for **debugging and protocol development** (see
-`ANDROID.md` → "Debugging the strap connection").
+a developer setup (this is what made issues #17/#18 reportable), and the same
+log doubles as the primary tool for **debugging and protocol development**.
 
-**What it is.** The BLE client (`android/.../ble/WhoopBleClient.kt`,
-`Strand/BLE/BLEManager.swift` on the Swift side — macOS and iOS) keeps an **in-memory
-ring buffer** — the last
-2000 log lines on Android — of the connection's control flow: scan results (strap
+**What it is.** The BLE client (`Strand/BLE/BLEManager.swift`) keeps an **in-memory
+ring buffer** of the connection's control flow: scan results (strap
 advertised name + RSSI), the bond/handshake state machine, command names with their
 outbound payload **hex**, and offload progress (trim cursors, chunk acks). It is held
 in RAM only; the "Share strap log" button writes it to a private app-cache file at
@@ -417,36 +374,6 @@ written to the log — only control-plane command names and frame-routing), and 
 hello-token or serial hex (the handshake lines log *that* a step happened, not its
 secret payload). The one mild identifier is the strap's advertised name (e.g.
 `WHOOP 5AG…`), which the user chooses to include when they tap Share.
-
-**logcat is opt-in (debug mode), off by default.** By default the log is mirrored
-**only** to the in-app buffer — it is *not* written to Android's system log
-(`Log.d`/logcat). A user has no reason to emit the connection log to the device-wide
-log, so they don't. Developers who want to watch a session live over
-`adb logcat -s WhoopBleClient` turn on **Settings → Strap → "Debug logging"**
-(persisted as `NoopPrefs.KEY_DEBUG_LOGGING`, default `false`); the flag drives
-`WhoopBleClient.debugLogcat`, which gates the single `Log.d` call. The in-app buffer
-and the "Share strap log" export work the same whether or not debug logging is on, so
-the diagnostic path is always available without ever defaulting users into logcat.
-
-### 2.5 Wrist alerts: the Android notification listener
-
-Android wrist alerts (buzz the strap when chosen apps notify you) need a
-`NotificationListenerService` — that's the only way to register in the OS's
-**Notification Access** list and be told a notification was posted. Notification
-access is a powerful permission, so for a privacy-first app it's worth being precise
-about what NOOP does and does not do with it:
-
-- **Off by default, double opt-in.** The service does nothing until you both grant
-  Notification Access in system settings *and* turn on **Wrist alerts** in NOOP, then
-  enable specific apps (each app is off by default).
-- **It reads only the posting package name — never content.** On a posted
-  notification NOOP looks at *which app* posted (and skips ongoing / foreground-service /
-  group-summary noise), checks your settings (master toggle, that app's opt-in, quiet
-  hours, only-when-worn), and if all pass, sends a haptic-pattern command to the strap.
-  The notification's title, text, sender, and extras are never read, stored, logged, or
-  transmitted.
-- **Nothing leaves the device.** There is no server; the only output is a Bluetooth
-  buzz to your own strap. (`android/.../notif/NoopNotificationListener.kt`.)
 
 ---
 
@@ -639,8 +566,8 @@ dedicated source id `nutrition-csv`, alongside your other metrics and entirely o
   Keychain.
 - **No telemetry / analytics / crash reporting.** No third-party SDKs of that kind.
 - **No NOOP cloud, account sync, or operated remote backup.** The Oura history import (§1.1b) is
-  **inbound only**. The Android self-hosted push (§1.1d) and iOS Home Assistant export (§1.1e) are
-  the only standing health-data exports: both are off by default, one-way, and directed only to an
+  **inbound only**. The iOS Home Assistant export (§1.1d) is
+  the only standing health-data export: it is off by default, one-way, and directed only to an
   endpoint the user configures.
 - **No advertising identifiers, no tracking.**
 - **No WHOOP account or API credentials.** NOOP talks only to the strap over local
@@ -665,7 +592,7 @@ dedicated source id `nutrition-csv`, alongside your other metrics and entirely o
 | CSV import | Zip bomb / oversized entries | 256 MB per-entry cap (declared + running budget); CRC32 verify | `StrandImport/WhoopExportImporter.swift` |
 | CSV import | Arbitrary archive members | Filename allow-list; tolerant optional-column parsing | `StrandImport/WhoopExportImporter.swift` |
 | Data at rest | Disk theft / offline access | Relies on FileVault + sandbox container; SQLCipher available as an option | `WhoopStore/WhoopStore.swift` |
-| Diagnostics log | Leaking the strap log to the device-wide system log | In-app ring buffer only; logcat mirroring is **opt-in** (Settings → Strap → "Debug logging", default off); no biometric values / tokens logged (§2.4) | `android/.../ble/WhoopBleClient.kt` (`debugLogcat`), `android/.../ui/MainActivity.kt` (`NoopPrefs`) |
+| Diagnostics log | Personal data in a shared strap log | In-app ring buffer only, shared only by the user; no biometric values / tokens logged (§2.4) | `Strand/BLE/BLEManager.swift` |
 
 ---
 

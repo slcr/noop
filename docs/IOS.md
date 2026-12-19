@@ -104,7 +104,7 @@ hunting for the `.ipa` each time.
 
 iOS shares the cross-platform Swift packages with macOS, so the number-crunching (recovery, strain,
 HRV, sleep) is the **same code** and produces the same results. iOS is newer and less battle-tested
-than macOS/Android — live BLE on a real iPhone is still being validated by the community, so reports
+than macOS — live BLE on a real iPhone is still being validated by the community, so reports
 are very welcome.
 
 ## Build from source
@@ -215,7 +215,7 @@ charts, and palette render on iOS as-is.
 ## The macOS app today (the reference implementation)
 
 The macOS app target lives in [`Strand/`](../Strand/). It is the reference
-implementation; Android ships as a full app (`android/`), and the iOS app is an
+implementation, and the iOS app is an
 experimental, build-from-source community port ([PR #42](https://github.com/ryanbr/noop/pull/42)). The macOS app composes
 the packages like this:
 
@@ -365,7 +365,6 @@ zone-tinted HR dot + a compact recovery/HR/battery popover), wired in
   Taps open NOOP, where the entry is reviewed and saved with the existing logging controls.
   Hydration still requires its default-off tracking switch to be enabled. First-run onboarding,
   terms, and automatic What's New screens finish before the requested logger appears.
-  This is iOS widget navigation only; Android storage and analytics are unchanged.
 
 ### 2. Screen lock — macOS-only API
 

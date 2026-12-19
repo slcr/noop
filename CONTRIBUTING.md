@@ -18,8 +18,8 @@ non-trivial PR.
 
 ## Quick start
 
-The codebase is reusable Swift packages (`Packages/`) plus a thin macOS app
-(`Strand/`) and a full Android app (`android/`). The fastest feedback loop is the
+The codebase is reusable Swift packages (`Packages/`) plus thin macOS,
+iOS and watchOS apps. The fastest feedback loop is the
 packages — they build and test on their own, no Xcode project and no strap needed.
 
 ### Swift packages
@@ -47,29 +47,6 @@ open Strand.xcodeproj     # build and run from Xcode
 For a runnable, ad-hoc-signed `NOOP.app` without an Apple ID, see
 [`docs/BUILD.md`](docs/BUILD.md).
 
-### Android app
-
-```bash
-cd android
-./gradlew assembleFullDebug      # the real app (full flavour); JDK 17 required
-./gradlew assembleDemoDebug      # demo flavour — 120 days of synthetic data, no strap
-./gradlew testFullDebugUnitTest  # unit tests
-```
-
-**After switching branches, add `--no-build-cache --rerun-tasks`:**
-
-```bash
-./gradlew testFullDebugUnitTest --no-build-cache --rerun-tasks
-```
-
-Gradle's cache is keyed on inputs it can see, and a branch switch can leave generated sources (Room
-DAOs, KSP output) from the previous branch in place, so the suite can run against code that is not the
-code you have checked out.
-
-If a failure looks unrelated to your change, re-run with those flags before concluding it is
-pre-existing on `main`. CI always builds clean, so a red test only you can see is worth one clean
-re-run before you write a note about it: several such failures have turned out not to reproduce.
-
 ---
 
 ## What CI checks
@@ -89,17 +66,13 @@ names. That column is why this table exists:
 | `doc-comments` | **Source Hygiene** (`source-hygiene.yml`) | every PR |
 | `linux-capture` | **Tools Python CI** (`tools-python.yml`) | every PR |
 | `windows-capture` | **Tools Python CI (Windows)** (`tools-python-windows.yml`) | `Tools/linux-capture/**` |
-| `build-and-test` | **Android CI** (`android.yml`) | `android/**`, the protocol/store test resources, `Strand/Resources/Localizable.xcstrings` |
-| `test (…)`, `tools (…)` | **Swift Packages CI** (`swift-packages.yml`) | `Packages/**`, the `Tools/SleepBench`, `Tools/SleepPSG` and `Tools/Backfill` packages, `android/app/src/test/resources/**`, `Strand/Liquid/LiquidCore.swift` |
+| `test (…)`, `tools (…)` | **Swift Packages CI** (`swift-packages.yml`) | `Packages/**`, the `Tools/SleepBench`, `Tools/SleepPSG` and `Tools/Backfill` packages, `Strand/Liquid/LiquidCore.swift` |
 | `build (Strand, …)`, `build (NOOPiOS, …)` | **App build** (`app-build.yml`) | `Strand/**`, `StrandTests/**`, `StrandiOS/**`, `StrandiOSShared/**`, `StrandiOSWidgets/**`, `NOOPWatch/**`, `NOOPWatchComplications/**`, `Packages/**`, `project.yml`, its own workflow file |
-
-Read that as a worked example: an Android-only PR runs Android CI plus the three that always
-run, so a short list of checks does not mean little was checked.
 
 **App build** compiles both Apple app targets and runs `StrandTests` on its macOS leg;
 the iOS leg is compile-only. It is active on relevant PRs. Package checks alone do not
 validate app-target Swift: build locally or verify the Apple app checks passed on the
-current PR head. Android CI compiles Compose screens and runs Android unit tests.
+current PR head.
 App build has no push trigger, so a direct non-release commit to `main` needs a manual
 dispatch. See [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md#what-ci-gates--and-what-it-deliberately-doesnt)
 for the validation limits and checks gated at release time.
@@ -111,8 +84,8 @@ generated output (`Strand.xcodeproj/`) or any secrets, keystores, or `local.prop
 
 ## Submitting a PR
 
-1. One concern per PR where practical (keep protocol, schema, UI, and Android
-   changes separate).
+1. One concern per PR where practical (keep protocol, schema and UI changes
+   separate).
 2. Fill in the [PR template](.github/PULL_REQUEST_TEMPLATE.md).
 3. For anything on the BLE path, state what you tested **on real hardware** and on
    which strap. A green build is not proof a command behaves correctly.

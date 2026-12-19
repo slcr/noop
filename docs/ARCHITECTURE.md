@@ -1,7 +1,7 @@
 # NOOP — System Architecture
 
 NOOP is a standalone, fully **offline** companion app for WHOOP straps (4.0 and 5.0). It talks
-directly to the strap over Bluetooth Low Energy, stores everything on-device in SQLite (GRDB on Mac/iOS, Room on Android), and computes
+directly to the strap over Bluetooth Low Energy, stores everything on-device in SQLite (GRDB), and computes
 recovery, strain, HRV, and sleep locally. There is no WHOOP cloud, no account —
 the app interoperates with **your own device and your own data**. It can also import data you already
 own: WHOOP CSV exports and Apple Health exports.
@@ -104,7 +104,7 @@ Tools/Backfill/                 CLI offload/replay tool
 
 The app target (`Strand/`) is the **macOS reference implementation**. The same five packages back the
 **iOS** app (`StrandiOS/`, `StrandiOSShared/`, `StrandiOSWidgets/` — **build-from-source only**, no
-App Store/TestFlight; see [`IOS.md`](./IOS.md)) and the **Android** app (`android/`, Room/Kotlin). The
+App Store/TestFlight; see [`IOS.md`](./IOS.md)). The
 packages already declare `.iOS(.v16)` and `.macOS(.v13)` and keep all UI-framework code behind
 `#if canImport(UIKit)` / `#if canImport(AppKit)` guards so the cores port unchanged.
 

@@ -1,19 +1,19 @@
 # AGENTS.md — working on NOOP (personal Apple-only fork)
 
-This is a personal, standalone, Apple-only fork (`slcr/noop`) of NOOP for **WHOOP 4.0 and 5.0 straps**, targeting **macOS, iOS, and watchOS**. Android, cross-platform parity tooling, and upstream contributor workflows have been removed.
+This is a personal, standalone, Apple-only fork (`slcr/noop`) of NOOP for **WHOOP 4.0 and 5.0 straps**, targeting **macOS, iOS, and watchOS**.
 
 Reference docs for depth:
 - [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) — BLE safety contract, design-system rules, add-a-metric/screen/command recipes
 - [`docs/BUILD.md`](docs/BUILD.md) — signing, XcodeGen, and local pairing
 - [`docs/IOS.md`](docs/IOS.md) — iOS target, widgets, and Watch companion
-- [`docs/SCOPE.md`](docs/SCOPE.md) — local-first boundaries (including optional self-hosted push and Home Assistant export)
+- [`docs/SCOPE.md`](docs/SCOPE.md) — local-first boundaries (including the optional Home Assistant export)
 
 ## What NOOP is (and hard constraints)
 
 NOOP is an **offline-by-default, on-device** companion app for WHOOP 4.0 and 5.0 straps. It pairs over Bluetooth, stores everything in on-device SQLite, and computes recovery, strain, HRV, and sleep locally.
 
 Hard constraints:
-- **No cloud dependency or telemetry** — keep strap sync, storage, and analytics strictly on-device. Optional one-way exports (Home Assistant state export, user-configured self-hosted HTTP push, AI Coach providers) stay explicit and opt-in, outside the strap sync path.
+- **No cloud dependency or telemetry** — keep strap sync, storage, and analytics strictly on-device. Optional one-way exports (Home Assistant state export, AI Coach providers) stay explicit and opt-in, outside the strap sync path.
 - **Clean-room interoperability only** — never add WHOOP firmware, decompiled app code, logos/assets, or DRM circumvention.
 - **License:** [PolyForm Noncommercial 1.0.0](LICENSE) (personal / noncommercial use).
 

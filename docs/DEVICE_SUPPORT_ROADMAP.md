@@ -11,7 +11,7 @@ source stands and the protocol facts we've verified, so the next build can pick 
 | **Fitness Age / Vitality / Body Age** | ✅ Shipped (v4.0.0) | On-device, from the data above |
 | **Xiaomi Smart Band 8 / 9 / 10** (Mi Band) | ✅ Shipped, **import lane** | Read the Mi Fitness iOS app's own SQLite, on-device (below) |
 | **Xiaomi Smart Band — live BLE sync** | 🔬 Protocol researched, decoder not built | Mi protobuf-v2 over BLE GATT + `encryptKey` handshake (below) — hardware-gated |
-| **Polar deep streams** (ECG / PPG / ACC / PPI) | 🔬 Pure PPI decoder built (`Packages/PolarProtocol` + `com.noop.polar`, tests green both platforms); live `PolarPMDSource` + ECG/PPG decode still to build | PMD service (below) — alpha, hardware-gated |
+| **Polar deep streams** (ECG / PPG / ACC / PPI) | 🔬 Pure PPI decoder built (`Packages/PolarProtocol`, tests green); live `PolarPMDSource` + ECG/PPG decode still to build | PMD service (below) — alpha, hardware-gated |
 | **Garmin** (sleep / HRV / Body Battery / SpO₂ / FIT) | 📋 Researched, not built | Local BLE re-derive (Gadgetbridge-informed, **never** GPLv3 copy) |
 | **Amazfit / Zepp** (incl. Helio deep) | 📋 Researched, not built | Encrypted Huami BLE — needs a one-time **user-pasted** vendor key (NOOP never logs into the vendor cloud) |
 | **Oura** (Gen 3/4/5) | 🔬 Cloud import shipped; local BLE ring **experimental** | Cloud API v2 (off-by-default OAuth backfill) **+** clean-room BLE ring — auth, live HR/IBI, history drain, sleep hypnogram, activity/HR research (below) |
@@ -48,7 +48,7 @@ Polar H10 / Verity Sense / OH1 the user owns, account-free, on top of the standa
   (no gyroscope); **Verity Sense** `Polar Sense …` = PPG + PPI + ACC + GYRO. R-R for HRV also arrives on the
   standard HR service for every model, so a no-PMD model is still a first-class HR/R-R source.
 
-**Decoder status.** Built and tested on both platforms (`Packages/PolarProtocol` / `com.noop.polar`):
+**Decoder status.** Built and tested (`Packages/PolarProtocol`):
 - `PmdDecoder` — frame header (type `& 0x3F`, ns timestamp, frame-type/compressed bit) + PPI samples (HR +
   peak-to-peak interval + error estimate + flags). PPI is the one NOOP needs — HR + inter-beat interval for
   HRV, no ECG peak detection.
@@ -56,16 +56,12 @@ Polar H10 / Verity Sense / OH1 the user owns, account-free, on top of the standa
   blocks, the `(recording<<7)|type` start byte) + `0xF0` response parse. Pure byte work, no BLE.
 - `PolarModel` — advertised-name → model + per-model PMD stream capabilities (the catalog above).
 
-**Still to build:** the live `PolarPMDSource: LiveHRSource` (CoreBluetooth / android.bluetooth — a thin
+**Still to build:** the live `PolarPMDSource: LiveHRSource` (CoreBluetooth — a thin
 wrapper: discover the PMD service, write `PmdControl.start(model.hrvPmdStream)`, subscribe to the data
 char, feed `PmdDecoder`; hardware-gated, validate on an H10/Verity), plus ECG/PPG/ACC decode if ever needed.
 **Confirm on hardware:** (1) the PPI flags' bit1/bit2 skin-contact polarity — the decoder names them per the
 Polar SDK, but this doc phrases them oppositely; (2) the `0xF0` control-point response layout. No consumer
 should gate on either until a real device settles it.
-
-**Open item — #421** ("Polar H10 paired, no live data", Android): the generic-HR plumbing is correct
-(CCCD write + both notification callbacks); the leading theory is the WHOOP auto-reconnect reclaiming
-the radio while the strap is active. Needs the reporter's detail + an H10 in hand to verify a fix.
 
 ## Xiaomi Smart Band (Mi Band) — shipped import lane
 

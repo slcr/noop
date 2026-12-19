@@ -23,8 +23,8 @@ NOOP connects to a WHOOP strap over Bluetooth, stores what it reads in a SQLite 
 device, and works out recovery, strain, HRV and sleep there.
 
 > **This is a personal, modified fork for Apple platforms.** It is based on
-> [`ryanbr/noop`](https://github.com/ryanbr/noop), with a redesigned interface and the Android app
-> removed. For Android or community support, go to that project. For iPhone, this fork publishes an
+> [`ryanbr/noop`](https://github.com/ryanbr/noop), with a redesigned interface and only the
+> Apple apps. For community support, go to that project. For iPhone, this fork publishes an
 > `.ipa` for Sideloadly or AltStore under [Releases](https://github.com/slcr/noop/releases); see
 > [how to install it](docs/IOS.md#install-sideload). Build the Mac and Watch apps from source.
 
@@ -118,8 +118,7 @@ you slept. Each runs from 0 to 100 and opens into its own history.
 - **Home Assistant:** optional export from iPhone to your own server. See the
   [setup guide](docs/HOME_ASSISTANT.md).
 
-The [feature reference](docs/FEATURES.md) covers every screen, though parts of it still describe
-upstream's Android app.
+The [feature reference](docs/FEATURES.md) covers every screen.
 
 ## Strap support
 

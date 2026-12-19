@@ -165,7 +165,7 @@ consumer written as `stage == "wake"` silently misfiles the other spelling as sl
 boundary when one stored vocabulary is authoritative. Where two vocabularies are both legitimate and
 persisted, do not rewrite either merely to tidy a comparison: put the alias rule in ONE shared
 predicate and use it everywhere. `SleepStageVocabulary.isWake` is the worked example — Swift
-consumers call it directly, while Android's `canonicalStage` folds through it — so both platforms keep
+consumers call it directly, which keeps
 one definition of wake without changing stored strings. In either case, assert the closed set in a
 test, and never let a stage string be compared by literal in more than one place.
 

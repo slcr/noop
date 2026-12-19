@@ -566,7 +566,7 @@ captured one.
 
 Provenance is generally declared, but **at the top of the file, not at each fixture**: `StreamsTests`
 and `FramingTests` both open by saying their frames are synthetic and that no real capture is
-embedded, the Kotlin `FramingTest` says its vectors were generated independently in Python, and
+embedded, and
 `ExtendedBatteryProbeTests.realFrame` names the device it came off. Read that header before quoting a
 frame in an issue.
 

@@ -23,7 +23,6 @@ non-negotiable (especially on the Bluetooth path).
 - [Ground rules](#ground-rules)
 - [Contributor roles & the issue/PR workflow](#contributor-roles--the-issuepr-workflow)
 - [Repository layout](#repository-layout)
-  - [The parity ledger](#the-parity-ledger-one-sided-declarations)
 - [Build & test](#build--test)
 - [The design system is the law](#the-design-system-is-the-law)
 - [Coding conventions](#coding-conventions)
@@ -103,8 +102,7 @@ still the best way to avoid wasted work — it's just not an enforced gate.
 ## Repository layout
 
 The codebase is split into reusable, cross-platform Swift packages plus a thin platform-specific app
-layer. The **macOS app is the reference implementation**; **Android ships as a full app** under
-`android/`, and **iOS was folded into `main` in v1.94** and is a **build-from-source-only target**
+layer. The **macOS app is the reference implementation**; **iOS was folded into `main` in v1.94** and is a **build-from-source-only target**
 (`NOOPiOS` / `NOOPiOSWidgets`) — no App Store/TestFlight, to keep the project anonymous (see
 [`IOS.md`](IOS.md)). All reuse the same packages where they can.
 
@@ -132,8 +130,7 @@ Strand/
 ├── Tools/
 │   ├── Backfill/               # `swift run backfill` — re-runs importers into the on-device DB
 │   └── linux-capture/          # Headless Linux capture workbench (Python/bleak + whoop-decode)
-├── Fixtures/                   # Sample WHOOP export used by tests
-└── android/                    # Android client — full shipped app (Kotlin/Gradle, separate module)
+└── Fixtures/                   # Sample WHOOP export used by tests
 ```
 
 ### Where logic belongs
@@ -172,70 +169,6 @@ let ui = UIColor(self)
 Do **not** add `import AppKit`/`import UIKit`/`import CoreBluetooth` to any file under `Packages/` —
 that is what breaks the cross-platform contract. CoreBluetooth lives only in the macOS app's
 `Strand/BLE`.
-
-### The parity ledger (one-sided declarations)
-
-The discipline above is also enforced mechanically. `Tools/parity_ledger.py` pairs declarations across
-the two platforms and `Tools/parity_ratchet.py` refuses new **one-sided** ones that carry no typed
-reason. It reads exactly these roots and nothing else:
-
-| platform | in scope |
-| --- | --- |
-| Swift | `Packages/{StrandAnalytics,StrandImport,WhoopStore,WhoopProtocol,OuraProtocol}/Sources/**` |
-| Kotlin | `android/app/src/main/java/com/noop/{analytics,ingest,data,protocol,oura}/**` |
-
-Note the asymmetry, because it will bite you: the **app targets are out of Swift scope** (`Strand/`,
-`StrandiOS/`), but `com/noop/data/**` is *in* Kotlin scope. So a Kotlin declaration can be in scope
-while the Swift twin it genuinely has lives in an app target the scanner never reads. That gap is
-tracked in #2567.
-
-If you add, rename or delete a declaration under those roots, refresh the derived snapshots:
-
-```bash
-python3 Tools/parity_ledger.py --refresh-derived
-```
-
-This rewrites them only if the ratchet accepts the result, so a refusal is information, not an
-obstacle to route around. One refusal in particular is **not yours to absorb**: if the *base* is
-already stale, because some earlier PR moved product source without the gate running, add
-
-```bash
-python3 Tools/parity_ledger.py --refresh-derived --repair-stale-base
-```
-
-which is accepted only when product source, finding identities, counters and typed dispositions all
-match the exact base. By construction it can only ever produce a metadata-only commit. Do **not**
-reach for `--migrate-authority` instead: it waives base-manifest reproducibility, and choosing to
-lose that is a maintainer call, not a way to get a red branch green.
-
-If your declaration is legitimately one-sided, register it in `Tools/parity_dispositions.json`. Key
-sets are exact, extras and omissions are both errors:
-
-| `type` | extra keys | when |
-| --- | --- | --- |
-| `experimental` | `issue`, `reason`, `expires_on` | temporary, and it must name an issue and a date |
-| `platform_specific` | `rationale` | the other platform genuinely cannot carry it |
-| `out_of_scope_twin` | `rationale`, `twin_path` | the twin exists, but outside the roots above |
-
-All three also need exact `kind`, `identity`, `identity_sha256` and `platform`, with a rationale of
-real substance (a length floor is enforced, but write for the next reader, not the validator).
-`kind` is limited to `add-unpaired-{file,function,property,constant}`: a disposition can never waive
-a **shared-parity regression or a pair removal**, so if the ratchet names one of those, the answer is
-to fix the code.
-
-Two sharp edges on `out_of_scope_twin`: it is **Kotlin-only**, and its `twin_path` must both exist on
-disk and match `Strand/…/*.swift`. A twin under `StrandiOS/` does **not** match today, since the
-pattern wants a `/` directly after `Strand`, so ask a maintainer rather than mislabelling it
-`platform_specific`.
-
-Finally, know what CI does *not* promise you here. `parity-governance.yml` is path-filtered to
-`Tools/parity_*`, yet what it measures is the declaration graph in **product** source, so it may not
-run on the very PR that moves it. The repository-acceptance suite runs unfiltered on `tools-python`
-to cover that, and the workflow additionally runs on a daily schedule against `main` so drift is
-found there rather than on the next contributor's PR. Neither closes the window completely: a green
-PR can still sit on a base that has since drifted, so rebase before you conclude anything from a
-green run, and if `parity-governance` is red on `main` against a commit that changed none of it, that
-is the schedule doing its job and a maintainer's repair to make.
 
 ---
 
@@ -324,9 +257,9 @@ anonymous, offline, sideloaded project — not a gap to fill with more gates.
 - **On every PR (required):** `source-hygiene`, `tools-python` and `i18n-coverage` have no path
   filter, so all three run on everything. (`tools-python`'s Windows leg is a separate workflow and IS
   filtered, to `Tools/linux-capture/**`: it re-runs only those tests under legacy console encodings,
-  and they read nothing outside their own package.) `swift-packages` (`swift test` for `Packages/**`) and
-  `android` (`assembleFullDebug` + `testFullDebugUnitTest`) are **path-filtered** — they run when you
-  touch what they cover, which is most substantive PRs. Between them these catch the regressions that
+  and they read nothing outside their own package.) `swift-packages` (`swift test` for `Packages/**`)
+  is **path-filtered** — it runs when you
+  touch what it covers, which is most substantive PRs. Between them these catch the regressions that
   matter most (protocol/analytics math, storage, i18n) without a device or an app build. The check
   names you see are JOB names and do not resemble the workflow names; the table in the root
   [CONTRIBUTING.md](../CONTRIBUTING.md#what-ci-checks) maps them.
@@ -335,14 +268,10 @@ anonymous, offline, sideloaded project — not a gap to fill with more gates.
   `NOOPiOS` on `macos-26` (for the iOS 26 SDK), and runs `StrandTests` on the macOS leg; the iOS leg
   is compile-only. Before concluding an app-layer change is validated, build locally or verify the
   corresponding app checks passed on the current PR head. Package tests alone do not compile Apple
-  app targets; Android's app compile and unit tests are covered by `android.yml`.
-- **Gated at release, not per PR:** Android release lint (`lintVitalFullRelease`) runs inside
-  `assembleFullRelease` in the staging/release builds, so lint-fatal issues (e.g. an
-  `ExtraTranslation` in a `values-<lang>` file) surface there. Run `./gradlew lintVitalFullRelease`
-  locally before a release if you touched `res/`.
+  app targets.
 - **On demand:** `app-build.yml` also accepts a manual dispatch. It has no push trigger, so use this
   for a direct non-release commit to `main` or an explicit PR build probe.
-- **Absent on purpose:** dependency/vuln scanning and Android instrumentation/connected tests. The
+- **Absent on purpose:** dependency/vuln scanning. The
   dependency set is small and pinned, there is no server or telemetry, and BLE/offload behavior is
   validated **on a real strap** — compile-success proves nothing about connection behavior.
 
@@ -559,13 +488,6 @@ to the Explore / Compare / tile UI. The catalog is the contract.
    registered metric with data behind it appears automatically. No screen edits required.
 4. **Add a test.** If a new importer/analyzer produces the series, cover the parse/compute in that
    package's test suite.
-5. **Refresh the parity ledger.** Step 1 lands in a scanned root (step 4 does not, since `Tests/`
-   is outside them), so run
-   `python3 Tools/parity_ledger.py --refresh-derived` and read
-   [The parity ledger](#the-parity-ledger-one-sided-declarations) if it refuses. Watch step 2 in
-   particular: `MetricCatalog.swift` sits in `Strand/`, which is *outside* Swift scope, while a
-   Kotlin catalog twin under `com/noop/data/**` is inside Kotlin scope. That pairing is the exact
-   asymmetry described there, not a real parity gap.
 
 > **Verify the key in three places** before you push: what the importer/analyzer *writes*, the
 > `MetricCatalog` `key`, and any SQL `WHERE key = …`. Mismatched keys are a known class of bug here —
@@ -615,17 +537,9 @@ Schema lives in `Packages/WhoopStore/Sources/WhoopStore/Database.swift` as a **v
   add metric caches (`sleepSession`, `dailyMetric`, `metricSeries`), cursors, and more. Follow the
   same shape and naming.
 - Add a `MigrationTests` case proving the migration applies cleanly on top of the prior version.
-- **Update `schema_oracle.json` in the same PR.** Room (Android) and GRDB (iOS) must agree on the
-  resulting schema, and that agreement is pinned by a shared fixture committed in two byte-identical
-  copies (`Packages/WhoopStore/Tests/WhoopStoreTests/Resources/` and `android/app/src/test/resources/`).
-  `SchemaOracleTests.swift` compares it to GRDB's `PRAGMA table_info`; `SchemaOracleTest.kt` compares it
-  to the schema Room's KSP processor exports. Both fail on a column added to one side only, a column
-  ORDER difference, a type/nullability/DEFAULT change, a primary-key change, an index change, or a new
-  unpinned table — so a migration cannot land until the twin lands with it. A divergence that is
-  deliberate must be written into the fixture's `divergenceReasons` with the reason and what closing it
-  would cost; the suites also fail on a ledger entry that has stopped being true, so the list can only
-  shrink on purpose. Extend the oracle rather than adding a parallel mechanism (same idiom as
-  `decoder_oracle.json`).
+- **Update `schema_oracle.json` in the same PR.** `SchemaOracleTests.swift` compares this fixture
+  (`Packages/WhoopStore/Tests/WhoopStoreTests/Resources/`) to GRDB's `PRAGMA table_info`, so an
+  unrecorded change to a table, column, key or index fails the suite.
 - **GRDB migration identifiers are `v<N>[-slug]`, strictly sequential.** GRDB keys migrations by NAME
   and applies them in registration order, so two open PRs that both add a `v31` produce two migrations
   claiming one number (and an exact name collision makes GRDB silently skip the second body). The
@@ -641,23 +555,11 @@ Schema lives in `Packages/WhoopStore/Sources/WhoopStore/Database.swift` as a **v
   workout detection), and the CSV / Apple Health importers (including real-export tests).
 - **`Fixtures/`** holds a sample WHOOP export for the import tests; `StrandImport` test resources are
   bundled via the package's `Package.swift`.
-- **The golden decoder oracle is where cross-platform decode parity is pinned.** `decoder_oracle.json`
-  lives in two byte-identical copies (`Packages/WhoopProtocol/Tests/WhoopProtocolTests/Resources/`
-  and `android/app/src/test/resources/`) and both `DecoderOracleTests.swift` and `DecoderOracleTest.kt`
-  run the *same* assertions against it: decoded field VALUES per fixture frame, and the assembled
-  `Streams`/`StreamBatch` shape (per-stream row counts + the emptiness verdict) per fixture batch.
-  Pinning values rather than bytes is the point — the wire bytes are identical on both platforms, so
-  a 32-vs-64-bit or signedness split is invisible to a per-platform fixture-hex test. **Extend the
-  oracle rather than adding a parallel mechanism**; a `coverage` manifest in the file makes silently
-  dropping an assertion a test failure, so adding one means listing it there too.
-- **Frame integrity is pinned by the same idiom.** Cross-platform agreement on *whether a frame is
-  intact* is not a matter of reading `Framing.swift` and `Framing.kt` side by side — it is pinned by
-  `frame_integrity_oracle.json`, which lives in the same two byte-identical copies and lists, per
-  frame, the verdict, the reject reason **and** the historical-metadata classification. No generator
-  is retained in this repository: update both copies together, then run
-  `FrameIntegrityOracleTests.swift` and `FrameIntegrityOracleTest.kt`, which each assert every row and
-  all three fields. Changing a bound, a reason or a classification on one platform then fails the
-  other suite. Extend that oracle rather than adding a per-platform test that can only drift.
+- **Golden oracles pin decoding and frame integrity.** `decoder_oracle.json` lists the decoded values
+  for each fixture frame, and `frame_integrity_oracle.json` the verdict, reject reason and
+  historical-metadata classification. Both live in
+  `Packages/WhoopProtocol/Tests/WhoopProtocolTests/Resources/`. **Extend them rather than adding a
+  parallel mechanism**; a `coverage` manifest makes silently dropping an assertion a test failure.
 - **Prefer pure tests.** Because `WhoopProtocol`, `StrandAnalytics`, and `FrameRouter` are
   framework-free, you can (and should) cover new decode/routing/math with captured frames and
   fixtures rather than requiring a strap.
@@ -712,16 +614,16 @@ NOOP follows [Semantic Versioning](https://semver.org) — `MAJOR.MINOR.PATCH`:
 
 The three parts are independent counters, **not** decimals: `2.0.10` follows `2.0.9`, and there's no
 "next number after `1.99`" — a new feature line is `2.1.0`, not `1.100`. The marketing version lives
-in `project.yml` (`MARKETING_VERSION`) and `android/app/build.gradle.kts` (`versionName`); the build
-numbers (`CFBundleVersion` / `versionCode`) increment independently on every release.
+in `project.yml` (`MARKETING_VERSION`); the build
+number (`CFBundleVersion`) of a release is the commit count.
 
 ---
 
 ## Roadmap
 
 NOOP's logic already lives in cross-platform packages, so most platform work is app-layer wiring
-rather than rewrites of the core. Today the **macOS app is the working reference implementation**
-and **Android ships as a full app**; the items below are planned, experimental, or deferred.
+rather than rewrites of the core. Today the **macOS app is the working reference
+implementation**; the items below are planned, experimental, or deferred.
 Contributions toward these are welcome — open an issue to coordinate first.
 
 ### Other platforms
@@ -730,7 +632,6 @@ Contributions toward these are welcome — open an issue to coordinate first.
   `WhoopProtocol/Resources/whoop_protocol.json` and the framing/CRC rules are language-agnostic, so
   the wire behavior is portable; the work is a Windows BLE stack + UI re-implementation that matches
   the shared packages' behavior.
-- **Android.** Removed from this fork; it lives on in [`ryanbr/noop`](https://github.com/ryanbr/noop).
 - **iOS (build-from-source target on `main`).** iOS was folded into `main` in v1.94 as a first-class
   build-from-source target — the `NOOPiOS` and `NOOPiOSWidgets` schemes (app target plus widgets, a
   Live Activity, and HealthKit), built against current code in Xcode, with CI compiling both macOS and
@@ -739,7 +640,7 @@ Contributions toward these are welcome — open an issue to coordinate first.
   identity), which is at odds with NOOP staying anonymous, so there are no pre-built downloads. Every
   package declares `.iOS(.v16)` and guards UI-framework code with `#if canImport(UIKit)/AppKit`, so
   the shared core and analytics run unmodified — results match macOS. It is newer and less
-  battle-tested than macOS/Android (live BLE on a real iPhone isn't fully validated yet), so
+  battle-tested than macOS (live BLE on a real iPhone isn't fully validated yet), so
   on-hardware testing is especially welcome; [`IOS.md`](IOS.md) is the detailed guide.
 
 ### Deferred ideas

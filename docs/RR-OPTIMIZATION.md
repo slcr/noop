@@ -10,7 +10,7 @@ The gap-aware analysis path shipped as PR ryanbr/noop#204 (iOS/macOS twin #208).
 
 ## The harness
 
-Seven tests under `app/src/test/java/com/noop/analytics` (five in `.../agreement`), in two tiers: committed synthetic tests that run in CI, and fixture-backed tests that validate against real public datasets and skip via `assumeTrue` when their local fixtures are absent, so CI stays green.
+The findings below come from a harness that is not part of this fork. It had two tiers: committed synthetic tests that run in CI, and fixture-backed tests that validate against real public datasets and skip via `assumeTrue` when their local fixtures are absent, so CI stays green.
 
 Committed, CI-safe (synthetic, no fixtures):
 
@@ -58,11 +58,11 @@ HRV absolute match is capped by capture quality. Only three of the eight nights 
 
 These are supported by the analysis but were deliberately not shipped, each for a stated reason.
 
-Raise the recovery sleep weight and add an HRV/RHR-ratio term in `RecoveryScorer`. Supported by the driver analysis and by Plews (2013) and Bellenger (2016), but the exact weights need more nights before they are fixed, and the change touches the Swift parity port. A second wearer found that adding an RHR term destabilised their recovery fit and that HRV alone was the robust choice at n = 20, which is the same overfit wall the honest-limits section describes and reinforces holding this until more nights are available.
+Raise the recovery sleep weight and add an HRV/RHR-ratio term in `RecoveryScorer`. Supported by the driver analysis and by Plews (2013) and Bellenger (2016), but the exact weights need more nights before they are fixed, and the change touches the shipped scorer. A second wearer found that adding an RHR term destabilised their recovery fit and that HRV alone was the robust choice at n = 20, which is the same overfit wall the honest-limits section describes and reinforces holding this until more nights are available.
 
 Recalibrate the recovery logistic (`logisticK`, `logisticZ0`). The shipped `logisticK = 1.6` is too steep and saturates the extremes; a gentler slope cut the recovery MAE from about 20 to about 9 leave-one-out. This centers to the user's current elevated-RHR period, so it needs more nights before the constants are hardcoded, and it should likely become a personal calibration rather than a fixed constant.
 
-Raise the per-window beat floors toward 20 to 30 beats. `sessionHrvWindows` allows a window RMSSD from two beats and `rollingRmssd` from eight, both below Baek (2015)'s roughly 30-beat reliability floor for RMSSD. Cheap and pure-Kotlin, and independent of the WHOOP-match work.
+Raise the per-window beat floors toward 20 to 30 beats. `sessionHrvWindows` allows a window RMSSD from two beats and `rollingRmssd` from eight, both below Baek (2015)'s roughly 30-beat reliability floor for RMSSD. Cheap, and independent of the WHOOP-match work.
 
 ## References
 

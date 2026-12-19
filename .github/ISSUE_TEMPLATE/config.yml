@@ -6,6 +6,6 @@ contact_links:
   - name: Security problem
     url: https://github.com/slcr/noop/security/advisories/new
     about: Report it privately instead of opening an issue.
-  - name: Android, or the original NOOP
+  - name: The original NOOP
     url: https://github.com/ryanbr/noop
     about: This fork is for Apple platforms only.

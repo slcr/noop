@@ -77,7 +77,7 @@ NOOP is an independent, offline companion and is not affiliated with WHOOP or a
 medical device. See [disclaimer](../DISCLAIMER.md) and [attribution](../ATTRIBUTION.md).
 The existing work builds on `johnmiddleton12/my-whoop` (WHOOP 4) and
 `b-nnett/goose` (WHOOP 5); further credits remain with the historical observations.
-The Swift protocol package and Android protocol entry points are indexed in the
+The Swift protocol package is indexed in the
 [file map](PROTOCOL_IMPLEMENTATION.md#11-file-map).
 
 ## Legacy anchors

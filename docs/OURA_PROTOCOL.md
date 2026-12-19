@@ -1,7 +1,7 @@
 # NOOP - Oura Ring BLE Protocol Specification (Clean-Room)
 
 **Status:** Internal decoder foundation, v0.1 (2026-06-29)
-**Scope:** Oura Ring Gen 3 (Horizon), Gen 4, Gen 5. Foundation for NOOP's own Swift (`StrandiOSShared` / `Strand`) and Kotlin decoders.
+**Scope:** Oura Ring Gen 3 (Horizon), Gen 4, Gen 5. Foundation for NOOP's own decoders (`Packages/OuraProtocol`).
 **Authorship:** This is NOOP's own original specification. Every protocol *fact* (UUID, opcode, byte layout, tag value) is cited to a reverse-engineering reference read for facts only. No source code was copied from any RE repo. NOOP decodes raw signals plus the ring's own HRV/sleep tags and runs NOOP's own scoring; NOOP never touches Oura's encrypted PyTorch scores.
 
 **Citation keys used below:**
@@ -54,7 +54,7 @@
 
 ### 1.3 MTU negotiation
 - Notifications stream up to the negotiated MTU (max payload = MTU − 3 ATT bytes). Default BlueZ MTU is 23 unless negotiated. [open_ring]
-- **NOOP rule:** immediately after subscribing to `…0003`, request ATT MTU = **247** (Gen 4/5) or **203** (Gen 3). On iOS/CoreBluetooth the MTU is auto-negotiated; read `maximumWriteValueLength` and `CBPeripheral.maximumWriteValueLength(for: .withoutResponse)` and clamp writes. On Android, call `requestMtu(247)` before the first command.
+- **NOOP rule:** immediately after subscribing to `…0003`, request ATT MTU = **247** (Gen 4/5) or **203** (Gen 3). On iOS/CoreBluetooth the MTU is auto-negotiated; read `maximumWriteValueLength` and `CBPeripheral.maximumWriteValueLength(for: .withoutResponse)` and clamp writes.
 
 ---
 
@@ -136,7 +136,7 @@ Used once after a factory reset to provision NOOP's own 16-byte AES key into the
 phone → ring:  24 10 <16-byte key>          (SetAuthKey; 0x10 = 16-byte len)
 ring  → phone: 25 01 00                       (status 0x00 = OK)
 ```
-NOOP stores its 16-byte key locally (Keychain on iOS, EncryptedSharedPreferences/Keystore on Android). This key is required for every subsequent session's challenge.
+NOOP stores its 16-byte key locally (in the Keychain). This key is required for every subsequent session's challenge.
 
 ### 3.3 Get auth nonce (sub-op `0x01` → response `0x2C`)
 ```
@@ -186,7 +186,7 @@ Before app-auth, the ring answers a small set unauthenticated: firmware (`0x08`)
 5. `auth_key` comes back **Base64-encoded**; decode it to get the raw 16-byte AES key.
 6. In NOOP's Oura pairing wizard, choose **"Advanced: I already have my ring's key"** (`AddDeviceWizard.swift`) instead of the normal factory-reset flow, and paste in the decoded key.
 
-Treat this key like a password: it authenticates as the real Oura app against your account's ring. NOOP stores it locally the same way it stores its own provisioned key (Keychain on iOS / EncryptedSharedPreferences-Keystore on Android, §3.2) — nothing is transmitted anywhere. This recipe extracts a fact from **your own** device backup and a public schema doc; it does not touch, decompile, or redistribute any Oura app code.
+Treat this key like a password: it authenticates as the real Oura app against your account's ring. NOOP stores it locally the same way it stores its own provisioned key (Keychain, §3.2) — nothing is transmitted anywhere. This recipe extracts a fact from **your own** device backup and a public schema doc; it does not touch, decompile, or redistribute any Oura app code.
 
 ### 3.8 macOS pairing needs a factory-reset ring (observed 2026-07-29, corrected 2026-09-12)
 
@@ -201,7 +201,7 @@ the paired phone's Bluetooth fully off. This matches CoreBluetooth's documented 
 practical symptom is a silent, permanent hang rather than an error.
 
 This is a different (and apparently more total) failure surface than the already-known WHOOP 5.0/MG
-macOS limitation (see `docs/WHOOP5_DEEP_DATA.md`, "iOS / Android only on real hardware") - WHOOP 5/MG
+macOS limitation (see `docs/WHOOP5_DEEP_DATA.md`) - WHOOP 5/MG
 at least connects and discovers services, failing only at an authenticated characteristic write
 (`CBATTError` "Encryption is insufficient"). Oura's connect doesn't get that far at all. The exact
 CoreBluetooth/bluetoothd mechanism isn't diagnosed further than this (would need a low-level HCI/SMP
@@ -411,7 +411,7 @@ Three writes to `…0002`, each gated on its ACK; daytime-HR feature id = `0x02`
 > stops on ACK" for the 0x01 write: green `0x28` pushes continued all night at reduced-but-non-zero
 > volume, including resumptions with no reconnect in between — the signature of the ring's own
 > adaptive/motion-triggered "automatic" sampling, not a keep-alive wearing off. Byte corrected to
-> `0x00` here and in `Commands.swift`/`Commands.kt`; unvalidated on hardware as of this edit — see the
+> `0x00` here and in `Commands.swift`; unvalidated on hardware as of this edit — see the
 > worklog for the next capture's result. [relue][open_oura-r3]'s original report may reflect a
 > transient quiet window inside the ~20 s auto-revert (§5.7) rather than a genuine off state.
 
@@ -526,8 +526,7 @@ like its sibling banked streams (`.hrv`/`.temp`/`.spo2`/`.sleepPhase`) — the f
   collision-proof — the cadence has a tight tail, and a 12 s gap between two 13-sample records makes the
   newer record's first second equal the older record's last, costing one sample at that boundary. On the
   same overnight 204 of 1,877 adjacent pairs overlap, by exactly 1 s each: **204 of 24,405 samples
-  (0.84 %) lost, against 92.3 % before**. Both platforms insert ignoring the conflict (`DO NOTHING` /
-  `OnConflictStrategy.IGNORE`), so the survivor is the older record's *last* sample — the anchor-exact
+  (0.84 %) lost, against 92.3 % before**. Inserts ignore the conflict (`DO NOTHING`), so the survivor is the older record's *last* sample — the anchor-exact
   one — and what is dropped is the newer record's most back-extrapolated sample. Keeping both would
   require sub-second timestamps; the row key is seconds.
 - **`0x6F` is a FIRMWARE-COMPUTED PERCENTAGE, not a raw ADC** — independently documented by open_oura
@@ -822,7 +821,7 @@ like its sibling banked streams (`.hrv`/`.temp`/`.spo2`/`.sleepPhase`) — the f
 
   ⇒ Judging this decode by "does it beat WHOOP" would ask it to beat **Oura's own app** at reproducing
   WHOOP — the wrong test for a vendor-computed value, and an impossible one. So NOOP maps **`breath`
-  only** onto a `respSample` row under the RING's deviceId (`OuraStreamMapping`, both platforms), in
+  only** onto a `respSample` row under the RING's deviceId (`OuraStreamMapping`), in
   **milli-breaths-per-minute** (`raw == wireByte × 125`, exact for all 256 wire values — the same table
   otherwise carries a WHOOP's raw respiration ADC waveform, a different quantity, so the row's owner is
   what distinguishes them, via `OuraRespScale`). It is shown on the day/Deep-Timeline respiration track
@@ -882,7 +881,7 @@ sortable time. NOOP:
    START clamps to `event − start_offset·60 s` (the onset), clipping the few pre-window codes. Both use
    only RING signals (the `0x49` window + the SleepNet codes); a clamp that would empty the night is
    ignored. The clip lives in the pure `OuraHypnogramBurst.codesWithTimes(…, sleepStartUnixSeconds:)`
-   (unit-tested, both platforms).
+   (unit-tested).
 4. **Anchors to UTC** via the session's `0x42`/`0x13` time-sync (§5.5); an unanchored burst is HELD
    until the anchor lands, never wall-clocked (the resume cursor only advances on an anchored persist).
 5. **Persists** the anchored codes as a `CachedSleepSession` (`[{start,end,stage}]` breakdown) under the
@@ -975,7 +974,7 @@ edit of the ring's tag.
     on the live stream **cannot** be transplanted onto `0x47` records.
 - **`0x6B` `motion_period`** (variable): byte6 = header — bits`[7:6]`=period_type, bits`[5:4]`=`count` of valid codes in the **FINAL** byte, bits`[3:0]`=a rolling mod-16 sequence counter (record ordering / dedup, not a state); byte7… = 2-bit MOTION_STATE codes, 4 per byte (MSB-first), the last byte carrying `count` codes where **`count == 0` means 4** (a full final byte — the 2-bit field can't hold 4, so 4 wraps to 0; all 81 `count == 0` records in a real capture have a non-zero final byte, never 0x00, confirming 0 ⇒ 4). MOTION_STATE enum: `0 NO_MOTION, 1 RESTLESS, 2 TOSSING, 3 ACTIVE`. Same shape as the `0x4E` sleep-phase layout (header byte, codes from byte7). The header's low-nibble sequence counter increments and wraps mod-16 across consecutive records in a real capture — pinning byte6 as a header and codes at byte7, correcting an earlier reading (byte6/7 a 12-bit period, codes from byte8) that dropped the first code byte and read phantom codes from the final byte's padding. Layout cross-checked against the native `parse_api_motion_period` (attribution, not a port — re-derived from the capture). [ringverse][open_ring]
 - **`0x50` activity_info / `0x51`,`0x52` activity_summary**: activity category + intensity (MET-class). Layout **(UNVERIFIED - partial)**; [ringverse] notes real_steps/activity_info have unresolved constants. Gate on fixtures. [ringverse]
-  - **`0x50` decode formula (PR #960 investigation, live Gen 3, 2026-07-02) [oura-rs]:** byte0 = a `state` code (activity-category, meaning unconfirmed); every following byte = one MET sample, `met = byte × 0.1` for `byte < 0x80`, else `met = 12.8 + (byte − 128) × 0.2` (two-slope: 0.1-MET resolution to 12.7, 0.2 steps above). **Plausible against six real Gen 3 captures** across two sessions - a full day from steady resting (0.9–1.1 MET) through a vigorous-activity burst (7.4 MET), everything physiologically sane, nothing negative or absurd - and **since validated at DAY scale** against Oura's own MET export (the day-sum bullet below: 10/10 clean days within 1-8 %). Stays Tier B, now for narrower reasons than being unverified - per MINUTE only 85 % of values match the export exactly, a CONFIRMED workout floors that session's minutes so the app's figure can sit well above the wire, and no step count is validated from MET at all: NOOP decodes it (`OuraDecoders.decodeActivityInfo` → `OuraEvent.activityInfo`, both platforms) but gates it behind `allowTierB`, logs it for investigation only, and never folds it into `OuraStreamMapping`/scoring - and NEVER derives a step count from it. `0x51`/`0x52` activity_summary stay fully undecoded (raw Tier-B bytes only).
+  - **`0x50` decode formula (PR #960 investigation, live Gen 3, 2026-07-02) [oura-rs]:** byte0 = a `state` code (activity-category, meaning unconfirmed); every following byte = one MET sample, `met = byte × 0.1` for `byte < 0x80`, else `met = 12.8 + (byte − 128) × 0.2` (two-slope: 0.1-MET resolution to 12.7, 0.2 steps above). **Plausible against six real Gen 3 captures** across two sessions - a full day from steady resting (0.9–1.1 MET) through a vigorous-activity burst (7.4 MET), everything physiologically sane, nothing negative or absurd - and **since validated at DAY scale** against Oura's own MET export (the day-sum bullet below: 10/10 clean days within 1-8 %). Stays Tier B, now for narrower reasons than being unverified - per MINUTE only 85 % of values match the export exactly, a CONFIRMED workout floors that session's minutes so the app's figure can sit well above the wire, and no step count is validated from MET at all: NOOP decodes it (`OuraDecoders.decodeActivityInfo` → `OuraEvent.activityInfo`) but gates it behind `allowTierB`, logs it for investigation only, and never folds it into `OuraStreamMapping`/scoring - and NEVER derives a step count from it. `0x51`/`0x52` activity_summary stay fully undecoded (raw Tier-B bytes only).
   - **`0x50` MET cross-device validation (NOOP, 2026-07-15, live Gen 3):** the MET series TRACKS real activity
     intensity - three separate walks read mean ≈ 3.4–4.1 MET (p50 ≈ 4.4) against a sleep floor of ≈ 0.9 MET,
     and per-minute MET vs a Suunto `.fit` speed profile correlates **r = 0.89** (one walk, 13 min); the walk's
@@ -1072,7 +1071,7 @@ edit of the ring's tag.
     for field 0, byte 11's MSB for field 8) - the same byte then supplies field 3 / field 11 from its own
     low 7 bits. Fields 1, 2, 9, 10 are a bare `byte<<1` (no carry completion). Fields 4-7 and 12-13 are
     plain bytes. The source itself marks this decode `"_status": "unvalidated"`.
-  - **Wired into a decoder (both platforms, Tier B) and cross-correlated against a real capture**
+  - **Wired into a decoder (Tier B) and cross-correlated against a real capture**
     (2026-07-30, 2661 real_steps pairs anchored against the already-anchored 0x50 MET corpus from the
     SAME session): `fields[0]` and `fields[8]` - the two carry-completed 9-bit values - are the ONLY
     fields with a consistent movement correlation (r≈+0.3 vs mean MET; effect size +1.5/+1.25
@@ -1174,7 +1173,7 @@ edit of the ring's tag.
       (distribution ~1 %, Δd ≤ 0.13 on two contrasts); **field 8 likely right** (d +2.82 vs `0x7E`'s +2.33,
       r = +0.854, but its mean is offset); **fields 9-11 uncertain** (improve but do not converge). The
       degradation past field 7 is consistent with the block being truncated by the 14-byte record boundary.
-    - **NOOP applies the +2 offset for `0x7F`** (`OuraDecoders.realStepsFieldOffset`, both platforms), so
+    - **NOOP applies the +2 offset for `0x7F`** (`OuraDecoders.realStepsFieldOffset`), so
       `0x7F` now yields **12 fields, not 14**: fields 12/13 would need record bytes 14/15, which do not
       exist, and are OMITTED rather than zero-filled (a fabricated zero is indistinguishable from a real
       one). All 12 are still emitted because the only consumer is the Tier-B research sidecar.
@@ -1183,14 +1182,14 @@ edit of the ring's tag.
   - Still Tier B end to end: decoded only behind `allowTierB`, logged once per session + appended to a
     diagnostic JSONL sidecar (`oura-real-steps-<id>.jsonl`, deduped by ring-time), never folded into
     `OuraStreamMapping`/scoring - not even from fields[0]/fields[8], which the ground-truth test above now
-    shows are features, not counts. `OuraDecoders.decodeRealStepsFields` (Swift) /
-    `Decoders.decodeRealStepsFields` (Kotlin), which apply the tag-dependent block offset above.
+    shows are features, not counts. `OuraDecoders.decodeRealStepsFields`,
+    which applies the tag-dependent block offset above.
 
 ### 6.14 Raw PPG
 - **`0x67` raw_ppg_summary** (12–13 B): start-UTC, type, scale, session header for following data. [ringverse]
 - **`0x68` raw_ppg_data** (variable, delta-encoded): needs scale/accumulator from the paired `0x67`. [ringverse]
 - **`0x81` cva_raw_ppg_data** (variable): delta + 24-bit absolute, session-stateful. Decode: byte `0x80` → next 3 bytes absolute u24 (LE); MSB-set byte → signed delta `b-0x100`; else signed 7-bit delta (`b-128` when `b>=64`, else `b`). Reset on ring-reset ack or 60 s gap. [open_ring] **First live observation 2026-07-30** (668 records, 18 B each) — in the same Advanced/Auth-Key-pairing + SpO2-enabled session as the `0x03`/`0x04` unlock (§3.7), i.e. this tag is server-gated like them.
-  - **Wired into a decoder (both platforms, Tier B) and validated against a real capture** (2026-07-30, a
+  - **Wired into a decoder (Tier B) and validated against a real capture** (2026-07-30, a
     2169-record Gen 3 session, plain NOOP pairing - no Advanced-key handshake in that session's log,
     server-gated-unlock persistence not otherwise investigated here): chaining the running total across
     records the whole session yields a SMOOTH series (median sample-to-sample jump 33, baseline
@@ -1202,7 +1201,7 @@ edit of the ring's tag.
   - **Split markers are common, not exceptional:** in the same capture, roughly a quarter of records end
     on a `0x80` marker with fewer than 3 trailing bytes (the absolute value would span into the next BLE
     notification). Per this codebase's one-packet-per-notification / no-cross-notification-buffering rule
-    (`Framing.swift` / `Framing.kt`), the decoder stops at the marker instead of guessing into the next
+    (`Framing.swift`), the decoder stops at the marker instead of guessing into the next
     notification - samples already decoded earlier in the record are still returned, honestly.
   - **"Ring-reset ack" is not a distinct documented opcode.** NOOP's decoder invalidates the running
     total on the 0x41 `ring_start_ind` lifecycle marker (the same signal that already invalidates the UTC
@@ -1210,14 +1209,13 @@ edit of the ring's tag.
     wire-confirmed mapping.
   - Still Tier B end to end: decoded only behind `allowTierB`, logged once per session + appended to a
     diagnostic JSONL sidecar (`oura-cva-ppg-<id>.jsonl`, deduped by ring-time), never folded into
-    `OuraStreamMapping`/scoring. `OuraDecoders.decodeCvaRawPPG` (Swift) / `Decoders.decodeCvaRawPPG`
-    (Kotlin).
+    `OuraStreamMapping`/scoring. `OuraDecoders.decodeCvaRawPPG`.
 
 ### 6.15 Lifecycle / state
 - **`0x41` ring_start_ind** (18 B): bytes6–10 = 40-bit device id; bytes15–19 config; triggers anchor invalidation on rt regress. [ringverse][open_ring]
 - **`0x43` debug_event**: ASCII text (state strings). [open_ring][open_oura-r3]
 - **`0x45` state_change_ind / `0x53` wear_event**: byte6 = STATE_* enum; optional trailing UTF-8 string if payload>5. STATE enum: `0 unspecified,1 not_in_finger,2 finger_detection,3 user_active,4 user_in_rest,5 hr_user_active,6 hr_user_in_rest,7 out_of_power,8 charging,9 hibernate_low_power,20–22 production,30 hw_test`. [open_ring]
-  - **NOOP wear/charge signal (2026-07-19, both platforms):** the numeric enum is unreliable in captured data — the byte reuses a value across meanings (observed: code 5 as both `"hr enable"` and `"motion det"`; code 3 as `"fea off"` and `"motion det"`) — so NOOP keys on the optional trailing STRING. `"chg. detected"` / `"chg. stopped"` bracket an on-charger interval. Combined with the live-HR push (a beat streams only from a finger → WORN) and a live-HR silence watchdog (stream quiet past a grace window → REMOVED), this drives the On-wrist / Off-wrist indicator. There is NO dedicated "worn" event — see `0x86` below.
+  - **NOOP wear/charge signal (2026-07-19):** the numeric enum is unreliable in captured data — the byte reuses a value across meanings (observed: code 5 as both `"hr enable"` and `"motion det"`; code 3 as `"fea off"` and `"motion det"`) — so NOOP keys on the optional trailing STRING. `"chg. detected"` / `"chg. stopped"` bracket an on-charger interval. Combined with the live-HR push (a beat streams only from a finger → WORN) and a live-HR silence watchdog (stream quiet past a grace window → REMOVED), this drives the On-wrist / Off-wrist indicator. There is NO dedicated "worn" event — see `0x86` below.
 - **`0x86` `aohr_event` (NOT observed in NOOP):** open_health's `unvalidated-events.md` documents a `0x86` aohr record that "appears when worn", but that decoder is confirmed by CODE (ported from `libringeventparser.so`), not data — it has **never appeared in a NOOP capture** (0 records across the corpus; the ring does not emit it in the NOOP-only, no-server-gated-daytime-HR configuration). Wear is inferred from the live-HR stream + the `0x45/0x53` charger strings above, never from `0x86`.
 - **`0x85` rtc_beacon_ind** (10 B): `unix_s:u32 LE`, reserved 4 B, trailer u16 LE ∈ {`0x01F6`,`0x01F8`}. [open_ring]
 
