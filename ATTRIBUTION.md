@@ -116,6 +116,8 @@ remains available as a fallback.
   with `Tools/generate_tabler_symbols.py`.
 - **Score artwork** — the landscapes behind Effort, Charge and Rest were generated with OpenAI's image
   generation tool. The prompts are in [`docs/score-scene-prompts.md`](docs/score-scene-prompts.md).
+- **Day scenes** — the lake photographs behind the classic Today come from the same tool. The prompts are in
+  [`docs/day-scene-prompts.md`](docs/day-scene-prompts.md).
 
 NOOP contains no WHOOP proprietary code, binaries, firmware, logos, or assets, and
 performs no DRM circumvention. It operates only with the user's own device and data.

@@ -79,9 +79,6 @@ struct SettingsView: View {
     @EnvironmentObject var live: LiveState
     @EnvironmentObject var profile: ProfileStore
 
-    /// Profile-photo picker selection (PhotosUI). Cleared back to nil once the bytes are loaded.
-    @State private var avatarPickerItem: PhotosPickerItem?
-
     /// Custom background image (#custom-background). The store owns the decoded image + toggles; the
     /// picker selection + the file-importer flag are local UI state.
     @ObservedObject private var backgroundStore = BackgroundImageStore.shared
@@ -457,9 +454,8 @@ struct SettingsView: View {
             SettingsView(page: .profile)
         } label: {
             NoopCard {
-                HStack(spacing: NoopMetrics.space4) {
-                    ProfileAvatarView(imageData: profile.avatarImageData, size: 56)
-                        .accessibilityHidden(true)
+                HStack(spacing: NoopMetrics.space3) {
+                    IconTile(symbol: SettingsPage.profile.icon, tint: SettingsPage.profile.tint)
                     VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                         Text("Profile")
                             .font(StrandFont.headline)
@@ -518,11 +514,9 @@ struct SettingsView: View {
 
     private var profileCard: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
-            profilePhotoRow
             SettingsGroup(title: "Body", blurb: "These power your heart-rate zones, calorie estimates and recovery baselines. Keep them accurate.") {
                 FormRow(label: "Date of birth") {
-                    // #146: age is derived from the date of birth, so it advances on its own. It shows
-                    // under the photo above.
+                    // #146: age is derived from the date of birth, so it advances on its own.
                     DatePicker("Date of birth",
                                selection: $profile.dateOfBirth,
                                in: ProfileStore.dateOfBirthRange,
@@ -697,52 +691,6 @@ struct SettingsView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             streakCard
-        }
-    }
-
-    /// The photo control at the head of the Profile page. PhotosUI works on both supported platforms.
-    private var profilePhotoRow: some View {
-        let hasAvatar = profile.hasAvatar
-        return VStack(spacing: NoopMetrics.space2) {
-            ProfileAvatarView(imageData: profile.avatarImageData, size: 88)
-                .accessibilityLabel(hasAvatar ? "Your profile photo" : "No profile photo set")
-            Text(verbatim: profileSummary)
-                .font(StrandFont.subhead)
-                .foregroundStyle(StrandPalette.textSecondary)
-            HStack(spacing: 0) {
-                PhotosPicker(selection: $avatarPickerItem, matching: .images) {
-                    Text(hasAvatar ? "Change photo" : "Choose photo")
-                }
-                .buttonStyle(NoopButtonStyle(.tertiary))
-                if hasAvatar {
-                    Button {
-                        profile.clearAvatar()
-                    } label: {
-                        Image(icon: "trash")
-                    }
-                    .buttonStyle(NoopButtonStyle(.tertiary))
-                    .accessibilityLabel("Remove photo")
-                    .accessibilityHint("Reverts to the default profile icon")
-                }
-            }
-            Text("Optional. Add a photo for your avatar. It stays on \(Platform.deviceNounPhrase) and is never uploaded.")
-                .font(StrandFont.footnote)
-                .foregroundStyle(StrandPalette.textTertiary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity)
-        // Load the picked photo's bytes, then hand them to the store (which downscales + persists).
-        // Clearing the selection afterwards lets the user re-pick the same photo if they want.
-        .onChange(of: avatarPickerItem) { newItem in
-            guard let newItem else { return }
-            Task {
-                let data = try? await newItem.loadTransferable(type: Data.self)
-                await MainActor.run {
-                    if let data { profile.setAvatar(data) }
-                    avatarPickerItem = nil
-                }
-            }
         }
     }
 

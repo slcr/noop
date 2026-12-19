@@ -109,7 +109,7 @@ struct MiniScreen: View {
             NoopVisualStyle.canvas
             if sky {
                 if classic {
-                    Color.clear.overlay { Image("scene5").resizable().scaledToFill() }.clipped()
+                    Color.clear.overlay { Image("sceneDay").resizable().scaledToFill() }.clipped()
                 } else {
                     LiquidSkyStatic(hour: 12, settleStrength: 0.3)
                 }

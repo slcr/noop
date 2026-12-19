@@ -30,16 +30,14 @@ private enum SyncRing {
     static let numberInset: CGFloat = 1.4
     static let numberFitScale: CGFloat = 0.6
 
-    /// The charging bolt: point size, and how far above centre it clears the ring.
-    static let boltSize: CGFloat = 7
-    static let boltOffset: CGFloat = -10
-
-    /// Glyph sizes for the states that are a symbol rather than a reading, and their shared tone. The
-    /// bolt carries a real reading (we know it is charging) so it is drawn at full weight; the ellipsis
-    /// stands in for a reading we do not have yet, and sits at the numeral's size instead.
-    static let symbolGlyphSize: CGFloat = 11
-    static let ellipsisGlyphSize: CGFloat = 9
+    /// The bolt above the percentage while charging.
+    static let boltSize: CGFloat = 6
+    /// The battery outline that stands in when there is no reading.
+    static let glyphSize = CGSize(width: 19, height: 10)
     static let dimGlyphOpacity: Double = 0.5
+
+    /// Tone of the uncharged part of the ring.
+    static let batteryTrackOpacity: Double = 0.2
 
     /// The "Syncing" label's tone.
     static let labelOpacity: Double = 0.92
@@ -280,40 +278,13 @@ public struct ChargeSyncIndicator: View {
     private var batteryContents: some View {
         switch batteryState {
         case .charge(let percent, let charging):
-            Circle()
-                .trim(from: 0, to: max(0.02, min(1, percent / 100)))
-                .stroke(
-                    Self.ringColor(percent),
-                    style: StrokeStyle(lineWidth: SyncRing.batteryWidth, lineCap: .round)
-                )
-                .rotationEffect(.degrees(-90))
-                .padding(NoopMetrics.syncIndicatorArcInset)
-            Text("\(Int(percent.rounded()))")
-                .font(StrandFont.number(SyncRing.numberSize, weight: .bold))
-                .foregroundStyle(StrandPalette.textPrimary.opacity(SyncRing.numberOpacity))
-            if charging {
-                Image(icon: "bolt.fill")
-                    .font(StrandFont.number(SyncRing.boltSize, weight: .bold))
-                    .foregroundStyle(StrandPalette.chargeColor)
-                    .offset(y: SyncRing.boltOffset)
-            }
+            BatteryReadout(percent: percent, charging: charging)
         case .pending(let charging):
-            Image(icon: charging ? "bolt.fill" : "ellipsis")
-                .font(
-                    StrandFont.number(
-                        charging ? SyncRing.symbolGlyphSize : SyncRing.ellipsisGlyphSize,
-                        weight: .bold
-                    )
-                )
-                .foregroundStyle(
-                    charging
-                        ? StrandPalette.chargeColor
-                        : StrandPalette.textPrimary.opacity(SyncRing.dimGlyphOpacity)
-                )
+            BatteryGlyph(mark: charging ? .bolt : .none)
+                .opacity(charging ? 1 : SyncRing.dimGlyphOpacity)
         case .offline:
-            Image(icon: "bolt.slash")
-                .font(StrandFont.number(SyncRing.symbolGlyphSize))
-                .foregroundStyle(StrandPalette.textPrimary.opacity(SyncRing.dimGlyphOpacity))
+            BatteryGlyph(mark: .slash)
+                .opacity(SyncRing.dimGlyphOpacity)
         }
     }
 
@@ -588,7 +559,7 @@ public struct ChargeSyncIndicator: View {
         switch chargeBand(percent) {
         case .critical: return StrandPalette.statusCritical
         case .warning:  return StrandPalette.statusWarning
-        case .healthy:  return StrandPalette.chargeColor
+        case .healthy:  return NoopVisualStyle.iconGreen
         }
     }
 
@@ -613,6 +584,61 @@ private struct SyncLabelWidthKey: PreferenceKey {
     static let defaultValue: CGFloat = 0
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
         value = max(value, nextValue())
+    }
+}
+
+/// The strap's charge inside the ring, with a bolt above it while charging.
+private struct BatteryReadout: View {
+    let percent: Double
+    let charging: Bool
+
+    var body: some View {
+        SyncRing.centreReadout("\(Int(percent.rounded()))%")
+            .overlay(alignment: .top) {
+                if charging {
+                    Image(systemName: "bolt.fill")
+                        .font(StrandFont.number(SyncRing.boltSize, weight: .bold))
+                        .foregroundStyle(NoopVisualStyle.iconGreen)
+                        .offset(y: -SyncRing.boltSize - 1)
+                }
+            }
+    }
+}
+
+/// An empty battery outline, for a charge that is not known.
+private struct BatteryGlyph: View {
+    enum Mark { case none, bolt, slash }
+
+    let mark: Mark
+
+    var body: some View {
+        Canvas { context, canvas in
+            let nub: CGFloat = canvas.width * 0.1
+            let line: CGFloat = max(1, canvas.height * 0.13)
+            let body = CGRect(x: line / 2, y: line / 2, width: canvas.width - nub - line, height: canvas.height - line)
+            let radius = canvas.height * 0.28
+            context.stroke(Path(roundedRect: body, cornerRadius: radius),
+                           with: .color(StrandPalette.textPrimary.opacity(SyncRing.numberOpacity)), lineWidth: line)
+            context.fill(Path(roundedRect: CGRect(x: canvas.width - nub * 0.8, y: canvas.height * 0.32,
+                                                  width: nub * 0.8, height: canvas.height * 0.36),
+                              cornerRadius: nub * 0.4),
+                         with: .color(StrandPalette.textPrimary.opacity(SyncRing.numberOpacity)))
+            if mark == .slash {
+                var slash = Path()
+                slash.move(to: CGPoint(x: body.minX + body.width * 0.2, y: canvas.height))
+                slash.addLine(to: CGPoint(x: body.maxX - body.width * 0.2, y: 0))
+                context.stroke(slash, with: .color(StrandPalette.textPrimary),
+                               style: StrokeStyle(lineWidth: line, lineCap: .round))
+            }
+        }
+        .frame(width: SyncRing.glyphSize.width, height: SyncRing.glyphSize.height)
+        .overlay {
+            if mark == .bolt {
+                Image(systemName: "bolt.fill")
+                    .font(StrandFont.number(SyncRing.glyphSize.height * 1.15, weight: .black))
+                    .foregroundStyle(StrandPalette.textPrimary)
+            }
+        }
     }
 }
 
@@ -707,6 +733,9 @@ private struct ChargeSyncMorph: View, Animatable {
                     lineWidth: SyncRing.trackWidth
                 )
                 .padding(inset)
+            Circle()
+                .stroke(batteryTint.opacity(SyncRing.batteryTrackOpacity * eased), lineWidth: SyncRing.batteryWidth)
+                .padding(inset)
             // One stroke carrying a travelling colour boundary — see `arcSweep`. On the way out the tint
             // recedes, so the battery colour grows back from the tail while the sync colour retreats
             // toward the head, arriving fully green as the ring parks at 12 o'clock.
@@ -759,6 +788,9 @@ private struct ChargeSyncMorph: View, Animatable {
                     StrandPalette.liquidHeart.opacity(SyncRing.trackOpacity * tint),
                     lineWidth: SyncRing.trackWidth
                 )
+                .padding(inset)
+            Circle()
+                .stroke(batteryTint.opacity(SyncRing.batteryTrackOpacity * (1 - tint)), lineWidth: SyncRing.batteryWidth)
                 .padding(inset)
             // One stroke carrying a travelling colour boundary — see `arcSweep`.
             Circle()
@@ -825,20 +857,10 @@ private struct ChargeSyncMorph: View, Animatable {
         }
     }
 
-    @ViewBuilder
     private func batteryNumber(opacity: Double) -> some View {
-        Text("\(Int(percent.rounded()))")
-            .font(StrandFont.number(SyncRing.numberSize, weight: .bold))
-            .foregroundStyle(StrandPalette.textPrimary.opacity(SyncRing.numberOpacity))
+        BatteryReadout(percent: percent, charging: charging)
             .scaleEffect(SyncRing.numberScale(opacity: opacity))
             .opacity(opacity)
-        if charging {
-            Image(icon: "bolt.fill")
-                .font(StrandFont.number(SyncRing.boltSize, weight: .bold))
-                .foregroundStyle(StrandPalette.chargeColor)
-                .offset(y: SyncRing.boltOffset)
-                .opacity(opacity)
-        }
     }
 
     /// The same clock `ChargeSyncIndicator` reads when it captures the hand-off angle. One shared

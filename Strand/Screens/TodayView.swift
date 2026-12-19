@@ -35,13 +35,18 @@ private struct HeroRingRowWidthKey: PreferenceKey {
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }
 
+/// Holds a frame that changes while scrolling without re-rendering the view that keeps it.
+private final class FrameBox {
+    var rect: CGRect = .null
+}
+
 /// #829 follow-up: the Today HR chart's frame in the day-swipe gesture's coordinate space, published by a
 /// zero-impact background reader on the chart. The page-level day-swipe uses it as a MASK: a drag that
 /// STARTS inside this frame belongs to the chart's own pinch/pan/double-tap gestures, so a chart pan can
 /// never also flip the day underneath it. Both the gesture's locations and this frame are measured in the
 /// SAME named space, so plain rect containment is layout-direction safe (no leading/trailing or
-/// alignment-guide math to break under RTL). The frame is content-relative (the named space scrolls with
-/// the content), so scrolling never churns the preference; it only re-publishes on a real layout change.
+/// alignment-guide math to break under RTL). Scrolling re-publishes it, so `TodayView` keeps it in a
+/// `FrameBox`, which does not re-render the page.
 /// When the chart leaves the tree (the sparse-day empty card) no view emits, the value falls back to
 /// `.null`, and `.null.contains(_:)` is always false, so the mask disarms itself.
 private struct HRChartFrameKey: PreferenceKey {
@@ -417,7 +422,7 @@ struct TodayView: View {
     // day-swipe gesture skips any drag that STARTS inside it, giving the chart's pinch/pan/double-tap
     // exclusive ownership of touches over the chart. `.null` (no chart on screen) contains nothing, so
     // the swipe behaves exactly as before wherever the chart isn't.
-    @State private var hrChartFrame: CGRect = .null
+    @State private var hrChartFrame = FrameBox()
 
     // Day navigation, 0 = today (the logical day), 1 = yesterday, … The DayNavBar chevrons and date
     // jump drive this, and every day-scoped read-out (hero synthesis, the Key-Metrics tiles, the HR
@@ -1244,6 +1249,7 @@ struct TodayView: View {
     /// OUTSIDE the iOS conditional: the `.coordinateSpace` modifier and the chart's frame reader compile
     /// on macOS too (only iOS consults the mask), so the constant must exist on both platforms.
     private static let daySwipeSpace = "todayDaySwipeSpace"
+    private static let sceneHeight: CGFloat = 600
     #if os(iOS)
 
     /// #817 - the day-nav swipe. A horizontal drag flips the day: swipe right (toward today) to the newer
@@ -1258,7 +1264,7 @@ struct TodayView: View {
                 // #829 follow-up: the chart owns every touch that starts within its frame (its pan is the
                 // same horizontal drag). startLocation and hrChartFrame share the daySwipeSpace coordinate
                 // space, so this containment check is layout-direction safe with no RTL special-casing.
-                guard !hrChartFrame.contains(value.startLocation) else { return }
+                guard !hrChartFrame.rect.contains(value.startLocation) else { return }
                 let dx = value.translation.width
                 let dy = value.translation.height
                 // Horizontal-dominant and far enough to count as a deliberate day flip.
@@ -1301,10 +1307,11 @@ struct TodayView: View {
                 // width so a tight top bar never compresses it, and the trailing icon cluster keeps its room.
                 Text(dayNavHint ?? dayNavDateText)
                     .font(StrandFont.subhead.weight(.semibold))   // Dynamic Type (board fix 7)
-                    .foregroundStyle(dayNavHint != nil ? StrandPalette.accent : StrandPalette.textPrimary)
+                    .foregroundStyle(onDarkScene ? .white : dayNavHint != nil ? StrandPalette.accent : StrandPalette.textPrimary)
                     .lineLimit(1)
                     .fixedSize()
-                    .contentTransition(.opacity)
+                    // Swap in one step: a crossfade prints the hint and the date over each other.
+                    .contentTransition(.identity)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -1370,13 +1377,16 @@ struct TodayView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Quick actions")
                 .accessibilityHint("Start a workout, log your journal, or breathe")
-                // Menu (Settings), the avatar, same 36 size.
                 Button { showSettings = true } label: {
-                    ProfileAvatarView(imageData: profile.avatarImageData, size: 36)
+                    Image(icon: "gearshape")
+                        .font(StrandFont.glyph(15, weight: .medium))
+                        .foregroundStyle(StrandPalette.textSecondary)
+                        .frame(width: 36, height: 36)
+                        .background(Circle().fill(StrandPalette.surfaceInset))
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Menu and settings")
+                .accessibilityLabel("Settings")
             }
         }
         .frame(height: 46)
@@ -1443,6 +1453,15 @@ struct TodayView: View {
                             : "Updates")
     }
 
+    /// The header sits straight on the photo, so a night sky needs white text in light mode too.
+    private var onDarkScene: Bool {
+        #if os(iOS)
+        return showDayCycleBackground && DayCycleScene.isDark(hour: demoSceneHour)
+        #else
+        return false // the toolbar hosts these controls
+        #endif
+    }
+
     /// The local hour driving the day-cycle scene. DEBUG promo harness: a pinned `--demo-hour` frame
     /// overrides it; otherwise (and always in Release) the live clock hour. Byte-identical in Release.
     private var demoSceneHour: Int {
@@ -1464,7 +1483,9 @@ struct TodayView: View {
                        // body re-eval (the masked image is itself one offscreen pass). That was a v7.0.2
                        // lag regression; removing the flatten restores native layer caching.
                        topBackground: showDayCycleBackground
-                           ? AnyView(SceneScreenBackground(hour: demoSceneHour)) : nil) {
+                           ? AnyView(SceneScreenBackground(hour: demoSceneHour, height: Self.sceneHeight)) : nil,
+                       // The scene scrolls away with the header; pinned, it ran behind the text further down.
+                       topBackgroundScrollHeight: showDayCycleBackground ? Self.sceneHeight : nil) {
             LazyVStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 #if os(iOS)
                 // Compact top bar: profile/settings (left) · ‹ Today › day-nav (centre, bold) · strap
@@ -1529,21 +1550,6 @@ struct TodayView: View {
                 AutoWorkoutCard()
                 sourcesSection
             }
-            #if os(iOS)
-            // #817 - horizontal swipe to change day. A right-swipe (positive X) steps to the NEWER day
-            // (toward today), a left-swipe to the OLDER day, both clamped by `clampedDayOffset` so it can't
-            // pass today or go older than the earliest banked day - the same bounds the chevrons use. A
-            // height/width ratio gate keeps a near-vertical scroll from registering as a day swipe, and a
-            // ~50pt minimum distance avoids stray taps flipping the day. minimumDistance lets the scroll view
-            // win short drags so vertical scrolling is unaffected. #829 follow-up: the gesture is masked over
-            // the HR chart's frame (see daySwipeGesture), the chart's own pinch/pan owns that region.
-            .gesture(daySwipeGesture)
-            #endif
-            // #829 follow-up: the shared space the day-swipe drag + the HR-chart frame reader both measure
-            // in (see daySwipeSpace). Declared on BOTH platforms so the chart's `.named` frame lookup is
-            // always defined; only iOS reads it (the swipe is iOS-only, macOS never consults the mask).
-            .coordinateSpace(name: Self.daySwipeSpace)
-            .onPreferenceChange(HRChartFrameKey.self) { hrChartFrame = $0 }
             // #755: mirror `LiveState.backfilling` into `liveBackfillingFlag` WITHOUT TodayView observing
             // LiveState (which would re-flood `body` ~1 Hz, see the top-of-type note). The bridge is a
             // zero-size leaf in `.background` (no layout impact) that owns the observation and pushes only
@@ -1552,6 +1558,15 @@ struct TodayView: View {
             .background(BackfillFlagBridge(flag: $liveBackfillingFlag,
                                             pendingSyncFlag: $livePendingSyncFlag))
         }
+        // #829: one space for the day swipe and the HR chart's frame, so a swipe that starts on the chart
+        // stays with the chart.
+        .coordinateSpace(name: Self.daySwipeSpace)
+        .onPreferenceChange(HRChartFrameKey.self) { hrChartFrame.rect = $0 }
+        #if os(iOS)
+        // #817: swipe sideways to change day. It sits on the scroll view, as in Liquid Today: on the scroll
+        // view's content it takes every drag and the page stops scrolling.
+        .simultaneousGesture(daySwipeGesture)
+        #endif
         // Reload when the data refreshes OR the selected day changes, the HR trend and Rest score are
         // day-scoped, so navigating must re-fetch them for the newly selected window.
         .task(id: TodayLoadKey(seq: repo.refreshSeq, offset: selectedDayOffset,
@@ -2123,13 +2138,11 @@ struct TodayView: View {
                     .foregroundStyle(StrandPalette.chargeColor)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(countdown)
-                            .font(StrandFont.headline)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                        Spacer(minLength: 0)
-                        ConfidenceTierChip(confidence: .calibrating)
-                    }
+                    Text(countdown)
+                        .font(StrandFont.headline)
+                        .foregroundStyle(StrandPalette.textPrimary)
+                        // Clear of the dismiss button in the corner.
+                        .padding(.trailing, NoopMetrics.space6)
                     Text(unlock)
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textSecondary)
@@ -2366,7 +2379,7 @@ struct TodayView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Synthesis. \(status)")
+            .accessibilityLabel(Text("Synthesis. \(Text(status))"))
             .accessibilityHint("Collapse")
         } else {
             // Collapsed: a one-liner with the category overline, the status headline and a down-chevron.
@@ -2393,7 +2406,7 @@ struct TodayView: View {
                 }
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Synthesis. \(status)")
+            .accessibilityLabel(Text("Synthesis. \(Text(status))"))
             .accessibilityHint("Expand for the full read")
         }
     }
@@ -3185,7 +3198,7 @@ struct TodayView: View {
         // Design Reset: three EQUAL clean rings (no glow, faint track) in Charge / Effort / Rest order with
         // generous spacing, mirroring the flat mockup. Sized off width so they stay equal on any phone.
         let ring = Self.heroRingDiameter(rowWidth: measured)
-        HStack(alignment: .top, spacing: 22) {
+        HStack(alignment: .top, spacing: NoopMetrics.space2) {
             // Component 4: Charge/Rest badge their real per-day merge winner; Effort has no badge.
             // A1 (#514/#706): the Charge ring is TAPPABLE (a small chevron cue overlays the ring's bottom
             // edge, INSIDE the ring frame so it adds no stacked height, keeping the #762 self-sizing row
@@ -3348,7 +3361,7 @@ struct TodayView: View {
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel("Source: Apple Watch")
-                } else if watchNeedsMoreData(key) {
+                } else if watchNeedsMoreData(key), !(key == "recovery" && recoveryCalibration != nil) {
                     SourceBadge("Needs more data", tint: StrandPalette.textTertiary)
                         .accessibilityLabel("Apple Watch. Needs more data to score this yet.")
                 } else if ringHasValue(key), let label = provenanceLabel(key) {
@@ -3357,6 +3370,8 @@ struct TodayView: View {
                 }
             }
         }
+        // Equal columns, so a long label under one ring cannot push its neighbours off the card.
+        .frame(maxWidth: .infinity)
     }
 
     /// Whether the score behind a provenance key has a real value for the selected day, gates the ring's
@@ -3412,7 +3427,7 @@ struct TodayView: View {
     private var pendingSyncIndicator: some View {
         Image(icon: "arrow.triangle.2.circlepath")
             .font(StrandFont.caption.weight(.semibold))
-            .foregroundStyle(StrandPalette.textTertiary)
+            .foregroundStyle(onDarkScene ? .white : StrandPalette.textTertiary)
             .frame(width: NoopMetrics.space5, height: NoopMetrics.space5)
             .opacity(restIsPendingSync ? 1 : 0)
             .help("Pending sync · strap history still offloading")
@@ -3448,9 +3463,9 @@ struct TodayView: View {
     private func ringNeedsTrackedNight() -> some View {
         VStack(spacing: 3) {
             Text("Calibrating").font(StrandFont.headline).foregroundStyle(StrandPalette.textTertiary)
-                .lineLimit(1).minimumScaleFactor(0.7).fixedSize()
-            Text("needs a tracked night").font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
-                .lineLimit(1).minimumScaleFactor(0.6).fixedSize()
+                .lineLimit(1).minimumScaleFactor(0.5)
+            Text("needs a tracked night").font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                .lineLimit(2).minimumScaleFactor(0.6)
         }
     }
 
@@ -3460,7 +3475,10 @@ struct TodayView: View {
         ZStack {
             Circle().stroke(StrandPalette.textPrimary.opacity(0.10),
                             style: StrokeStyle(lineWidth: diameter * 0.10, lineCap: .round))
+            // Held inside the ring: long words shrink instead of crossing the track.
             overlay()
+                .multilineTextAlignment(.center)
+                .frame(width: diameter * 0.7)
         }
         .frame(width: diameter, height: diameter)
     }
@@ -3517,18 +3535,14 @@ struct TodayView: View {
     private func ringEmptyOverlay(d: DailyMetric?, diameter: CGFloat) -> some View {
         VStack(spacing: 3) {
             if let n = recoveryCalibration {
-                // "Calibrating" is a long word for the ring's interior, it reads as the centre label, with
-                // the same lineLimit/scaleFactor guard so it never wraps, then its "N of 4" subtitle below.
-                Text("Calibrating").font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
-                    .lineLimit(1).minimumScaleFactor(0.7).fixedSize()
-                // #1816's lesson on a second tile: a bare "2 of 4" under "Calibrating" is read as DAYS,
-                // and a wearer five days in reports it stuck. It counts NIGHTS THAT BANKED A USABLE HRV
-                // (`Baselines.update` only advances `nValid` for a non-nil in-range value), so a week of
-                // wear with three R-R-less nights genuinely sits at 2. Naming the unit is the whole fix:
-                // the number is right, the reader's unit was not.
-                Text("\(n) of \(Baselines.minNightsSeed) nights").font(StrandFont.footnote)
+                // The count leads and the word sits under it, as on the newer Today. The card below the
+                // rings names the unit (nights that banked a usable HRV, #1816).
+                Text(verbatim: "\(n)/\(Baselines.minNightsSeed)")
+                    .font(StrandFont.number(diameter * 0.26))
+                    .foregroundStyle(StrandPalette.textPrimary)
+                Text("Calibrating").font(StrandFont.caption)
                     .foregroundStyle(StrandPalette.textSecondary)
-                    .lineLimit(1).minimumScaleFactor(0.7)
+                    .lineLimit(1).minimumScaleFactor(0.6)
             } else {
                 ringNoData(diameter: diameter)
             }
@@ -3537,11 +3551,10 @@ struct TodayView: View {
 
     @ViewBuilder
     private func ringNoData(diameter: CGFloat) -> some View {
-        // "No data" reads as the centre label at the same weight family as the ring numbers. lineLimit +
-        // fixedSize so a small flanking ring (Rest/Effort) never wraps it mid-word inside the ring's narrow
-        // interior (#495/#549).
+        // "No data" reads as the centre label at the same weight family as the ring numbers. One line that
+        // shrinks, so it neither wraps mid-word (#495/#549) nor crosses the ring.
         Text("No data").font(StrandFont.headline).foregroundStyle(StrandPalette.textSecondary)
-            .lineLimit(1).minimumScaleFactor(0.7).fixedSize()
+            .lineLimit(1).minimumScaleFactor(0.5)
     }
 
     // MARK: HEART RATE, today's continuous HR, off the strap's own ~1Hz history.
@@ -3604,9 +3617,8 @@ struct TodayView: View {
                     )
                     // #829 follow-up: publish the chart's frame (in the shared day-swipe space) so the
                     // page-level day-swipe can mask itself over the chart, giving the pinch/pan/double-tap
-                    // exclusive ownership of touches that start here. Zero-impact reader: a clear
-                    // background adds no visual and no intrinsic size, and the frame is content-relative,
-                    // so scrolling never re-publishes it (mirrors the HeroRingRowWidthKey pattern).
+                    // exclusive ownership of touches that start here. A clear background adds no visual and no
+                    // intrinsic size. Scrolling moves the frame, so it lands in a FrameBox, not in view state.
                     .background(
                         GeometryReader { geo in
                             Color.clear.preference(key: HRChartFrameKey.self,
@@ -3636,18 +3648,8 @@ struct TodayView: View {
             // found rather than why. Mirrors the Android HeartRateTrendCard empty branch.
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                 SectionHeader("Heart Rate", overline: "\(selectedDayOverline)")
-                ChartCard(
-                    title: "Beats per minute",
-                    subtitle: hrEmptyTitle,
-                    trailing: nil,
-                    tint: StrandPalette.metricRose
-                ) {
-                    Text(hrEmptyDetail)
-                        .font(StrandFont.footnote)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                        .frame(maxWidth: .infinity, alignment: .center)
-                        .multilineTextAlignment(.center)
-                }
+                TrendEmptyCard(title: "Beats per minute", headline: "\(hrEmptyTitle)",
+                               message: "\(hrEmptyDetail)", tint: StrandPalette.metricRose)
             }
         }
     }

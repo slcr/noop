@@ -1,6 +1,9 @@
 import Foundation
 import Combine
 import SwiftUI
+import UniformTypeIdentifiers
+import CoreGraphics
+import ImageIO
 import StrandDesign
 
 // MARK: - Custom background image (#custom-background)
@@ -8,9 +11,8 @@ import StrandDesign
 // A user-picked photo drawn full-bleed behind EVERY screen, REPLACING the day-cycle sky when enabled
 // (precedence: image > sky > flat canvas). The Kotlin twin is BackgroundImageStore.kt; the pref KEYS +
 // the BackgroundFillMode rawValues are byte-identical (both read StrandDesign's BackgroundImagePrefs /
-// BackgroundFillMode). Cloned from the avatar pipeline (ProfileAvatarView.AvatarImage.downscaledJPEG),
-// but the bytes live in a FILE under Application Support rather than a UserDefaults blob — a full-screen
-// photo is far larger than a 256px avatar. Like the avatar, the file + its toggles are device-local and
+// BackgroundFillMode). The bytes live in a FILE under Application Support rather than a UserDefaults
+// blob, because a full-screen photo is large. The file and its toggles are device-local and
 // deliberately NOT in the `.noopbak` whitelist.
 //
 // A single shared, @MainActor ObservableObject: the decoded `Image` is cached once and every scaffold's
@@ -79,7 +81,7 @@ final class BackgroundImageStore: ObservableObject {
     /// recent list (deleting any dropped beyond ``maxRecents``), and refresh the decoded image/thumbnails.
     /// Silently no-ops if the bytes can't be decoded/written. Reuses the avatar's ImageIO downscale path.
     func setImage(from data: Data) {
-        let jpeg = AvatarImage.downscaledJPEG(from: data, maxDimension: Self.maxDimension, quality: 0.9) ?? data
+        let jpeg = ImageDownscaler.downscaledJPEG(from: data, maxDimension: Self.maxDimension, quality: 0.9) ?? data
         guard PlatformImage(data: jpeg) != nil else { return }
         let id = "bg-\(Int(Date().timeIntervalSince1970 * 1000)).jpg"
         guard let url = try? Self.fileURL(id: id, create: true) else { return }
@@ -166,7 +168,7 @@ final class BackgroundImageStore: ObservableObject {
     private static func thumbnail(id: String) -> Image? {
         guard let url = try? fileURL(id: id, create: false),
               let data = try? Data(contentsOf: url),
-              let jpeg = AvatarImage.downscaledJPEG(from: data, maxDimension: 256, quality: 0.85),
+              let jpeg = ImageDownscaler.downscaledJPEG(from: data, maxDimension: 256, quality: 0.85),
               let platform = PlatformImage(data: jpeg) else { return nil }
         return Image(platformImage: platform)
     }
@@ -236,5 +238,30 @@ struct BackgroundImageBackdrop: View {
             // One GPU-tiled draw: the source repeats across the viewport.
             image.resizable(resizingMode: .tile)
         }
+    }
+}
+
+/// Shrinks a picked photo before it is stored. Built on ImageIO, so it is the same on macOS and iOS.
+enum ImageDownscaler {
+    /// Downscale `data` so its longest side is at most `maxDimension` points and re-encode as JPEG.
+    /// Returns nil if the bytes can't be decoded (caller may fall back to the raw bytes).
+    /// - `maxDimension`: the cap on the longest edge (default 256).
+    /// - `quality`: JPEG quality 0...1.
+    static func downscaledJPEG(from data: Data, maxDimension: CGFloat = 256, quality: CGFloat = 0.8) -> Data? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,   // honour EXIF orientation
+            kCGImageSourceThumbnailMaxPixelSize: Int(maxDimension),
+        ]
+        guard let thumb = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else {
+            return nil
+        }
+        let out = NSMutableData()
+        let type = UTType.jpeg.identifier as CFString
+        guard let dest = CGImageDestinationCreateWithData(out, type, 1, nil) else { return nil }
+        CGImageDestinationAddImage(dest, thumb, [kCGImageDestinationLossyCompressionQuality: quality] as CFDictionary)
+        guard CGImageDestinationFinalize(dest) else { return nil }
+        return out as Data
     }
 }

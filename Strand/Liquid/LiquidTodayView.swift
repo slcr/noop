@@ -2116,7 +2116,6 @@ extension View {
 
 /// Keeps animated header-width measurements local so sync transitions do not rebuild Today's charts.
 private struct LiquidTodayHeader: View {
-    @EnvironmentObject private var profile: ProfileStore
     let dayTitle: String
     let dateLine: String
     let dayPickerBinding: Binding<Date>
@@ -2165,25 +2164,17 @@ private struct LiquidTodayHeader: View {
                 HStack(spacing: headerClusterSpacing) {
                     LiquidBatteryButton()
                     LiquidAddButton()
-                    // Profile pic (the one set in Settings) → opens Settings, matching the classic Today.
                     Button { showSettings = true } label: {
-                        Color.clear.frame(
-                            width: NoopMetrics.compactControlSize,
-                            height: NoopMetrics.compactControlSize
-                        )
+                        Image(icon: "gearshape")
+                            .font(StrandFont.glyph(17, weight: .semibold))
+                            .foregroundStyle(StrandPalette.textPrimary)
+                            .frame(
+                                width: NoopMetrics.compactControlSize,
+                                height: NoopMetrics.compactControlSize
+                            )
                     }
                     .nativeLiquidGlassHeaderButton()
-                    .overlay {
-                        GeometryReader { proxy in
-                            let diameter = min(proxy.size.width, proxy.size.height)
-                            ProfileAvatarView(imageData: profile.avatarImageData, size: diameter)
-                                .frame(width: diameter, height: diameter)
-                                .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
-                        }
-                        .allowsHitTesting(false)
-                    }
-                    .nativeLiquidGlassPhotoFinish()
-                    .accessibilityLabel("Profile and settings")
+                    .accessibilityLabel("Settings")
                 }
                 .dashboardGlassGroup(spacing: headerClusterSpacing)
                 .background(
@@ -2823,15 +2814,6 @@ private struct LiquidBatteryButton: View {
 }
 
 private extension View {
-    /// The edge-to-edge photo is overlaid after the native button style so it can fill the face. Finish
-    /// the composed control with interactive system glass as the topmost visual layer; otherwise the
-    /// opaque photo would conceal the button style's refraction and highlight. macOS keeps the photo
-    /// as-is (Liquid Glass is iOS-only).
-    @ViewBuilder
-    func nativeLiquidGlassPhotoFinish() -> some View {
-        self.nativeLiquidGlassCircleFinish()
-    }
-
     /// Platform-owned Home-header button chrome. Older releases keep the same circular geometry with a native material.
     @ViewBuilder
     func nativeLiquidGlassHeaderButton() -> some View {
