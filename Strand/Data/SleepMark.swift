@@ -83,7 +83,7 @@ struct SleepMark: Equatable, Sendable {
     }
 
     /// The confirming toast / transient line shown after a tap, e.g. "Logged bedtime at 23:42."
-    /// Identical copy on both platforms (Kotlin twin: SleepMark.confirmation()).
+    /// Identical copy.
     var confirmation: String {
         let clock = SleepMark.clockFormatter.string(from: date)
         // Two whole-phrase variants (not a stitched noun) so each localizes naturally.

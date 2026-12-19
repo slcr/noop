@@ -34,7 +34,7 @@ public enum OuraStreamMapping {
     /// RMSSD ms)` pairs, one per 5-min bucket (layout pinned to open_oura, OURA_PROTOCOL.md s6.9). This is
     /// the ring's OWN summary tag, NOT Oura's readiness score, and NOT NOOP's scoring RMSSD (that is
     /// reconstructed from `rr`). Each bucket is stamped at its own 5-min offset (see `.hrv` below) so the
-    /// per-bucket series survives the (deviceId, ts, kind) event key. Must match the Kotlin twin exactly.
+    /// per-bucket series survives the (deviceId, ts, kind) event key.
     public static let hrvEventKind = "OURA_HRV"
     /// WhoopEvent.kind for a decoded sleep-phase code (2-bit: awake/light/deep/rem).
     public static let sleepPhaseEventKind = "OURA_SLEEP_PHASE"
@@ -42,7 +42,7 @@ public enum OuraStreamMapping {
     /// carries the ring's OWN per-window motion summary — `orientation` / `motion_seconds` / `x` / `y` / `z`
     /// (avg accel ×8) / `low_intensity` / `high_intensity` (the last two absent on a short record). This is
     /// INSTRUMENTATION: an honest activity signal, never scored and never fed to the sleep stager (0x47 is
-    /// movement-gated — a shape mismatch for the gravity-stillness stager, #804). Must match the Kotlin twin.
+    /// movement-gated — a shape mismatch for the gravity-stillness stager, #804).
     public static let motionEventKind = "OURA_MOTION"
 
     /// Build a `Streams` from a batch of decoded Oura events, all stamped at the arrival wall-clock `ts`
@@ -92,8 +92,7 @@ public enum OuraStreamMapping {
                 // that was "unpinned" is now known, so these are honestly labelled, not raw bytes).
                 // `pair_index` is the bucket's position in the record. This is the ring's open summary
                 // tag, NOT Oura's readiness score; NOOP's own scoring RMSSD still comes from the IBI
-                // stream (`rr`). Keys/values are IDENTICAL to the Kotlin twin so both platforms emit
-                // byte-for-byte the same OURA_HRV payload.
+                // stream (`rr`).
                 //
                 // Each bucket gets its OWN timestamp so it lands on a distinct event row. The event PK is
                 // (deviceId, ts, kind), so N pairs sharing the record `ts` would collide on insert and only
@@ -152,7 +151,7 @@ public enum OuraStreamMapping {
                 // backward at the documented 30 s epoch from its anchored end, precisely so every code
                 // is a distinct row): a documented cadence plus a record anchor, never a guessed one.
                 // `count == 1` (0x7B, and any single-sample record) yields offset 0, i.e. exactly the
-                // previous behaviour. PARITY: the Kotlin twin computes the IDENTICAL second.
+                // previous behaviour.
                 //
                 // This is collision-RARE, not collision-proof. The cadence has a tight tail (p10 12 s),
                 // and a 12 s gap between two 13-sample records makes the newer record's FIRST second
@@ -171,8 +170,7 @@ public enum OuraStreamMapping {
                 // this scale and the analytics reader (AnalyticsEngine.skinTempFunnel) divides raw by 100
                 // to recover °C. We store the SAME centi-°C scale so an Oura night reads on the SAME gates
                 // as a WHOOP night with no scorer change, and tag the unit so the convention is explicit
-                // and never silently assumed. PARITY: the Kotlin twin stores the SAME celsius * 100, so a
-                // given decoded celsius yields an IDENTICAL raw integer on both platforms.
+                // and never silently assumed.
                 out.skinTemp.append(SkinTempSample(ts: ts, raw: Int((v.celsius * 100).rounded()), unit: "centi_c"))
 
             case .sleepPhase(let v):
@@ -200,8 +198,8 @@ public enum OuraStreamMapping {
                 // movement-gated (no still samples), a shape mismatch for the gravity-stillness `SleepStager`
                 // (#804), so it is NEVER folded into `gravitySample` and NEVER scored. It rides the SAME
                 // event-table path as OURA_HRV / OURA_SLEEP_PHASE (the ring's other per-record signals), one
-                // row per window at its own anchored `ts`. Keys IDENTICAL to the Kotlin twin. `low_/
-                // high_intensity` are omitted on a short record (absent, never faked to 0).
+                // row per window at its own anchored `ts`. `low_/ high_intensity` are omitted on a short
+                // record (absent, never faked to 0).
                 var payload: [String: ParsedValue] = [
                     "orientation": .int(m.orientation),
                     "motion_seconds": .int(m.motionSeconds),
@@ -244,7 +242,6 @@ public enum OuraStreamMapping {
                 // `dailyMetric.respRateBpm` is fed from these rows in `AnalyticsEngine`, not here — this
                 // layer only mints the durable row; the coverage guards and the era-scoped baseline that
                 // make it safe to score live there.
-                // PARITY: the Kotlin twin stores the IDENTICAL integer for a given decoded value.
                 out.resp.append(RespSample(ts: ts,
                                            raw: OuraRespScale.milliBpm(fromBreathsPerMin: v.breathsPerMin),
                                            unit: OuraRespScale.unitTag))

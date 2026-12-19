@@ -1,10 +1,7 @@
 import XCTest
 @testable import StrandAnalytics
 
-/// The steps-calibration motion cache's key and readout. Mirrored by the Kotlin
-/// `StepsMotionCacheTest`, which pins the SAME literals — the key is a cross-platform contract only in
-/// the sense that both sides must invalidate on the same facts, and pinning the rendered strings is how
-/// a one-sided change to either rule is caught.
+/// The steps-calibration motion cache's key and readout.
 final class StepsMotionCacheTests: XCTestCase {
 
     func testKeyIsStableForUnchangedInputs() {
@@ -54,9 +51,7 @@ final class StepsMotionCacheTests: XCTestCase {
     // MARK: - Persistence
 
     /// The exact payload the cache renders, pinned as a literal. This is the cross-platform contract that
-    /// matters most now the cache is stored: the Kotlin twin pins the SAME string, so a one-sided change to
-    /// the header, the separators or the number rendering is caught here rather than by a user whose folds
-    /// silently stopped being reused after an update.
+    /// matters most now the cache is stored.
     static let vector = """
     stepsMotion v1
     2026-09-01\tmy-whoop|8640|1757000000\t4659742922898407424

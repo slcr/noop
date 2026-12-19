@@ -56,8 +56,8 @@ struct TrainingLoadChart: View {
     }()
 
     var body: some View {
-        // Floor at 1 (matching the Android `fold(1.0)` twin): an all-rest window of zero loads would
-        // otherwise make the y-domain `0...0`, which Swift Charts renders as a degenerate/empty scale.
+        // Floor at 1: an all-rest window of zero loads would otherwise make the y-domain `0...0`,
+        // which Swift Charts renders as a degenerate/empty scale.
         let maxY = max(rows.map { max($0.ctl, $0.atl) }.max() ?? 1, 1)
         Chart {
             ForEach(ctlRows) { r in

@@ -8,10 +8,10 @@ import WhoopStore
 // no standalone renderer for it. This card gives that single metric its own hostable view so it can be
 // surfaced in the Today tab on its own. Both the Sleep tab tile and this hosted card read the SAME
 // `SleepModel.consistency` metric (latest / typical / series) — the bedtime-onset-spread score that also
-// honours the imported-consistency preference and is byte-identical to Android's `consistencySeries` — so
-// the number, the vs-typical caption and the sparkline can never diverge between the two surfaces (the
-// parity contract). The tile presentation (value / caption / accent / sparkline) is a verbatim lift of the
-// `NightDetailCard` "Consistency" tile, so the hosted card reads byte-identically to the Sleep-tab tile.
+// honours the imported-consistency preference — so the number, the vs-typical caption and the sparkline
+// can never diverge between the two surfaces. The tile presentation (value / caption / accent / sparkline)
+// is a verbatim lift of the `NightDetailCard` "Consistency" tile, so the hosted card reads
+// byte-identically to the Sleep-tab tile.
 
 /// The "Consistency" card. Renders the wearer's latest sleep-consistency percentage against their personal
 /// typical from the shared [SleepModel], as a single full-width StatTile with its sparkline and vs-typical

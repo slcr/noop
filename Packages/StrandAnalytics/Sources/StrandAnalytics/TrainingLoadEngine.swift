@@ -234,7 +234,7 @@ public enum TrainingLoadEngine {
     // MARK: - Strict, timezone-free Gregorian calendar helpers
 
     /// Gregorian date -> day ordinal using Howard Hinnant's civil-date transform. Integer-only and
-    /// timezone-free so the Swift/Kotlin twins cannot drift around DST or locale boundaries.
+    /// timezone-free so the result cannot drift around DST or locale boundaries.
     private static func dayOrdinal(_ value: String) -> Int? {
         let parts = value.split(separator: "-", omittingEmptySubsequences: false)
         guard parts.count == 3,

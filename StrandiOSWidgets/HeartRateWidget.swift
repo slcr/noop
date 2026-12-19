@@ -4,13 +4,10 @@ import WidgetKit
 
 /// Home-screen widget: the live heart rate with the last `HrTrace.windowSec` drawn as a trace (#1957).
 ///
-/// Swift twin of the Android `HrGlanceWidget`, but the drawing is NOT a port. Glance compiles to
-/// RemoteViews and cannot draw, so Android renders the trace to a Bitmap under a payload budget and a
-/// reduced pixel depth. WidgetKit is SwiftUI: the trace is a stroked `Path`, resolution-independent,
-/// with no bitmap to size and nothing to budget. What IS shared is `HrTrace` — the retention rule, the
-/// normalisation and the tick choices — because those are the same reading of the same heart.
+/// The trace is a stroked `Path`, resolution-independent. What is shared with the app is `HrTrace` — the retention rule, the normalisation and the tick choices — because those are the same
+/// reading of the same heart.
 ///
-/// Honest-blank throughout, matching the twin: no reading shows an em dash and no chart, never a flat
+/// Honest-blank throughout: no reading shows an em dash and no chart, never a flat
 /// line at zero. A single point draws a dot, because a widget added this minute has exactly one.
 struct HeartRateEntry: TimelineEntry {
     let date: Date
@@ -39,8 +36,7 @@ struct HeartRateProvider: TimelineProvider {
 
 /// The trace itself: a stroked path with a fill beneath it.
 ///
-/// Takes its size from the geometry rather than a guess, which is the whole advantage over the Android
-/// twin — there is no bitmap, so nothing has to predict the box or survive being stretched into it.
+/// Takes its size from the geometry rather than a guess.
 private struct HrTraceShape: Shape {
     let series: [HrPoint]
     /// When true, close the path down to the baseline for the gradient fill.
@@ -99,10 +95,10 @@ struct HeartRateWidgetView: View {
     private let scaleWidth: CGFloat = 28
     private let scaleGap: CGFloat = 6
 
-    /// Pruned on the way OUT as well as on the way in, matching the Kotlin twin. A widget rendered
-    /// hours after the last publish would otherwise draw a trace whose newest point is long stale, under
-    /// a time axis implying it is current — and WidgetKit renders an entry at ITS date, which is why the
-    /// window is measured from `entry.date` rather than from `Date()`.
+    /// Pruned on the way OUT as well as on the way in. A widget rendered hours after the last publish
+    /// would otherwise draw a trace whose newest point is long stale, under a time axis implying it is
+    /// current — and WidgetKit renders an entry at ITS date, which is why the window is measured from
+    /// `entry.date` rather than from `Date()`.
     private var series: [HrPoint] {
         HrTrace.prune(entry.snap?.hrSeries ?? [], nowSec: Int64(entry.date.timeIntervalSince1970))
     }
@@ -150,7 +146,7 @@ struct HeartRateWidgetView: View {
                 HStack(alignment: .top, spacing: scaleGap) {
                     HrTraceChart(series: series, accent: accent)
                     // A scale of one repeated number says nothing the headline has not, so it waits for
-                    // a range — the same rule the Android twin follows.
+                    // a range.
                     if let stats, stats.max > stats.min {
                         // Ticks computed ONCE, and the gap keyed on the INDEX. Comparing the value to
                         // `.last` happened to work only because a scale is drawn solely when there is a
@@ -186,16 +182,13 @@ struct HeartRateWidgetView: View {
         .accessibilityLabel(accessibilityText)
     }
 
-    /// One spoken sentence rather than a run of loose numbers. The Android twin had to settle for
-    /// per-label descriptions because Glance cannot mark a Text decorative; SwiftUI can combine the
-    /// whole card, so it does. Staleness is not encoded in colour here at all, so nothing needs saying
-    /// about it.
+    /// One spoken sentence rather than a run of loose numbers. SwiftUI can combine the whole card, so
+    /// it does. Staleness is not encoded in colour here at all, so nothing needs saying about it.
     private var accessibilityText: String {
         // String(localized:) rather than bare literals. The audit DOES scan `.accessibilityLabel(`, but
         // it matches a literal sitting immediately after the paren — and this is a computed property, so
         // extracting the sentence here hid it from the check. Hardcoded English would have shipped to
-        // every locale with the gate green, which is the same trap the Kotlin twin records for copy
-        // written inside a semantics {} lambda.
+        // every locale with the gate green.
         guard let bpm = shown.bpm else { return String(localized: "Heart rate, no reading") }
         guard let stats else { return String(localized: "Heart rate \(bpm) bpm") }
         return String(localized: "Heart rate \(bpm) bpm, minimum \(stats.min), maximum \(stats.max)")
@@ -226,7 +219,7 @@ private struct HrTimeAxis: View {
     var body: some View {
         let ticks = HrTrace.timeTicks(series)
         // One instant pinned to the left edge reads as a stray rather than an axis, so it waits for a
-        // span to label — matching the twin.
+        // span to label.
         if ticks.count >= 2 {
             HStack {
                 ForEach(Array(ticks.enumerated()), id: \.offset) { i, ts in

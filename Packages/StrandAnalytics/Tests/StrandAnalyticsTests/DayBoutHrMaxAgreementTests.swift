@@ -14,8 +14,6 @@ import WhoopProtocol
 /// standard than the day they sit inside. At age 30 / RHR 60 with an observed 195 bpm, a 125 bpm minute is
 /// zone 1 for the day and zone 0 for the bout — it counts toward the day total and scores nothing in the
 /// workout. That lands hardest at the 50% floor, which is the whole subject of #1545.
-///
-/// Byte-parity twin of Kotlin `DayBoutHrMaxAgreementTest`.
 final class DayBoutHrMaxAgreementTests: XCTestCase {
 
     private let age = 30.0

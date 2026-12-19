@@ -2,9 +2,7 @@ import XCTest
 import OuraProtocol
 @testable import WhoopStore
 
-/// The ring-PROVIDED hypnogram → `CachedSleepSession` reshaper. Value-for-value twin of the Kotlin
-/// `OuraSleepSessionMappingTest`; the `stagesJSON` byte string is asserted verbatim so both platforms
-/// stay on the cross-platform stored-value contract.
+/// The ring-PROVIDED hypnogram → `CachedSleepSession` reshaper.
 final class OuraSleepSessionMappingTests: XCTestCase {
 
     // A tiny anchored sequence: deep,deep,light,rem,awake at 30 s epochs from t0.

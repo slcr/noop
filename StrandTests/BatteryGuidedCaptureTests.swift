@@ -4,7 +4,7 @@ import StrandAnalytics
 
 /// The Battery guided multi-day status: full-days-elapsed against the target, the days-twin of the Sleep
 /// nights accountant. Pins the day boundaries so the Test Centre Battery row never miscounts (#713, Test
-/// Centre). Twin of the Android BatteryGuidedCaptureTest. No em-dashes.
+/// Centre). No em-dashes.
 @MainActor
 final class BatteryGuidedCaptureTests: XCTestCase {
 

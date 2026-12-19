@@ -19,8 +19,7 @@ import Foundation
 /// fact the two are only separable by the accident that their quantisation grids differ.
 ///
 /// The raw values are the DURABLE cross-platform storage codes (they reach `rrInterval.srcChannel` via
-/// `WhoopProtocol.RRSourceChannel`, which pins the same numbers, and the Kotlin twin `OuraIbiChannel`).
-/// Never renumber a case; only append.
+/// `WhoopProtocol.RRSourceChannel`, which pins the same numbers). Never renumber a case; only append.
 public enum OuraIBIChannel: Int, Equatable, Sendable, Codable, CaseIterable {
     /// 0x80 `green_ibi_quality_event` (s6.4) — green LED, gated on the ring's own `quality == 1` flag
     /// and a 300-2000 ms physiological window, and it runs for the WHOLE wear period.
@@ -139,7 +138,7 @@ public struct OuraSpO2: Equatable, Sendable, Codable {
 /// tag's magnitude with a `%` on it, which is the defect this type exists to stop. `OuraStreamMapping`
 /// (both platforms) keeps its own `unit == "raw"` allow-list for the same reason from the other side:
 /// it is a persistence gate, so an unrecognised unit falls on the "do not store" side there and on the
-/// "do not call it a percentage" side here. Kotlin twin: `OuraSpO2Channel`.
+/// "do not call it a percentage" side here.
 public enum OuraSpO2Channel: String, Equatable, Sendable, Codable {
     /// 0x6F / 0x7B — a firmware-computed SpO2 percentage. (The unit tag is the legacy string `"raw"`,
     /// which names the CHANNEL, not the quantity; see `decodeSpO2Event`.)
@@ -156,7 +155,6 @@ public enum OuraSpO2Channel: String, Equatable, Sendable, Codable {
 
     /// Resolve a sample's channel from its unit tag. Both known tags match exactly (case-sensitive, like
     /// the tag); anything else is `.unknown` rather than a guess.
-    /// Kotlin twin: `OuraSpO2Channel.forUnit`.
     public static func forUnit(_ unit: String) -> OuraSpO2Channel {
         switch unit {
         case percentageUnit: return .percentage
@@ -183,7 +181,6 @@ public enum OuraSpO2Channel: String, Equatable, Sendable, Codable {
     /// must not be able to disagree about what they call these numbers. The unit tag is still printed,
     /// so a log can be matched back to the decoder, and the `%` is appended ONLY on the percentage
     /// channel — a perfusion magnitude with a `%` on it is the original bug in a new costume.
-    /// Kotlin twin: `OuraSpO2Channel.firstDecodedLogLine`, oracle-tested against this function's output.
     public static func firstDecodedLogLine(value: Int, unit: String) -> String {
         let c = forUnit(unit)
         return "first \(c.logLabel) decoded (last night) - \(value)\(c == .percentage ? " %" : "")"

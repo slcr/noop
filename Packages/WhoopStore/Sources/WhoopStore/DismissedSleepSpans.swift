@@ -7,13 +7,11 @@ import Foundation
 /// UserDefaults (the macOS `CachedSleepSession` lives in the WhoopStore Journal DB, which the app
 /// layer must not extend with a new table; the same reason the dismissed-WORKOUT spans live in
 /// UserDefaults, not the DB). This enum owns everything about those strings that has no I/O, so it is
-/// unit-tested directly and stays in lockstep with the Kotlin `dismissedSleep` Room table's read/guard
-/// semantics (`com.noop.data.DismissedSleepGuard`).
+/// unit-tested directly.
 ///
-/// The Swift side has NO deviceId split (one UserDefaults list, id-free), so unlike Android there is no
-/// namespace-mismatch hazard on the read: the tombstone is found whatever namespace owned the row. The
-/// undo path still has to restore the row into its ORIGINAL owning namespace, but that namespace is
-/// resolved at the Repository layer against the DB, not here.
+/// The Swift side has NO deviceId split (one UserDefaults list, id-free). The undo path still has to
+/// restore the row into its ORIGINAL owning namespace, but that namespace is resolved at the Repository
+/// layer against the DB, not here.
 public enum DismissedSleepSpans {
 
     /// The canonical token for a dismissed window. `startTs` is the deleted session's immutable detected
@@ -51,7 +49,7 @@ public enum DismissedSleepSpans {
 
     /// True when `[sessionStart, sessionEnd)` time-overlaps ANY dismissed window: the engine's
     /// re-detection guard predicate. Overlap (not exact startTs) because a re-detected onset drifts as
-    /// more raw data arrives. Uses the same half-open `<` test the engine and the Android twin use.
+    /// more raw data arrives.
     public static func isSuppressed(sessionStart: Int, sessionEnd: Int,
                                     windows: [(start: Int, end: Int)]) -> Bool {
         windows.contains { sessionStart < $0.end && $0.start < sessionEnd }
@@ -60,14 +58,12 @@ public enum DismissedSleepSpans {
     /// Whether deleting a night writes a suppression tombstone (#65). A DETECTED night is tombstoned so
     /// the recompute does not regenerate it. A user-created/edited (`userEdited`) night (a hand-corrected
     /// night or a manually-added nap) is deleted WITHOUT a tombstone: it is never re-detected, so
-    /// suppressing its window would needlessly block a real future night overlapping it. (Android twin:
-    /// `DismissedSleepGuard.writesTombstoneOnDelete`.)
+    /// suppressing its window would needlessly block a real future night overlapping it.
     public static func writesTombstoneOnDelete(userEdited: Bool) -> Bool { !userEdited }
 
     /// Defensive hard cap on the tombstone list. The list is a permanent user choice, so unlike the
     /// auto-detect spans there is NO age prune (a prune would silently resurrect nights while banked raw
     /// still covers the window). Only guard against an unbounded list: keep the newest by end-time.
-    /// Mirrored on Android.
     public static let hardCap = 500
 
     static func capped(_ tokens: [String]) -> [String] {

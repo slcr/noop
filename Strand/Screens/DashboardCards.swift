@@ -14,9 +14,7 @@ import SwiftUI
 // be lost. Mirrors the existing KeyMetric layout mechanism but as its own list so the two sections stay
 // independent (Key Metrics grid vs. the Your-cards dashboard).
 
-/// One available card in the "Your cards" dashboard. The `rawValue` is the stable persisted identifier,
-/// keep it byte-identical to the Android `DashboardCard` ids so a backup/restore reads the same dashboard
-/// on either OS.
+/// One available card in the "Your cards" dashboard. The `rawValue` is the stable persisted identifier.
 enum DashboardCard: String, CaseIterable, Identifiable {
     case hrv
     case restingHr

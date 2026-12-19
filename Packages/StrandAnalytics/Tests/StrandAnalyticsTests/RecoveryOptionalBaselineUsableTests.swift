@@ -2,7 +2,6 @@ import XCTest
 @testable import StrandAnalytics
 
 /// Optional personal baselines obey the same eligibility contract as resting HR.
-/// Kotlin twin: RecoveryOptionalBaselineUsableTest.
 final class RecoveryOptionalBaselineUsableTests: XCTestCase {
     private func optionalBaselineFixture(_ mean: Double, _ spread: Double,
                                          _ status: BaselineStatus = .trusted) -> BaselineState {
@@ -82,7 +81,7 @@ final class RecoveryOptionalBaselineUsableTests: XCTestCase {
             }
         }
         XCTAssertEqual(cases, 625)
-        // Compiled original Swift output with only eligible states supplied, copied verbatim to Kotlin.
+        // Compiled original output with only eligible states supplied.
         XCTAssertEqual(oracleLines.joined(separator: "\n"), """
         nil/nil|4051b9be0a68921e
         nil/calibrating|4051b9be0a68921e

@@ -2,8 +2,7 @@ import Foundation
 import XCTest
 @testable import WhoopProtocol
 
-/// The advertisement summary (#1635) — the twin of the Kotlin `ScanAdvertisementSummaryTest`, same
-/// cases and same expected text so the two platforms cannot describe a strap differently.
+/// The advertisement summary (#1635).
 ///
 /// Its job is to make two advertising modes distinguishable in a strap log without carrying anything
 /// that identifies a person or a device. WHOOP names a strap "<Name>'s Whoop" by default, so the local
@@ -72,10 +71,9 @@ final class ScanAdvertisementSummaryTests: XCTestCase {
         XCTAssertTrue(line(connectable: false).contains("connectable=false"))
     }
 
-    /// The cross-platform guarantee. CoreBluetooth reports an assigned 16-bit UUID as "180d" while
-    /// Android always expands it, so without canonicalisation the SAME strap would log two different
-    /// lines and an iOS capture could not be diffed against an Android one. Both spellings must collapse
-    /// to one string — this is the assertion the Kotlin twin makes verbatim.
+    /// The cross-platform guarantee. CoreBluetooth reports an assigned 16-bit UUID as "180d", so without
+    /// canonicalisation the same strap could log two different lines. Both spellings must collapse to
+    /// one string.
     func testShortAndLongUuidSpellingsProduceTheSameLine() {
         let short = line(svc: ["180d"], svcData: ["fd4b": 4])
         let long = line(svc: ["0000180d-0000-1000-8000-00805f9b34fb"],
@@ -95,7 +93,7 @@ final class ScanAdvertisementSummaryTests: XCTestCase {
     /// The other cross-platform trap in this line, and the reason it is measured in bytes.
     ///
     /// Swift's `String.count` would say 7 for this name and Java's `String.length` would say 8, so the
-    /// same strap logged a different size on each platform. The Kotlin twin asserts the SAME 10.
+    /// same strap logged a different size on each platform.
     func testLocalNameLengthIsUtf8BytesNotCharacters() {
         XCTAssertEqual(ScanAdvertisementSummary.localNameLength("Whoop \u{1F389}"), 10)
         XCTAssertEqual("Whoop \u{1F389}".count, 7, "guards the premise: characters would disagree")

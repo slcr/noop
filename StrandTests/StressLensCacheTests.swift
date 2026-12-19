@@ -4,15 +4,13 @@ import XCTest
 
 /// The personal daytime-stress lens is resolved once per local day, not once per surface.
 ///
-/// The drain (#2535, reported on Android and fixed on both): with the lens on, Today showed 09:30 at 22:20
-/// while Stress detail showed the current curve fifteen seconds after opening. Both are the same latency.
-/// The resolver folds the thirty days BEFORE today, and every surface paid that fold independently, while the
-/// card holds its previous curve during a pass, so the morning's curve stayed on screen looking current.
+/// The drain (#2535): with the lens on, Today showed 09:30 at 22:20 while Stress detail showed the current
+/// curve fifteen seconds after opening. Both are the same latency. The resolver folds the thirty days BEFORE
+/// today, and every surface paid that fold independently, while the card holds its previous curve during a
+/// pass, so the morning's curve stayed on screen looking current.
 ///
 /// The span ends YESTERDAY, which is what makes the memo sound: today's heart rate arrives all day and cannot
 /// move the key.
-///
-/// Twin of Kotlin `StressLensCacheTest`.
 @MainActor
 final class StressLensCacheTests: XCTestCase {
 

@@ -1,8 +1,7 @@
 import XCTest
 @testable import StrandAnalytics
 
-/// Byte-identity pin for the SSE delta parser. The same SSE lines MUST produce the same text as
-/// the Android twin `com.noop.analytics.SseDeltasTest`. Cross-platform parity is the contract.
+/// Byte-identity pin for the SSE delta parser. Cross-platform parity is the contract.
 final class SseDeltasTests: XCTestCase {
 
     // MARK: - SSE line splitting
@@ -36,11 +35,10 @@ final class SseDeltasTests: XCTestCase {
         XCTAssertFalse(SseDeltas.isDone("{\"choices\":[]}"))
     }
 
-    // MARK: - CRLF parity (Kotlin trim() strips \r; Swift .whitespaces does not)
+    // MARK: - CRLF parity
 
     func testIsDoneStripsCRLF() {
-        // A CRLF stream leaves a trailing \r after \n-splitting. Kotlin's trim() removes it;
-        // Swift must use .whitespacesAndNewlines to match, or isDone returns false on iOS.
+        // A CRLF stream leaves a trailing \r after \n-splitting.
         XCTAssertTrue(SseDeltas.isDone("[DONE]\r"))
         XCTAssertTrue(SseDeltas.isDone("[DONE]\r\n"))
     }
@@ -75,9 +73,7 @@ final class SseDeltasTests: XCTestCase {
     }
 
     func testOpenAiEmptyContentReturnsNil() {
-        // OpenAI's usual first delta carries `"content": ""`. Kotlin returns null (optString +
-        // takeIf { isNotEmpty() }); Swift must match so onDelta doesn't fire on one platform only
-        // (K14 haptics hang off delta arrival).
+        // OpenAI's usual first delta carries `"content": ""`.
         let payload = #"{"choices":[{"index":0,"delta":{"content":""}}]}"#
         XCTAssertNil(SseDeltas.openAiDelta(payload))
     }
@@ -135,7 +131,6 @@ final class SseDeltasTests: XCTestCase {
     }
 
     func testAnthropicEmptyTextReturnsNil() {
-        // Parity with Kotlin: empty text → null, not "" (same reason as OpenAI empty content).
         let payload = #"{"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":""}}"#
         XCTAssertNil(SseDeltas.anthropicDelta(payload))
     }

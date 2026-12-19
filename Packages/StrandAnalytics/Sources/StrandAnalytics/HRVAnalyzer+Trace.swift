@@ -18,8 +18,7 @@ extension HRVAnalyzer {
     /// reading "spot" or "continuous" so a report shows which window produced it.
     ///
     /// The returned result IS `analyze(...)` verbatim, and every count is recomputed with the EXACT same
-    /// filters (`rangeFilter` then `rejectEctopic`), so the trace and the headline can never diverge. The
-    /// Kotlin twin is HrvAnalyzerTrace.analyzeTrace.
+    /// filters (`rangeFilter` then `rejectEctopic`), so the trace and the headline can never diverge.
     ///
     /// - Parameter maxRejectedFraction: the SPOT-ONLY ceiling (#585). nil (the nightly/continuous default)
     ///   skips the rejected-fraction gate, exactly like `analyze(...)`.

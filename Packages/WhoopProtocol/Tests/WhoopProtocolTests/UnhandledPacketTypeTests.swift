@@ -12,8 +12,6 @@ import XCTest
 /// already names and the funnel does not handle. It is also the shape #891's leading hypothesis predicts:
 /// if a 5/MG banks ECG to flash after the Labrador toggles, the experiment that would find it cannot
 /// currently produce a finding, because nothing would report the record.
-///
-/// These mirror the Android `HistoricalStreamsUnhandledTypeTest` 1:1 — SAME exclusions, SAME names.
 final class UnhandledPacketTypeTests: XCTestCase {
 
     private let wallNow = Int(Date().timeIntervalSince1970) - 7 * 86_400
@@ -70,8 +68,8 @@ final class UnhandledPacketTypeTests: XCTestCase {
         XCTAssertTrue(st.unhandledPacketTypes.isEmpty)
     }
 
-    /// The exclusion set is pinned: it must stay exactly these two, and must stay in lockstep with Android.
-    /// Adding to it is how this census would quietly stop reporting the thing it was built for.
+    /// The exclusion set is pinned: it must stay exactly these two. Adding to it is how this census would
+    /// quietly stop reporting the thing it was built for.
     func testExclusionSetIsExactlyMetadataAndConsole() {
         XCTAssertEqual(expectedUnhandledHistoricalTypes, ["METADATA", "CONSOLE_LOGS"])
     }
@@ -99,7 +97,7 @@ final class UnhandledPacketTypeTests: XCTestCase {
     /// marked an unmapped type not-ok the census would never fire on a real frame and every assertion above
     /// would still pass. It does not — `spec == nil` annotates the payload and falls through to `ok: true` —
     /// but that is a fact about the parser, and a fact the census depends on belongs in a test rather than
-    /// in my reading of it. The Kotlin twin builds real bytes throughout; this is the Swift equivalent.
+    /// in my reading of it.
     func testRealFrameOfAnUnmappedTypeReachesTheCensus() {
         // WHOOP 4.0 envelope: [AA][len lo][len hi][crc8(len)] + inner + crc32(inner). Type byte leads the
         // inner record, so this is a well-formed frame of a type the schema does not name.
@@ -127,10 +125,9 @@ final class UnhandledPacketTypeTests: XCTestCase {
     /// The rendering is FAMILY-AWARE: a WHOOP 4.0 frame renders through `schema.typeName` (no aliasing), a
     /// 5/MG frame through `canonicalTypeName`.
     ///
-    /// Type 56 is where that bites. Here it is PUFFIN_METADATA and gets counted; had Android always aliased
-    /// (its `Framing.typeName` does), it would have become METADATA there and been silently EXCLUDED — the
-    /// two platforms disagreeing about an anomalous frame, which is the single case the census exists for.
-    /// A puffin type arriving on a 4.0 is worth reporting, not swallowing.
+    /// Type 56 is where that bites. Here it is PUFFIN_METADATA and gets counted; aliased, it would have
+    /// become METADATA and been silently EXCLUDED. A puffin type arriving on a 4.0 is worth reporting, not
+    /// swallowing.
     func testPuffinMetadataOnWhoop4IsCountedNotAliasedIntoTheExclusion() {
         XCTAssertEqual(extract([frame("PUFFIN_METADATA")]).unhandledPacketTypes, ["PUFFIN_METADATA": 1])
     }

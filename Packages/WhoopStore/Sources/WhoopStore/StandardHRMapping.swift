@@ -24,7 +24,7 @@ public enum StandardHRMapping {
     /// needed the changes.
     ///
     /// `previous == nil` records, so every session opens with its starting state and a reader never has
-    /// to assume one. Twin of Kotlin `StandardHrMapping.shouldRecordContact`.
+    /// to assume one.
     public static func shouldRecordContact(previous: StandardHRContact?,
                                            current: StandardHRContact) -> Bool {
         previous != current

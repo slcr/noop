@@ -7,10 +7,8 @@ import WhoopStore
 /// the per-sample `dayString(ts, offsetSec:) == day` DateFormatter must be BYTE-IDENTICAL to it. If the two
 /// ever diverge, samples get attributed to the wrong calendar day (wrong step / calorie / Effort totals), so
 /// this sweeps timestamps densely across BOTH midnight edges at a range of fixed offsets — including the
-/// FRACTIONAL ones (+5:30 Kolkata, +5:45 Kathmandu, −9:30 Marquesas, −3:30 Newfoundland) the whole-hour
-/// Kotlin sweep leaves uncovered — and asserts the two agree at every point. Mirrors the Android
-/// `AnalyticsEngineDayBoundsTest` (same anchor, same prime step, superset of its offsets) so the
-/// cross-platform golden vectors stay in lockstep.
+/// FRACTIONAL ones (+5:30 Kolkata, +5:45 Kathmandu, −9:30 Marquesas, −3:30 Newfoundland) — and asserts the
+/// two agree at every point.
 final class AnalyticsEngineDayBoundsTests: XCTestCase {
 
     // MARK: - Membership equivalence sweep
@@ -75,8 +73,8 @@ final class AnalyticsEngineDayBoundsTests: XCTestCase {
 
     func testMalformedDayFallsBackToEmptyEpochWindowNotATrap() {
         // Nil-tolerant failure mode (#996 review): a malformed `day` degrades to 0 — an empty 1970 window
-        // no real sample matches — on BOTH platforms (Kotlin runCatching → 0), never a crash. Unreachable
-        // in practice (`day` always comes from dayString), locked so the parity can't silently drift.
+        // no real sample matches — never a crash. Unreachable in practice (`day`
+        // always comes from dayString), locked so the parity can't silently drift.
         XCTAssertEqual(AnalyticsEngine.dayStartUtcSeconds("not-a-day"), 0)
         XCTAssertEqual(AnalyticsEngine.dayStartUtcSeconds(""), 0)
     }
@@ -162,7 +160,7 @@ final class AnalyticsEngineDayBoundsTests: XCTestCase {
                     "calendarTicks=\(calendarTicks) scoredTicks=\(scoredTicks)")
             }
         }
-        // Verbatim output from the production Swift analyzeDay run; Kotlin pins the same block.
+        // Verbatim output from the production Swift analyzeDay run.
         XCTAssertEqual(lines.joined(separator: "\n"), """
         Pacific/Auckland 2026-09-27 before offset=43200 hours=23 firstDelta=0 endDelta=3600 calendarTicks=13790 scoredTicks=14390
         Pacific/Auckland 2026-09-27 after offset=46800 hours=23 firstDelta=-3600 endDelta=0 calendarTicks=13790 scoredTicks=14390

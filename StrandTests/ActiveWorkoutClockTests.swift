@@ -5,8 +5,7 @@ import XCTest
 ///
 /// #1533 added Pause/Resume but only the full-screen live view's timer subtracted the paused time; the
 /// Today indicator and the Live card kept reading `now - start`, so pausing froze one clock and left two
-/// counting. These cases are the twin of Kotlin `ActiveWorkoutClockTest` — same scenarios, same expected
-/// seconds — so the two platforms cannot drift on what "elapsed" means for a paused session.
+/// counting.
 final class ActiveWorkoutClockTests: XCTestCase {
 
     private let start = Date(timeIntervalSince1970: 1_000)

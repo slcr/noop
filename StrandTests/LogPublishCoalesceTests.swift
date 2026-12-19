@@ -7,8 +7,7 @@ import XCTest
 /// `ObservableObject` invalidates EVERY observer on ANY published change. Publishing per appended line
 /// therefore woke every view in the app for each line, and a history drain plus a re-score burst emits
 /// hundreds a minute. That was the invalidation half of the #2521 background CPU kill; #2546 cut the cost of
-/// each invalidation, this cuts how many there are. The Android twin has throttled this for a while, via
-/// `boundedRevision(ble.logRevision, coalesceMs = 250)`.
+/// each invalidation, this cuts how many there are.
 ///
 /// The decision is a pure function so the policy is pinned without a clock or a run loop. The async adapter
 /// around it makes no decisions of its own.

@@ -201,7 +201,7 @@ struct RootView: View {
     @EnvironmentObject var router: NavRouter
     /// The liquid Today (default) vs the classic Today, same flag the iOS shell + Settings toggle read.
     @AppStorage("noop.liquidTodayEnabled") private var liquidTodayEnabled = true
-    /// The Coach master switch (`noop.coachEnabled`, shared by name with Android and iOS). Default ON.
+    /// The Coach master switch (`noop.coachEnabled`). Default ON.
     @AppStorage("noop.coachEnabled") private var coachEnabled = true
 
     @State private var selection: NavItem? = SettingsReturn.page == nil ? .today : .settings

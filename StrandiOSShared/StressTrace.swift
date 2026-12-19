@@ -23,9 +23,9 @@ public struct StressPoint: Codable, Equatable, Sendable {
 
 /// The pure half of the stress widget: what the curve CONTAINS and where its ink goes.
 ///
-/// Swift twin of the Kotlin `StressTrace`. The domain, the gap rule, the band threshold and the tick
-/// choices are the same decisions on both platforms and must not be made twice: a widget that scaled
-/// differently, or drew through a hole, would be a different reading of the same day.
+/// The domain, the gap rule, the band threshold and the tick choices are the same decisions on both
+/// platforms and must not be made twice: a widget that scaled differently, or drew through a hole,
+/// would be a different reading of the same day.
 ///
 /// TWO THINGS DIFFER FROM `HrTrace`, and both are deliberate.
 ///
@@ -38,10 +38,9 @@ public struct StressPoint: Codable, Equatable, Sendable {
 /// window; today's stress is a whole scored day that arrives complete each time it is scored, so there
 /// is no retention rule, no clock-jump guard and no cap. Yesterday is overwritten, not merged.
 ///
-/// What deliberately does NOT port is Android's `encode`/`decode`: it packs the series into a
-/// SharedPreferences string because that is what it has, while the snapshot here is already `Codable`
-/// and carries `[StressPoint]` directly. Nor does the bitmap sizing, for the reason `HrTrace` gives:
-/// WidgetKit strokes a vector and has no payload budget to fit inside.
+/// The snapshot here is already `Codable` and carries `[StressPoint]` directly. Nor does the bitmap
+/// sizing, for the reason `HrTrace` gives: WidgetKit strokes a vector and has no payload budget to
+/// fit inside.
 public enum StressTrace {
 
     /// Top of the scored range, the same 0-3 scale the gauge and the screen use.
@@ -51,10 +50,8 @@ public enum StressTrace {
     ///
     /// This is `StrandAnalytics.DaytimeStress.highBandFloor`, RESTATED rather than referenced, because
     /// the widget extension links no packages: everything it draws with has to live in shared sources
-    /// that import Foundation and nothing else. Android has no such wall and reads the analytics
-    /// constant directly, so this is the one place the two platforms express the same threshold
-    /// differently. `StressTraceTests` asserts the two are equal from the app target, which can see
-    /// both, so the copy cannot drift silently.
+    /// that import Foundation and nothing else. `StressTraceTests` asserts the two are equal from the
+    /// app target, which can see both, so the copy cannot drift silently.
     public static let highBandFloor: Double = 2.0
 
     /// A point in the curve's box, origin top-left.
@@ -94,10 +91,10 @@ public enum StressTrace {
                      movingHours: series.filter(\.moving).count)
     }
 
-    /// Prints a stress level to one decimal using the same arithmetic as Android.
+    /// Prints a stress level to one decimal.
     ///
-    /// `String(format: "%.1f")` rounds exact halves to even, while Kotlin's `roundToInt` rounds
-    /// them away from zero. Building the tenths explicitly keeps values such as 0.25, 1.25 and 2.25
+    /// `String(format: "%.1f")` rounds exact halves to even, so the rounding is done explicitly,
+    /// away from zero. Building the tenths explicitly keeps values such as 0.25, 1.25 and 2.25
     /// identical on both platforms, and also keeps the decimal separator independent of locale.
     public static func formatLevel(_ value: Double) -> String {
         let domainTenths = Int((domainMax * 10).rounded(.toNearestOrAwayFromZero))
@@ -107,11 +104,9 @@ public enum StressTrace {
 
     /// Prints the LF/HF ratio to one decimal with the same tenths arithmetic as `formatLevel`.
     ///
-    /// The two platforms disagreed through their printf-family formatters in OPPOSITE directions —
-    /// Java's `%.1f` rounds half UP where C's rounds half to EVEN — so an exact quotient such as
-    /// 9/4 spelled "2.3" on Android and "2.2" here. A ratio has no domain ceiling, so only the
-    /// floor is braced; band powers cannot go negative, but the brace keeps the two surfaces
-    /// identical rather than trusting that.
+    /// An exact quotient such as 9/4 would otherwise read "2.2" instead of "2.3". A ratio has no
+    /// domain ceiling, so only the floor is braced; band powers cannot go negative, but the brace
+    /// keeps the two surfaces identical rather than trusting that.
     public static func formatRatio(_ value: Double) -> String {
         let tenths = max(Int((value * 10).rounded(.toNearestOrAwayFromZero)), 0)
         return "\(tenths / 10).\(tenths % 10)"
@@ -192,8 +187,7 @@ public enum StressTrace {
     /// without a clamp.
     ///
     /// The upper edge is floored to the lower one. On a sorted series it never binds, but the two
-    /// platforms disagree about what an inverted range means, Kotlin yielding an empty one where Swift
-    /// traps, and a twin that crashes on one side and shrugs on the other is not a twin.
+    /// platforms disagree about what an inverted range means.
     public static func movingSpans(_ series: [StressPoint], width: CGFloat) -> [ClosedRange<CGFloat>] {
         guard let firstPoint = series.first, let lastPoint = series.last, width > 0 else { return [] }
         let t0 = firstPoint.ts

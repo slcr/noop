@@ -9,18 +9,17 @@ import Foundation
 //
 // This type holds ONLY the pure, platform-agnostic key + encode/decode/default - no UIKit, no SwiftUI - so
 // it compiles into both the macOS and iOS targets and is unit-tested in `StrandTests` (the same split
-// `BackupSync` uses). It mirrors the Android `MoreSectionPrefs` one-for-one: same `more.expandedSections`
-// key suffix, same CSV-of-titles encoding, same Insights+Body default, so the two platforms behave the same.
+// `BackupSync` uses). `more.expandedSections` key suffix, CSV-of-titles encoding, Insights+Body default.
 
 /// Pure persistence model for the More tab's collapsible-group state. The stored value is the set of
 /// EXPANDED group titles as a sorted, comma-joined string; an empty string is a valid state (every group
 /// collapsed), distinct from "never set" (which yields the Insights+Body seed via `@AppStorage`'s default).
 enum MoreSectionPrefs {
-    /// The `@AppStorage` / UserDefaults key. The Android twin namespaces this as `noop.more.expandedSections`.
+    /// The `@AppStorage` / UserDefaults key.
     static let storageKey = "more.expandedSections"
 
     /// Groups open by default at first run; Data + App collapse to just their header so the list reads
-    /// shorter at rest without dropping a single row. Mirrors the Android `defaultExpanded` flags.
+    /// shorter at rest without dropping a single row.
     static let defaultExpanded: Set<String> = ["Insights", "Body"]
 
     /// The default expressed as the stored CSV (sorted, so the seed string is deterministic and testable).

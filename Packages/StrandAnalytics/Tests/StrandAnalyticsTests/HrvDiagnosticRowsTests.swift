@@ -5,7 +5,6 @@ import WhoopProtocol
 /// #2425: the `hrv diag` line must describe the night the #1118 gate judged. It used to pool every session
 /// of the day over first-to-last beat, gaps included, and on a refused night printed a verdict that was not
 /// an over-count. Asserted as an AGREEMENT with the gate's own helper, not against a fixed label.
-/// Byte-parity twin of Kotlin `HrvDiagnosticRowsTest`: same fixtures, same expected values.
 final class HrvDiagnosticRowsTests: XCTestCase {
     private let profile = UserProfile(weightKg: 75, heightCm: 178, age: 30, sex: "male")
     private let day = "2026-07-27"

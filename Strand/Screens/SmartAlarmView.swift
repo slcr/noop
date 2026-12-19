@@ -10,10 +10,9 @@ import AppKit
 ///
 /// HONEST by design: a sideloaded, backgrounded app on iOS can't fire a dependable LOUD wake alarm
 /// (that needs the critical-alert entitlement, which a non-App-Store build doesn't have), so this
-/// platform deliberately does NOT offer a wake alarm. The dependable phone wake lives on Android,
-/// which has the exact-alarm primitive. Here we offer the cross-platform WIND-DOWN nudge — a gentle
-/// evening reminder — and we say plainly why there's no wake alarm, rather than promising one we
-/// can't keep.
+/// platform deliberately does NOT offer a wake alarm. Here we offer the cross-platform WIND-DOWN
+/// nudge — a gentle evening reminder — and we say plainly why there's no wake alarm, rather than
+/// promising one we can't keep.
 struct SmartAlarmView: View {
     // #766: this is now the ONE alarm surface. The strap's silent firmware wake-alarm used to live in a
     // separate card over in Automations, which let users conflate it with the wind-down reminder; it's
@@ -190,7 +189,7 @@ struct SmartAlarmView: View {
 
     // The up-front, honest note about the difference between the strap's silent buzz (above) and a loud
     // phone wake. The strap alarm is real, but it's a gentle wrist buzz, not a sound, so we say plainly
-    // to keep a backup, and that the louder smart wake lives on Android.
+    // to keep a backup.
     private var honestyCard: some View {
         StrandCard(padding: 20) {
             HStack(alignment: .top, spacing: 12) {
@@ -201,7 +200,7 @@ struct SmartAlarmView: View {
                     Text("The strap alarm is a silent buzz, not a sound")
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
-                    Text("The wake-alarm above buzzes your wrist from the strap's own firmware. It can't sound a loud alarm. We also schedule a backup notification at your wake time, but a sideloaded app can't sound a guaranteed wake on this device (that needs a critical-alert permission this build doesn't have), so Focus or silent mode can still mute it. Keep your phone's built-in Clock alarm as your real backup. NOOP's phone-based smart wake (light-sleep detection) is available on the Android app.")
+                    Text("The wake-alarm above buzzes your wrist from the strap's own firmware. It can't sound a loud alarm. We also schedule a backup notification at your wake time, but a sideloaded app can't sound a guaranteed wake on this device (that needs a critical-alert permission this build doesn't have), so Focus or silent mode can still mute it. Keep your phone's built-in Clock alarm as your real backup.")
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -256,10 +255,9 @@ struct SmartAlarmView: View {
                     // BLEManager.armStrapAlarm, which logs "not armed" and returns otherwise). Without this
                     // branch the card claimed "Armed on the strap itself" to a 5/MG owner whose strap was
                     // NOT armed, an honest-data violation (reporter: 5/MG, Experimental off, never buzzed).
-                    // Mirrors the Android SmartAlarmScreen StrapAlarmCard wording exactly. The else copy
-                    // was truth-synced once a real 4.0 wake was confirmed (PR #535: official-app wire
-                    // capture + on-device buzz by the capture author); 5/MG remains experimental, so this
-                    // gated branch keeps its backup-alarm wording.
+                    // The else copy was truth-synced once a real 4.0 wake was confirmed (PR #535:
+                    // official-app wire capture + on-device buzz by the capture author); 5/MG remains
+                    // experimental, so this gated branch keeps its backup-alarm wording.
                     if model.whoop5Detected && !PuffinExperiment.isEnabled {
                         Text("WHOOP 5/MG strap alarms require Protocol probes (Test Centre → 5/MG protocol diagnostics). Your wake time is saved, but the strap is not armed yet. Keep a backup alarm.")
                             .font(StrandFont.footnote)
@@ -282,12 +280,10 @@ struct SmartAlarmView: View {
                         // only reachable by ARMING, so anyone whose alarm is off could not produce the
                         // frame that explains a wrong reported time.
                         //
-                        // Shown unconditionally, where the Android twin hides it until bonded. That is a
-                        // deliberate platform difference, not drift: the Android card already observes
-                        // LiveState, so gating there is free, while this view does not — and pulling
-                        // `live` in would re-render the whole alarm screen on every 1 Hz HR tick, which
-                        // this codebase keeps parent views clear of on purpose. `getStrapAlarm` no-ops
-                        // and logs when nothing is connected, so the worst case is one ignored write.
+                        // Shown unconditionally. This view does not observe LiveState — pulling `live`
+                        // in would re-render the whole alarm screen on every 1 Hz HR tick, which this
+                        // codebase keeps parent views clear of on purpose. `getStrapAlarm` no-ops and
+                        // logs when nothing is connected, so the worst case is one ignored write.
                         Divider().overlay(StrandPalette.hairline)
                         Button {
                             model.ble.getStrapAlarm()

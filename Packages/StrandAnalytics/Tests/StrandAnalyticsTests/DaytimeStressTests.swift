@@ -88,10 +88,8 @@ final class DaytimeStressTests: XCTestCase {
         XCTAssertLessThanOrEqual(levels.count, 1, "a flat day should not zigzag, got \(levels)")
     }
 
-    func testTimelineMatchesTheKotlinTwinValueForValue() {
-        // The other half of the oracle. The Kotlin `DaytimeStressTest` asserts these same literals for
-        // this same scenario, so a change landing on ONE platform moves one of the two and fails here
-        // or there. An oracle only guards the direction it is written in.
+    func testTimelineMatchesPinnedValues() {
+        // The other half of the oracle. An oracle only guards the direction it is written in.
         let (hr, rr) = wornMorning()
         let res = DaytimeStress.analyze(hr: hr, rr: rr, includeTimeline: true)
         func render(_ points: [DaytimeStress.HourPoint]) -> String {

@@ -13,8 +13,7 @@ import WhoopProtocol
 /// Format: newline-delimited JSON, one object per line, fsynced before returning so the bytes are
 /// durable BEFORE the trim ack deletes the strap's copy (the whole point):
 ///   {"capturedAtMs":Double,"trim":Int,"family":"whoop4"|"whoop5","frameHex":String}
-/// Frames carry sensor payloads, not identifiers — no serials/MACs land here. The companion Android
-/// archive uses the same record shape so one mapping toolchain reads both.
+/// Frames carry sensor payloads, not identifiers — no serials/MACs land here.
 struct RawHistoryArchive {
     /// File name under `<AppSupport>/com.noopapp.noop/`.
     static let fileName = "rejected_history.jsonl"
@@ -272,8 +271,7 @@ struct RawHistoryArchive {
     /// The frame bytes + family of one archived JSONL line, or `nil` if the line is malformed.
     /// Hand-parsed to match the hand-built writer: the only dynamic fields are `family` and the
     /// [0-9a-f] `frameHex`. Shared by `readAll` and retention so both agree on exactly which lines are
-    /// readable — retention must never protect a line the read-back would then skip. Twin of the Android
-    /// `RawHistoryArchive.parseArchiveLine`.
+    /// readable — retention must never protect a line the read-back would then skip.
     static func parseArchiveLine<S: StringProtocol>(_ line: S) -> (frame: [UInt8], family: DeviceFamily)? {
         guard let fr = line.range(of: "\"family\":\""),
               let hr = line.range(of: "\"frameHex\":\"") else { return nil }
@@ -317,8 +315,7 @@ struct RawHistoryArchive {
     /// actually contain something.
     ///
     /// Bounded: if everything left is floor-protected it stops even if still over cap (the floor wins —
-    /// `(floor + zeroFloor) × distinctVersions` is tiny). Mirrors the Android
-    /// `RawHistoryArchive.evictLines`.
+    /// `(floor + zeroFloor) × distinctVersions` is tiny).
     static func evictLines(_ lines: [String], maxBytes: Int, floor: Int,
                            zeroFloor: Int = RawHistoryArchive.zeroPayloadFloor) -> [String] {
         // Mark the newest `floor` informative and newest `zeroFloor` zero-payload indices of each version

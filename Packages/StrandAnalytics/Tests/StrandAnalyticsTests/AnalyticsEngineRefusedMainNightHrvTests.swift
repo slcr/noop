@@ -8,7 +8,6 @@ import WhoopProtocol
 /// mean of two 26-minute naps, which the baseline then folded as a full night. The three cases pin the
 /// rule and its boundary: refused ⇒ naps excluded; merely unmeasured (no R-R at all) ⇒ #1884's fill-in
 /// from the other sessions is unchanged; clean ⇒ pooled as before.
-/// Byte-parity twin of Kotlin `AnalyticsEngineRefusedMainNightHrvTest`: same fixtures, same expected values.
 final class AnalyticsEngineRefusedMainNightHrvTests: XCTestCase {
     private let profile = UserProfile(weightKg: 75, heightCm: 178, age: 30, sex: "male")
     private let day = "2026-07-27"

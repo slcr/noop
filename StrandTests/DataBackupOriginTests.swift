@@ -1,18 +1,18 @@
 import XCTest
 @testable import Strand
 
-/// Pins the cross-platform backup classification (mirror of the Android DataBackupOriginTest):
-/// the import path's magic-header check passes for ANY SQLite file, so origin is judged by the
-/// migrator's bookkeeping table — GRDB writes `grdb_migrations` (this app), Room writes
-/// `room_master_table` (the Android app). An Android backup must be rejected rather than silently
-/// replacing the GRDB database and stranding the user after the relaunch.
+/// Pins the cross-platform backup classification: the import path's magic-header check passes for
+/// ANY SQLite file, so origin is judged by the migrator's bookkeeping table — GRDB writes
+/// `grdb_migrations` (this app), a foreign file carries `room_master_table`. A foreign backup must be
+/// rejected rather than silently replacing the GRDB database and stranding the user after the
+/// relaunch.
 final class DataBackupOriginTests: XCTestCase {
 
     func testClassifiesByMigratorBookkeepingTable() {
         XCTAssertEqual(DataBackup.backupOrigin(of: ["grdb_migrations", "dailyMetric", "hrSample"]),
                        .mac)
         XCTAssertEqual(DataBackup.backupOrigin(of: ["room_master_table", "daily_metrics"]),
-                       .android)
+                       .foreign)
         // Neither marker (empty/pre-migration file): fall through to the normal path.
         XCTAssertEqual(DataBackup.backupOrigin(of: ["some_table"]), .unknown)
         XCTAssertEqual(DataBackup.backupOrigin(of: []), .unknown)
@@ -24,12 +24,12 @@ final class DataBackupOriginTests: XCTestCase {
                        .mac)
     }
 
-    func testOlderRoomLayoutDetectedByAndroidMetadataPair() {
-        // Pre-`room_master_table` Room/AndroidX backups still carry the android_metadata +
-        // sqlite_sequence duo — flag those as Android too.
+    func testOlderForeignLayoutDetectedByMetadataPair() {
+        // Older foreign backups without `room_master_table` still carry the metadata +
+        // sqlite_sequence duo — flag those too.
         XCTAssertEqual(DataBackup.backupOrigin(of: ["android_metadata", "sqlite_sequence", "daily_metrics"]),
-                       .android)
-        // android_metadata alone (no Room sequence table) stays unknown — don't over-reject.
+                       .foreign)
+        // The metadata table alone stays unknown — don't over-reject.
         XCTAssertEqual(DataBackup.backupOrigin(of: ["android_metadata"]), .unknown)
     }
 }

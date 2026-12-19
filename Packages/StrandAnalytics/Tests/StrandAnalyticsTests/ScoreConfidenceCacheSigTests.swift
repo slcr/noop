@@ -8,7 +8,7 @@ import XCTest
 /// usable/trusted STATUS. This pins the property the fix relies on: the charge tier is invariant to the
 /// baseline's VALUE (baseline/spread) and changes only on a genuine STATUS/tier transition. If a future
 /// edit makes `charge` depend on the baseline value, this fails — flagging that the cache sig would churn
-/// again. Twin of the Android ScoreConfidenceCacheSigTest.
+/// again.
 final class ScoreConfidenceCacheSigTests: XCTestCase {
 
     private func hrv(_ baseline: Double, _ spread: Double, _ nValid: Int,

@@ -157,7 +157,7 @@ public extension DeviceFamily {
     /// "WHOOP" predates the wizard and was written identically for 4.0 and 5/MG installs, so it
     /// carries no family information; it keeps the prior `.whoop5` fallback, as do nil/unknown
     /// labels (non-WHOOP imports whose skin temp is already °C) — only a positively-identified 4.0
-    /// changes scale (#938). Mirrors the Kotlin `DeviceFamily.forRegistryModel`.
+    /// changes scale (#938).
     static func forRegistryModel(_ model: String?) -> DeviceFamily {
         switch model {
         case "4.0", "WHOOP 4.0": return .whoop4
@@ -174,8 +174,7 @@ public extension DeviceFamily {
     /// A nil/empty brand or the legacy "WHOOP" label (written identically for 4.0 and 5/MG) carries no
     /// non-WHOOP signal, so it defers to `forRegistryModel`. Callers that need a concrete family for a
     /// non-WHOOP device (e.g. the skin-temp raw→°C scale, where a non-WHOOP reading shares the non-4.0
-    /// branch) coalesce the nil to `.whoop5`, matching the prior behaviour exactly. Mirrors the Kotlin
-    /// `DeviceFamily.forRegistryDevice`.
+    /// branch) coalesce the nil to `.whoop5`, matching the prior behaviour exactly.
     static func forRegistryDevice(model: String?, brand: String?) -> DeviceFamily? {
         if let brand, !brand.isEmpty, brand.caseInsensitiveCompare("WHOOP") != .orderedSame {
             return nil
@@ -195,8 +194,8 @@ public extension DeviceFamily {
     ///     #171 fall-through mistake wearing #1086's clothes — the brand said "not a WHOOP" and the
     ///     coalesce threw that evidence away.
     ///
-    /// Exists so the second kind cannot be written as `forRegistryDevice(…) ?? .whoop5 == .whoop5`, which
-    /// reads plausible and is wrong. Mirrors the Kotlin `DeviceFamily.isWhoop5Registry`.
+    /// Exists so the second kind cannot be written as `forRegistryDevice(…) ??.whoop5 ==.whoop5`, which
+    /// reads plausible and is wrong.
     static func isWhoop5Registry(model: String?, brand: String?) -> Bool {
         forRegistryDevice(model: model, brand: brand) == .whoop5
     }

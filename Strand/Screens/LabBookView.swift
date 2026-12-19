@@ -521,8 +521,8 @@ enum LabBookFormat {
 
     /// Up to 3 decimals with trailing zeros dropped ("0.27", "1.02", "140"), always with a "." separator
     /// whatever the device locale (`String(format:)` without a locale is POSIX). A value that rounds to
-    /// zero prints "0", never "-0"; a non-finite value prints "—". Twin: `LabValueFormat.plain` (Android);
-    /// both are pinned by the same expected strings in `LabBookFormatTests` / `LabValueFormatTest`.
+    /// zero prints "0", never "-0"; a non-finite value prints "—". Twin: `LabValueFormat.plain`; both are
+    /// pinned by the same expected strings in `LabBookFormatTests` / `LabValueFormatTest`.
     static func plain(_ v: Double) -> String {
         guard v.isFinite else { return "—" }
         var s = String(format: "%.3f", v)
@@ -949,7 +949,7 @@ enum LabBookSignals {
     static let floor = 4
 
     /// The wearable metrics offered to pair a marker against. Strap-source keys read through the
-    /// Explore freshest-wins path; weight resolves from Apple/Health-Connect/strap as available.
+    /// Explore freshest-wins path; weight resolves from Apple/strap as available.
     static let options: [MetricDescriptor] = [
         descriptor("rhr"),
         descriptor("hrv"),

@@ -15,7 +15,7 @@ extension SleepStager {
     /// The gate-trace line formatters. Compact, parseable, no em-dashes.
     public enum GateTrace {
 
-        /// Why the HR-only spine did or did not run (#1801). Twin of the Kotlin `hrOnlyGateLine`.
+        /// Why the HR-only spine did or did not run (#1801).
         ///
         /// The funnel line below only exists when the spine is CALLED, so its absence was ambiguous in
         /// exactly the way that made the first field report unreadable: it could mean the gate never
@@ -32,11 +32,9 @@ extension SleepStager {
                 + "grav=\(gravRows) stored=\(storedNights)"
         }
 
-        /// The HR-only spine's own funnel line (#1801). Byte-identical twin of the Kotlin
-        /// `SleepStagerTrace.hrOnlyLine`, so an Android and an Apple log of the same night compare
-        /// directly — which is the entire reason these formatters are twinned at all.
+        /// The HR-only spine's own funnel line (#1801).
         ///
-        /// The path shipped SILENT on both platforms, and a field log then showed `reason=no-motion`
+        /// The path shipped SILENT, and a field log then showed `reason=no-motion`
         /// with no way to tell whether the spine had run and found nothing or never ran. Every number
         /// separates the two failures that actually happen: a band too tight (`sleepRuns` near zero)
         /// from a duration gate eating real runs (`sleepRuns` high, `longestMin` under `minSleepMin`).
@@ -57,14 +55,11 @@ extension SleepStager {
                 + "longestMin=\(longestSleepMin) staged=\(staged) kept=\(kept) minSleepMin=\(minSleepMin)"
         }
 
-        /// One decimal, by ARITHMETIC rather than `String(format:)`. Twin of the Kotlin `SleepStagerTrace.round1`, and
-        /// see its note: `printf` rounds half-to-even on the binary value while Java's `String.format`
-        /// rounds HALF_UP on the decimal expansion, so the two disagreed on 64.05. This does the same
-        /// IEEE arithmetic on both platforms and cannot.
+        /// One decimal, by ARITHMETIC rather than `String(format:)`. `printf` rounds half-to-even on the binary value,
+        /// so a tie such as 64.05 is rounded explicitly. This does the same IEEE arithmetic and
+        /// cannot.
         ///
-        /// NON-NEGATIVE ONLY, same as the Kotlin twin: `-0.5` would print "0.5", because the integer
-        /// division truncates toward zero and the sign is then lost to `abs`. Every current caller is a
-        /// bpm, which cannot be negative.
+        /// NON-NEGATIVE ONLY. Every current caller is a bpm, which cannot be negative.
         private static func round1(_ v: Double?) -> String {
             guard let v else { return "nil" }
             let tenths = Int((v * 10.0).rounded())

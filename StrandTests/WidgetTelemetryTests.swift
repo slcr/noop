@@ -1,11 +1,9 @@
 import XCTest
 
-/// Pins the widget cost counters. Twin of Android's `WidgetTelemetryTest`, minus the bitmap half,
-/// which has no analogue here.
+/// Pins the widget cost counters.
 ///
-/// The Android side has had three defects in these counters and none of them were arithmetic: each
-/// time a counter's NAME claimed more than its wiring delivered. So the cases below are written
-/// against the questions the numbers are supposed to answer rather than against the sums.
+/// So the cases below are written against the questions the numbers are supposed to answer rather
+/// than against the sums.
 final class WidgetTelemetryTests: XCTestCase {
 
     private let t0 = Date(timeIntervalSince1970: 1_700_000_000)
@@ -48,8 +46,8 @@ final class WidgetTelemetryTests: XCTestCase {
 
     /// The startup burst must not be quoted as a rate. The snapshot's fields arrive one by one at
     /// launch and each publishes on the spot, so a launch produces activity the once-a-minute throttle
-    /// had nothing to do with. An Android capture reported six in a hundred seconds as 215/h against a
-    /// steady state of about sixty.
+    /// had nothing to do with. One capture reported six in a hundred seconds as 215/h against a steady
+    /// state of about sixty.
     func testAStartupBurstIsNotQuotedAsARate() {
         for offset in [0.0, 2, 5, 9, 30, 95] {
             WidgetTelemetry.noteAdmitted(now: t0.addingTimeInterval(offset))
@@ -62,8 +60,8 @@ final class WidgetTelemetryTests: XCTestCase {
     }
 
     /// The withheld-rate message has to name the window it waits on. Phrasing it as a minimum UPTIME
-    /// was wrong on Android: publishes can be sparse enough that the steady window opens late, so the
-    /// line would sit twenty minutes in still claiming it needed six.
+    /// would be wrong: publishes can be sparse enough that the steady window opens late, so the line
+    /// would sit twenty minutes in still claiming it needed six.
     func testAWithheldRateNamesTheSteadyWindow() {
         WidgetTelemetry.noteAdmitted(now: t0)
         WidgetTelemetry.noteAdmitted(now: t0.addingTimeInterval(19 * 60))
@@ -94,9 +92,7 @@ final class WidgetTelemetryTests: XCTestCase {
     }
 
     /// The widget-removed export is half of the comparison the counters exist for, so a reload with
-    /// nothing installed must not read as one. Android had exactly this bug; iOS never checks whether
-    /// a widget is placed before calling `reloadAllTimelines`, so without this the figure would be
-    /// just as blind here.
+    /// nothing installed must not read as one.
     func testAReloadWithNoWidgetInstalledIsNotCountedAsOne() {
         WidgetTelemetry.noteWidgetsInstalled(false)
         WidgetTelemetry.noteAdmitted(now: t0)

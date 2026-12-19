@@ -193,7 +193,7 @@ public enum RecoveryForecaster {
                                 nights: nights, confidence: confidence)
     }
 
-    // MARK: - Stats (self-contained so the Kotlin mirror is line-for-line)
+    // MARK: - Stats
 
     static func mean(_ values: [Double]) -> Double {
         guard !values.isEmpty else { return 0 }
@@ -226,8 +226,8 @@ public enum RecoveryForecaster {
     }
 
     static func clamp(_ x: Double, _ lo: Double, _ hi: Double) -> Double {
-        // Inclusive-bound equality is already in range: return x itself so Swift
-        // and Kotlin preserve the same IEEE signed-zero bit (#56).
+        // Inclusive-bound equality is already in range: return x itself to
+        // preserve the IEEE signed-zero bit (#56).
         if x < lo { return lo }
         if x > hi { return hi }
         return x

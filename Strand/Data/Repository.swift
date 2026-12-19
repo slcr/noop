@@ -91,7 +91,7 @@ struct SourcedDailyMetric: Equatable {
 }
 
 /// A compact snapshot of how much history each source holds, fed to the Data Sources "Freshness
-/// Pipeline" card and the Android equivalent. Counts only , no per-day rows leave the refresh.
+/// Pipeline" card. Counts only, no per-day rows leave the refresh.
 struct RepositoryFreshness: Equatable, Sendable {
     var importedDays: Int = 0
     var computedDays: Int = 0
@@ -117,7 +117,7 @@ struct SleepDeletionSnapshot: Equatable {
     /// The per-epoch Deep Timeline motion series (`motionJSON`), captured at delete time. Not carried on
     /// `CachedSleepSession`, so undo must re-persist it after the upsert or a `userEdited` night's motion
     /// track vanishes (a detected night self-heals via `analyzeRecent`; a hand-edited one is never
-    /// re-detected). nil when the column was NULL. (#65 Android parity.)
+    /// re-detected). nil when the column was NULL. (#65)
     var motion: [Double]?
     /// The per-epoch banked band sleep-state series (`sleepStateJSON`), captured at delete time. Same
     /// reason as `motion`: undo re-persists it so a `userEdited` night keeps its Band Sleep State track.
@@ -176,7 +176,7 @@ final class Repository: ObservableObject {
     /// mints every non-WHOOP id as "<idPrefix>-<uuid>", so the stored id's prefix IS its brand key. Read/UI
     /// side only — it lets the sleep surfaces name an Oura night's provenance "Oura" (a ring-PROVIDED
     /// hypnogram) instead of the generic "On-device", and flag the split as the ring's RAW on-device stages.
-    /// Not a stored value and never crosses `.noopbak`, so no Android twin is required.
+    /// Not a stored value and never crosses `.noopbak`.
     var activeDeviceIsOura: Bool { DeviceBrandCatalog.isOura(deviceId) }
     private var store: WhoopStore?
 
@@ -320,8 +320,8 @@ final class Repository: ObservableObject {
             }
     }
 
-    /// Pure ordering contract shared with Android's parity guard: current active source first, every other
-    /// registered WHOOP in stable registry order, canonical history last; duplicates collapse.
+    /// Pure ordering contract: current active source first, every other registered WHOOP in stable
+    /// registry order, canonical history last; duplicates collapse.
     nonisolated static func rawWhoopSourceIds(activeDeviceId: String,
                                              registeredWhoopIds: [String]) -> [String] {
         let canonical = Self.whoopSource
@@ -357,13 +357,12 @@ final class Repository: ObservableObject {
     /// Gravity samples across the imported union, deduped by timestamp with the ACTIVE STRAP winning.
     ///
     /// #1643: the Steps calibration screen read a SINGLE id and so disagreed with the estimator, which
-    /// resolves an owner per day before reading gravity. Android hit the canonical half of this (it
-    /// hardcoded "my-whoop" and missed a re-added strap's live motion, @kavemang's #1644); the Swift
-    /// screen had the mirror half — it read the ACTIVE id and so missed the canonical history a prior
-    /// import or an earlier strap identity had banked.
+    /// resolves an owner per day before reading gravity. The screen used to read the ACTIVE id alone
+    /// and so missed the canonical history a prior import or an earlier strap identity had banked
+    /// (#1644).
     ///
-    /// Twin of Kotlin `WhoopRepository.gravitySamplesUnion`. It takes the active id as a parameter
-    /// because its repository is not device-scoped; this one already knows `importedReadIds`.
+    /// It takes the active id as a parameter because its repository is not device-scoped; this one
+    /// already knows `importedReadIds`.
     func gravitySamplesUnion(from: Int, to: Int, limit: Int = 200_000) async -> [GravitySample] {
         guard let store = await storeHandle() else { return [] }
         var lists: [[GravitySample]] = []
@@ -377,8 +376,8 @@ final class Repository: ObservableObject {
     /// active strap) winning a tie. A single-id read is returned UNCHANGED, so a single-device install
     /// performs exactly the read it did before the union existed.
     ///
-    /// Byte-identical rule to Kotlin `mergeGravityByTs`. Pure + static so the dedup is unit-tested
-    /// without a store — the property that actually matters here is "active wins, nothing double-counts".
+    /// Pure + static so the dedup is unit-tested without a store — the property that actually matters
+    /// here is "active wins, nothing double-counts".
     nonisolated static func mergeGravityByTs(_ lists: [[GravitySample]]) -> [GravitySample] {
         if lists.count == 1 { return lists[0] }
         var byTs: [Int: GravitySample] = [:]
@@ -423,7 +422,7 @@ final class Repository: ObservableObject {
     /// Columns that only mean something together move as a GROUP, whole and from one row, so a sleep total
     /// never sits beside another strap's stage minutes: the sleep block, and the raw red/IR PPG pair.
     /// Across-bucket precedence (`mergeDaily`) is untouched. Ported from tanarchytan/noop @de370b85, reduced
-    /// to the columns this DailyMetric carries. Byte-identical twin of Kotlin WhoopRepository.coalesceDay.
+    /// to the columns this DailyMetric carries.
     nonisolated static func coalesceDay(_ winner: DailyMetric, _ filler: DailyMetric) -> DailyMetric {
         let sleepFromFiller = winner.totalSleepMin == nil && winner.efficiency == nil &&
             winner.deepMin == nil && winner.remMin == nil && winner.lightMin == nil &&
@@ -693,7 +692,7 @@ final class Repository: ObservableObject {
     /// PER-FIELD respiratory carry — twin of `lastSpo2Day`, but STALENESS-BOUNDED to `Baselines.vitalCarryDays`.
     /// SpO₂/skin-temp are sparse/imported so last-known-of-any-age is expected; respiratory is nightly, so a
     /// weeks-old value shown as the current number is the "Respiratory 15.6 a fortnight later" bug that
-    /// `vitalCarryDays` exists to prevent. Byte-twin of the Android `lastRespRow` (#1331).
+    /// `vitalCarryDays` exists to prevent.
     nonisolated static func lastRespDay(days: [DailyMetric], todayKey: String) -> DailyMetric? {
         guard let newest = days.last(where: { $0.respRateBpm != nil && $0.day < todayKey }) else { return nil }
         return newest.day >= Baselines.cutoffKey(todayKey: todayKey) ? newest : nil
@@ -715,15 +714,13 @@ final class Repository: ObservableObject {
     /// `deviceId` (and its computed sibling `deviceId + "-noop"`); these are the FIXED ids.
     static let whoopSource = "my-whoop"
     static let appleHealthSource = "apple-health"
-    static let healthConnectSource = "health-connect"
     static let activityFileSource = "activity-file"
 
     /// Imported wearable-export sources whose DAILY aggregates (HRV / resting HR / sleep) can be scored
     /// for a NOOP Charge/Rest on an import-only day, exactly like a live day (#823). These carry no raw HR
     /// stream, so the source-only fold in IntelligenceEngine scores them from the daily aggregate vs the
-    /// person's own baseline. Matches `WearableBrand.sourceId` plus Health Connect (Android imports HC's
-    /// daily metrics under the strap source, but a sideloaded/standalone HC source id is covered too).
-    static let wearableImportSources = ["oura-import", "fitbit-import", "garmin-import", "oura-api", healthConnectSource]
+    /// person's own baseline.
+    static let wearableImportSources = ["oura-import", "fitbit-import", "garmin-import", "oura-api"]
 
     /// `yyyy-MM-dd` in the device's local zone, matching how `DailyMetric.day` is stored.
     // `nonisolated` so pure callers off the main actor (e.g. the extracted `SleepModel.build`) can key a
@@ -1093,8 +1090,7 @@ final class Repository: ObservableObject {
                                                    _ activityFile: [DailyMetric]) -> [DailyMetric] {
         guard !activityFile.isEmpty else { return base }
         // Last-wins on a duplicate day rather than `uniqueKeysWithValues`, which TRAPS (crashes) if `base`
-        // ever carries two rows for one day. Matches the Kotlin twin's graceful merge and this file's own
-        // safe convention (the other `Dictionary(…, uniquingKeysWith:)` builders here).
+        // ever carries two rows for one day.
         var byDay = Dictionary(base.map { ($0.day, $0) }, uniquingKeysWith: { _, last in last })
         for row in activityFile {
             guard let steps = row.steps, steps > 0 else { continue }
@@ -1160,11 +1156,10 @@ final class Repository: ObservableObject {
     }
 
     /// Same precedence for sleep sessions, keyed by the day the night ends on.
-    /// Keys through `AnalyticsEngine.dayString(_:offsetSec:)` , the canonical LOCAL-day keyer
-    /// `analyzeDay` attributes sessions with , NOT the unzoned `Repository.dayFormatter`, which formats
-    /// in whatever the live device zone is and so disagreed with the engine's cached-offset attribution
-    /// across a midnight boundary for non-UTC users (the Swift half of #406; mirrors the Android #304 fix
-    /// pinned by MergeSleepLocalDayTest).
+    /// Keys through `AnalyticsEngine.dayString(_:offsetSec:)`, the canonical LOCAL-day keyer `analyzeDay`
+    /// attributes sessions with, NOT the unzoned `Repository.dayFormatter`, which formats in whatever the
+    /// live device zone is and so disagreed with the engine's cached-offset attribution across a midnight
+    /// boundary for non-UTC users (the Swift half of #406).
     nonisolated private static func mergeSleep(imported: [CachedSleepSession], computed: [CachedSleepSession]) -> [CachedSleepSession] {
         func endDay(_ s: CachedSleepSession) -> String {
             let offsetSec = TimeZone.current.secondsFromGMT(for: Date(timeIntervalSince1970: TimeInterval(s.endTs)))
@@ -1218,12 +1213,10 @@ final class Repository: ObservableObject {
     ///
     /// Cost is one COUNT plus one MAX per id, straight over the `(deviceId, ts)` index with no rows
     /// materialized, against the per-day row fetches a caller would otherwise repeat. Compared only to
-    /// itself in memory, so the format is free to change. Kotlin twin:
-    /// `WhoopRepository.hrUnionFingerprint`, which is a twin in ROLE only: each side compares its own
-    /// value against its own previous value, and the two encode the same facts differently. This one is
-    /// never stored or sent anywhere; the Kotlin side does persist one, for a widget worker that has no
-    /// process memory between wakes (#2710). There is no byte-identity contract here and no oracle
-    /// asserting one, so do not "align" the encodings on the assumption that there is.
+    /// itself in memory, so the format is free to change. The value is only ever compared against its
+    /// own previous value. This one is never stored or sent anywhere. There is no byte-identity
+    /// contract here and no oracle asserting one, so do not "align" the encodings on the assumption
+    /// that there is.
     func hrFingerprintUnion(from: Int, to: Int) async -> String {
         guard let store = await ensureStore() else { return "" }
         var parts: [String] = []
@@ -1368,7 +1361,6 @@ final class Repository: ObservableObject {
     /// reported "no sleep session in the last 14 days to analyze" for a 4.0 user whose nights are all
     /// computed. Sorted by start so `.last` is the newest, matching the imported path's ASC order. Callers
     /// use this ONLY when the imported read is empty ⇒ a mixed/imported install's read is byte-unchanged.
-    /// Mirrors Android `WhoopRepository.computedSleepSessionsUnion`.
     func computedSleepSessions(from: Int, to: Int, limit: Int = 100) async -> [CachedSleepSession] {
         guard let store = await ensureStore() else { return [] }
         return (await unionComputedSleepSessions(store: store, from: from, to: to, limit: limit))
@@ -1569,10 +1561,10 @@ final class Repository: ObservableObject {
     }
 
     /// Delete ONE sleep session: the `editSleepTimes` path minus the re-stage/re-insert, so the user can
-    /// clear a misread or spurious night and the day recomputes as if it were never recorded (#68; Android
-    /// parity `WhoopRepository.deleteSleepSession`). `detectedStartTs` is the immutable detected key
-    /// (`startTs`); `endTs` is the night's span, recorded in the tombstone so the engine's overlap test
-    /// suppresses a re-detected onset that drifts second-to-second.
+    /// clear a misread or spurious night and the day recomputes as if it were never recorded (#68).
+    /// `detectedStartTs` is the immutable detected key (`startTs`); `endTs` is the night's span, recorded
+    /// in the tombstone so the engine's overlap test suppresses a re-detected onset that drifts
+    /// second-to-second.
     ///
     /// Two durable effects, mirroring the workout-dismiss path:
     ///  1. delete the row from whichever namespace OWNS it: try the computed source first, fall back to
@@ -1633,8 +1625,8 @@ final class Repository: ObservableObject {
         _ = try? await store.upsertSleepSessions([snapshot.session], deviceId: snapshot.ownerDeviceId)
         // Re-persist the per-epoch motion + band-state series the delete dropped (they're not carried on
         // CachedSleepSession). Must run AFTER the upsert (both are UPDATEs keyed on (deviceId, startTs)),
-        // so a userEdited night keeps its Deep Timeline motion + Band Sleep State tracks (Android parity).
-        // A nil series persists the empty array, which the store maps to NULL (absent stays absent).
+        // so a userEdited night keeps its Deep Timeline motion + Band Sleep State tracks. A nil series
+        // persists the empty array, which the store maps to NULL (absent stays absent).
         _ = try? await store.persistSessionMotion(deviceId: snapshot.ownerDeviceId,
                                                   sessionStart: snapshot.session.startTs,
                                                   motionEpochs: snapshot.motion ?? [])
@@ -1657,7 +1649,7 @@ final class Repository: ObservableObject {
         // Capture the per-epoch motion + band-state series alongside the row (they live in the same
         // sleepSession row but NOT on CachedSleepSession), so undo can re-persist them after the upsert.
         // Deleting the row drops those columns, so without this a userEdited night's Deep Timeline motion
-        // + Band Sleep State tracks vanish on undo (Android preserves them). (#65 parity.)
+        // + Band Sleep State tracks vanish on undo. (#65 parity.)
         func snapshot(_ session: CachedSleepSession, owner: String) async -> SleepDeletionSnapshot {
             let motion = try? await store.sessionMotion(deviceId: owner, sessionStart: detectedStartTs)
             let sleepState = try? await store.sessionSleepState(deviceId: owner, sessionStart: detectedStartTs)
@@ -1676,11 +1668,10 @@ final class Repository: ObservableObject {
 
     /// Durable "user deleted this night" tombstones as "startTs:endTs" strings, persisted in UserDefaults
     /// (the macOS `CachedSleepSession` lives in the WhoopStore Journal file, which this layer must not
-    /// extend with a new table , the same reason dismissed WORKOUT spans live here, not in the DB). The
+    /// extend with a new table, the same reason dismissed WORKOUT spans live here, not in the DB). The
     /// re-detector in `IntelligenceEngine.analyzeRecent` consults `dismissedSleepWindows` so a deleted
-    /// night that re-detects stays gone. Pure token/window logic lives in `DismissedSleepSpans` (the
-    /// swift-test-reachable twin of Android's `DismissedSleepGuard`). (#65/#68; Android twin: the
-    /// `dismissedSleep` Room table.)
+    /// night that re-detects stays gone. Pure token/window logic lives in `DismissedSleepSpans`.
+    /// (#65/#68)
     private var dismissedSleepSpans: [String] {
         get { UserDefaults.standard.stringArray(forKey: Repository.dismissedSleepDefaultsKey) ?? [] }
         set { UserDefaults.standard.set(newValue, forKey: Repository.dismissedSleepDefaultsKey) }
@@ -1697,7 +1688,7 @@ final class Repository: ObservableObject {
 
     /// Tombstones the user hid from the Sleep screen's "Deleted sleep windows" list, as the same "startTs:endTs"
     /// tokens. Hiding never lifts the tombstone itself: the engine reads `dismissedSleepWindows`, which ignores
-    /// this list, so a hidden night stays deleted (#515; Android twin: `dismissedSleep.managementVisible`).
+    /// this list, so a hidden night stays deleted (#515).
     private var hiddenDismissedSleepSpans: [String] {
         get { UserDefaults.standard.stringArray(forKey: Repository.hiddenDismissedSleepDefaultsKey) ?? [] }
         set { UserDefaults.standard.set(newValue, forKey: Repository.hiddenDismissedSleepDefaultsKey) }
@@ -2086,11 +2077,11 @@ final class Repository: ObservableObject {
     /// empty-state copy.
     ///
     /// Asks the canonical `DeviceFamily.isWhoop5Registry` (#171, #1086) rather than resolving a family and
-    /// comparing, because the old shape — `forRegistryDevice(…) ?? .whoop5` — answered **yes** for a
+    /// comparing, because the old shape — `forRegistryDevice(…) ??.whoop5` — answered **yes** for a
     /// positively non-WHOOP brand and handed an Oura ring WHOOP-5 copy that told it to look for an
     /// estimate the ring cannot produce. Best-effort: no store / unreadable registry → `false`, i.e. the
     /// generic empty copy, which is the safe direction (`strapHasEverProduced` already returns `true`
-    /// without a store, so this changes no behaviour for a WHOOP). Twin of Android's `FullDayChartScreen`.
+    /// without a store, so this changes no behaviour for a WHOOP).
     func activeStrapIsWhoop5() -> Bool {
         guard let store else { return false }
         let devices = (try? DeviceRegistryStore(dbQueue: store.registryWriter).all()) ?? []
@@ -2102,7 +2093,7 @@ final class Repository: ObservableObject {
     /// the source of what it plots — the Deep Timeline's source row. `nil` when the active id has no
     /// registry row (the pre-registry seeded strap), so the caller keeps its legacy "My WHOOP" copy.
     /// Reads the registry, not a brand string compare: an active Oura ring must read "Oura …", not the
-    /// hardcoded strap label it was shipped with. Twin of Android's `FullDayChartScreen` source pill.
+    /// hardcoded strap label it was shipped with.
     func activeDeviceDisplayName() -> String? {
         guard let store else { return nil }
         let devices = (try? DeviceRegistryStore(dbQueue: store.registryWriter).all()) ?? []
@@ -2112,7 +2103,7 @@ final class Repository: ObservableObject {
     /// Whether the active strap has EVER banked a sample of `metric` (#623) — distinguishes a strap that
     /// never produces it (honest "not supported on this strap" copy) from one with just an unsynced window.
     /// Only SpO₂/respiration are asked; any other metric returns true so the generic empty copy stands.
-    /// Twin of the Android `FullDayChartScreen` `everSpo2`/`everResp` reads. Best-effort.
+    /// Best-effort.
     func strapHasEverProduced(_ metric: TimelineMetric) async -> Bool {
         guard let store else { return true }
         let now = Int(Date().timeIntervalSince1970)
@@ -2358,8 +2349,7 @@ final class Repository: ObservableObject {
     /// (a just-after-midnight wake, or a UTC+ user whose wake-day rolls a calendar day ahead of the
     /// requested bound). Without the buffer that banked row was excluded and Today fell back to the latest
     /// historical Rest (#614). The buffer only WIDENS the daily read; `byDay`'s metricSeries-first
-    /// precedence is unchanged, so an imported series point still wins its day. Mirrors Android
-    /// WhoopRepository.resolvedRows.
+    /// precedence is unchanged, so an imported series point still wins its day.
     private func resolvedRows(store: WhoopStore, candidate: MetricSourceCandidate,
                              from: String, to: String) async -> [(day: String, value: Double)] {
         let metricRows = (try? await store.metricSeries(deviceId: candidate.source, key: candidate.key,
@@ -2414,11 +2404,6 @@ final class Repository: ObservableObject {
         }
         if preferredSource == appleHealthSource {
             var candidates = [MetricSourceCandidate(source: appleHealthSource, key: key)]
-            // Health Connect is an Apple-equivalent body-metric source (Android only , harmless no-op on
-            // iOS/Mac, which never write a "health-connect" series). Kept here so the resolver is
-            // byte-identical to Android's, where it makes a Health-Connect-only weight history resolve in
-            // Compare (#443). A real Apple export still wins per day; HC fills the rest.
-            candidates.append(MetricSourceCandidate(source: healthConnectSource, key: key))
             if noopComputedCanFillAppleMetric(key) {
                 candidates.append(MetricSourceCandidate(source: computedSource, key: key))
             }
@@ -2459,8 +2444,8 @@ final class Repository: ObservableObject {
     ///  2. the COMPUTED metricSeries under `computedDeviceId` , for keys written there but absent from
     ///     the DailyMetric columns (notably `sleep_performance`, IntelligenceEngine's Rest composite);
     ///  3. the merged daily metrics (`self.days`, imported ∪ computed) for keys with a DailyMetric
-    ///     column , the same key→column map `insightsDailyColumn` / Android's dailyPick use,
-    ///     extended to the full daily column set.
+    ///     column, the same key→column map `insightsDailyColumn` uses, extended to the full
+    ///     daily column set.
     /// Any OTHER source (apple-health / nutrition-csv / noop-mood) reads only its own series, unchanged.
     /// #833/v7.7.2: `fullHistory` forces the full recordable epoch ("0000-01-01" ... "9999-12-31")
     /// regardless of `days`; false (the default) honours `days` exactly as before, so existing callers are
@@ -2561,22 +2546,20 @@ final class Repository: ObservableObject {
     private var exploreAllCache: (key: String, byMetricID: [String: [(day: String, value: Double)]])?
 
     /// The merged DailyMetric column backing an Explore metric key, for the days the imported/computed
-    /// metricSeries doesn't cover (strap-only WHOOP 5 users). Mirrors `insightsDailyColumn` and
-    /// Android's dailyPick, extended to every Explore "my-whoop" key that maps to a daily column.
-    /// Also handles the Apple-compatible sleep aliases (asleep_min / deep_min / rem_min / core_min) the
-    /// resolver may request when filling an Apple candidate from its daily columns. Keys with no daily
-    /// column (avg_hr / max_hr …) return nil , they resolve from metricSeries only.
+    /// metricSeries doesn't cover (strap-only WHOOP 5 users). Also handles the Apple-compatible sleep
+    /// aliases (asleep_min / deep_min / rem_min / core_min) the resolver may request when filling an
+    /// Apple candidate from its daily columns. Keys with no daily column (avg_hr / max_hr …) return
+    /// nil, they resolve from metricSeries only.
     ///
     /// `sleep_performance` (the Rest composite, 0–100) is NOT a stored column: IntelligenceEngine persists
-    /// it as a metricSeries point. But a Bluetooth-only WHOOP 5 user , and, crucially, the SELECTED
-    /// (just-synced) day before the heavy daily pass has projected the series , has the night's totals
+    /// it as a metricSeries point. But a Bluetooth-only WHOOP 5 user, and, crucially, the SELECTED
+    /// (just-synced) day before the heavy daily pass has projected the series, has the night's totals
     /// banked on the DailyMetric row while the metricSeries point is still missing. Without this case the
     /// resolver returned no Rest for that day and Today borrowed the latest historical value (#614). Derive
     /// it on the fly from the same banked totals via the single source of truth
-    /// `AnalyticsEngine.Rest.composite(daily:)` , the SAME composite the series carries (what
-    /// IntelligenceEngine projects) , so the day resolves to its own Rest. Consistency is left to the
-    /// scorer's neutral default here (the daily row carries no regularity term). Mirrors Android
-    /// WhoopRepository.dailyColumn / RestScorer.restFromDaily.
+    /// `AnalyticsEngine.Rest.composite(daily:)`, the SAME composite the series carries (what
+    /// IntelligenceEngine projects), so the day resolves to its own Rest. Consistency is left to the
+    /// scorer's neutral default here (the daily row carries no regularity term).
     ///
     /// `sleep_efficiency` changes unit on the way out. The imported metricSeries point this layer sits
     /// under is WHOOP's 0–100 percentage and the catalog labels the key "%", but the column stores the
@@ -2587,8 +2570,7 @@ final class Repository: ObservableObject {
     /// genuine fraction exceeds it and no real night is that inefficient.
     ///
     /// Internal + nonisolated (not private) so the pure `EditMergePrecedenceTests` can exercise the #614
-    /// derivation directly off the main actor, the same way Android's `internal fun dailyColumn` is
-    /// unit-tested. No non-test caller outside this type.
+    /// derivation directly off the main actor. No non-test caller outside this type.
     nonisolated static func dailyColumn(key: String, day d: DailyMetric) -> Double? {
         switch key {
         case "recovery":         return d.recovery
@@ -2736,9 +2718,8 @@ final class Repository: ObservableObject {
     }
 
     /// Distinct local-day keys (yyyy-MM-dd) in the inclusive range [from, to] that carry at least one
-    /// NATIVE journal entry (the "noop-journal" device id only — matching the Android widget's
-    /// `repo.journal(JOURNAL_DEVICE_ID, from, to)`). Backs the #627 Today journal widget's completion
-    /// strip. Read-only.
+    /// NATIVE journal entry (the "noop-journal" device id only). Backs the #627 Today journal
+    /// widget's completion strip. Read-only.
     func nativeJournalDays(from: String, to: String) async -> Set<String> {
         guard let store = await ensureStore() else { return [] }
         let rows = (try? await store.journalEntries(deviceId: Self.journalDeviceId,
@@ -2818,9 +2799,9 @@ final class Repository: ObservableObject {
         }
         rows = Self.dedupWorkoutsByNaturalKey(rows)
         let spans = WorkoutSource.parseDismissedSpans(dismissedDetectedSpans)
-        // #687: collapse the SAME activity tracked live under the strap AND imported from Health Connect /
-        // Apple Health into one richer entry , they sit under different sources so without this they show
-        // as two sessions. Dedup runs on the dismissed-filtered set, before the final newest-first sort.
+        // #687: collapse the SAME activity tracked live under the strap AND imported from Apple Health
+        // into one richer entry, they sit under different sources so without this they show as two
+        // sessions. Dedup runs on the dismissed-filtered set, before the final newest-first sort.
         let filtered = rows.filter { !WorkoutSource.isDismissed($0, spans: spans) }
         // Workouts & GPS test mode: when on, run the dedup twin which returns the BYTE-IDENTICAL kept list
         // plus a trace line per collapsed cross-source pair, tagged `.workouts`. Zero-cost when off (the gate
@@ -2848,13 +2829,13 @@ final class Repository: ObservableObject {
     ///  - STRAP-NATIVE rows (`manual` / detected `<id>-noop`) are charted/zoned/scored straight from this
     ///    strap trace, so their Avg HR is ALWAYS recomputed as the true mean of those samples (and Max →
     ///    true peak) , a manual edit can no longer drift them out of agreement with the graph.
-    ///  - IMPORTED rows (Apple Health / Health Connect / Whoop CSV) carry their OWN avg/max; we only FILL
-    ///    them when nil (and the strap happened to be worn), never overriding a real imported value.
+    ///  - IMPORTED rows carry their OWN avg/max; we only FILL them when nil (and the strap happened to be
+    ///    worn), never overriding a real imported value.
     ///
     /// Requires `minSamples` (~1 min) so stray samples can't fabricate an average, and caps the per-row
-    /// HR reads so a huge history can't jank first paint. NEVER persisted , a read-time projection of the
+    /// HR reads so a huge history can't jank first paint. NEVER persisted, a read-time projection of the
     /// trace (the workout PK upsert would wipe it anyway), recomputed on every load so display == graph
-    /// == zones == effort by construction. Kotlin twin: `WhoopRepository.fillWorkoutHrFromStrap`.
+    /// == zones == effort by construction.
     private func reconcileWorkoutHrWithTrace(_ rows: [WorkoutRow], store: WhoopStore,
                                              minSamples: Int = 60, cap: Int = 300) async -> [WorkoutRow] {
         // #833 (on-open freeze): this used to run a SEQUENTIAL per-row loop, each awaiting one
@@ -2919,9 +2900,8 @@ final class Repository: ObservableObject {
                     group.addTask { [hrIds] in
                         // #836: aggregate in SQLite over the WHOLE window instead of reducing up to 8000
                         // materialised rows. The old read capped at 8000, so a workout longer than ~2h13m
-                        // at 1 Hz reported the mean of its FIRST 8000 samples as the session average — wrong
-                        // on its own terms, and divergent from Kotlin, which aggregates the lot. This also
-                        // makes the common path (no strain fill) read no rows at all, which is strictly
+                        // at 1 Hz reported the mean of its FIRST 8000 samples as the session average. This
+                        // also makes the common path (no strain fill) read no rows at all, which is strictly
                         // better for the #833 freeze this function exists to avoid.
                         guard let stats = try? await store.hrWindowStats(
                                   primaryId: hrIds[0],
@@ -2934,7 +2914,7 @@ final class Repository: ObservableObject {
                         // app's StrainScorer with the injected HRmax + sex so it matches endWorkout's own score;
                         // StrainScorer returns nil on a still-too-thin window (never a fabricated number).
                         // Reads rows ONLY for this — StrainScorer needs the series, not an aggregate. The 8000
-                        // cap stays here: it bounds the strain window, not the average. (Kotlin does the same.)
+                        // cap stays here: it bounds the strain window, not the average.
                         let strain: Double?
                         if wantStrain, let p = strainProfile {
                             let samples = (try? await store.hrSamples(deviceId: hrIds[0],
@@ -2973,16 +2953,13 @@ final class Repository: ObservableObject {
         }
     }
 
-    /// #510 (Kotlin twin: `WhoopRepository.workoutHrDeviceIds`). The device ids whose `hrSample` rows back a
-    /// workout's Avg HR / Effort reconcile. A DETECTED row's own `source` IS its computed strap id
-    /// ("<base>-noop"), so strip the suffix to read HR under the raw "<base>" — a bout auto-detected on a
-    /// SECOND WHOOP no longer reads the active strap's empty window (which blanked its reconcile). MANUAL and
-    /// IMPORTED rows carry no strap id in `source`, so they reconcile against the active strap [activeStrapId]
-    /// as before; on a single-device install a detected "<base>-noop" strips to the active id, so the read is
-    /// byte-identical. (#836: the Kotlin twin used to key MANUAL rows on their stored deviceId instead —
-    /// a minor, display-only divergence from this file — but now reads the same active union Swift always
-    /// has, so a manual session recorded on a re-added/second strap reconciles correctly on both platforms.)
-    /// #856: the ids whose HR backs a workout's chart, zones and Avg HR, in read precedence.
+    /// #510. The device ids whose `hrSample` rows back a workout's Avg HR / Effort reconcile. A DETECTED row's
+    /// own `source` IS its computed strap id ("<base>-noop"), so strip the suffix to read HR under the raw
+    /// "<base>" — a bout auto-detected on a SECOND WHOOP no longer reads the active strap's empty window
+    /// (which blanked its reconcile). MANUAL and IMPORTED rows carry no strap id in `source`, so they
+    /// reconcile against the active strap [activeStrapId] as before; on a single-device install a detected
+    /// "<base>-noop" strips to the active id, so the read is byte-identical. (#836) #856: the ids whose HR
+    /// backs a workout's chart, zones and Avg HR, in read precedence.
     ///
     /// DETECTED rows return exactly ONE id — the strap that recorded the bout. Unioning here would mix
     /// in HR from a strap that never recorded the session, which is what #510 fixed.
@@ -3229,12 +3206,12 @@ final class Repository: ObservableObject {
             .max(by: { $0.startSec < $1.startSec })
     }
 
-    /// Hard cap on the dismissed-span list , a backstop so the UserDefaults array can't grow without
+    /// Hard cap on the dismissed-span list, a backstop so the UserDefaults array can't grow without
     /// bound even in pathological use. 200 most-recent (by span END) is far more than detection's ~2-day
-    /// window can ever re-surface; the age prune below normally keeps it much shorter. Mirrors Android.
+    /// window can ever re-surface; the age prune below normally keeps it much shorter.
     private static let autoDetectDismissedMax = 200
     /// Spans whose END is older than this many seconds can never be re-suggested (detection only scans
-    /// the last ~2 days), so we drop them. 30 days, matching the Android twin byte-for-byte.
+    /// the last ~2 days), so we drop them. 30 days.
     private static let autoDetectDismissedMaxAgeSec = 30 * 86_400
 
     /// Parse the END time (seconds) out of a "startSec:endSec" token; nil if malformed.
@@ -3246,7 +3223,7 @@ final class Repository: ObservableObject {
     /// Prune the dismissed-span list: drop spans whose END is older than ~30 days (they can never be
     /// re-suggested anyway), then hard-cap to the `autoDetectDismissedMax` most-recent (by END) as a
     /// backstop. Malformed tokens are kept (treated as newest) so we never silently lose data on a
-    /// parse miss. Byte-mirrored in the Android `AutoWorkoutPrefs.prune`.
+    /// parse miss.
     private func prunedAutoDetectSpans(_ spans: [String], now: Int) -> [String] {
         let cutoff = now - Self.autoDetectDismissedMaxAgeSec
         // Drop anything that aged out; an unparseable token survives the age filter.
@@ -3296,7 +3273,7 @@ final class Repository: ObservableObject {
             let labelledSpans = saved
                 // `workoutRows()` intentionally returns long-lived history for the UI. Shadow candidates
                 // only cover this detector scan, so count labels in that same [from, now] start-time window
-                // (matching Android's range-scoped queries) or old sessions become false "missed" results.
+                // or old sessions become false "missed" results.
                 .filter {
                     $0.startTs >= from && $0.startTs <= now
                         && WorkoutSource.classify($0.source) != .detected
@@ -3335,7 +3312,7 @@ final class Repository: ObservableObject {
 
     /// DISMISS a suggested window: record its span durably so it never re-prompts. Idempotent.
     /// Prunes the stored list on every add (drop spans older than ~30 days + hard-cap to 200 most-recent)
-    /// so it can never grow unbounded. Byte-mirrored in the Android `AutoWorkoutPrefs.dismiss`.
+    /// so it can never grow unbounded.
     func dismissDetectedSuggestion(_ w: DetectedWorkout) {
         let token = Self.autoDetectToken(w)
         var spans = autoDetectDismissedSpans
@@ -3394,10 +3371,10 @@ final class Repository: ObservableObject {
     /// HRR for one workout (#516), derived from the final five minutes of recorded effort plus the five
     /// post-workout minutes. This is a narrow read (at most ~10 minutes), not a whole-workout scan, and the
     /// pure engine owns every eligibility/coverage guard. Missing post-workout HR therefore returns nil
-    /// instead of fabricating a recovery value. Kotlin twin: `AppViewModel.workoutHeartRateRecovery`.
-    /// #856: reads the ids this row resolves to, like the chart, zones and Avg HR. The recovery window
-    /// extends PAST the bout, but the strap that recorded it is still the one on the wrist a few
-    /// minutes later — so a detected bout reads its own strap here too rather than the day union.
+    /// instead of fabricating a recovery value. #856: reads the ids this row resolves to, like the chart,
+    /// zones and Avg HR. The recovery window extends PAST the bout, but the strap that recorded it is still
+    /// the one on the wrist a few minutes later — so a detected bout reads its own strap here too rather
+    /// than the day union.
     func workoutHeartRateRecovery(from: Int, to: Int, maxHR: Double,
                                   source: String = "") async -> HeartRateRecovery.Result? {
         guard to > from, maxHR > 0 else { return nil }
@@ -3489,8 +3466,7 @@ final class Repository: ObservableObject {
     /// The "yyyy-MM-dd" day one calendar day AFTER `day`, or `day` verbatim when it isn't a parseable
     /// ISO date (e.g. a wide-open sentinel already past every real day, so no buffer is needed). Backs the
     /// +1-day daily read buffer in `resolvedRows` so a wake-day-keyed night that sorts just past the
-    /// requested upper bound still resolves the selected day (#614). Mirrors Android
-    /// WhoopRepository.bufferDayAfter.
+    /// requested upper bound still resolves the selected day (#614).
     static func dayAfter(_ day: String) -> String {
         guard let d = dayFormatter.date(from: day),
               let next = Calendar(identifier: .gregorian).date(byAdding: .day, value: 1, to: d)

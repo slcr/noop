@@ -1,18 +1,15 @@
 import XCTest
 @testable import WhoopProtocol
 
-/// COMMAND_RESPONSE origin-seq echo + result code — the Swift twin of Android's `Whoop4ResponseResultTest`
-/// (#894, closing the gap #791 closed on the other platform).
+/// COMMAND_RESPONSE origin-seq echo + result code.
 ///
-/// Kotlin has published `resp_seq` and `result` on 5/MG since the port and on 4.0 since #791. Swift published
-/// neither, on either family: an Apple strap log named the command a response was for and then said nothing
-/// about whether it had succeeded. The consequence was not only cosmetic — every probe that needed the answer
-/// re-derived the byte privately (`FeatureFlagProbe.resultLabel`, `DeviceConfigReadProbe`,
+/// Swift published neither, on either family: an Apple strap log named the command a response was for and
+/// then said nothing about whether it had succeeded. The consequence was not only cosmetic — every probe that
+/// needed the answer re-derived the byte privately (`FeatureFlagProbe.resultLabel`, `DeviceConfigReadProbe`,
 /// `BodyLocationProbe`'s "Result code @12"), three copies of one two-line decode.
 ///
-/// The frames below are the **same real captures the Kotlin test uses**, byte for byte, so the two suites now
-/// assert the same decode of the same bytes — which is the only thing that actually holds two independent
-/// reimplementations together. They come from the #791 report (WHOOP 4.0, Galaxy S24 Ultra).
+/// The frames below are **real captures**, byte for byte. They come from the #791 report (WHOOP 4.0, Galaxy
+/// S24 Ultra).
 final class Whoop4ResponseResultTests: XCTestCase {
 
     private func bytes(_ s: String) -> [UInt8] {
@@ -97,8 +94,7 @@ final class Whoop4ResponseResultTests: XCTestCase {
     /// battery fixtures share this shape, and three of them are declared generated in their own files:
     /// `StreamsTests` ("Synthetic, protocol-valid frames … No real biometric capture is embedded", and
     /// `(synthetic)` again at the fixture), `FramingTests` ("Synthetic, CRC-valid frames … (no real
-    /// capture)"), and the Kotlin `FramingTest` ("All vectors were generated independently (Python …)").
-    /// Zero bytes in a generated vector are whatever the generator emitted.
+    /// capture)"). Zero bytes in a generated vector are whatever the generator emitted.
     ///
     /// That leaves this one, from the parity corpus, which `docs/BLE_REVERSE_ENGINEERING.md` describes as
     /// captured frames — but it shares a byte-identical header with the synthetic `StreamsTests` frame
@@ -122,8 +118,7 @@ final class Whoop4ResponseResultTests: XCTestCase {
         XCTAssertEqual(f.parsed["result"]?.stringValue, "FAILURE(0)")
     }
 
-    /// An undocumented result code stays a number rather than becoming an invented name, and renders exactly
-    /// as the Kotlin twin's `hexLabel` does.
+    /// An undocumented result code stays a number rather than becoming an invented name.
     func testUnknownResultCodeRendersAsHexNotAName() {
         let inner: [UInt8] = [36, 0x11, 34, 0x0A, 0x7F]
         var frame: [UInt8] = [0xAA, 9, 0, 0]

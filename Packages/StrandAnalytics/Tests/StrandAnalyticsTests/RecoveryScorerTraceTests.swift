@@ -2,8 +2,8 @@ import XCTest
 @testable import StrandAnalytics
 
 /// The Recovery (Charge) test mode's pure term-breakdown trace. Pins the lines a fixture night produces
-/// AND proves the emitter never changes the score `recovery(...)` returns (Test Centre Group G). Twin of
-/// the Android RecoveryScorerTraceTest. No em-dashes.
+/// AND proves the emitter never changes the score `recovery(...)` returns (Test Centre Group G). No
+/// em-dashes.
 final class RecoveryScorerTraceTests: XCTestCase {
 
     /// A usable (trusted) baseline with a given mean and Gaussian sigma.
@@ -84,9 +84,7 @@ final class RecoveryScorerTraceTests: XCTestCase {
     }
 
     /// #1437 follow-up: a term just below baseline rounds to zero but must keep its SIGN. Swift's
-    /// `.rounded()` yields -0.0 here and interpolates as "-0.0"; the Kotlin twin negated a Long (which
-    /// has no negative zero) and printed "0.0", so the two traces disagreed on the one line whose whole
-    /// purpose is being byte-identical across platforms. Twin:
+    /// `.rounded()` yields -0.0 here and interpolates as "-0.0". Twin:
     /// `traceKeepsNegativeZeroOnNearBaselineTerm`.
     func testTraceKeepsNegativeZeroOnNearBaselineTerm() {
         let hrvB = baseline(mean: 50, sigma: 6)
@@ -103,7 +101,7 @@ final class RecoveryScorerTraceTests: XCTestCase {
     /// The second trap in the same helper: an exact -0.0 cannot be routed by a sign COMPARISON, because
     /// `-0.0 < 0.0` is false. It is reachable — a skin-temp deviation of exactly 0.0 (skin temp sitting
     /// on the personal baseline) gives z = -|dev| = -0.0. Swift's `.rounded()` carries the sign for
-    /// free; this pins that the Kotlin twin does too. Twin: `traceKeepsExactNegativeZeroTerm`.
+    /// free; this pins it. Twin: `traceKeepsExactNegativeZeroTerm`.
     func testTraceKeepsExactNegativeZeroTerm() {
         let hrvB = baseline(mean: 50, sigma: 6)
         let (_, lines) = RecoveryScorer.recoveryTrace(
@@ -153,10 +151,8 @@ final class RecoveryScorerTraceTests: XCTestCase {
     }
 
     /// #47: the two-decimal trace-rounding contract itself, pinned as RAW BITS rather than as text.
-    /// Text would hide what this pins: Swift and Kotlin print the same Double differently ("1e+20" vs
-    /// "1.0E20"), and -0.0 vs 0.0 is a one-bit difference. This side is the oracle — the Kotlin twin
-    /// carries these same bit patterns as literals, so a change here without a change there fails over
-    /// there. Twin: `traceRound2MatchesTheSwiftContract`.
+    /// Text would hide what this pins: -0.0 vs 0.0 is a one-bit difference. This side is the oracle.
+    /// Twin: `traceRound2MatchesTheSwiftContract`.
     func testTraceRound2MatchesTheSwiftContract() {
         let cases: [(String, Double, String)] = [
             ("-0.004", -0.004, "8000000000000000"), // -0.0: sign survives rounding to zero

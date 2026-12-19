@@ -306,7 +306,6 @@ final class RrSourceChannelTests: XCTestCase {
     /// 0x60 and 0x80 over the SAME night: 0x60 is the complete train, 0x80 a partial second copy of the
     /// same beats. Read together they over-cover the wall clock and the #1118 gate refuses the night, so
     /// the read keeps the fuller channel alone. NULL rows pass untouched; 0x6E stays excluded.
-    /// Fixture shared byte-for-byte with Kotlin `OuraOneChannelReadSqliteTest`.
     func testTwoOuraBeatChannelsOverOneNightScoreOnlyTheFullerOne() async throws {
         let store = try await WhoopStore.inMemory()
         try await store.upsertDevice(id: "ring", mac: nil, name: nil)
@@ -354,7 +353,7 @@ final class RrSourceChannelTests: XCTestCase {
     /// disjoint in time across a day, so one whole-window count (18 amplitude v 12 green here) dropped the
     /// green-only hour entirely, which is how a day-wide timeline lost every daytime beat. Per UTC hour,
     /// the night hour keeps 0x60, the daytime hour keeps its only channel, and a mixed hour still keeps the
-    /// fuller one. Fixture and expected values shared byte-for-byte with Kotlin `OuraOneChannelReadSqliteTest`.
+    /// fuller one.
     func testTheChannelIsChosenPerHourAcrossANightAndADay() async throws {
         let store = try await WhoopStore.inMemory()
         try await store.upsertDevice(id: "ring", mac: nil, name: nil)
@@ -372,7 +371,7 @@ final class RrSourceChannelTests: XCTestCase {
     static let hour0 = 1_750_003_200
 
     /// Hour 0: the one-channel night (0x60 full, 0x80 partial). Hour 1: 0x80 only. Hour 2: 6 x 0x60
-    /// beside 3 x 0x80. Mirrored exactly in the Kotlin test.
+    /// beside 3 x 0x80.
     static func nightAndDayFixture(hour0: Int) -> [RRInterval] {
         var rows = oneChannelFixture(ts: hour0)
         for i in 0..<5 { rows.append(RRInterval(ts: hour0 + 3600 + i, rrMs: 880 + i, srcChannel: .greenQuality)) }
@@ -381,7 +380,7 @@ final class RrSourceChannelTests: XCTestCase {
         return rows
     }
 
-    /// Equal counts keep the amplitude family, so a tie has one defined answer on both platforms.
+    /// Equal counts keep the amplitude family, so a tie has one defined answer.
     func testAChannelTieResolvesToTheAmplitudeFamily() async throws {
         let store = try await WhoopStore.inMemory()
         try await store.upsertDevice(id: "ring", mac: nil, name: nil)
@@ -415,9 +414,8 @@ final class RrSourceChannelTests: XCTestCase {
     }
 
     /// 12 s of 0x60 (the full train), 4 overlapping 0x80 beats (the partial copy), 0x6E over the same
-    /// seconds (excluded by name), and one unlabelled row. Mirrored exactly in the Kotlin test.
-    /// The diagnostic read makes no selection: both Oura beat channels come back, 0x6E still excluded.
-    /// Same fixture and expected values as Kotlin `OuraOneChannelReadSqliteTest.theRawExportReadKeepsBothBeatChannels`.
+    /// seconds (excluded by name), and one unlabelled row. The diagnostic read makes no selection: both Oura beat
+    /// channels come back, 0x6E still excluded.
     func testTheRawDiagnosticReadKeepsBothBeatChannels() async throws {
         let store = try await WhoopStore.inMemory()
         try await store.upsertDevice(id: "ring", mac: nil, name: nil)

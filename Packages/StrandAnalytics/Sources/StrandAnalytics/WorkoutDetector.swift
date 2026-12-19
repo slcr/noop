@@ -39,7 +39,7 @@ public struct UserProfile: Equatable, Sendable {
     /// Every stored field, for a cache key that must change when the profile does (the per-cycle load
     /// cache, `IntelligenceEngine`). Named explicitly rather than read from `String(describing:)`, whose
     /// format is not a contract and costs reflection per call. A new field belongs here too. Doubles by
-    /// bit pattern, so the key is exact and locale-free. Twin of Kotlin `UserProfile.cacheKey`.
+    /// bit pattern, so the key is exact and locale-free.
     public var cacheKey: String {
         "w=\(weightKg.bitPattern),h=\(heightCm.bitPattern),a=\(age.bitPattern),s=\(sex),t=\(stepTicksPerStep.bitPattern)"
     }
@@ -208,8 +208,8 @@ public enum WorkoutDetector {
 
     /// #1545: the always-on per-day line naming where the detector lost every candidate workout.
     ///
-    /// Byte-identical string to the Kotlin twin. No PII: a day key and counts, plus the two bpm thresholds
-    /// the day was measured against — the same privacy class as the sibling `sleep day=` line.
+    /// No PII: a day key and counts, plus the two bpm thresholds the day was measured against — the same
+    /// privacy class as the sibling `sleep day=` line.
     public static func detectionFunnelLine(day: String, funnel f: DetectionFunnel) -> String {
         "workout detect day=\(day) hr=\(f.hrSamples) motion=\(f.motionSamples) "
             + "restHR=\(round0(f.restingHR)) floor=\(round0(f.hrFloor)) "
@@ -230,9 +230,8 @@ public enum WorkoutDetector {
     public static func hrCoveragePct(sampleTs: [Int], start: Int, end: Int,
                                      bucketSeconds: Int = 60) -> Double? {
         guard end > start, bucketSeconds > 0 else { return nil }
-        // Integer ceil, not `ceil(Double/Double)` — same expression as the Kotlin twin, with no float
-        // rounding to reason about at a bucket boundary. A partial trailing bucket counts as a whole one,
-        // so coverage can never exceed 100.
+        // Integer ceil, not `ceil(Double/Double)`. A partial trailing bucket counts as a whole one, so
+        // coverage can never exceed 100.
         let buckets = max(1, ((end - start) + bucketSeconds - 1) / bucketSeconds)
         var seen = Set<Int>()
         for ts in sampleTs where ts >= start && ts < end {
@@ -261,15 +260,15 @@ public enum WorkoutDetector {
     /// MAGNITUDE rather than `%.0f` / `%.1f`.
     ///
     /// Three things this shape avoids, all of which would break a line whose entire job is being
-    /// comparable between two users' logs — and between an iOS log and an Android one:
+    /// comparable between two users' logs:
     ///
     /// - **The positive tie.** C `printf` (Swift) breaks a rounding tie to even; Java's `String.format`
-    ///   (Kotlin) breaks it up. A bout at exactly 52.5% HRR would print `52` on iOS and `53` on Android.
+    ///   breaks it up.
     /// - **The negative tie.** Swift's `.rounded()` is half-AWAY-from-zero and Java's `Math.round` is
     ///   half-UP, so they disagree on -4.5 (-5 vs -4). Rounding `abs(v)` and re-applying the sign makes
     ///   the two identical in both directions; it also keeps the minus sign, which integer `/` and `%`
     ///   truncating toward zero would otherwise drop (-0.4 printing as `0.4`).
-    /// - **The trap.** Swift's `Int(_: Double)` CRASHES on a finite value past `Int.max` while Kotlin's
+    /// - **The trap.** Swift's `Int(_: Double)` CRASHES on a finite value past `Int.max`.
     ///   `Math.round` silently saturates to `Long.MAX_VALUE`. Today's caller cannot produce one (the
     ///   detector gates `maxHR > restingHR` before computing %HRR), but this is public API, and a
     ///   diagnostic that kills the process is the worst possible way for one to fail. Past the bound both
@@ -565,8 +564,7 @@ public enum WorkoutDetector {
     /// #510: backfill ONLY the avgHr/maxHr/energyKcal/strain fields `real` doesn't already have, from a
     /// detected bout's own computed values — never touching a field that's already present, whether
     /// typed by the user, imported, or filled by an earlier pass. `real` unchanged (`==`) means no
-    /// available value was filled, so the caller can tell whether a write is actually needed. Kotlin twin
-    /// IntelligenceEngine.backfillWorkoutFromDetectedBout.
+    /// available value was filled, so the caller can tell whether a write is actually needed.
     public static func backfillWorkout(_ real: WorkoutRow, avgBpm: Int, peakHR: Int, caloriesKcal: Double?, strain: Double?) -> WorkoutRow {
         WorkoutRow(
             startTs: real.startTs, endTs: real.endTs, sport: real.sport, source: real.source,
@@ -675,7 +673,7 @@ public enum Calories {
     /// so every call site resolves it locally and day derivation stays deterministic (no cross-day
     /// dependency). (Uth et al. 2004, Eur. J. Appl. Physiol. 91.)
     // `public`: the app-target IntelligenceEngine reads this shared Uth 2004 estimate for the waist-free
-    // VO₂max fallback (#1391), across the StrandAnalytics module boundary. The Kotlin twin is already public.
+    // VO₂max fallback (#1391), across the StrandAnalytics module boundary.
     public static func vo2maxFor(hrmax: Double, restingHR: Double?) -> Double? {
         guard let rhr = restingHR, rhr > 0, hrmax > 0 else { return nil }
         return 15.3 * hrmax / rhr
@@ -801,7 +799,7 @@ public enum Calories {
         // interval (the earlier ones measure a zero gap), so tie order decides the day's active energy.
         // Ordering ties by DESCENDING bpm hands the interval to the LOWER reading — the conservative
         // direction for a path whose history is over-counting. Sorting on ts alone left this to the
-        // sort's stability, which Kotlin guarantees (TimSort) and Swift explicitly does not.
+        // sort's stability, which Swift explicitly does not guarantee.
         let ordered = hrSamples.sorted { $0.ts != $1.ts ? $0.ts < $1.ts : $0.bpm > $1.bpm }
         let positiveGaps = zip(ordered, ordered.dropFirst())
             .map { pair in Double(pair.1.ts - pair.0.ts) }

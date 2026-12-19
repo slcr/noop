@@ -1,8 +1,7 @@
 import XCTest
 @testable import StrandAnalytics
 
-/// DoseResponseEngine — per-user dose slope shrunk toward a population prior. The oracle for
-/// the Android DoseResponseEngineTest; keep the two in lockstep (same fixtures, same numbers).
+/// DoseResponseEngine — per-user dose slope shrunk toward a population prior.
 final class DoseResponseEngineTests: XCTestCase {
 
     private func ymd(_ y: Int, _ m: Int, _ d: Int) -> String { String(format: "%04d-%02d-%02d", y, m, d) }

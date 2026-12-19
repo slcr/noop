@@ -3,9 +3,8 @@ import StrandAnalytics
 
 /// The stress widget's pure half, and the parity that keeps it honest.
 ///
-/// Mirrors the Kotlin `StressTraceTest` case for case. The two that matter most pin where this departs
-/// from `HrTrace`: the domain is fixed rather than normalised, and an unscored hour is a hole rather
-/// than a point to draw through.
+/// The two that matter most pin where this departs from `HrTrace`: the domain is fixed rather than
+/// normalised, and an unscored hour is a hole rather than a point to draw through.
 final class StressTraceTests: XCTestCase {
 
     private let hour: Int64 = 3_600
@@ -29,7 +28,7 @@ final class StressTraceTests: XCTestCase {
 
     // MARK: - formatting
 
-    func testAStressLevelRoundsHalfAwayFromZeroLikeAndroid() {
+    func testAStressLevelRoundsHalfAwayFromZero() {
         XCTAssertEqual(StressTrace.formatLevel(0.25), "0.3")
         XCTAssertEqual(StressTrace.formatLevel(1.25), "1.3")
         XCTAssertEqual(StressTrace.formatLevel(2.25), "2.3")

@@ -1,7 +1,7 @@
 import XCTest
 @testable import StrandAnalytics
 
-/// Pins the windowed-read planner. Twin of Kotlin `WindowedStreamPlanTest` — same table, same answers.
+/// Pins the windowed-read planner.
 ///
 /// Two properties matter here and nothing else does. The walk must collapse to ONE stride of reading per
 /// day, which is the whole point; and every case the planner cannot prove safe must land on `.fullRead`,
@@ -69,8 +69,8 @@ final class WindowedStreamPlanTests: XCTestCase {
         XCTAssertEqual(p(100, 200, 50, 100), .extend(readFrom: 50, readTo: 99))
     }
 
-    /// The saved-rows line. Twin of Kotlin `logLineShape` — same inputs, same string, and the shape is
-    /// pinned because a diagnostic nobody asserts is a diagnostic that can drift into meaning nothing.
+    /// The saved-rows line. The shape is pinned because a diagnostic nobody asserts is a diagnostic
+    /// that can drift into meaning nothing.
     ///
     /// The zero case is the one worth having: a pass where the windows decline entirely must SAY so rather
     /// than simply omit the line, so a reader can tell "the buffer saved nothing" from "the buffer was

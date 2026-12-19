@@ -6,8 +6,7 @@ import XCTest
 /// sustained 5-min in-bed level), whereas a "sleeping HR" app reports the night MEAN over the whole
 /// asleep span. The mean always sits at-or-above the floor, so NOOP looking lower is by design. The
 /// engine now logs BOTH per scored night so a report carries the proof. `rhrFloorMeanLogLine` is the
-/// pure formatter the loop calls; it's tested directly (no store). Mirrors the Android
-/// `IntelligenceRhrFloorMeanTest` so the two platforms log byte-identical lines.
+/// pure formatter the loop calls; it's tested directly (no store).
 @MainActor
 final class IntelligenceRhrFloorMeanTests: XCTestCase {
 
@@ -24,7 +23,7 @@ final class IntelligenceRhrFloorMeanTests: XCTestCase {
     }
 
     func testMeanRoundsToNearest() {
-        // 50,51,52,54 → 207/4 = 51.75 → rounds to 52 (banker-free .rounded()), matching Kotlin Math.round.
+        // 50,51,52,54 → 207/4 = 51.75 → rounds to 52 (banker-free.rounded()).
         let line = IE.rhrFloorMeanLogLine(day: "2026-06-13", floor: 50, inBedBpms: [50, 51, 52, 54])
         XCTAssertTrue(line.contains("floor=50 nightMean=52 inBedSamples=4"), line)
     }

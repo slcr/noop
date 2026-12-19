@@ -5,7 +5,7 @@ import XCTest
 /// evaluating `cos`/`sin` for every epoch. The stage labels hang on this value, so the table must be a pure
 /// speed change: the reference below is the function as it was, and the two must return the SAME Double —
 /// not a close one — for every window, including the nil cases, with one table reused across windows the way
-/// a night reuses it. Mirrors the Kotlin `SleepStagerRespDftTableTest`.
+/// a night reuses it.
 final class SleepStagerRespDFTTableTests: XCTestCase {
 
     /// The function before the table, verbatim.

@@ -96,15 +96,13 @@ final class TodayDayNavClampTests: XCTestCase {
 
     // MARK: - daySwipeDelta (#2378)
 
-    /// A rightward drag reveals the past, so it steps OLDER (+1). Twin of the Kotlin
-    /// `DayNavTest.rightwardSwipeGoesOlder`, which pins the same direction for `dayNavSwipeTarget`.
+    /// A rightward drag reveals the past, so it steps OLDER (+1).
     func testRightwardSwipeStepsOlder() {
         XCTAssertEqual(TodayView.daySwipeDelta(dx: 120), 1)
         XCTAssertEqual(TodayView.daySwipeDelta(dx: 51), 1)
     }
 
-    /// A leftward drag brings the later day in from the right, so it steps NEWER (-1). Twin of the
-    /// Kotlin `DayNavTest.leftwardSwipeGoesNewerClampedAtToday` (the clamp itself is covered above).
+    /// A leftward drag brings the later day in from the right, so it steps NEWER (-1).
     func testLeftwardSwipeStepsNewer() {
         XCTAssertEqual(TodayView.daySwipeDelta(dx: -120), -1)
         XCTAssertEqual(TodayView.daySwipeDelta(dx: -51), -1)

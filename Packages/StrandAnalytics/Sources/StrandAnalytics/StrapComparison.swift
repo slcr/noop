@@ -5,7 +5,7 @@ import Foundation
 // (`MetricArbitrationPolicy.tolerance`) to say whether the two straps AGREE, differ a little, or conflict —
 // for a "compare my straps" card in the Devices window. It NEVER mixes the two into one score (scores stay
 // single-owner-per-day, invariant I2); it only describes how they line up, with both values kept visible.
-// Pure + deterministic, no clock, no I/O. Value-for-value Kotlin twin (`StrapComparison.kt`).
+// Pure + deterministic, no clock, no I/O.
 public enum StrapComparison {
 
     /// One metric's two-strap comparison. `a`/`b` are the two straps' values for that metric (nil = that

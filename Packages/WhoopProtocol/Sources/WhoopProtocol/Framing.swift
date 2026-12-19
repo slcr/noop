@@ -333,7 +333,7 @@ public final class Reassembler {
     // draining one frame was O(n) and the historical offload (thousands of ~1.9 KB records over a
     // multi-night sync) paid it repeatedly. Here fragments append into [buf], [head] advances past
     // consumed bytes, and the leftover tail is compacted to the front once per feed(). Output frames are
-    // byte-identical and in the same order. This mirrors the Android Reassembler window.
+    // byte-identical and in the same order.
     private var buf: [UInt8] = []
     private var head = 0   // index of the first byte not yet consumed
     private let family: DeviceFamily
@@ -341,7 +341,7 @@ public final class Reassembler {
     /// ~4× the largest real WHOOP frame (~1920 B raw/historical). A declared total beyond this is a
     /// corrupt or misaligned length (a bit-flip, or a spurious 0xAA injected mid-frame), not a real
     /// frame — so drop that SOF and resync rather than wait forever for bytes that can't arrive.
-    /// Mirrors the Android `Framing.kt` cap. (Reimplemented from @vulnix0x4's PR #374.)
+    /// (Reimplemented from @vulnix0x4's PR #374.)
     static let maxFrameBytes = 8192
 
     /// How many start-of-frame bytes were dropped because the total length they declared was below

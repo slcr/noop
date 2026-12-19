@@ -16,8 +16,8 @@ import FoundationXML
 // Built on Foundation's event-driven `XMLParser` (no external dep). The delegate is hardened against
 // hostile input: element nesting depth is capped, the trackpoint count is capped (DoS), and a
 // billion-laughs-style entity expansion is refused by disabling external-entity / DTD resolution.
-// Conceptually adapted from the structure of CoreGPX (MIT) / ticofab android-gpx-parser (Apache);
-// this is NOOP's own clean implementation, no upstream code vendored.
+// Conceptually adapted from the structure of CoreGPX (MIT) and another open-source GPX parser
+// (Apache, see ATTRIBUTION.md); this is NOOP's own clean implementation, no upstream code vendored.
 
 enum GpxParser {
 

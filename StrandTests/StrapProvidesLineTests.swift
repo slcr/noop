@@ -2,10 +2,6 @@ import XCTest
 @testable import Strand
 
 /// The line that says which scores can exist at all for the strap actually being worn.
-///
-/// Twin of the Kotlin `StrapProvidesLineTest`, and the expected strings are the Kotlin ones: these lines
-/// exist so an Android and an Apple report compare directly, so asserting each side against itself would
-/// prove only that each is self-consistent.
 final class StrapProvidesLineTests: XCTestCase {
 
     func testAnUnbondedMGStreamsHeartDataAndNothingElse() {

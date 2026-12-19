@@ -3,8 +3,7 @@ import XCTest
 
 /// Tests for the WHOOP biomarker export parser (#1220). Synthetic fixture with the same
 /// structural quirks as a real export (quoted names with commas, packed value+unit, thousands
-/// separators, "--"/"No Data Available" rows, US M/D/YY dates). Mirrors the Android
-/// `WhoopBiomarkerExportParserTest` fixture-for-fixture so the twins stay byte-identical.
+/// separators, "--"/"No Data Available" rows, US M/D/YY dates).
 final class WhoopBiomarkerExportParserTests: XCTestCase {
 
     // A synthetic export (values invented) mirroring the real header + row shapes from the issue.

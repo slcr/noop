@@ -11,14 +11,12 @@ import WhoopProtocol
 /// These lines are contributed as evidence and then argued from, by people who cannot re-run the day
 /// that produced them. A diagnostic that names the wrong branch is worse than none, which is why the
 /// branch is pinned end to end here and not only as a string.
-///
-/// Byte-parity twin of Kotlin `EffortDayCalibrationTest`.
 final class EffortDayCalibrationTests: XCTestCase {
 
     // MARK: the line
 
-    /// The exact bytes. The string is compared between two contributors' logs — and between an iOS log
-    /// and an Android one — so its shape is the contract, not an implementation detail.
+    /// The exact bytes. The string is compared between two contributors' logs, so its shape is the
+    /// contract, not an implementation detail.
     func testTheLineIsExactlyThis() {
         XCTAssertEqual(
             StrainScorer.dayCalibrationLine(day: "2026-09-25", hrmax: 195.0, hrmaxSource: "override",
@@ -129,9 +127,9 @@ final class EffortDayCalibrationTests: XCTestCase {
         XCTAssertEqual(StrainScorer.sustainedPeak(hr), StrainScorer.sustainedPeak(hr.reversed()))
     }
 
-    /// Parity oracle. 48 generated days (a 64-bit LCG, so the Kotlin test builds the same ones), with
-    /// duplicate seconds, reversed input and gaps from dense to sparse. The expected literal is the
-    /// stdout of this implementation compiled on its own; `EffortDayCalibrationTest` pins the same one.
+    /// Parity oracle. 48 generated days (a 64-bit LCG), with duplicate seconds, reversed input and gaps
+    /// from dense to sparse. The expected literal is the stdout of this implementation compiled on its
+    /// own; `EffortDayCalibrationTest` pins the same one.
     func testSustainedPeakParityOracle() {
         var state: UInt64 = 2438
         func next(_ m: Int) -> Int {

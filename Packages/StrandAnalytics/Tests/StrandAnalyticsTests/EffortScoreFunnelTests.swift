@@ -3,10 +3,6 @@ import WhoopProtocol
 @testable import StrandAnalytics
 
 /// The Effort score's funnel line — the trace `StrainScorer` had none of.
-///
-/// Twin of the Kotlin `EffortScoreFunnelTest`. The expected strings are the Kotlin ones: these two lines
-/// exist so an Android and an Apple log of the same day compare directly, so asserting each side against
-/// itself would prove only that each is self-consistent.
 final class EffortScoreFunnelTests: XCTestCase {
 
     func testACalmDayReportsTheZeroItMeasured() {
@@ -31,8 +27,7 @@ final class EffortScoreFunnelTests: XCTestCase {
         )
     }
 
-    /// The hook must cost nothing when nobody is watching, and must not fire at view refresh rate: unlike
-    /// the Kotlin twin this scorer is memoized because the Today view re-reads it on every live-HR tick.
+    /// The hook must cost nothing when nobody is watching, and must not fire at view refresh rate.
     func testNoDiagSinkMeansNoLine() {
         let hr = (0..<5).map { HRSample(ts: 1_700_000_000 + $0 * 60, bpm: 60) }
         var emitted: [String] = []
@@ -45,7 +40,7 @@ final class EffortScoreFunnelTests: XCTestCase {
     // MARK: - Per-zone minutes (#2438)
 
     /// Sample series whose bpm values straddle every Edwards threshold from BOTH sides, one minute apart
-    /// so each reading is credited exactly one minute. The expected list is shared with the Kotlin twin.
+    /// so each reading is credited exactly one minute.
     private static let zoneProbe: [Int] = [60, 60, 60, 119, 120, 131, 132, 143, 144, 155, 156, 167, 168]
 
     private func probeSamples() -> [HRSample] {
@@ -81,7 +76,7 @@ final class EffortScoreFunnelTests: XCTestCase {
         XCTAssertEqual(Array(zones[1...]), [0.0, 0.0, 0.0, 0.0, 0.0])
     }
 
-    /// The rendered field, byte for byte against the Kotlin twin.
+    /// The rendered field.
     func testTheLineCarriesSixZoneFields() {
         let line = StrainScorer.scoreFunnelLine(day: "2026-08-31", hrSamples: 13, enough: true,
                                                 maxHR: 180.0, maxHRProvided: true, restingHR: 60.0,

@@ -3,8 +3,7 @@ import XCTest
 import WhoopStore
 
 /// The sleep detail the coach could not see (#1817), and the normalisation that stops it reading
-/// nonsense. Twin of the Kotlin `AiCoachContextTest` cases; the formatters are pure, so this runs
-/// headlessly with no repo reads.
+/// nonsense.
 @MainActor
 final class AICoachSleepContextTests: XCTestCase {
 

@@ -3,7 +3,7 @@ import GRDB
 import WhoopProtocol
 @testable import WhoopStore
 
-/// v10 migration: WHOOP5 step_motion_counter persistence (macOS parity with Android, #78).
+/// v10 migration: WHOOP5 step_motion_counter persistence (#78).
 final class StepSampleTests: XCTestCase {
     func testV10CreatesStepTable() async throws {
         let store = try await WhoopStore.inMemory()

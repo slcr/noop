@@ -15,8 +15,6 @@ import WhoopProtocol
 /// pinned by `DeviceRegistryStoreTests`, whose guard asserts EVERY deviceId-keyed table in the schema
 /// appears in `deviceScopedTables` rather than naming them one at a time, and a per-table copy of it
 /// would be the weaker test of the two.
-///
-/// Kotlin twin: `EcgWaveformMigrationTest`, which pins the migration SQL and the repository plumbing.
 final class EcgWaveformSampleTests: XCTestCase {
 
     /// A record-shaped payload with a recognisable interior, so a truncation or an off-by-one in the blob
@@ -38,8 +36,8 @@ final class EcgWaveformSampleTests: XCTestCase {
     /// There is deliberately no such method yet. Nothing in production would call one, and the parity
     /// ledger's call-graph rule records an in-scope declaration reached only from tests as new debt that
     /// its disposition schema has no kind for, so the honest options were a reader nobody calls or none
-    /// at all. Android's reader exists because a Room `@Query` method is dispositionable as one; Apple's
-    /// lands with its first real caller, and until then this is how the rows are reached.
+    /// at all. The reader lands with its first real caller, and until then this is how the rows are
+    /// reached.
     private func rows(_ store: WhoopStore, deviceId: String,
                       from: Int = 0, to: Int = 2_000_000_000) async throws -> [EcgWaveformSample] {
         try await store.dbWriter.read { db in

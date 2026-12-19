@@ -1,7 +1,7 @@
 import XCTest
 @testable import Strand
 
-/// Pins the resp diagnostic's nil-reason (#1331). Kotlin twin: `RespRateLogLineTest`.
+/// Pins the resp diagnostic's nil-reason (#1331).
 ///
 /// The line exists because "rpm=nil" alone cost a cross-subsystem investigation to explain: on a WHOOP
 /// 4.0 the RSA beat-accuracy gate empties the card on nearly every night, and nothing said so.

@@ -61,8 +61,8 @@ struct DataSourcesView: View {
     // `live`. A reference box lets the `@StateObject` capture a stable target at init even though the
     // `@EnvironmentObject` `live` isn't available until the view runs — so the broadcast-out lifecycle
     // lines (advertised / who subscribed / why the radio refused) reach the SAME exported strap log the
-    // WHOOP path writes, mirroring Android's `HrBroadcaster(log = { ble.externalLog(it) })`. Every line is
-    // already prefixed "HR-out: " inside HrBroadcaster; privacy-safe (statuses + a subscriber COUNT only).
+    // WHOOP path writes. Every line is already prefixed "HR-out: " inside HrBroadcaster; privacy-safe
+    // (statuses + a subscriber COUNT only).
     private final class LogSink { weak var live: LiveState? }
     private let broadcastLogSink: LogSink
     @StateObject private var hrBroadcaster: HrBroadcaster
@@ -73,7 +73,7 @@ struct DataSourcesView: View {
         _hrBroadcaster = StateObject(wrappedValue: HrBroadcaster(log: { [weak sink] line in
             // HrBroadcaster is @MainActor, so it only ever calls this closure from the main actor — assume
             // that isolation to forward straight into LiveState (also @MainActor) without an extra runloop
-            // hop, matching Android's synchronous `ble.externalLog(it)`.
+            // hop.
             MainActor.assumeIsolated { sink?.live?.append(log: line) }
         }))
     }
@@ -381,7 +381,6 @@ struct DataSourcesView: View {
     /// file import is no longer invisible in a shared debug bundle (issue #421 parity). Brand label +
     /// COUNTS only, never a file name, a path, or any health value. Prefixed "Import " so it's
     /// distinguishable from the WHOOP / HR-strap / HR-out lines. Timestamp matches the rest of the log.
-    /// The Android twin logs the same shape from DataSourcesScreen.runImport via ble.externalLog.
     private func logImport(_ line: String) {
         live.append(log: "[\(AppModel.logTimeFormatter.string(from: Date()))] Import \(line)")
     }

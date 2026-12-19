@@ -80,10 +80,10 @@ final class RecoveryScorerTests: XCTestCase {
     }
 
     func testRespAboveBaselineLowersAndBelowRaisesRecovery() {
-        // Pins the resp-into-recovery wiring direction (mirrors the Android BaselineSeedingTest
-        // addition): with HRV/RHR pinned at baseline, a nightly respiratory rate above the resp
-        // baseline must LOWER recovery and one below it must RAISE it. A nil resp renormalizes
-        // to the no-resp score (testRespTermDropAndRenormalize already pins that).
+        // Pins the resp-into-recovery wiring direction: with HRV/RHR pinned at baseline, a
+        // nightly respiratory rate above the resp baseline must LOWER recovery and one below it
+        // must RAISE it. A nil resp renormalizes to the no-resp score
+        // (testRespTermDropAndRenormalize already pins that).
         func score(_ resp: Double?) -> Double {
             RecoveryScorer.recovery(
                 hrv: 50, rhr: 55, resp: resp,
@@ -332,9 +332,8 @@ final class RecoveryScorerTests: XCTestCase {
             hrv: 50, rhr: 60, resp: nil,
             hrvBaseline: hrvB, rhrBaseline: nil, respBaseline: nil,
             sleepPerf: 0.85, hrvBaselineUsable: false))
-        // A present, usable baseline scores exactly as before. Expected literal from the
-        // standalone Swift oracle whose source is kept in the Kotlin twin's comment
-        // (RecoveryRequiredHrvBaselineTest.kt) — the same literal both sides pin.
+        // A present, usable baseline scores exactly as before. Expected literal from a
+        // standalone Swift oracle.
         let scored = RecoveryScorer.recovery(
             hrv: 50, rhr: 60, resp: nil,
             hrvBaseline: hrvB, rhrBaseline: nil, respBaseline: nil,

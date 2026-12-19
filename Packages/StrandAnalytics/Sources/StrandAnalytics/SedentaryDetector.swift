@@ -2,9 +2,7 @@ import Foundation
 import WhoopProtocol
 
 // SedentaryDetector.swift — the pure core of the "inactivity reminder" (wrist buzz after sitting
-// too long). Faithful port of the Android PR #419 logic (ActivityDetector.detectSedentaryBouts +
-// InactivityPrefs.mayBuzzInactivity + WhoopBleClient.maybeBuzzInactivity de-dup), folded into one
-// pure, deterministic, DB-free engine so Swift and Kotlin are a byte-identical pair.
+// too long).
 //
 // WHY GRAVITY, NOT STEPS: the WHOOP 4.0 exposes no step count over BLE — only the wrist
 // accelerometer, and only via the ~15-min historical offload. Sedentary time is therefore inferred
@@ -80,9 +78,9 @@ public struct SedentaryDecision: Equatable, Sendable {
     }
 }
 
-/// User-tunable config for the inactivity reminder. Mirrors InactivityPrefs (defaults included) plus
-/// the global gates the Android guard reuses from NotifPrefs (master / quiet-hours / only-when-worn),
-/// passed in here as plain values so the engine stays pure.
+/// User-tunable config for the inactivity reminder. The settings (defaults included) plus the global
+/// gates (master / quiet-hours / only-when-worn) are passed in here as plain values so the engine
+/// stays pure.
 public struct SedentaryConfig: Equatable, Sendable {
     // ── Feature toggle + master gate ─────────────────────────────────────────
     /// Inactivity reminder feature toggle (InactivityPrefs.enabled, default OFF).
@@ -255,12 +253,11 @@ public enum SedentaryDetector {
         return true
     }
 
-    // MARK: - The decision (WhoopBleClient.maybeBuzzInactivity parity)
+    // MARK: - The decision
 
     /// Run the inactivity reminder over the freshly-arrived `gravity` window and decide whether to buzz.
     /// Pure: pass `nowSec` (the offload-completion instant) and `tzOffsetSec` IN; never read a clock.
     ///
-    /// Mirrors the Android live path exactly:
     ///   1. Disabled → never buzz; state unchanged.
     ///   2. Only act when this offload advanced the newest gravity ts (replayed / no-new-rows → no-op);
     ///      when it did advance, persist the new `lastProcessedGravityTs`.

@@ -9,14 +9,11 @@ import CoreBluetooth
 /// matched on a non-English device, for the entire localized user base. The classification was made
 /// code-first then; the LOGGING still said only what the phone's locale said, so a shared strap log from
 /// a French phone carried a refusal nobody triaging could match.
-///
-/// Android was always immune because it matches GATT status ints, which is why this exists: the tokens
-/// line up with `gattWriteStatusLabel`'s 5 and 15 by construction.
 final class BondErrorTokenTests: XCTestCase {
 
-    /// The two codes that mean "the strap refused the encrypted bond" are exactly Android's 5 and 15.
-    /// Pinned as numbers, because the whole point is that the two platforms' logs can be read the same way.
-    func testRefusalCodesMatchTheAndroidGattStatuses() {
+    /// The two codes that mean "the strap refused the encrypted bond" are 5 and 15. Pinned as numbers,
+    /// because the whole point is that the two platforms' logs can be read the same way.
+    func testRefusalCodesArePinned() {
         XCTAssertEqual(CBATTError.Code.insufficientAuthentication.rawValue, 5)
         XCTAssertEqual(CBATTError.Code.insufficientEncryption.rawValue, 15)
         XCTAssertEqual(BLEManager.bleErrorToken(CBATTError(.insufficientAuthentication)), "cbAttError5")

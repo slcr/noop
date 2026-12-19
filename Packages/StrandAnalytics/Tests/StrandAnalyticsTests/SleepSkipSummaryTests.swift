@@ -1,8 +1,8 @@
 import XCTest
 @testable import StrandAnalytics
 
-/// Pins the collapsed skipped-day line (#1121). Kotlin twin: `SleepSkipSummaryTest`. The two must emit
-/// byte-identical strings, so these expectations are spelled out rather than pattern-matched.
+/// Pins the collapsed skipped-day line (#1121). The two must emit byte-identical strings, so these
+/// expectations are spelled out rather than pattern-matched.
 final class SleepSkipSummaryTests: XCTestCase {
 
     func testNothingSkippedStaysSilent() {

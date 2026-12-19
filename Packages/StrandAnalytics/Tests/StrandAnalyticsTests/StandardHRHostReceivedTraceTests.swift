@@ -100,13 +100,9 @@ final class StandardHRHostReceivedTraceTests: XCTestCase {
         XCTAssertEqual(lines, 60, "3,600 per-sample lines an hour become one a minute")
     }
 
-    /// The exact pair of lines the Kotlin `ORACLE_QUIET` claims this trace renders.
-    ///
-    /// #2405: that oracle is Swift's output pasted into a Kotlin test, and nothing on this side asserted
-    /// it, so the two could drift without a failure anywhere. The second line is the one that moved when
-    /// the boundary gap started being carried: a window that opens one second after the last sample of
-    /// the previous one reports exactly that.
-    func testTheQuietMinutePairMatchesTheKotlinOracle() {
+    /// The second line is the one that moved when the boundary gap started being carried: a window that
+    /// opens one second after the last sample of the previous one reports exactly that.
+    func testTheQuietMinutePairMatchesTheOracle() {
         var trace = Trace()
         var lines: [String] = []
         for second in 0...60 { lines += trace.record(routine(at: second), detailed: false) }

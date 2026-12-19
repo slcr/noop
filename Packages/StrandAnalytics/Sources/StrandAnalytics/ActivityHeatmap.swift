@@ -3,9 +3,8 @@ import Foundation
 /// Build a GitHub-contribution-style heat grid from per-day values (e.g. daily active calories) — the
 /// pure, cross-platform core of the Workouts "last 13 weeks" heatmap. Columns are calendar weeks
 /// (Monday-first), rows are weekdays (0 = Mon … 6 = Sun); the LAST column is the current week and future
-/// days in it are empty. Byte-for-byte twin of the Kotlin `ActivityHeatmap` — the calendar arithmetic is
-/// pure integer `days_from_civil`/`civil_from_days` on the `"yyyy-MM-dd"` day keys the app stores, so the
-/// two platforms bucket identically.
+/// days in it are empty. The calendar arithmetic is pure integer `days_from_civil`/`civil_from_days` on
+/// the `"yyyy-MM-dd"` day keys the app stores.
 public enum ActivityHeatmap {
 
     public static let defaultWeeks = 13

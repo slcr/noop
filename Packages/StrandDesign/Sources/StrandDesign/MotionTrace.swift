@@ -39,9 +39,6 @@ public struct MotionTrace: View {
     /// `points(in:)` and the `filter` in `accessibilitySummary`, so a night cost a scan per epoch. With
     /// 30-second epochs an 8-hour night is ~960 of them, about 1.8 million comparisons every time the
     /// strip is laid out, and SwiftUI re-runs `body` on hover, animation and the 1 Hz HR tick (#2283).
-    ///
-    /// Android already hoists the same value (`SleepScreen.kt`), so this removes a divergence rather than
-    /// creating one.
     static func peak(of epochs: [Double]) -> Double { max(epochs.max() ?? 0, 0) }
 
     public var body: some View {

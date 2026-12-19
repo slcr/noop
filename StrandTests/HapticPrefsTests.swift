@@ -2,8 +2,7 @@ import XCTest
 @testable import Strand
 
 /// #haptics (#1115): pins the DEFAULT-ON behaviour of the in-session haptic toggles. `HapticPrefs` is
-/// nonisolated + UserDefaults-injectable, so this needs no CoreBluetooth / @MainActor seam. Twin intent of
-/// the Android `HapticPrefs` (`getBoolean(key, true)` — unset reads on).
+/// nonisolated + UserDefaults-injectable, so this needs no CoreBluetooth / @MainActor seam.
 final class HapticPrefsTests: XCTestCase {
 
     private func freshDefaults() -> UserDefaults {

@@ -2,7 +2,7 @@ import Foundation
 import XCTest
 @testable import StrandAnalytics
 
-/// Per-stream read caps (#1538) — twin of the Kotlin `StreamReadCapTest`, same cases and same numbers.
+/// Per-stream read caps (#1538).
 final class StreamReadCapTests: XCTestCase {
 
     /// THE invariant. A cap must exceed what a full window can legitimately hold, or a complete read is

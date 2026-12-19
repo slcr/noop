@@ -9,10 +9,8 @@ import Foundation
 /// to observe; it is NOT part of this protocol. That keeps the coordinator's active-source lifecycle
 /// decoupled from the pairing/observation surface, so adding a brand is a factory arm, not new plumbing.
 ///
-/// Every conformer owns its OWN `CBCentralManager` and never references `BLEManager`/`WhoopBleClient`
-/// (the WHOOP-first isolation each source already documents), so nothing here can regress the WHOOP path.
-///
-/// Faithful twin of Android `com.noop.ble.LiveHrSource`.
+/// Every conformer owns its OWN `CBCentralManager` and never references `BLEManager` (the WHOOP-first
+/// isolation each source already documents), so nothing here can regress the WHOOP path.
 @MainActor
 protocol LiveHRSource: AnyObject {
     /// Discover and connect to the source's peripheral by scanning (the fallback when the registry row
@@ -25,8 +23,7 @@ protocol LiveHRSource: AnyObject {
 }
 
 // The four shipped sources already expose exactly `scan()` / `connect(_:)` / `stop()`, so conformance is
-// a pure declaration with no logic change (Swift's retroactive-conformance analogue of Android adding
-// `: LiveHrSource` + `override` to each class).
+// a pure declaration with no logic change.
 extension StandardHRSource: LiveHRSource {}
 extension HuamiHRSource: LiveHRSource {}
 extension FTMSSource: LiveHRSource {}

@@ -2,7 +2,7 @@ import Foundation
 import WhoopProtocol
 
 /// The ONE place the Oura ring's respiration rows are scaled, displayed and — deliberately — kept out
-/// of scoring. Twin of Kotlin `com.noop.data.OuraRespScale`.
+/// of scoring.
 ///
 /// `respSample` was built for a WHOOP 4.0's raw respiration ADC WAVEFORM (`resp_rate_raw@47`, 1 Hz,
 /// unit `raw_adc`): a signal the stager runs a peak detector over. The ring sends no waveform at all;
@@ -32,8 +32,7 @@ public enum OuraRespScale {
     public static let milliBpmPerBpm: Double = 1000.0
 
     /// Decoded breaths/min → the durable `RespSample.raw` integer. Exact for every wire value; the
-    /// rounding is a floating-point safety net, never a lossy step. PARITY: the Kotlin twin returns the
-    /// IDENTICAL integer (both round half-up, and the input is never negative).
+    /// rounding is a floating-point safety net, never a lossy step.
     public static func milliBpm(fromBreathsPerMin bpm: Double) -> Int {
         Int((bpm * milliBpmPerBpm).rounded())
     }

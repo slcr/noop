@@ -1,7 +1,7 @@
 import XCTest
 @testable import Strand
 
-/// Pins the CLIENT_HELLO outcome line (#1635). Kotlin twin: `ClientHelloOutcomeTest`.
+/// Pins the CLIENT_HELLO outcome line (#1635).
 final class ClientHelloOutcomeTests: XCTestCase {
 
     private let hello = "fd4b0002-cce1-4033-93ce-002d5875f58a"
@@ -183,8 +183,8 @@ final class ClientHelloOutcomeTests: XCTestCase {
         XCTAssertNil(ClientHelloOutcome.unverifiedBondTimingLine(elapsedMs: 3150))
     }
 
-    /// The threshold matches the Android twin (MIN_PLAUSIBLE_ATT_ROUND_TRIP_MS = 8).
-    func testThresholdMatchesAndroidTwin() {
+    /// The threshold is 8 ms.
+    func testThresholdIsPinned() {
         XCTAssertEqual(ClientHelloOutcome.minPlausibleAttRoundTripMs, 8)
     }
 

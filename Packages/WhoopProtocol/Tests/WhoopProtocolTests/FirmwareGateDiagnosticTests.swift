@@ -1,7 +1,7 @@
 import XCTest
 @testable import WhoopProtocol
 
-/// Pins the 5/MG firmware-gate diagnostic. Kotlin twin: `FirmwareGateDiagnosticTest`.
+/// Pins the 5/MG firmware-gate diagnostic.
 ///
 /// The decoder reads the version at pay[93] behind a `pay[93] == 50` guard, both anchored to a single
 /// 50.38.1.0 capture. The guards fail closed, so a strap that does not match reports nothing — and a

@@ -11,15 +11,13 @@ import Foundation
 
 extension RecoveryScorer {
 
-    /// The trace's two-decimal rounding contract, shared by both platforms: round `x * 100` to the
-    /// nearest integer with half-ties AWAY FROM ZERO, divide by 100, and keep the IEEE sign bit — so a
-    /// driver term that rounds to zero from below still renders `-0.0`, as it does on Android (#1437).
+    /// The trace's two-decimal rounding contract: round `x * 100` to the nearest integer with
+    /// half-ties AWAY FROM ZERO, divide by 100, and keep the IEEE sign bit — so a driver term that
+    /// rounds to zero from below still renders `-0.0` (#1437).
     ///
-    /// The rounding stays in the DOUBLE domain on purpose. Kotlin's `Math.round` returns a `Long`, which
-    /// saturates at 2^63-1, so `1e20` came back as `9.223372036854776e16` there while this side kept
-    /// `1e20` (#47). Nothing here is clamped: any finite input round-trips, and a non-finite one (or a
-    /// finite one whose `x * 100` overflows) passes through as the matching infinity or NaN. The Kotlin
-    /// twin is `RecoveryScorerTrace.r2`.
+    /// The rounding stays in the DOUBLE domain on purpose. Nothing here is clamped: any finite input
+    /// round-trips, and a non-finite one (or a finite one whose `x * 100` overflows) passes through as
+    /// the matching infinity or NaN.
     static func traceRound2(_ x: Double) -> Double {
         (x * 100.0).rounded(.toNearestOrAwayFromZero) / 100.0
     }
@@ -33,8 +31,7 @@ extension RecoveryScorer {
     ///
     /// Every number is computed with the EXACT same expressions as `recovery(...)` (the same zScore call,
     /// the same skin-temp penalty, the same weights), and the returned score IS `recovery(...)` verbatim,
-    /// so the trace and the headline can never diverge. The Kotlin twin is
-    /// RecoveryScorerTrace.recoveryTrace.
+    /// so the trace and the headline can never diverge.
     ///
     /// - Parameters mirror `recovery(...)` exactly, taking BaselineState so the trace can read each
     ///   driver's nValid / status; the `usable` cold-start gate is enforced through `recovery(...)`.
@@ -48,7 +45,7 @@ extension RecoveryScorer {
                                      skinTempDev: Double? = nil)
         -> (score: Double?, trace: [String]) {
 
-        // Trace numbers use nearest rounding with half-ties away from zero on both platforms.
+        // Trace numbers use nearest rounding with half-ties away from zero.
         func r2(_ x: Double) -> Double { traceRound2(x) }
 
         var lines: [String] = []
@@ -103,8 +100,8 @@ extension RecoveryScorer {
         // This is the RAW z, exactly as recovery() scores it: the parasympathetic-saturation easing is
         // detected and reported below but NOT applied, so the trace's HRV term matches the scored one.
         // L9: every WEIGHT / SCALE / centre constant goes through r2() too (not just the z-scores), so a
-        // future non-round weight (e.g. 0.333) renders identically on Swift and Kotlin and the parity
-        // fixture cannot silently desync. The values render the same as before today.
+        // future non-round weight (e.g. 0.333) renders consistently. The values render the same as
+        // before today.
         let hrvZRaw = zScore(hrv, mean: hrvBaseline.baseline, spread: hrvBaseline.spread)
         let sat = parasympatheticSaturation(hrvZ: hrvZRaw, rhrZ: rhrZForGuard)
         terms.append(("hrv", hrvZRaw, wHRV))

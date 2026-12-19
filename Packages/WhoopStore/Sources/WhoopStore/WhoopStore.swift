@@ -6,8 +6,7 @@ import WhoopProtocol
 /// transient, compressed, prunable outbox. Built on GRDB/SQLite.
 public enum WhoopStoreInfo {
     /// The store schema-version marker, bumped per migration. Surfaced in the backup manifest (#1410) so an
-    /// export records the platform's schema version (a platform-scoped indicator — Android reports its Room
-    /// version independently; the two numbering schemes are not expected to match).
+    /// export records the platform's schema version (a platform-scoped indicator).
     public static let schemaVersion = 18
 }
 
@@ -32,12 +31,12 @@ private actor StoreOpenGate {
     static let shared = StoreOpenGate()
 
     func openAndMigrate(path: String, configuration config: Configuration) throws -> DatabasePool {
-        // Self-heal a foreign DB left in place by a bad cross-platform restore (#222): an Android
-        // (Room) backup that slipped past the import guard replaces our file with one that has our
-        // data tables but NO `grdb_migrations` bookkeeping. The migrator then thinks nothing is
-        // applied, re-runs v1, and crashes with `table "device" already exists` on every open — the
-        // store never bootstraps. Quarantine such a file BEFORE opening so we start fresh instead of
-        // looping forever. (A normal GRDB backup carries grdb_migrations and is left untouched.)
+        // Self-heal a foreign DB left in place by a bad restore (#222): a foreign backup that
+        // slipped past the import guard replaces our file with one that has our data tables but NO
+        // `grdb_migrations` bookkeeping. The migrator then thinks nothing is applied, re-runs v1,
+        // and crashes with `table "device" already exists` on every open — the store never
+        // bootstraps. Quarantine such a file BEFORE opening so we start fresh instead of looping
+        // forever. (A normal GRDB backup carries grdb_migrations and is left untouched.)
         WhoopStore.quarantineIncompatibleDatabase(at: path)
         let pool = try DatabasePool(path: path, configuration: config)
         try WhoopStore.makeMigrator().migrate(pool)
@@ -125,10 +124,10 @@ public actor WhoopStore {
     }
 
     /// Move aside a database file that has our data tables but no GRDB migration bookkeeping — the
-    /// signature of a foreign (Android/Room) DB dropped over ours by a bad restore (#222). Opening it
-    /// would make the migrator re-run v1 and throw `table "device" already exists` forever. Moving it
-    /// to a `.incompatible-<ts>` sidecar lets the next open create a clean store. A valid GRDB DB
-    /// (has `grdb_migrations`) and a fresh/empty file are both left untouched. Best-effort + silent.
+    /// signature of a foreign DB dropped over ours by a bad restore (#222). Opening it would make the
+    /// migrator re-run v1 and throw `table "device" already exists` forever. Moving it to a
+    /// `.incompatible-<ts>` sidecar lets the next open create a clean store. A valid GRDB DB (has
+    /// `grdb_migrations`) and a fresh/empty file are both left untouched. Best-effort + silent.
     static func quarantineIncompatibleDatabase(at path: String) {
         let fm = FileManager.default
         guard fm.fileExists(atPath: path) else { return }
@@ -194,7 +193,7 @@ public actor WhoopStore {
     }
 
     /// #1410: append one app-level event (e.g. `APP_VERSION_CHANGED`) onto the event table. Idempotent on
-    /// the `(deviceId, ts, kind)` primary key. Twin of Android `WhoopRepository.recordEvent`.
+    /// the `(deviceId, ts, kind)` primary key.
     public func recordEvent(deviceId: String, ts: Int, kind: String, payloadJSON: String) async throws {
         try syncWrite { db in
             try db.execute(sql: """

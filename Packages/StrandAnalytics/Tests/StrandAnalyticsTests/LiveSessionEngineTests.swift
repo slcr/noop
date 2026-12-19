@@ -4,8 +4,8 @@ import XCTest
 /// Pins the `LiveSessionEngine` "silent guardian" behaviour: the recovery-gated band curve and the cue state
 /// machine (warm-up silence, in-band silence, push/ease dwell + cool-down, slow-drift suppression, never-
 /// fabricate rejection, staleness). Pure value logic — a synthetic HR trace replays deterministically, no
-/// strap/BLE seam. GOLDEN VECTORS the Kotlin `LiveSessionEngineTest` mirrors.
-/// Design contract: docs/superpowers/specs/2026-07-04-live-sessions-design.md.
+/// strap/BLE seam. GOLDEN VECTORS for the live-session engine. Design contract:
+/// docs/superpowers/specs/2026-07-04-live-sessions-design.md.
 final class LiveSessionEngineTests: XCTestCase {
 
     private let rhr = 55.0

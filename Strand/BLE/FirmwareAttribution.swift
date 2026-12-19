@@ -16,8 +16,7 @@ import Foundation
 ///    next connect; a multi-strap install refuses it, which is the bug.
 ///  - otherwise nil — "not known yet" is the honest answer, and better than another strap's number.
 ///
-/// Pure so the attribution is unit-tested without defaults, a strap, or a registry. Kotlin twin:
-/// `com.noop.ble.resolveFirmware`.
+/// Pure so the attribution is unit-tested without defaults, a strap, or a registry.
 enum FirmwareAttribution {
 
     static func resolve(live: String?,

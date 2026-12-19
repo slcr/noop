@@ -165,13 +165,11 @@ enum ChargeBreakdownFormat {
 
     /// A signed skin-temperature deviation in the reader's unit, e.g. "+0.3 °C" / "-0.7 °F". A difference
     /// converts to °F by 9/5 with no +32 offset (`UnitFormatter.celsiusDeltaToFahrenheit`), from the unrounded
-    /// figure. Pure; Kotlin twin `chargeDriverTempDeviation` (TodayScreen.kt).
+    /// figure.
     ///
-    /// Rounded once, explicitly, half away from zero (the shared Swift/Kotlin display rule, as
-    /// `RecoveryScorer.displayRounded` applies to breathing), because Foundation's locale formatter rounds a
-    /// tie the other way from Java's (0.25 printed "+0.2" here and "+0.3" on Android). Anything that rounds
-    /// to zero prints "+0.0", as Kotlin's `displayRounded` (which never yields a negative zero) does; that
-    /// formatter prints "-+0.0" for a negative zero, and a hand-built "+" printed "+-0.0".
+    /// Rounded once, explicitly, half away from zero, because Foundation's locale formatter rounds a tie the
+    /// other way from Java's. Anything that rounds to zero prints "+0.0"; a plain formatter prints "-+0.0"
+    /// for a negative zero, and a hand-built "+" printed "+-0.0".
     static func skinTempDeviationFigure(_ deviationC: Double, unit: TemperatureUnit) -> String {
         let raw = unit == .fahrenheit ? UnitFormatter.celsiusDeltaToFahrenheit(deviationC) : deviationC
         let shown = (raw * 10).rounded(.toNearestOrAwayFromZero) / 10
@@ -190,9 +188,9 @@ enum ChargeBreakdownFormat {
     }
 
     /// The driver as the breakdown shows it: the skin-temperature row's figure in the reader's unit, from the
-    /// night's raw deviation. The engine's text ("+0.4 C vs baseline") is Celsius-only by contract (pinned
-    /// byte-for-byte with Kotlin), so a Fahrenheit reader saw Celsius. Every other driver passes through
-    /// unchanged, and so does this one when the raw deviation is not supplied. Pure.
+    /// night's raw deviation. The engine's text ("+0.4 C vs baseline") is Celsius-only by contract, so a
+    /// Fahrenheit reader saw Celsius. Every other driver passes through unchanged, and so does this one when
+    /// the raw deviation is not supplied. Pure.
     static func displayDriver(_ driver: ChargeDriver, skinTempDevC: Double?, unit: TemperatureUnit) -> ChargeDriver {
         guard driver.label == "Skin temperature", let dev = skinTempDevC else { return driver }
         let figure = skinTempDeviationFigure(dev, unit: unit)
@@ -343,7 +341,7 @@ struct ChargeBreakdownSection: View {
     /// Whether the separate relative skin-temperature row adds anything. `RecoveryScorer.chargeDrivers`
     /// lists a skin-temperature driver for every night that carries a deviation, read from the same
     /// `skinTempDevC` the callers pass as `skinTempRel`, so drawing `SkinTempDeviationRow` as well printed one
-    /// reading twice ("two readouts of one fact", AGENTS.md). Android's sheet draws the driver row only.
+    /// reading twice ("two readouts of one fact", AGENTS.md).
     static func showsSeparateSkinTempRow(drivers: [ChargeDriver]) -> Bool {
         !drivers.contains { $0.label == skinTempDriverLabel }
     }

@@ -56,7 +56,6 @@ extension WhoopStore {
         // write, the provenance wide-delete below would blank the window's attribution while a degenerate
         // pass (a transient read over an incomplete raw store during a reconnect/offload storm) produced
         // nothing. A real pass always carries the days it scored, so this guard never fires in steady state.
-        // Twin of the Android WhoopDao.replaceComputedScoreWindow empty guard.
         guard !dailyMetrics.isEmpty else { return }
         if sleepSessions != nil { try Task.checkCancellation() }
         if selectedSleepBounds != nil && !dailyMetrics.allSatisfy({ (from...to).contains($0.day) }) {
@@ -125,7 +124,6 @@ extension WhoopStore {
         }
     }
 
-    /// Kotlin twin: `WhoopDao.updateSleepDependentRecovery`.
     static func writeSleepDependentRecovery(_ update: SleepRecoveryUpdate, deviceId: String, in db: Database) throws {
         try db.execute(sql: "UPDATE dailyMetric SET recovery = ?, skinTempDevC = ? WHERE deviceId = ? AND day = ?",
                        arguments: [update.recovery, update.skinTempDevC, deviceId, update.day])

@@ -215,9 +215,9 @@ extension WhoopStore {
                           on: "metricSeries", columns: ["deviceId", "key", "day"])
         }
 
-        // v10 (#78): WHOOP5 step_motion_counter persistence (macOS parity with Android's MIGRATION_2_3).
-        // Additive only, the strap trims acked history and won't re-send it, so a destructive rebuild
-        // would lose it; this preserves every existing row. No `synced` column (unused; see StreamStore).
+        // v10 (#78): WHOOP5 step_motion_counter persistence. Additive only, the strap trims acked history
+        // and won't re-send it, so a destructive rebuild would lose it; this preserves every existing
+        // row. No `synced` column (unused; see StreamStore).
         migrator.registerMigration("v10") { db in
             try db.create(table: "stepSample") { t in
                 t.column("deviceId", .text).notNull()
@@ -227,9 +227,9 @@ extension WhoopStore {
             }
         }
 
-        // v11: on-device daily step total + whole-day calorie estimate on dailyMetric (macOS parity
-        // with Android's MIGRATION_2_3). Additive only; both nullable, so existing rows are untouched
-        // and an old reader that doesn't SELECT them keeps working.
+        // v11: on-device daily step total + whole-day calorie estimate on dailyMetric. Additive only;
+        // both nullable, so existing rows are untouched and an old reader that doesn't SELECT them
+        // keeps working.
         migrator.registerMigration("v11") { db in
             try db.alter(table: "dailyMetric") { t in
                 t.add(column: "steps", .integer)
@@ -253,9 +253,9 @@ extension WhoopStore {
 
         // v13 (#318-adjacent): user-corrected sleep times. A `userEdited` flag on sleepSession marks a
         // session whose wake/sleep bounds the user fixed by hand; the post-sync recompute pass preserves
-        // those bounds instead of re-upserting the strap-detected session over them (mirrors Android's
-        // `userEdited` guard in IntelligenceEngine, PR #367). Additive + nullable-safe: NOT NULL DEFAULT 0
-        // so every existing row reads as un-edited and old readers that don't SELECT it keep working.
+        // those bounds instead of re-upserting the strap-detected session over them (#367). Additive +
+        // nullable-safe: NOT NULL DEFAULT 0 so every existing row reads as un-edited and old readers that
+        // don't SELECT it keep working.
         migrator.registerMigration("v13") { db in
             try db.alter(table: "sleepSession") { t in
                 t.add(column: "userEdited", .boolean).notNull().defaults(to: false)
@@ -367,7 +367,7 @@ extension WhoopStore {
         // Both nullable TEXT: every existing row reads back null (no per-epoch series yet), old readers that
         // don't SELECT them keep working, and a session with no raw/banked epoch data simply stores null,         // an ABSENT signal stays absent, never a fabricated zero series. Additive ALTERs only (no data
         // touched), so already-offloaded raw streams survive (the strap trims acked history and won't
-        // re-send it). Twin of Android's MIGRATION_11_12.
+        // re-send it).
         migrator.registerMigration("v18-sleep-motion-state") { db in
             try db.alter(table: "sleepSession") { t in
                 t.add(column: "motionJSON", .text)
@@ -382,7 +382,7 @@ extension WhoopStore {
         // `activityClass INTEGER` to stepSample: additive only, no DEFAULT (a null means "no class for this
         // record", an absent signal stays absent, never a fabricated 0/"still"), so every existing row reads
         // back null and an old reader that doesn't SELECT it keeps working. Already-offloaded raw streams
-        // survive (the strap trims acked history and won't re-send it). Twin of Android's MIGRATION_12_13.
+        // survive (the strap trims acked history and won't re-send it).
         migrator.registerMigration("v19-step-activity-class") { db in
             try db.alter(table: "stepSample") { t in
                 t.add(column: "activityClass", .integer)
@@ -395,7 +395,7 @@ extension WhoopStore {
         // a plain yes/no answer with no numeric reading", which is every existing row + every imported WHOOP
         // row, so history reads back unchanged). A numeric log writes answeredYes=1 AND numericValue=v, so
         // the existing BehaviorInsights with/without split keeps working untouched; the value is carried for
-        // dose-response later. Twin of Android's MIGRATION_13_14.
+        // dose-response later.
         migrator.registerMigration("v20-journal-numeric") { db in
             try db.alter(table: "journal") { t in
                 t.add(column: "numericValue", .double)
@@ -411,7 +411,6 @@ extension WhoopStore {
         // table only (no existing data touched); already-offloaded history the strap has trimmed can't be
         // re-sent, so this is forward-looking for straps that emit the field (5/MG v18). `state` is the raw
         // 0-3 code carried VERBATIM — never a fabricated value; a strap that never reports it just has no rows.
-        // Twin of Android's MIGRATION_14_15.
         migrator.registerMigration("v21-sleep-state-sample") { db in
             try db.create(table: "sleepStateSample") { t in
                 t.column("deviceId", .text).notNull()
@@ -427,8 +426,7 @@ extension WhoopStore {
         // summary + the streak read entirely from here. `endTs` is nullable while a session is in progress
         // (a crash/kill leaves it open; the app closes it on next launch). All totals NOT NULL DEFAULT 0 so a
         // zero-length session reads cleanly. Additive, NEW table only (no existing row touched), so an old
-        // reader is unaffected. See docs/superpowers/specs/2026-07-04-live-sessions-design.md. Twin of
-        // Android's MIGRATION_15_16.
+        // reader is unaffected. See docs/superpowers/specs/2026-07-04-live-sessions-design.md.
         migrator.registerMigration("v22-live-session") { db in
             try db.create(table: "liveSession") { t in
                 t.column("deviceId", .text).notNull()
@@ -461,10 +459,10 @@ extension WhoopStore {
             // NOTHING silently dropped the second of two EQUAL successive R-R intervals in one 1-second
             // ts bucket, removing a zero-difference beat and biasing RMSSD/HRV high at rest/sleep (when
             // HRV is scored). `seq` distinguishes equal (ts, rrMs) beats; distinct beats keep seq 0.
-            // Android parity: Room v18 (#163). SQLite can't ALTER a PK, so REBUILD — LOSS-LESS: every row
-            // copied with seq = 0, exact because the old PK made (deviceId, ts, rrMs) unique per row.
-            // Forward-only: already-dropped beats can't be recovered. rrInterval is a leaf table (no FKs
-            // in or out), so the drop/rename is safe.
+            // SQLite can't ALTER a PK, so REBUILD — LOSS-LESS: every row copied with seq = 0, exact
+            // because the old PK made (deviceId, ts, rrMs) unique per row. Forward-only: already-dropped
+            // beats can't be recovered. rrInterval is a leaf table (no FKs in or out), so the drop/rename
+            // is safe.
             try db.create(table: "rrInterval_new") { t in
                 t.column("deviceId", .text).notNull()
                 t.column("ts", .integer).notNull()
@@ -517,9 +515,7 @@ extension WhoopStore {
         // already-correct row and a second run finds nothing left: idempotent. Deliberately NOT
         // deviceId-scoped: both known percent writers are healed by the same predicate — the Oura API
         // importer ('oura-api' rows) and the WHOOP CSV importer (rows under whatever strap deviceId the
-        // user imported into). No Android Room migration twin in this PR: the Kotlin CSV importer gets
-        // the same write-boundary fix, but healing Android's historical rows needs a Room migration a
-        // maintainer should own (schema-version bump + column-order pinning).
+        // user imported into).
         migrator.registerMigration("v26-efficiency-heal") { db in
             try db.execute(sql: """
                 UPDATE sleepSession SET efficiency = efficiency / 100.0
@@ -558,15 +554,14 @@ extension WhoopStore {
         // newest-N always leaves a full working set. See `ppgWaveformRetentionRows` for the byte maths and
         // for why #1911's "diagnostic-only, drop after the hot window" framing was not followed.
         //
-        // CONSUMER STATUS — deliberately none, and stated here so nobody has to re-derive it. The writer is
-        // live on both platforms (offload + archive replay + the Android capture importer), but the reader
-        // `ppgWaveformSamples` has ZERO production callers on either platform: five test call sites on the
-        // Swift side, none at all on Android. No analytic, no UI, no export, no diagnostic reads a waveform
-        // row. That is the intended shape — the project's rule is to land unvalidated sensor work as
-        // instrumentation (decode + store, never a score; see CLAUDE.md and the withdrawn #194 PPG->HR
-        // estimate), and this table exists so a BETTER estimator, HRV-from-PPG, or a waveform viewer can
-        // later run over the ORIGINAL samples rather than the derived bpm. Do NOT "clean up" the reader as
-        // dead code: the rows are the point, and the reader is how they are reachable.
+        // CONSUMER STATUS — deliberately none, and stated here so nobody has to re-derive it. The reader
+        // `ppgWaveformSamples` has ZERO production callers: only tests call it. No analytic, no UI, no
+        // export, no diagnostic reads a waveform row. That is the intended shape — the project's rule is to
+        // land unvalidated sensor work as instrumentation (decode + store, never a score; see CLAUDE.md and
+        // the withdrawn #194 PPG->HR estimate), and this table exists so a BETTER estimator, HRV-from-PPG,
+        // or a waveform viewer can later run over the ORIGINAL samples rather than the derived bpm. Do NOT
+        // "clean up" the reader as dead code: the rows are the point, and the reader is how they are
+        // reachable.
         //
         // Note the sharp distinction from `ppgHrSample` (v12), which is the DERIVED per-second HR estimate
         // and IS fully consumed in production (COALESCEd with measured HR in the primary series). The
@@ -582,8 +577,7 @@ extension WhoopStore {
         }
 
         // #423: WHOOP 5/MG raw-IMU offload capture (100 Hz 6-axis). `samples` is a packed i16 LE BLOB of
-        // the six wire columns (ax…az,gx…gz). Twin of the Android `rawImuSample` table (MIGRATION_20_21);
-        // same column order + PK so a `.noopbak` round-trips byte-for-byte.
+        // the six wire columns (ax…az,gx…gz).
         //
         // Historical rolling cache. Its opt-in writer retained at most 3,600 one-second rows, but no analytics,
         // UI or export consumed them. v41 retires those legacy rows after file-backed capture replaces the cache.
@@ -627,7 +621,7 @@ extension WhoopStore {
         // guess would be worse than an admission. SQLite sorts NULL first in ASC, so an all-NULL
         // second ties on `ord` and falls through to the old (rrMs, seq) order, unchanged.
         //
-        // Twin of Room MIGRATION_23_24. Both stores are SQLite, so NULL-ordering matches exactly.
+        // Both stores are SQLite, so NULL-ordering matches exactly.
         migrator.registerMigration("v30-rr-ord") { db in
             try db.alter(table: "rrInterval") { t in
                 t.add(column: "ord", .integer)
@@ -672,8 +666,8 @@ extension WhoopStore {
         // LATER; landing a consumer at the same time would be scoring on evidence that does not exist yet.
         //
         // CONSUMER STATUS — deliberately none, stated here so nobody has to re-derive it, and in the same
-        // shape as the `ppgWaveformSample` note above (v27). The writers are live on both platforms, but
-        // every `v18AuxSamples` call site on BOTH platforms is a TEST: no analytic, no score, no gate, no
+        // shape as the `ppgWaveformSample` note above (v27). The writers are live, but
+        // every `v18AuxSamples` call site is a TEST: no analytic, no score, no gate, no
         // UI, no export reads a row. **Do NOT "clean up" the reader as dead code** — the rows are the point,
         // and the reader is how they become reachable once a consumer is validated. The same applies to the
         // four named columns added just below (`gravitySample.dynAccel`, `sleepStateSample.rawByte`,
@@ -706,8 +700,6 @@ extension WhoopStore {
         // tables have. `PrunePolicy`'s ~50 MB cap governs only `rawBatch`. The table is also added to the
         // storage-stats readout, because visible growth and bounded growth are different guarantees and
         // an instrumentation table nothing reads should have both.
-        //
-        // Twin of Room MIGRATION_24_25.
         migrator.registerMigration("v31-deep-capture-channels") { db in
             try db.alter(table: "gravitySample") { t in
                 t.add(column: "dynAccel", .double)
@@ -758,11 +750,9 @@ extension WhoopStore {
         // was diagnosed: in an existing DB the two channels remain separable by `rrMs % 8`, an 0x6E row
         // always being a multiple of 8 and an 0x80 row landing there only 1 time in 8 by chance.
         //
-        // Values are `RRSourceChannel.rawValue` (1 green / 2 spo2 / 3 ibiAmplitude), a DURABLE wire format
-        // shared with Kotlin `RrSourceChannel`. INTEGER rather than a text label because `rrInterval` is
-        // the highest-volume table in the schema (~60k rows a night) and this column rides every one.
-        //
-        // Twin of Room MIGRATION_25_26.
+        // Values are `RRSourceChannel.rawValue` (1 green / 2 spo2 / 3 ibiAmplitude), a DURABLE wire
+        // format. INTEGER rather than a text label because `rrInterval` is the highest-volume table in the
+        // schema (~60k rows a night) and this column rides every one.
         migrator.registerMigration("v32-rr-src-channel") { db in
             try db.alter(table: "rrInterval") { t in
                 t.add(column: "srcChannel", .integer)
@@ -782,11 +772,11 @@ extension WhoopStore {
         // (`SleepStager.isGravitySparse`), so the Sleep tab can honestly caption "sleep may be incomplete"
         // when a sparse night likely under-detected (the "slept 8h, shows 1h" reports). Additive, nullable
         // (existing rows / imported nights read null = unknown, never flagged); not part of the primary
-        // key. The v13 (`userEdited`) / v14 (`startTsAdjusted`) form. Byte-parity with Room MIGRATION_27_28.
+        // key. The v13 (`userEdited`) / v14 (`startTsAdjusted`) form.
         migrator.registerMigration("v34-sleep-staging-sparse") { db in
-            // `.integer` (not `.boolean`) so the affinity is INTEGER on BOTH platforms — Room maps Kotlin
-            // Boolean? to INTEGER too — and this column carries no `grdb-boolean-affinity` divergence.
-            // The value is a 0/1 flag; GRDB binds/reads the Swift `Bool?` as 0/1 over an INTEGER column.
+            // `.integer` (not `.boolean`) so the affinity is INTEGER and this column carries no
+            // `grdb-boolean-affinity` divergence. The value is a 0/1 flag; GRDB binds/reads the Swift
+            // `Bool?` as 0/1 over an INTEGER column.
             try db.alter(table: "sleepSession") { t in
                 t.add(column: "stagingSparse", .integer)
             }
@@ -804,8 +794,6 @@ extension WhoopStore {
         // window-wide deletes). `strftime('%s','now')` runs once, at migration time; new rows are gated at
         // ingest so never land future, and stay NULL. Additive nullable INTEGER, the v32 form: no table
         // rebuild, no existing key touched, NOT in the primary key.
-        //
-        // Twin of Room MIGRATION_28_29.
         migrator.registerMigration("v35-rr-future-quarantine") { db in
             try db.alter(table: "rrInterval") { t in
                 t.add(column: "tsSuspect", .integer)
@@ -816,8 +804,8 @@ extension WhoopStore {
         }
         // v36 (#548): drop calibrated SpO₂ from WHOOP registry capabilities. Live NOOP never fills
         // spo2Pct from the strap (import-only / experimental @82 candidate); advertising `spo2` made
-        // an empty Blood Oxygen tile look broken. Data-only UPDATE — no schema change. Twin of Room
-        // MIGRATION_29_30. Decode-time strip in DeviceRegistryStore is the belt; this is the suspenders.
+        // an empty Blood Oxygen tile look broken. Data-only UPDATE — no schema change. Decode-time strip
+        // in DeviceRegistryStore is the belt; this is the suspenders.
         migrator.registerMigration("v36-whoop-caps-no-spo2") { db in
             let rows = try Row.fetchAll(
                 db,
@@ -896,11 +884,7 @@ extension WhoopStore {
         migrator.registerMigration("v41-drop-raw-imu-sample") { db in
             try db.drop(table: "rawImuSample")
         }
-        // Whether every sleep session that day was staged from heart rate alone (#1801). The Kotlin twin
-        // is `DailyMetric.sleepHrOnly`, added by Room MIGRATION_35_36; the shared schema oracle pins the
-        // two shapes together, so this exists here even while only Android reads it — a column present on
-        // one side and absent on the other is the drift #775 tracks, and stagingSparse set the precedent
-        // for carrying a staging-quality flag on both.
+        // Whether every sleep session that day was staged from heart rate alone (#1801).
         migrator.registerMigration("v42-daily-sleep-hr-only") { db in
             try db.alter(table: "dailyMetric") { t in
                 t.add(column: "sleepHrOnly", .boolean)
@@ -922,7 +906,7 @@ extension WhoopStore {
                 t.column("orderIndex", .integer).notNull()
             }
             // No index: the table is capped at maxStoredMessages (40 rows), so a full scan + sort on
-            // read is negligible and an index buys nothing worth the extra Room<->GRDB parity surface.
+            // read is negligible and an index buys nothing.
         }
         // #2019: carry the v26 optical window's ABSOLUTE base code beside its deltas.
         //
@@ -930,7 +914,7 @@ extension WhoopStore {
         // the stored `samples` blob is a derivative and the DC level was thrown away. Nullable and
         // additive: an existing row keeps its deltas and gets a null base, which is the true statement
         // about it. A delta series cannot be inverted without the base, so those windows have no
-        // recoverable absolute level and no backfill can invent one. Twin of Room's MIGRATION_37_38.
+        // recoverable absolute level and no backfill can invent one.
         migrator.registerMigration("v44-ppg-waveform-base-code") { db in
             try db.alter(table: "ppgWaveformSample") { t in
                 t.add(column: "baseCode", .integer)
@@ -966,15 +950,13 @@ extension WhoopStore {
         //     time" is the read the whole feature exists for, and it must be answerable by an index
         //     rather than by decoding every session ever recorded.
         //   • Timestamps are unix seconds (Int) like every other table; booleans are `.integer` 0/1,
-        //     never `.boolean` (GRDB declares that BOOLEAN → NUMERIC affinity, which diverges from
-        //     Room's INTEGER — see `grdb-boolean-affinity` in schema_oracle.json).
+        //     never `.boolean` (GRDB declares that BOOLEAN → NUMERIC affinity).
         //   • Every create here is `ifNotExists` — tables AND indexes, consistently — so the
         //     migration is a no-op against a database that already carries the schema (the v38
         //     idiom). GRDB keys applied migrations by identifier, so a fork carrying these tables
         //     under a different one converges instead of failing the migrator.
         //
-        // Pinned in schema_oracle.json as `ios_only` with a stated reason: the Room twin is a follow-up,
-        // not part of this change.
+        // Pinned in schema_oracle.json.
         migrator.registerMigration("v46-lift-log") { db in
             // The user's own exercise vocabulary. NOOP ships NO exercise catalogue: an exercise is
             // whatever the user typed, and it is remembered here the first time they use it so it can
@@ -989,8 +971,7 @@ extension WhoopStore {
                 // the same muscle always lands in the same bucket. Nullable so an exercise can be
                 // recorded before it has been classified.
                 t.column("primaryMuscle", .text)
-                // Comma-joined LiftMuscle tokens, or NULL. Short, never queried alone, trivially
-                // mirrorable in Room — a join table would be three tables of ceremony for a list of
+                // Comma-joined LiftMuscle tokens, or NULL. Short, never queried alone — a join table would be three tables of ceremony for a list of
                 // two or three.
                 t.column("secondaryMuscles", .text)
                 t.column("createdAt", .integer).notNull()   // unix seconds
@@ -1098,8 +1079,7 @@ extension WhoopStore {
         }
         // v47 (#2371): mark the WHOOP 5 500 ms fill beats already stored, with the rule `insert` applies to
         // every new batch (`WhoopStore.whoop5RrFillFlagSQL`). Data only, no schema change, and a MARK in
-        // the v35 form, never a delete: the rows stay on disk. Twin of Room
-        // MIGRATION_40_41.
+        // the v35 form, never a delete: the rows stay on disk.
         migrator.registerMigration("v47-rr-whoop5-fill") { db in
             try db.execute(sql: WhoopStore.whoop5RrFillMigrationSQL)
         }
@@ -1107,8 +1087,7 @@ extension WhoopStore {
         // v48 (#2847): the flash-banked MG ECG record gets somewhere to live. `TOGGLE_LABRADOR_RAW_SAVE`
         // banks an ECG generation to the strap's flash as type-47 / revision-16 records, which arrive in
         // the ordinary history offload; #2839 landed the decoder for them and this is the table that decode
-        // was missing. Twin of the Android `ecgWaveformSample` (MIGRATION_41_42); same column order and the
-        // same primary key, so a `.noopbak` round-trips byte-for-byte.
+        // was missing.
         //
         // `record` is the record's INNER bytes verbatim, all `Whoop5Ecg.r16InnerLength` of them, and the
         // reasoning for storing the wire form rather than a decoded field set is on `EcgWaveformSample`:

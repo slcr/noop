@@ -4,7 +4,7 @@ import XCTest
 /// #940: the sleep-time editor accepted an impossible bed time. Rolling the bed TIME back across
 /// midnight (01:06 -> 23:00) kept the calendar date, so the "corrected" bed landed on the coming
 /// evening: a future-dated night the Sleep tab could not render. These pin the three pure guard
-/// rules (Android twin: SleepEditGuardTest.kt).
+/// rules.
 final class SleepEditGuardTests: XCTestCase {
 
     /// Fixed UTC calendar so day math is deterministic regardless of the runner's zone.

@@ -5,8 +5,7 @@ import Foundation
 /// Phase 1 declares the full id set so later phases need only flip emitters on, but only `.sleep`
 /// and `.battery` have emitters wired now. `.universal` is the preamble plus the three derived traces
 /// that ride every export. `.master` is "log everything". This is a pure value type living in
-/// StrandAnalytics so engines can tag without importing the app. The Kotlin twin is TestDomain.kt,
-/// kept byte-aligned by a parity test.
+/// StrandAnalytics so engines can tag without importing the app.
 public enum TestDomain: String, CaseIterable, Sendable, Codable {
     case universal          // preamble plus the 3 derived traces; always present under any active mode
     case sleep              // 1  Sleep and Rest          (guided, nights)

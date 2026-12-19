@@ -11,10 +11,9 @@ import SwiftUI
 // differently; this only decides which already-built cards render and in what sequence.
 //
 // Stored as a single comma-joined string of section keys in @AppStorage("sleep.sectionOrder"), the same
-// mechanism `TodayLayoutPrefs`/`KeyMetricPrefs` use. The Android side mirrors this byte-identically in
-// SleepLayoutPrefs.kt (SharedPreferences "sleep.sectionOrder"). Every known section stays in the ORDER
-// registry: unknown tokens are dropped, and any known section missing from the saved order is INSERTED at
-// its default-order position relative to the saved sections — so a card added in a later version surfaces
+// mechanism `TodayLayoutPrefs`/`KeyMetricPrefs` use. Every known section stays in the ORDER registry:
+// unknown tokens are dropped, and any known section missing from the saved order is INSERTED at its
+// default-order position relative to the saved sections — so a card added in a later version surfaces
 // where users expect it rather than teleporting to the bottom of an existing saved order.
 //
 // User visibility is stored separately in "sleep.hiddenSections". Keeping order and visibility separate is
@@ -24,8 +23,7 @@ import SwiftUI
 // The Sleep-performance hero and the date navigator are NOT reorderable — they are the fixed frame of the
 // tab, exactly as the Today hero is pinned above its arrangeable sections.
 
-/// One reorderable Sleep card. The rawValue is the stable persisted identifier — keep it byte-identical to
-/// the Android `SleepSection` enum so a backup/restore reads the same layout on either OS.
+/// One reorderable Sleep card. The rawValue is the stable persisted identifier.
 enum SleepSection: String, CaseIterable, Identifiable {
     case sleepMarks
     case stages
@@ -37,7 +35,7 @@ enum SleepSection: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    /// The card's display label in the Arrange sheet — matches the Android `SleepSection.title`.
+    /// The card's display label in the Arrange sheet.
     var title: String {
         switch self {
         case .sleepMarks:      return String(localized: "Sleep marks")
@@ -60,8 +58,7 @@ enum SleepSection: String, CaseIterable, Identifiable {
 }
 
 /// Display-only persistence for the Sleep card order and visibility. The order registry always contains
-/// every known card; `hiddenKey` stores the explicit reversible hidden set. Mirrors Android byte-for-byte,
-/// and is a direct twin of `TodayLayoutPrefs` with a `sleep.` key namespace.
+/// every known card; `hiddenKey` stores the explicit reversible hidden set.
 enum SleepLayoutPrefs {
     /// UserDefaults key — a comma-joined list of `SleepSection` rawValues in display order.
     static let orderKey = "sleep.sectionOrder"
@@ -84,7 +81,7 @@ enum SleepLayoutPrefs {
     /// order is INSERTED at its default-order position relative to the saved cards (before the first saved
     /// card that follows it in the default order; appended when none does) — so every card always renders,
     /// and one added in a later app version surfaces where users expect it instead of teleporting to the
-    /// bottom of an existing saved order. Twin of the Kotlin `decodeOrder`.
+    /// bottom of an existing saved order.
     static func decodeOrder(_ raw: String) -> [SleepSection] {
         let trimmed = raw.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else { return SleepSection.defaultOrder }
@@ -97,7 +94,7 @@ enum SleepLayoutPrefs {
         guard !saved.isEmpty else { return SleepSection.defaultOrder }
         // Iterate allCases (not defaultOrder) so a future case accidentally left out of defaultOrder can
         // never be silently hidden; a card without a default index sorts after everything. defaultOrder
-        // covering allCases is pinned by SleepLayoutPrefsTests on both platforms.
+        // covering allCases is pinned by SleepLayoutPrefsTests.
         func defIdx(_ s: SleepSection) -> Int {
             SleepSection.defaultOrder.firstIndex(of: s) ?? SleepSection.defaultOrder.count
         }

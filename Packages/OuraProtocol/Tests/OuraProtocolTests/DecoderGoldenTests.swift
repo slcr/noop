@@ -275,7 +275,7 @@ final class DecoderGoldenTests: XCTestCase {
     func testSleepPhase0x4ETrailingSingleFFIsGenuineAwake() {
         // #1284/#1246 boundary: a written record ending in a SINGLE trailing 0xFF is four genuine awake epochs,
         // never pad. The trailing floor is clamped to >= 2, so this holds even if `minTrailingUnwritten` is
-        // lowered — a lone trailing byte can never be eaten (the case #1246 was careful to protect). Kotlin twin.
+        // lowered — a lone trailing byte can never be eaten (the case #1246 was careful to protect).
         XCTAssertGreaterThanOrEqual(OuraDecoders.minTrailingUnwritten, 2,
                                     "floor < 2 would eat a lone trailing 0xFF (#1246); the decode clamps to 2 as a backstop")
         let rec = record("4e120200010000555555555555555555555555ff")   // 12 real codes + 1 trailing 0xFF

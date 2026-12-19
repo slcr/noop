@@ -6,7 +6,7 @@ import WhoopProtocol
 /// diverge from the production numbers: the 5/MG raw-counter trace's scaledSteps equals
 /// AnalyticsEngine.analyzeDay(...).daily.steps EXACTLY (same wrap-aware sum, same maxStepDelta gate, same
 /// ticks-per-step scaling), and the WHOOP-4 calibration trace reuses StepsEstimateEngine.calibrate verbatim.
-/// Twin of the Android StepsEstimateEngineTraceTest. No em-dashes.
+/// No em-dashes.
 final class StepsEstimateEngineTraceTests: XCTestCase {
 
     private let profile = UserProfile()
@@ -93,9 +93,8 @@ final class StepsEstimateEngineTraceTests: XCTestCase {
 
     func testEmptyCounterReportsNoRawCounterNotBroken() {
         // #810: a WHOOP 4.0 sends NO raw step counter, so daySteps is empty for it. The trace must say so
-        // honestly (the device is motion-estimated), NOT emit the "counterSamples=0 ... need >=2" line that
-        // read as broken. A 5/MG never hits this branch (it always banks counter rows). Twin of the Android
-        // emptyCounterReportsNoRawCounterNotBroken.
+        // honestly (the device is motion-estimated), NOT emit the "counterSamples=0... need >=2" line that
+        // read as broken. A 5/MG never hits this branch (it always banks counter rows).
         let lines = StepsEstimateEngine.rawCounterTrace(
             daySteps: [], dayKey: dayUtc, tzOffsetSeconds: 0, ticksPerStep: 1.0)
         XCTAssertEqual(lines, [
@@ -106,8 +105,7 @@ final class StepsEstimateEngineTraceTests: XCTestCase {
 
     func testNonemptyInputWithNoRowsForDayReportsOnlyThatMismatch() {
         // The supplied rows prove that a raw counter exists; they merely do not match the requested local day.
-        // Never turn that day-window mismatch into a device-capability or motion-estimation claim. Twin of the
-        // Android nonemptyInputWithNoRowsForDayReportsOnlyThatMismatch.
+        // Never turn that day-window mismatch into a device-capability or motion-estimation claim.
         let otherDay = [step(2 * 86_400, 100), step(2 * 86_400 + 60, 150)]
         let lines = StepsEstimateEngine.rawCounterTrace(
             daySteps: otherDay, dayKey: dayUtc, tzOffsetSeconds: 0, ticksPerStep: 1.0)

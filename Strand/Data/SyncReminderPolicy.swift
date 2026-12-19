@@ -4,7 +4,7 @@ import Foundation
 ///
 /// Swiping NOOP away ends it, and iOS does not start a force-quit app again for Bluetooth: syncing stops until
 /// NOOP is opened, and nothing says so. A tester swipes it away now and then, and the strap's history then waits
-/// for the next open (Sep–Oct 2026). Android needs none of this: its foreground service survives a swipe.
+/// for the next open (Sep–Oct 2026).
 ///
 /// So NOOP keeps ONE pending local notification and pushes it `quietInterval` ahead at every completed sync and
 /// whenever it comes on screen or leaves it. While NOOP syncs, the reminder keeps moving and never shows. Once

@@ -5,7 +5,7 @@ import StrandAnalytics
 /// preserving legacy experimental settings in their original namespaces (spec section 10).
 /// `active(_:)` is the zero-cost gate engines check before
 /// emitting a tagged line, so an emitter on the GATT/analytics queue pays one Bool read when a mode is
-/// off. The Kotlin twin is TestCentre.kt, backed by a single "noop_testcentre" SharedPreferences file.
+/// off.
 public enum TestCentre {
 
     // Single namespace for new Test Centre flags; legacy keys keep their original names.

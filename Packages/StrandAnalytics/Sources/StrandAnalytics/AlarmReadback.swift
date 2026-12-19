@@ -5,8 +5,7 @@ import Foundation
 /// The two halves are persisted under flat, device-less keys — `alarm.lastArmSentEpoch` and
 /// `alarm.lastReportedEpoch`. On an install with more than one strap registered they can therefore
 /// describe DIFFERENT devices, and comparing them then produces a confident "strap didn't accept the
-/// time" about a strap that was never asked. On Android the readback is written only on the WHOOP 4.0
-/// path, so a 5.0-active install could only ever be comparing across straps.
+/// time" about a strap that was never asked.
 ///
 /// That verdict is not cosmetic here: it also drives `alarm.rejectStreak`, which raises a warning in
 /// SmartAlarmView at two. A cross-strap comparison could climb that streak forever.
@@ -24,8 +23,6 @@ import Foundation
 ///
 /// The arrival times were already persisted for both halves (`alarm.lastArmAt`, `alarm.lastReportedAt`) and
 /// simply were not consulted; comparing them is the whole guard.
-///
-/// Twin of Kotlin `AlarmReadback`.
 public enum AlarmReadback {
 
     /// Seconds of slack allowed between what we armed and what the strap reports back.
@@ -47,17 +44,15 @@ public enum AlarmReadback {
 
     /// `sentAt` and `reportedAt` are WALL-CLOCK arrival stamps for the two halves, in whatever unit this
     /// platform's store already holds (Apple: `Date().timeIntervalSince1970`). Only their ORDER is read,
-    /// never their difference, so the unit does not have to match the Kotlin twin's; both sides compare
-    /// two stamps taken from their OWN clock. `nil` on either means "not recorded" (an install that
-    /// predates the keys), and staleness is then not judged rather than guessed.
+    /// never their difference, so the unit does not matter. `nil` on either means "not recorded" (an
+    /// install that predates the keys), and staleness is then not judged rather than guessed.
     public static func verdict(
         sentEpoch: Int,
         reportedEpoch: Int,
         sentDeviceId: String?,
         reportedDeviceId: String?,
-        // Ordered to match the Kotlin twin, where `toleranceS` has to keep its historical position
-        // because Kotlin permits positional calls. Labels make the order harmless here; matching it
-        // keeps the two signatures readable side by side.
+        // Labels make the order harmless here; matching it keeps the two signatures readable side
+        // by side.
         toleranceS: Int = AlarmReadback.toleranceS,
         sentAt: Double? = nil,
         reportedAt: Double? = nil
@@ -73,7 +68,7 @@ public enum AlarmReadback {
         return abs(reportedEpoch - sentEpoch) > toleranceS ? .mismatch : .matches
     }
 
-    /// The suffix the debug export appends after the reported time. Byte-identical to the Kotlin twin.
+    /// The suffix the debug export appends after the reported time.
     public static func suffix(_ verdict: Verdict) -> String {
         switch verdict {
         case .matches: return "  ✓ matches"

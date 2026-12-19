@@ -39,7 +39,7 @@ import WhoopProtocol
 
 public enum HRVFreqDomain {
 
-    // MARK: - Band edges (Hz) and span gates (s), pinned by test, mirrored in the Kotlin twin.
+    // MARK: - Band edges (Hz) and span gates (s), pinned by test.
 
     /// VLF lower edge (Hz). Folded into total power; not reported alone.
     public static let vlfLowHz: Double = 0.0033

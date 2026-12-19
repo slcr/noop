@@ -257,9 +257,9 @@ public struct MenuBarContent: View {
 
     // MARK: Sync status
 
-    /// Honest sync line (ports the Android Live line, ed6a31d): pulsing pill while an offload runs,
-    /// the stalled-offload error if the last one died, else "History synced N ago". The popover body
-    /// is rebuilt on every open, so the relative label is fresh without a timer.
+    /// Honest sync line: pulsing pill while an offload runs, the stalled-offload error if the last
+    /// one died, else "History synced N ago". The popover body is rebuilt on every open, so the
+    /// relative label is fresh without a timer.
     ///
     /// The slot always reserves its height, even with nothing to say (never synced, no error): the
     /// MenuBarExtra panel animates every height change, so the pill<->text<->empty swaps (sync state

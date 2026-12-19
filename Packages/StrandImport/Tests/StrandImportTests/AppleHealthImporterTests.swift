@@ -129,8 +129,7 @@ final class AppleHealthImporterTests: XCTestCase {
     /// iOS 16+ shape: per-workout energy/distance/HR live in nested <WorkoutStatistics> children, not as
     /// <Workout> attributes. The parser must fold them in, or every modern-export workout imports as a
     /// bare shell (no energy/distance/HR) and de-dups noisily. The MetadataEntry child confirms the
-    /// deferred commit ignores non-statistics children. Kotlin twin:
-    /// `AppleHealthImporterToleranceTest.modernWorkoutStatisticsRecoversEnergyDistanceAndHr`.
+    /// deferred commit ignores non-statistics children.
     func testWorkoutStatisticsModernExport() throws {
         let xml = """
         <?xml version="1.0" encoding="UTF-8"?>

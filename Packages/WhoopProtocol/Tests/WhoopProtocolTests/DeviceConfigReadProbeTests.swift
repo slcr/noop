@@ -524,10 +524,7 @@ final class DeviceConfigReadProbeTests: XCTestCase {
         }
     }
 
-    /// GOLDEN: the exact rendered report, byte-for-byte. Its Kotlin twin
-    /// (`DeviceConfigReadProbeTest.goldenReportIsByteIdenticalAcrossPlatforms`) asserts the SAME literal,
-    /// so a strap log reads identically on either platform — a whitespace or wording drift on one side
-    /// fails there rather than in a user's log.
+    /// GOLDEN: the exact rendered report, byte-for-byte.
     ///
     /// The first record's trailing `00`, and the seven-byte UNSUPPORTED record, are the puffin envelope's
     /// 4-byte inner padding showing through — which is exactly why the value is read as "the byte after

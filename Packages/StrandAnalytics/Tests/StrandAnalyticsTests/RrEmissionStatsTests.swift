@@ -76,8 +76,7 @@ final class RrEmissionStatsTests: XCTestCase {
 
     /// #1451: a strap banking one record every 5 s is HEALTHY, but its reporting-second ratio reads ~5.
     /// `modalGap` states the cadence so that ratio is read against the right baseline instead of against
-    /// 1.0, and `fill` shows each record's beat-time fits the slot it covers. Kotlin twin:
-    /// `modalGapReportsRecordCadenceAndFillFitsOnAHealthyMultiSecondStrap`.
+    /// 1.0, and `fill` shows each record's beat-time fits the slot it covers.
     func testModalGapReportsRecordCadenceAndFillFitsOnAHealthyMultiSecondStrap() {
         // Six records, 5 s apart, each carrying 5 s of beat-time in 6 intervals (~833 ms each).
         var rr: [(ts: Int, rrMs: Int)] = []
@@ -92,7 +91,7 @@ final class RrEmissionStatsTests: XCTestCase {
 
     /// #1451: the measurement a timeline fix needs. Records 1 s apart each carrying ~1.7 s of beat-time
     /// overflow the interval they cover, so no scheme that places beats inside a record's own slot can be
-    /// correct. Kotlin twin: `fillCatchesRecordsCarryingMoreBeatTimeThanTheirSlot`.
+    /// correct.
     func testFillCatchesRecordsCarryingMoreBeatTimeThanTheirSlot() {
         var rr: [(ts: Int, rrMs: Int)] = []
         for t in 0..<5 { rr.append((ts: t, rrMs: 850)); rr.append((ts: t, rrMs: 850)) }
@@ -134,8 +133,7 @@ final class RrEmissionStatsTests: XCTestCase {
         XCTAssertTrue(line.contains("ratio=0.00 ratioRep=1.60"), line)
     }
 
-    /// The LIVE census rate-limit. Twin of Kotlin `shouldEmitLiveCensusRateLimits` — same table, same
-    /// answers, oracle-checked against a standalone Swift build of the helper.
+    /// The LIVE census rate-limit.
     ///
     /// The `lastEmit=0` rows are the ones that matter. The sentinel is checked explicitly, not left to
     /// the gap arithmetic: with a real unix `nowSec` (~1.8e9) the subtraction clears any gap by accident

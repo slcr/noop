@@ -18,7 +18,6 @@ final class Whoop5RRStoreTests: XCTestCase {
     /// The date the "this night cannot be scored" explanation names comes from this read, so it has to
     /// agree with what scoring actually accepts: labelled scoring transports only, suspect stamps
     /// excluded, and nil rather than a fabricated epoch when nothing scorable has been banked yet.
-    /// Same assertions as the Kotlin `firstScorableTimestampMatchesWhatScoringAccepts`.
     func testFirstScorableTimestampMatchesWhatScoringAccepts() async throws {
         let store = try await WhoopStore.inMemory()
         try registry(store, model: "5.0 MG")

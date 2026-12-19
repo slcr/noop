@@ -20,7 +20,6 @@ struct StreamChangeSpans {
     /// Buckets held, across every table and device.
     private(set) var hours = 0
 
-    /// Kotlin twin: `StreamChangeSpans.record`.
     mutating func record(table: String, deviceId: String, lo: Int, hi: Int, stamp: Int) {
         var device = tables[table]?[deviceId] ?? PerDevice()
         device.latest = max(device.latest, stamp)
@@ -36,8 +35,7 @@ struct StreamChangeSpans {
         tables[table, default: [:]][deviceId] = device
     }
 
-    /// Whether any of `tables` changed for `deviceId` inside `[from, to]` after `stamp`. Kotlin twin:
-    /// `StreamChangeSpans.changed`.
+    /// Whether any of `tables` changed for `deviceId` inside `[from, to]` after `stamp`.
     func changed(after stamp: Int, tables names: [String], deviceId: String, from: Int, to: Int) -> Bool {
         guard from <= to else { return false }
         for name in names {
@@ -62,7 +60,7 @@ struct StreamChangeSpans {
     }
 
     /// Drop every bucket no later than `stamp`: nothing that asks `changed(after:)` with a stamp at or past
-    /// it can see them. Kotlin twin: `StreamChangeSpans.prune`.
+    /// it can see them.
     mutating func prune(through stamp: Int) {
         for (name, devices) in tables {
             for (deviceId, device) in devices {
@@ -74,7 +72,6 @@ struct StreamChangeSpans {
         }
     }
 
-    /// Kotlin twin: `StreamChangeSpans.clear`.
     mutating func removeAll() { tables = [:]; hours = 0 }
 }
 
@@ -103,14 +100,13 @@ final class StreamEditJournal: @unchecked Sendable {
     private var edits = StreamChangeSpans()
 
     /// Read BEFORE the snapshot a witness is counted from. An edit noted after this has a later stamp, so
-    /// whether or not the snapshot saw it, the memo it guards is recounted next time. Kotlin twin:
-    /// `StreamEditJournal.mark`.
+    /// whether or not the snapshot saw it, the memo it guards is recounted next time.
     func mark() -> Mark {
         lock.lock(); defer { lock.unlock() }
         return Mark(epoch: epoch, clock: clock)
     }
 
-    /// Call after the edit's transaction committed, never inside it. Kotlin twin: `StreamEditJournal.noteEdit`.
+    /// Call after the edit's transaction committed, never inside it.
     func noteEdit(table: String, deviceId: String, from: Int, to: Int) {
         lock.lock(); defer { lock.unlock() }
         clock += 1
@@ -126,8 +122,7 @@ final class StreamEditJournal: @unchecked Sendable {
         edits.record(table: table, deviceId: deviceId, lo: lo, hi: hi, stamp: clock)
     }
 
-    /// Call before a removal's write and again, from a `defer`, once it is done. Kotlin twin:
-    /// `StreamEditJournal.noteRemoval`, which Kotlin brackets with `StreamEditJournal.removing`.
+    /// Call before a removal's write and again, from a `defer`, once it is done.
     func noteRemoval() {
         lock.lock(); defer { lock.unlock() }
         epoch += 1
@@ -135,7 +130,6 @@ final class StreamEditJournal: @unchecked Sendable {
         edits.removeAll()
     }
 
-    /// Kotlin twin: `StreamEditJournal.edited`.
     func edited(since mark: Mark, tables: [String], deviceId: String, from: Int, to: Int) -> Bool {
         lock.lock(); defer { lock.unlock() }
         return epoch != mark.epoch
@@ -198,8 +192,7 @@ struct StreamWitnessMemo {
     private var entries: [Key: Entry] = [:]
 
     /// The witness for one window: the memo when nothing reached it since it was counted, otherwise
-    /// `count(db)`. `mark` must be read before the read transaction `db` belongs to. Kotlin twin:
-    /// `StreamWitnessMemo.witness`.
+    /// `count(db)`. `mark` must be read before the read transaction `db` belongs to.
     mutating func witness(_ kind: Kind, deviceId: String, from: Int, to: Int, mark: StreamEditJournal.Mark,
                           db: Database, count: (Database) throws -> [Int]) throws -> [Int] {
         try refresh(db, epoch: mark.epoch)
@@ -219,14 +212,13 @@ struct StreamWitnessMemo {
     }
 
     /// Reads the frontiers and what landed above them, and re-bases on a first look, a regression or a
-    /// removal. Kotlin twin: `StreamWitnessMemo.refresh`.
+    /// removal.
     ///
     /// The statement returns each table's rowid frontier (`deviceId` NULL), then the rows above `:<letter>`
     /// grouped by device and hour. Every delta arm is a rowid range seek, so a table with nothing new reads
     /// one page. `NOT INDEXED` keeps it one: left to itself the planner answers the `GROUP BY deviceId` by
     /// walking the narrower `(deviceId, ts)` key index end to end, a whole-stream read on every pass. One
-    /// statement, so the frontiers and the deltas come from one snapshot. Kotlin runs the same statement as
-    /// STREAM_LANDINGS_SQL.
+    /// statement, so the frontiers and the deltas come from one snapshot.
     private mutating func refresh(_ db: Database, epoch: Int) throws {
         var arguments: [String: (any DatabaseValueConvertible)?] = [:]
         for (letter, table) in Self.trackedTables { arguments[letter] = frontier?[table] ?? Int.max }

@@ -47285,64 +47285,6 @@
         }
       }
     },
-    "WHOOP 5/MG straps hand a fresh app only live heart rate. The official app switches on the deeper streams (high-rate HR + motion + history) by writing a set of feature flags, a sequence two independent projects have documented. With this on, the button below sends that exact sequence to your strap. Unlike everything else here it does write to the strap — and it is reversible: “Turn deep data back off” writes the off value to the same flags and then reads every one of them back, so you see what the strap actually stores rather than just that it acked. Experimental: it may do nothing on your firmware. iPhone/Android only. A Mac can't write to a 5/MG.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "WHOOP 5/MG-Straps geben einer neuen App nur den Live-Puls. Die offizielle App schaltet die tieferen Datenströme (hochfrequenter Puls + Bewegung + Verlauf) frei, indem sie eine Reihe von Feature-Flags schreibt — eine Sequenz, die zwei unabhängige Projekte dokumentiert haben. Wenn dies aktiv ist, sendet die Schaltfläche unten genau diese Sequenz an deinen Strap. Anders als alles andere hier schreibt sie auf den Strap — und sie ist umkehrbar: „Tiefe Daten wieder ausschalten“ schreibt den Aus-Wert in dieselben Flags und liest anschließend jedes einzeln zurück, sodass du siehst, was der Strap tatsächlich speichert, statt nur, dass er bestätigt hat. Experimentell: Auf deiner Firmware bewirkt es womöglich nichts. Nur iPhone/Android. Ein Mac kann nicht auf einen 5/MG schreiben."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Las pulseras WHOOP 5/MG solo entregan la frecuencia cardiaca en vivo a una app nueva. La app oficial activa los flujos más profundos (FC de alta frecuencia + movimiento + historial) escribiendo un conjunto de marcas de función, una secuencia documentada por dos proyectos independientes. Con esto activado, el botón de abajo envía esa secuencia exacta a tu pulsera. A diferencia de todo lo demás aquí, sí escribe en la pulsera, y es reversible: «Volver a desactivar los datos profundos» escribe el valor de apagado en esas mismas marcas y luego relee cada una, de modo que veas lo que la pulsera guarda realmente y no solo que confirmó. Experimental: puede que no haga nada en tu firmware. Solo iPhone/Android. Un Mac no puede escribir en una 5/MG."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les bracelets WHOOP 5/MG ne transmettent à une nouvelle app que la fréquence cardiaque en direct. L’app officielle active les flux plus détaillés (FC haute fréquence + mouvement + historique) en écrivant un ensemble d’indicateurs de fonctionnalité, une séquence documentée par deux projets indépendants. Avec cette option activée, le bouton ci-dessous envoie exactement cette séquence à votre bracelet. Contrairement à tout le reste ici, elle écrit bien sur le bracelet — et elle est réversible : « Désactiver à nouveau les données détaillées » écrit la valeur d’arrêt dans ces mêmes indicateurs puis relit chacun d’eux, pour que vous voyiez ce que le bracelet enregistre réellement et pas seulement qu’il a accusé réception. Expérimental : cela peut ne rien faire sur votre firmware. iPhone/Android uniquement. Un Mac ne peut pas écrire sur un 5/MG."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le fasce WHOOP 5/MG offrono a una nuova app solo la frequenza cardiaca in tempo reale. L’app ufficiale attiva i flussi più profondi (FC ad alta frequenza + movimento + cronologia) scrivendo una serie di flag di funzionalità, una sequenza documentata da due progetti indipendenti. Con questa opzione attiva, il pulsante qui sotto invia esattamente quella sequenza alla tua fascia. A differenza di tutto il resto qui, scrive davvero sulla fascia — ed è reversibile: «Disattiva di nuovo i dati approfonditi» scrive il valore di spegnimento sugli stessi flag e poi li rilegge tutti, così vedi che cosa la fascia memorizza davvero e non solo che ha confermato. Sperimentale: sul tuo firmware potrebbe non fare nulla. Solo iPhone/Android. Un Mac non può scrivere su un 5/MG."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "As braceletes WHOOP 5/MG entregam a uma app nova apenas a frequência cardíaca em direto. A app oficial ativa os fluxos mais profundos (FC de alta frequência + movimento + histórico) escrevendo um conjunto de marcas de funcionalidade, uma sequência documentada por dois projetos independentes. Com isto ativado, o botão abaixo envia essa sequência exata para a sua bracelete. Ao contrário de tudo o resto aqui, escreve mesmo na bracelete — e é reversível: «Voltar a desativar os dados profundos» escreve o valor de desativação nessas mesmas marcas e depois relê cada uma, para que veja o que a bracelete guarda realmente e não apenas que confirmou. Experimental: pode não fazer nada no seu firmware. Apenas iPhone/Android. Um Mac não consegue escrever numa 5/MG."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Браслеты WHOOP 5/MG передают новому приложению только пульс в реальном времени. Официальное приложение включает более подробные потоки (частый пульс + движение + история), записывая набор функциональных флагов — последовательность, задокументированную двумя независимыми проектами. При включённой опции кнопка ниже отправляет браслету именно эту последовательность. В отличие от всего остального здесь, она действительно пишет на браслет — и это обратимо: «Снова отключить подробные данные» записывает значение выключения в те же флаги, а затем читает каждый обратно, чтобы вы увидели, что браслет действительно хранит, а не только что он подтвердил. Экспериментально: на вашей прошивке может не дать эффекта. Только iPhone/Android. Mac не может писать на 5/MG."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "WHOOP 5/MG 手环只向新应用提供实时心率。官方应用通过写入一组功能标记来开启更深层的数据流（高频心率 + 运动 + 历史），这一序列已由两个独立项目记录。启用后，下方按钮会向你的手环发送完全相同的序列。与这里其他项不同，它确实会写入手环——而且可以撤销：“重新关闭深层数据”会向同一批标记写入关闭值，然后逐一读回，让你看到手环实际存储的内容，而不仅仅是它已确认。实验性功能：在你的固件上可能毫无作用。仅限 iPhone/Android。Mac 无法写入 5/MG。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "WHOOP 5/MG 手環只向新應用程式提供即時心率。官方應用程式透過寫入一組功能標記來開啟更深層的資料流（高頻心率 + 動作 + 歷史），這一序列已由兩個獨立專案記錄。啟用後，下方按鈕會向你的手環傳送完全相同的序列。與這裡其他項不同，它確實會寫入手環——而且可以復原：「重新關閉深層資料」會向同一批標記寫入關閉值，然後逐一讀回，讓你看到手環實際儲存的內容，而不僅僅是它已確認。實驗性功能：在你的韌體上可能毫無作用。僅限 iPhone/Android。Mac 無法寫入 5/MG。"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Paski WHOOP 5/MG zapewniają nową aplikację, wyświetlającą tylko tętno na żywo. Oficjalna aplikacja włącza głębsze strumienie (wysokie tętno + ruch + historia), zapisując zestaw flag funkcji, zgodnie z sekwencją udokumentowaną przez dwa niezależne projekty. Po włączeniu tej opcji poniższy przycisk wysyła dokładnie tę sekwencję do Twojego paska. W przeciwieństwie do wszystkiego innego zapisuje pasek – i jest to odwracalne: „Wyłącz głębokie dane” zapisuje wartość wyłączenia do tych samych flag, a następnie odczytuje każdą z nich z powrotem, dzięki czemu widzisz, co pasek faktycznie przechowuje, a nie tylko to, co potwierdził. Eksperymentalne: może nie mieć żadnego wpływu na oprogramowanie sprzętowe. Tylko iPhone/Android. Komputer Mac nie może zapisywać na 5/MG."
-          }
-        }
-      }
-    },
     "Strap accepted all %lld R22 flags": {
       "localizations": {
         "de": {
@@ -47513,64 +47455,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Usuwanie flag R22 i odczytywanie każdej z nich…"
-          }
-        }
-      }
-    },
-    "Turning deep data back off needs an iPhone or Android. A Mac can't form the encrypted bond a 5/MG requires.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tiefe Daten wieder auszuschalten benötigt ein iPhone oder Android. Ein Mac kann die verschlüsselte Kopplung, die ein 5/MG verlangt, nicht herstellen."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Volver a desactivar los datos profundos requiere un iPhone o Android. Un Mac no puede formar el vínculo cifrado que exige una 5/MG."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Désactiver à nouveau les données détaillées nécessite un iPhone ou un Android. Un Mac ne peut pas former l’appairage chiffré qu’exige un 5/MG."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Riattivare lo spegnimento dei dati approfonditi richiede un iPhone o un Android. Un Mac non può creare l’associazione cifrata richiesta da un 5/MG."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Voltar a desativar os dados profundos requer um iPhone ou Android. Um Mac não consegue formar a ligação encriptada que uma 5/MG exige."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Чтобы снова отключить подробные данные, нужен iPhone или Android. Mac не может установить шифрованное сопряжение, которого требует 5/MG."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重新关闭深层数据需要 iPhone 或 Android。Mac 无法建立 5/MG 所需的加密配对。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重新關閉深層資料需要 iPhone 或 Android。Mac 無法建立 5/MG 所需的加密配對。"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wyłączenie głębokich danych wymaga iPhone'a lub Android. Komputer Mac nie może utworzyć zaszyfrowanej więzi wymaganej przez 5/MG."
           }
         }
       }
@@ -83758,64 +83642,6 @@
         }
       }
     },
-    "Deep data (R22) needs an iPhone or Android. A Mac can't form the encrypted bond a 5/MG requires.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tiefendaten (R22) brauchen ein iPhone oder Android. Ein Mac kann die verschlüsselte Kopplung, die ein 5/MG verlangt, nicht aufbauen."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Los datos profundos (R22) necesitan un iPhone o Android. Una Mac no puede formar el vínculo cifrado que requiere una 5/MG."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les données détaillées (R22) nécessitent un iPhone ou Android. Un Mac ne peut pas établir la liaison chiffrée qu'exige un 5/MG."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I dati approfonditi (R22) richiedono un iPhone o un Android. Un Mac non può stabilire l'abbinamento cifrato richiesto da un 5/MG."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Os dados profundos (R22) precisam de um iPhone ou Android. Um Mac não pode formar o vínculo encriptado exigido pelo 5/MG."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Для подробных данных (R22) нужен iPhone или Android. Mac не может создать зашифрованную привязку, которая требуется для 5/MG."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "深度数据（R22）需要 iPhone 或 Android。Mac 无法建立 5/MG 所需的加密配对。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "深層資料（R22）需要 iPhone 或 Android。Mac 無法建立 5/MG 所需的加密綁定。"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Głębokie dane (R22) wymagają iPhone'a lub Android. Komputer Mac nie może utworzyć zaszyfrowanej więzi wymaganej przez 5/MG."
-          }
-        }
-      }
-    },
     "Deep sleep": {
       "localizations": {
         "de": {
@@ -110724,60 +110550,60 @@
         }
       }
     },
-    "Importing overwrites everything currently on %@. Your old data is kept in a side file just in case. NOOP needs a relaunch for an import to take effect. Export CSV writes a WHOOP-format zip of your days, sleeps, workouts and journal that re-imports into NOOP on Mac, iPhone, or Android. On-device computed rows are marked APPROXIMATE in its Source column; the full backup stays the lossless restore path.": {
+    "Importing overwrites everything currently on %@. Your old data is kept in a side file just in case. NOOP needs a relaunch for an import to take effect. Export CSV writes a WHOOP-format zip of your days, sleeps, workouts and journal that re-imports into NOOP on Mac or iPhone. On-device computed rows are marked APPROXIMATE in its Source column; the full backup stays the lossless restore path.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Import überschreibt alles, was derzeit auf %@ ist. Deine alten Daten werden vorsichtshalber in einer Nebendatei behalten. NOOP braucht einen Neustart, damit ein Import wirkt. „CSV exportieren“ schreibt eine Zip im WHOOP-Format mit deinen Tagen, Schlafphasen, Workouts und deinem Tagebuch, die sich auf Mac, iPhone oder Android wieder in NOOP importieren lässt. Auf dem Gerät berechnete Zeilen sind in der Spalte „Source“ als APPROXIMATE markiert; die vollständige Sicherung bleibt der verlustfreie Wiederherstellungsweg."
+            "value": "Der Import überschreibt alles, was derzeit auf %@ ist. Deine alten Daten werden vorsichtshalber in einer Nebendatei behalten. NOOP braucht einen Neustart, damit ein Import wirkt. „CSV exportieren“ schreibt eine Zip im WHOOP-Format mit deinen Tagen, Schlafphasen, Workouts und deinem Tagebuch, die sich auf Mac oder iPhone wieder in NOOP importieren lässt. Auf dem Gerät berechnete Zeilen sind in der Spalte „Source“ als APPROXIMATE markiert; die vollständige Sicherung bleibt der verlustfreie Wiederherstellungsweg."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Importar sobrescribe todo lo que hay actualmente en %@. Tus datos antiguos se guardan en un archivo aparte por si acaso. NOOP necesita reiniciarse para que una importación surta efecto. Exportar CSV genera un zip en formato WHOOP con tus días, sueños, entrenamientos y diario que se puede reimportar en NOOP en Mac, iPhone o Android. Las filas calculadas en el dispositivo se marcan como APPROXIMATE en su columna Source; la copia de seguridad completa sigue siendo la vía de restauración sin pérdidas."
+            "value": "Importar sobrescribe todo lo que hay actualmente en %@. Tus datos antiguos se guardan en un archivo aparte por si acaso. NOOP necesita reiniciarse para que una importación surta efecto. Exportar CSV genera un zip en formato WHOOP con tus días, sueños, entrenamientos y diario que se puede reimportar en NOOP en Mac o iPhone. Las filas calculadas en el dispositivo se marcan como APPROXIMATE en su columna Source; la copia de seguridad completa sigue siendo la vía de restauración sin pérdidas."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'importation écrase tout ce qui se trouve actuellement sur %@. Vos anciennes données sont conservées dans un fichier annexe, juste au cas où. NOOP a besoin d'être relancé pour qu'une importation prenne effet. Exporter en CSV écrit un zip au format WHOOP de vos jours, sommeils, entraînements et journal, qui se réimporte dans NOOP sur Mac, iPhone ou Android. Les lignes calculées sur l'appareil sont marquées APPROXIMATE dans leur colonne Source ; la sauvegarde complète reste le chemin de restauration sans perte."
+            "value": "L'importation écrase tout ce qui se trouve actuellement sur %@. Vos anciennes données sont conservées dans un fichier annexe, juste au cas où. NOOP a besoin d'être relancé pour qu'une importation prenne effet. Exporter en CSV écrit un zip au format WHOOP de vos jours, sommeils, entraînements et journal, qui se réimporte dans NOOP sur Mac ou iPhone. Les lignes calculées sur l'appareil sont marquées APPROXIMATE dans leur colonne Source ; la sauvegarde complète reste le chemin de restauration sans perte."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'importazione sovrascrive tutto ciò che è attualmente su %@. I tuoi vecchi dati vengono conservati in un file separato per sicurezza. NOOP deve essere riavviato perché un'importazione abbia effetto. Esporta CSV scrive uno zip in formato WHOOP dei tuoi giorni, sonni, allenamenti e diario che si reimporta in NOOP su Mac, iPhone o Android, le righe calcolate sul dispositivo sono contrassegnate come APPROSSIMATIVE nella sua colonna Sorgente; il backup completo resta il percorso di ripristino senza perdite."
+            "value": "L'importazione sovrascrive tutto ciò che è attualmente su %@. I tuoi vecchi dati vengono conservati in un file separato per sicurezza. NOOP deve essere riavviato perché un'importazione abbia effetto. Esporta CSV scrive uno zip in formato WHOOP dei tuoi giorni, sonni, allenamenti e diario che si reimporta in NOOP su Mac o iPhone, le righe calcolate sul dispositivo sono contrassegnate come APPROSSIMATIVE nella sua colonna Sorgente; il backup completo resta il percorso di ripristino senza perdite."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "A importação substitui tudo o que está atualmente em %@. Os teus dados antigos são mantidos num ficheiro secundário, apenas para garantir. O NOOP precisa de ser reiniciado para que uma importação entre em vigor. O Export CSV grava um zip em formato WHOOP dos teus dias, sono, treinos e diário que reimporta para NOOP no Mac, iPhone ou Android. As linhas computadas no dispositivo são marcadas como APPROXIMATE na coluna Origem; o cópia de segurança completo permanece no caminho de restauro sem perdas."
+            "value": "A importação substitui tudo o que está atualmente em %@. Os teus dados antigos são mantidos num ficheiro secundário, apenas para garantir. O NOOP precisa de ser reiniciado para que uma importação entre em vigor. O Export CSV grava um zip em formato WHOOP dos teus dias, sono, treinos e diário que reimporta para NOOP no Mac ou iPhone. As linhas computadas no dispositivo são marcadas como APPROXIMATE na coluna Origem; o cópia de segurança completo permanece no caminho de restauro sem perdas."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Импорт перезаписывает всё, что сейчас есть на %@. Ваши старые данные сохраняются в отдельном файле на всякий случай. Для вступления импорта в силу NOOP нужно перезапустить. Экспорт CSV создаёт zip в формате WHOOP с вашими днями, снами, тренировками и журналом, который можно повторно импортировать в NOOP на Mac, iPhone или Android. Строки, рассчитанные на устройстве, помечены как ПРИБЛИЗИТЕЛЬНО в столбце «Источник»; полная резервная копия остаётся способом восстановления без потерь."
+            "value": "Импорт перезаписывает всё, что сейчас есть на %@. Ваши старые данные сохраняются в отдельном файле на всякий случай. Для вступления импорта в силу NOOP нужно перезапустить. Экспорт CSV создаёт zip в формате WHOOP с вашими днями, снами, тренировками и журналом, который можно повторно импортировать в NOOP на Mac или iPhone. Строки, рассчитанные на устройстве, помечены как ПРИБЛИЗИТЕЛЬНО в столбце «Источник»; полная резервная копия остаётся способом восстановления без потерь."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "导入会覆盖 %@ 上当前的所有内容。以防万一，你的旧数据会保存在一个备用文件中。导入生效需要重新启动 NOOP。导出 CSV 会写出一个 WHOOP 格式的 zip，包含你的每日数据、睡眠、锻炼和日志，可重新导入到 Mac、iPhone 或 Android 上的 NOOP 中，设备端计算的行会在其「来源」列中标为 APPROXIMATE（近似）；完整备份仍是无损的还原路径。"
+            "value": "导入会覆盖 %@ 上当前的所有内容。以防万一，你的旧数据会保存在一个备用文件中。导入生效需要重新启动 NOOP。导出 CSV 会写出一个 WHOOP 格式的 zip，包含你的每日数据、睡眠、锻炼和日志，可重新导入到 Mac 或 iPhone 上的 NOOP 中，设备端计算的行会在其「来源」列中标为 APPROXIMATE（近似）；完整备份仍是无损的还原路径。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "匯入會覆蓋 %@ 上目前的所有內容。以防萬一，你的舊資料會保存在一個備用檔案中。匯入生效需要重新啟動 NOOP。匯出 CSV 會寫出一個 WHOOP 格式的 zip，包含你的每日資料、睡眠、鍛鍊和日誌，可重新匯入到 Mac、iPhone 或 Android 上的 NOOP 中，裝置端計算的列會在其「來源」欄中標為 APPROXIMATE（近似）；完整備份仍是無損的還原路徑。"
+            "value": "匯入會覆蓋 %@ 上目前的所有內容。以防萬一，你的舊資料會保存在一個備用檔案中。匯入生效需要重新啟動 NOOP。匯出 CSV 會寫出一個 WHOOP 格式的 zip，包含你的每日資料、睡眠、鍛鍊和日誌，可重新匯入到 Mac 或 iPhone 上的 NOOP 中，裝置端計算的列會在其「來源」欄中標為 APPROXIMATE（近似）；完整備份仍是無損的還原路徑。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Importowanie nadpisuje wszystko, co aktualnie znajduje się na %@. Twoje stare dane są na wszelki wypadek przechowywane w pliku bocznym. NOOP wymaga ponownego uruchomienia, aby import zaczął obowiązywać. Eksportuj CSV zapisuje Twoje dni, sen, treningi i dziennik w formacie WHOOP zip, który jest ponownie importowany do NOOP na komputerze Mac, iPhone lub Android. Wiersze obliczone na urządzeniu są oznaczone jako PRZYBLIŻONE w kolumnie Źródło; pełna kopia zapasowa pozostaje ścieżką bezstratnego przywracania."
+            "value": "Importowanie nadpisuje wszystko, co aktualnie znajduje się na %@. Twoje stare dane są na wszelki wypadek przechowywane w pliku bocznym. NOOP wymaga ponownego uruchomienia, aby import zaczął obowiązywać. Eksportuj CSV zapisuje Twoje dni, sen, treningi i dziennik w formacie WHOOP zip, który jest ponownie importowany do NOOP na komputerze Mac lub iPhone. Wiersze obliczone na urządzeniu są oznaczone jako PRZYBLIŻONE w kolumnie Źródło; pełna kopia zapasowa pozostaje ścieżką bezstratnego przywracania."
           }
         }
       }
@@ -128690,70 +128516,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "NOOP to nieoficjalny projekt: nie powiązany, nie wspierany ani sponsorowany przez WHOOP, Inc. „WHOOP” jest ich znakiem towarowym, używanym jedynie do określenia sprzętu, z którym współpracuje NOOP."
-          }
-        }
-      }
-    },
-    "NOOP is free and always will be, nothing is locked. It cost real money and a lot of unpaid hours to build, and there's a Windows app, an Android app and an iOS app I want to ship next. If it's useful to you and you want to help with the development and testing costs, even a few quid in crypto genuinely keeps it moving, and honestly it keeps me motivated to keep building.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "NOOP ist kostenlos und bleibt es, nichts ist gesperrt. Es hat echtes Geld und viele unbezahlte Stunden gekostet, und es gibt eine Windows-App, eine Android-App und eine iOS-App, die ich als Nächstes veröffentlichen möchte. Wenn es dir nützt und du bei den Entwicklungs- und Testkosten helfen möchtest, hält es schon mit ein paar Euro in Krypto wirklich am Laufen, und ehrlich gesagt motiviert es mich, weiterzubauen."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "NOOP is free and always will be, nothing is locked. It cost real money and a lot of unpaid hours to build, and there's a Windows app, an Android app and an iOS app I want to ship next. If it's useful to you and you want to help with the development and testing costs, even a few quid in crypto genuinely keeps it moving, and honestly it keeps me motivated to keep building."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "NOOP es gratis y siempre lo será, nada está bloqueado. Cuesta dinero real y muchas horas no remuneradas construirlo, y hay una app para Windows, una para Android y una para iOS que quiero lanzar a continuación. Si te resulta útil y quieres ayudar con los costes de desarrollo y pruebas, incluso unos pocos euros en cripto realmente lo mantienen en marcha y, sinceramente, me mantienen motivado para seguir construyendo."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "NOOP est et sera toujours gratuit, rien n'est verrouillé. Il m'a coûté de l'argent et beaucoup d'heures non rémunérées à construire, et il y a une app Windows, une app Android et une app iOS que je veux livrer ensuite. Si cela vous est utile et que vous voulez aider avec les coûts de développement et de test, même quelques euros en crypto maintient vraiment le projet en vie, et honnêtement ça me motive à continuer."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "NOOP è gratuito e lo sarà sempre, nulla è bloccato. Costruirlo è costato soldi veri e tante ore non pagate, e ci sono un'app Windows, un'app Android e un'app iOS che voglio rilasciare presto. Se ti è utile e vuoi aiutare con i costi di sviluppo e test, anche pochi euro in cripto lo fanno davvero andare avanti e, sinceramente, mi tengono motivato a continuare a costruirlo."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O NOOP é gratuito e sempre será, nada está bloqueado. Custou dinheiro real e muitas horas não remuneradas para construir, e há uma aplicação para Windows, uma aplicação para Android e uma aplicação para iOS que quero lançar a seguir. Se for útil para ti e quiser ajudar com os custos de desenvolvimento e teste, mesmo algumas libras em criptografia realmente o mantêm em movimento e, honestamente, isso mantém-me motivado para continuar a construir."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "NOOP бесплатен и всегда таким останется, все функции открыты. На его создание ушли реальные деньги и много неоплаченных часов, а впереди, приложения для Windows, Android и iOS, которые я хочу выпустить. Если NOOP вам полезен и вы хотите помочь с расходами на разработку и тестирование, даже небольшая сумма в криптовалюте действительно помогает проекту двигаться дальше и мотивирует меня продолжать."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "NOOP 是免费的，并将永远免费，没有任何功能被锁定。它的构建花费了真金白银和大量无偿的时间，而我接下来还想推出 Windows 版、Android 版和 iOS 版应用。如果它对你有用，并且你愿意帮助分担开发和测试成本，哪怕是几块钱的加密货币也确实能让它继续前行，老实说，这也让我有动力继续开发。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "NOOP 是免費的，並將永遠免費，沒有任何功能被鎖定。它的建構花費了真金白銀和大量無償的時間，而我接下來還想推出 Windows 版、Android 版和 iOS 版應用程式。如果它對你有用，並且你願意幫助分擔開發與測試成本，哪怕是幾塊錢的加密貨幣也確實能讓它繼續前行，老實說，這也讓我有動力繼續開發。"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "NOOP jest darmowy i zawsze będzie, nic nie jest zablokowane. Jej zbudowanie kosztowało prawdziwe pieniądze i wiele bezpłatnych godzin, a w następnej kolejności chcę wypuścić aplikacje dla systemu Windows, aplikacje Android i iOS. Jeśli jest to dla Ciebie przydatne i chcesz pomóc w pokryciu kosztów rozwoju i testowania, nawet kilka funtów w krypto naprawdę sprawia, że ​​działa i szczerze mówiąc, motywuje mnie to do dalszego budowania."
           }
         }
       }
@@ -165945,60 +165707,60 @@
         }
       }
     },
-    "Saved to %@. The zip re-imports into NOOP (Data Sources → WHOOP Export) on any Mac, iPhone, or Android device.": {
+    "Saved to %@. The zip re-imports into NOOP (Data Sources → WHOOP Export) on any Mac or iPhone.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gesichert nach %@. Die Zip lässt sich auf jedem Mac, iPhone oder Android-Gerät wieder in NOOP importieren (Datenquellen → WHOOP-Export)."
+            "value": "Gesichert nach %@. Die Zip lässt sich auf jedem Mac oder iPhone wieder in NOOP importieren (Datenquellen → WHOOP-Export)."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Guardado en %@. El zip se puede reimportar en NOOP (Fuentes de datos → Exportación de WHOOP) en cualquier Mac, iPhone o dispositivo Android."
+            "value": "Guardado en %@. El zip se puede reimportar en NOOP (Fuentes de datos → Exportación de WHOOP) en cualquier Mac o iPhone."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enregistré sur %@. Le zip se réimporte dans NOOP (Sources de données → Exportation WHOOP) sur n'importe quel Mac, iPhone ou appareil Android."
+            "value": "Enregistré sur %@. Le zip se réimporte dans NOOP (Sources de données → Exportation WHOOP) sur n'importe quel Mac ou iPhone."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Salvato in %@. Lo zip si reimporta in NOOP (Sorgenti dati → Esportazione WHOOP) su qualsiasi Mac, iPhone o dispositivo Android."
+            "value": "Salvato in %@. Lo zip si reimporta in NOOP (Sorgenti dati → Esportazione WHOOP) su qualsiasi Mac o iPhone."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Guardado em %@. O zip é reimportado para NOOP (Data Sources → Export WHOOP) em qualquer dispositivo Mac, iPhone ou Android."
+            "value": "Guardado em %@. O zip é reimportado para NOOP (Data Sources → Export WHOOP) em qualquer dispositivo Mac ou iPhone."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сохранено в %@. Zip-архив можно повторно импортировать в NOOP (Источники данных → Экспорт WHOOP) на любом Mac, iPhone или Android-устройстве."
+            "value": "Сохранено в %@. Zip-архив можно повторно импортировать в NOOP (Источники данных → Экспорт WHOOP) на любом Mac или iPhone."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已保存到 %@。该 zip 可在任何 Mac、iPhone 或 Android 设备上重新导入 NOOP（数据来源 → WHOOP 导出）。"
+            "value": "已保存到 %@。该 zip 可在任何 Mac 或 iPhone上重新导入 NOOP（数据来源 → WHOOP 导出）。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "已儲存到 %@。這個 zip 可在任何 Mac、iPhone 或 Android 裝置上重新匯入 NOOP（資料來源 → WHOOP 匯出）。"
+            "value": "已儲存到 %@。這個 zip 可在任何 Mac 或 iPhone上重新匯入 NOOP（資料來源 → WHOOP 匯出）。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zapisano w %@. zip ponownie importuje do NOOP (Źródła danych → Eksport WHOOP) na dowolnym urządzeniu Mac, iPhone lub Android."
+            "value": "Zapisano w %@. zip ponownie importuje do NOOP (Źródła danych → Eksport WHOOP) na dowolnym urządzeniu Mac lub iPhone."
           }
         }
       }
@@ -187153,119 +186915,60 @@
         }
       }
     },
-    "The wake-alarm above buzzes your wrist from the strap's own firmware. It can't sound a loud alarm, and a sideloaded app can't sound a reliable background wake on this device either (that needs a critical-alert permission this build doesn't have). Keep your phone's built-in Clock alarm as a backup. NOOP's phone-based smart wake (light-sleep detection) is available on the Android app.": {
-      "extractionState": "stale",
+    "The wake-alarm above buzzes your wrist from the strap's own firmware. It can't sound a loud alarm. We also schedule a backup notification at your wake time, but a sideloaded app can't sound a guaranteed wake on this device (that needs a critical-alert permission this build doesn't have), so Focus or silent mode can still mute it. Keep your phone's built-in Clock alarm as your real backup.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Weckalarm oben vibriert dein Handgelenk aus der Firmware des Straps. Er kann keinen lauten Alarm abspielen, und eine sideloadete App kann auf diesem Gerät auch kein zuverlässiges Hintergrund-Wecken abspielen (dafür braucht es eine Berechtigung für kritische Hinweise, die dieser Build nicht hat). Behalte den eingebauten Wecker deines Telefons als Backup. NOOPs telefonbasiertes Smart-Wecken (Leichtschlaf-Erkennung) gibt es in der Android-App."
+            "value": "Der Weckalarm oben vibriert dein Handgelenk aus der Firmware des Straps. Er kann keinen lauten Alarm abspielen. Wir planen zusätzlich eine Backup-Mitteilung zu deiner Aufwachzeit, aber eine sideloadete App kann auf diesem Gerät kein garantiertes Wecken abspielen (dafür braucht es eine Berechtigung für kritische Hinweise, die dieser Build nicht hat) – Fokus oder Lautlos können sie also stummschalten. Behalte den eingebauten Wecker deines Telefons als echtes Backup."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La alarma de despertar de arriba vibra en tu muñeca desde el propio firmware de la pulsera. No puede sonar como una alarma fuerte, y una app instalada por sideload tampoco puede garantizar un despertar en segundo plano en este dispositivo (eso requiere un permiso de alertas críticas que esta versión no tiene). Mantén la alarma del Reloj de tu teléfono como respaldo. El despertar inteligente de NOOP basado en el teléfono (detección de sueño ligero) está disponible en la app de Android."
+            "value": "La alarma de despertar de arriba vibra en tu muñeca desde el propio firmware de la pulsera. No puede sonar como una alarma fuerte. También programamos una notificación de respaldo a tu hora de despertar, pero una app instalada por sideload no puede garantizar un despertar en este dispositivo (eso requiere un permiso de alertas críticas que esta versión no tiene), así que un modo de concentración o el silencio pueden acallarla. Mantén la alarma del Reloj de tu teléfono como tu verdadero respaldo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'alarme de réveil ci-dessus fait vibrer votre poignet depuis le micrologiciel du bracelet lui-même. Elle ne peut pas émettre une alarme sonore forte, et une app installée en sideload ne peut pas non plus émettre un réveil fiable en arrière-plan sur cet appareil (cela nécessite une autorisation d'alerte critique que cette version n'a pas). Gardez l'alarme intégrée de l'app Horloge de votre téléphone comme solution de secours. Le réveil intelligent de NOOP basé sur le téléphone (détection du sommeil léger) est disponible dans l'app Android."
+            "value": "L'alarme de réveil ci-dessus fait vibrer votre poignet depuis le micrologiciel du bracelet lui-même. Elle ne peut pas émettre une alarme sonore forte. Nous programmons aussi une notification de secours à l'heure de votre réveil, mais une app installée en sideload ne peut pas garantir un réveil sonore sur cet appareil (cela nécessite une autorisation d'alerte critique que cette version n'a pas), donc le mode Focus ou le mode silencieux peuvent quand même la couper. Gardez l'alarme intégrée de l'app Horloge de votre téléphone comme véritable solution de secours."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La sveglia qui sopra fa vibrare il tuo polso dal firmware stesso della fascia. Non può emettere una sveglia sonora, e nemmeno un'app installata tramite sideload può emettere una sveglia in background affidabile su questo dispositivo (servirebbe un permesso di avviso critico che questa build non ha). Tieni la sveglia integrata Orologio del tuo telefono come riserva. La sveglia intelligente di NOOP basata sul telefono (rilevamento del sonno leggero) è disponibile nell'app Android."
+            "value": "La sveglia qui sopra ti fa vibrare il polso dal firmware della fascia stessa. Non può suonare una sveglia sonora. Programmiamo anche una notifica di riserva alla tua ora di risveglio, ma un'app sideloaded non può garantire un risveglio sonoro su questo dispositivo (servirebbe il permesso per avvisi critici che questa build non ha), quindi Full immersion o la modalità silenziosa possono comunque silenziarla. Tieni la sveglia dell'app Orologio del telefono come vera riserva."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "O despertador acima vibra no teu pulso a partir do firmware da própria bracelete. Não pode fazer soar um alarme alto e uma aplicação transferida por sideload também não pode fazer soar uma ativação de fundo fiável neste dispositivo (que precisa de uma permissão de alerta crítico que esta compilação não tem). Mantenha o alarme do relógio integrado do teu telemóvel como cópia de segurança. O smart wake baseado no telefone do NOOP (deteção de sono leve) está disponível na aplicação Android."
+            "value": "O despertador acima vibra no teu pulso a partir do firmware da própria bracelete. Não pode fazer soar um alarme alto. Também agendamos uma notificação de cópia de segurança no horário de ativação, mas uma aplicação transferida por sideload não pode soar uma ativação garantida neste dispositivo (que precisa de uma permissão de alerta crítico que esta compilação não tem), pelo que o modo Foco ou silencioso ainda pode silenciá-lo. Mantenha o alarme de relógio integrado do teu telemóvel como o teu verdadeiro cópia de segurança."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Будильник выше вибрирует на запястье силами собственной прошивки браслета. Он не может подать громкий звуковой сигнал, а стороннее (сайдлоаднутое) приложение также не может надёжно разбудить в фоне на этом устройстве (для этого нужно разрешение критических уведомлений, которого нет в этой сборке). Используйте встроенный будильник «Часы» на телефоне как резервный вариант. Умное пробуждение NOOP на основе телефона (определение лёгкого сна) доступно в приложении для Android."
+            "value": "Будильник выше вибрирует на запястье силами собственной прошивки браслета. Он не может подать громкий звуковой сигнал. Мы также планируем резервное уведомление на время пробуждения, но стороннее (сайдлоаднутое) приложение не может гарантированно разбудить на этом устройстве (для этого нужно разрешение критических уведомлений, которого нет в этой сборке), поэтому режим «Не беспокоить» или беззвучный режим всё равно может его заглушить. Используйте встроенный будильник «Часы» на телефоне как настоящий резервный вариант."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "上方的唤醒闹钟通过手环自身的固件震动你的手腕。它无法发出响亮的闹钟声，而旁加载的应用在此设备上也无法发出可靠的后台唤醒（那需要此版本所不具备的关键提醒权限）。请保留你手机内置的「时钟」闹钟作为备用。NOOP 基于手机的智能唤醒（浅睡检测）在 Android 应用上可用。"
+            "value": "上方的唤醒闹钟由手环自身固件震动你的手腕，无法发出响亮的闹铃。我们也会在你的起床时间安排一条备用通知，但侧载应用在此设备上无法保证响铃唤醒（那需要本构建版本没有的重要提醒权限），因此专注模式或静音模式仍可能将其静音。请保留手机自带时钟闹钟作为真正的后备。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "上方的喚醒鬧鐘透過手環自身的韌體震動你的手腕。它無法發出響亮的鬧鐘聲，而側載的應用程式在此裝置上也無法發出可靠的背景喚醒（那需要此版本所不具備的關鍵提醒權限）。請保留你手機內建的「時鐘」鬧鐘作為備用。NOOP 基於手機的智慧喚醒（淺睡偵測）在 Android 應用程式上可用。"
+            "value": "上方的喚醒鬧鐘由手環自身的韌體震動你的手腕，它無法發出響亮的鬧鈴。我們也會在你的起床時間安排一則備用通知，但側載應用程式無法在此裝置上保證發出喚醒聲音（那需要此建置版本沒有的重要警示權限），因此專注模式或靜音模式仍可能將其靜音。請保留手機內建的時鐘鬧鐘作為你真正的備援。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Powyższy alarm budzenia włączy się na nadgarstku za pomocą oprogramowania wbudowanego paska. Nie może włączyć głośnego alarmu, a aplikacja załadowana z boku nie może również wywołać niezawodnego wybudzenia w tle na tym urządzeniu (co wymaga pozwolenia na alert krytyczny, którego nie ma ta kompilacja). Zachowaj wbudowany budzik w telefonie jako kopię zapasową. Inteligentne budzenie w telefonie NOOP (wykrywanie lekkiego snu) jest dostępne w aplikacji Android."
-          }
-        }
-      }
-    },
-    "The wake-alarm above buzzes your wrist from the strap's own firmware. It can't sound a loud alarm. We also schedule a backup notification at your wake time, but a sideloaded app can't sound a guaranteed wake on this device (that needs a critical-alert permission this build doesn't have), so Focus or silent mode can still mute it. Keep your phone's built-in Clock alarm as your real backup. NOOP's phone-based smart wake (light-sleep detection) is available on the Android app.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Weckalarm oben vibriert dein Handgelenk aus der Firmware des Straps. Er kann keinen lauten Alarm abspielen. Wir planen zusätzlich eine Backup-Mitteilung zu deiner Aufwachzeit, aber eine sideloadete App kann auf diesem Gerät kein garantiertes Wecken abspielen (dafür braucht es eine Berechtigung für kritische Hinweise, die dieser Build nicht hat) – Fokus oder Lautlos können sie also stummschalten. Behalte den eingebauten Wecker deines Telefons als echtes Backup. NOOPs telefonbasiertes Smart-Wecken (Leichtschlaf-Erkennung) gibt es in der Android-App."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La alarma de despertar de arriba vibra en tu muñeca desde el propio firmware de la pulsera. No puede sonar como una alarma fuerte. También programamos una notificación de respaldo a tu hora de despertar, pero una app instalada por sideload no puede garantizar un despertar en este dispositivo (eso requiere un permiso de alertas críticas que esta versión no tiene), así que un modo de concentración o el silencio pueden acallarla. Mantén la alarma del Reloj de tu teléfono como tu verdadero respaldo. El despertar inteligente de NOOP basado en el teléfono (detección de sueño ligero) está disponible en la app de Android."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L'alarme de réveil ci-dessus fait vibrer votre poignet depuis le micrologiciel du bracelet lui-même. Elle ne peut pas émettre une alarme sonore forte. Nous programmons aussi une notification de secours à l'heure de votre réveil, mais une app installée en sideload ne peut pas garantir un réveil sonore sur cet appareil (cela nécessite une autorisation d'alerte critique que cette version n'a pas), donc le mode Focus ou le mode silencieux peuvent quand même la couper. Gardez l'alarme intégrée de l'app Horloge de votre téléphone comme véritable solution de secours. Le réveil intelligent de NOOP basé sur le téléphone (détection du sommeil léger) est disponible dans l'app Android."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La sveglia qui sopra ti fa vibrare il polso dal firmware della fascia stessa. Non può suonare una sveglia sonora. Programmiamo anche una notifica di riserva alla tua ora di risveglio, ma un'app sideloaded non può garantire un risveglio sonoro su questo dispositivo (servirebbe il permesso per avvisi critici che questa build non ha), quindi Full immersion o la modalità silenziosa possono comunque silenziarla. Tieni la sveglia dell'app Orologio del telefono come vera riserva. La sveglia smart di NOOP basata sul telefono (rilevamento del sonno leggero) è disponibile nell'app Android."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O despertador acima vibra no teu pulso a partir do firmware da própria bracelete. Não pode fazer soar um alarme alto. Também agendamos uma notificação de cópia de segurança no horário de ativação, mas uma aplicação transferida por sideload não pode soar uma ativação garantida neste dispositivo (que precisa de uma permissão de alerta crítico que esta compilação não tem), pelo que o modo Foco ou silencioso ainda pode silenciá-lo. Mantenha o alarme de relógio integrado do teu telemóvel como o teu verdadeiro cópia de segurança. O smart wake baseado no telefone do NOOP (deteção de sono leve) está disponível na aplicação Android."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Будильник выше вибрирует на запястье силами собственной прошивки браслета. Он не может подать громкий звуковой сигнал. Мы также планируем резервное уведомление на время пробуждения, но стороннее (сайдлоаднутое) приложение не может гарантированно разбудить на этом устройстве (для этого нужно разрешение критических уведомлений, которого нет в этой сборке), поэтому режим «Не беспокоить» или беззвучный режим всё равно может его заглушить. Используйте встроенный будильник «Часы» на телефоне как настоящий резервный вариант. Умное пробуждение NOOP на основе телефона (определение лёгкого сна) доступно в приложении для Android."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "上方的唤醒闹钟由手环自身固件震动你的手腕，无法发出响亮的闹铃。我们也会在你的起床时间安排一条备用通知，但侧载应用在此设备上无法保证响铃唤醒（那需要本构建版本没有的重要提醒权限），因此专注模式或静音模式仍可能将其静音。请保留手机自带时钟闹钟作为真正的后备。NOOP 基于手机的智能唤醒（浅睡检测）在 Android 应用上可用。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "上方的喚醒鬧鐘由手環自身的韌體震動你的手腕，它無法發出響亮的鬧鈴。我們也會在你的起床時間安排一則備用通知，但側載應用程式無法在此裝置上保證發出喚醒聲音（那需要此建置版本沒有的重要警示權限），因此專注模式或靜音模式仍可能將其靜音。請保留手機內建的時鐘鬧鐘作為你真正的備援。NOOP 基於手機的智慧喚醒（淺睡偵測）在 Android 應用程式上可用。"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Powyższy alarm budzenia włączy się na nadgarstku za pomocą oprogramowania wbudowanego paska. To nie może wywołać głośnego alarmu. Planujemy również powiadomienie o kopii zapasowej w momencie wybudzenia, ale aplikacja załadowana z boku nie może zagwarantować gwarantowanego wybudzenia na tym urządzeniu (co wymaga pozwolenia na alert krytyczny, którego nie ma ta kompilacja), więc skupienie lub tryb cichy mogą nadal je wyciszyć. Zachowaj wbudowany budzik w telefonie jako prawdziwą kopię zapasową. Inteligentne budzenie w telefonie NOOP (wykrywanie lekkiego snu) jest dostępne w aplikacji Android."
+            "value": "Powyższy alarm budzenia włączy się na nadgarstku za pomocą oprogramowania wbudowanego paska. To nie może wywołać głośnego alarmu. Planujemy również powiadomienie o kopii zapasowej w momencie wybudzenia, ale aplikacja załadowana z boku nie może zagwarantować gwarantowanego wybudzenia na tym urządzeniu (co wymaga pozwolenia na alert krytyczny, którego nie ma ta kompilacja), więc skupienie lub tryb cichy mogą nadal je wyciszyć. Zachowaj wbudowany budzik w telefonie jako prawdziwą kopię zapasową."
           }
         }
       }
@@ -189230,60 +188933,60 @@
         }
       }
     },
-    "This isn't a NOOP backup from this app. It's missing the migration bookkeeping a NOOP backup carries (it looks like an Android backup or another app's database), and restoring it would strand your store. To move your history across platforms, export the WHOOP-format CSV on the other device (Settings → Export data) and import that here, or import your original WHOOP / Apple Health export.": {
+    "This isn't a NOOP backup from this app. It's missing the migration bookkeeping a NOOP backup carries (it looks like another app's database), and restoring it would strand your store. To move your history across platforms, export the WHOOP-format CSV on the other device (Settings → Export data) and import that here, or import your original WHOOP / Apple Health export.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das ist keine NOOP-Sicherung aus dieser App. Ihr fehlt die Migrations-Buchführung, die eine NOOP-Sicherung trägt (sie sieht nach einer Android-Sicherung oder der Datenbank einer anderen App aus), und ihre Wiederherstellung würde deinen Speicher stranden lassen. Um deinen Verlauf zwischen Plattformen zu bewegen, exportiere auf dem anderen Gerät die CSV im WHOOP-Format (Einstellungen → Daten exportieren) und importiere sie hier, oder importiere deinen ursprünglichen WHOOP- / Apple-Health-Export."
+            "value": "Das ist keine NOOP-Sicherung aus dieser App. Ihr fehlt die Migrations-Buchführung, die eine NOOP-Sicherung trägt (sie sieht nach der Datenbank einer anderen App aus), und ihre Wiederherstellung würde deinen Speicher stranden lassen. Um deinen Verlauf zwischen Plattformen zu bewegen, exportiere auf dem anderen Gerät die CSV im WHOOP-Format (Einstellungen → Daten exportieren) und importiere sie hier, oder importiere deinen ursprünglichen WHOOP- / Apple-Health-Export."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esto no es un respaldo de NOOP de esta app. Le falta el registro de migraciones que lleva un respaldo de NOOP (parece un respaldo de Android o la base de datos de otra app), y restaurarlo dejaría tu almacenamiento inutilizable. Para mover tu historial entre plataformas, exporta el CSV en formato WHOOP en el otro dispositivo (Ajustes → Exportar datos) e impórtalo aquí, o importa tu exportación original de WHOOP / Apple Health."
+            "value": "Esto no es un respaldo de NOOP de esta app. Le falta el registro de migraciones que lleva un respaldo de NOOP (parece la base de datos de otra app), y restaurarlo dejaría tu almacenamiento inutilizable. Para mover tu historial entre plataformas, exporta el CSV en formato WHOOP en el otro dispositivo (Ajustes → Exportar datos) e impórtalo aquí, o importa tu exportación original de WHOOP / Apple Health."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ceci n'est pas une sauvegarde NOOP provenant de cette app. Il lui manque les informations de migration que porte une sauvegarde NOOP (elle ressemble à une sauvegarde Android ou à la base de données d'une autre app), et la restaurer laisserait votre stockage bloqué. Pour transférer votre historique entre plateformes, exportez le CSV au format WHOOP sur l'autre appareil (Paramètres → Exporter les données) et importez-le ici, ou importez votre export WHOOP / Apple Santé original."
+            "value": "Ceci n'est pas une sauvegarde NOOP provenant de cette app. Il lui manque les informations de migration que porte une sauvegarde NOOP (elle ressemble à la base de données d'une autre app), et la restaurer laisserait votre stockage bloqué. Pour transférer votre historique entre plateformes, exportez le CSV au format WHOOP sur l'autre appareil (Paramètres → Exporter les données) et importez-le ici, ou importez votre export WHOOP / Apple Santé original."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questo non è un backup NOOP di questa app. Gli mancano i dati di migrazione che un backup NOOP porta con sé (sembra un backup Android o il database di un'altra app), e ripristinarlo lascerebbe il tuo archivio in uno stato incoerente. Per spostare la cronologia tra piattaforme, esporta il CSV in formato WHOOP sull'altro dispositivo (Impostazioni → Esporta dati) e importalo qui, oppure importa la tua esportazione originale WHOOP / Apple Health."
+            "value": "Questo non è un backup NOOP di questa app. Gli mancano i dati di migrazione che un backup NOOP porta con sé (sembra il database di un'altra app), e ripristinarlo lascerebbe il tuo archivio in uno stato incoerente. Per spostare la cronologia tra piattaforme, esporta il CSV in formato WHOOP sull'altro dispositivo (Impostazioni → Esporta dati) e importalo qui, oppure importa la tua esportazione originale WHOOP / Apple Health."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este não é um cópia de segurança NOOP desta aplicação. Falta a contabilidade de migração que um cópia de segurança NOOP carrega (parece um cópia de segurança do Android ou a base de dados de outra aplicação) e restaurá-lo deixaria a tua loja paralisada. Para mover o teu histórico entre plataformas, exporte o CSV no formato WHOOP no outro dispositivo (Definições → Exportar dados) e importe-o para aqui ou importe a tua exportação original do WHOOP/Apple Health."
+            "value": "Este não é um cópia de segurança NOOP desta aplicação. Falta a contabilidade de migração que um cópia de segurança NOOP carrega (parece a base de dados de outra aplicação) e restaurá-lo deixaria a tua loja paralisada. Para mover o teu histórico entre plataformas, exporte o CSV no formato WHOOP no outro dispositivo (Definições → Exportar dados) e importe-o para aqui ou importe a tua exportação original do WHOOP/Apple Health."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Это не резервная копия NOOP из этого приложения. В ней отсутствуют служебные данные миграции, которые несёт резервная копия NOOP (похоже на резервную копию Android или базу данных другого приложения), и её восстановление повредит ваше хранилище. Чтобы перенести историю между платформами, экспортируйте CSV в формате WHOOP на другом устройстве (Настройки → Экспорт данных) и импортируйте его здесь, либо импортируйте исходный экспорт WHOOP / Apple Health."
+            "value": "Это не резервная копия NOOP из этого приложения. В ней отсутствуют служебные данные миграции, которые несёт резервная копия NOOP (похоже на базу данных другого приложения), и её восстановление повредит ваше хранилище. Чтобы перенести историю между платформами, экспортируйте CSV в формате WHOOP на другом устройстве (Настройки → Экспорт данных) и импортируйте его здесь, либо импортируйте исходный экспорт WHOOP / Apple Health."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "这不是本应用的 NOOP 备份。它缺少 NOOP 备份应有的迁移记录（看起来像 Android 备份或其他应用的数据库），恢复它会损坏你的数据存储。要跨平台迁移历史数据，请在另一台设备上导出 WHOOP 格式的 CSV（设置 → 导出数据）再在这里导入，或导入你原始的 WHOOP / Apple Health 导出文件。"
+            "value": "这不是本应用的 NOOP 备份。它缺少 NOOP 备份应有的迁移记录（看起来像其他应用的数据库），恢复它会损坏你的数据存储。要跨平台迁移历史数据，请在另一台设备上导出 WHOOP 格式的 CSV（设置 → 导出数据）再在这里导入，或导入你原始的 WHOOP / Apple Health 导出文件。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "這不是來自此應用程式的 NOOP 備份。它缺少 NOOP 備份所帶有的遷移記錄（它看起來像 Android 備份或另一個應用程式的資料庫），還原它會讓你的資料庫陷入困境。若要跨平台轉移你的歷史資料，請在另一台裝置上匯出 WHOOP 格式的 CSV（設定 → 匯出資料）並在這裡匯入，或匯入你原始的 WHOOP / Apple Health 匯出檔案。"
+            "value": "這不是來自此應用程式的 NOOP 備份。它缺少 NOOP 備份所帶有的遷移記錄（它看起來像另一個應用程式的資料庫），還原它會讓你的資料庫陷入困境。若要跨平台轉移你的歷史資料，請在另一台裝置上匯出 WHOOP 格式的 CSV（設定 → 匯出資料）並在這裡匯入，或匯入你原始的 WHOOP / Apple Health 匯出檔案。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "To nie jest kopia zapasowa NOOP z tej aplikacji. Brakuje księgowości migracji zawartej w kopii zapasowej NOOP (wygląda jak kopia zapasowa Android lub baza danych innej aplikacji), a przywrócenie jej spowodowałoby zablokowanie Twojego sklepu. Aby przenieść swoją historię między platformami, wyeksportuj format WHOOP CSV na drugie urządzenie (Ustawienia → Eksportuj dane) i zaimportuj go tutaj lub zaimportuj oryginalny eksport WHOOP / Apple Health."
+            "value": "To nie jest kopia zapasowa NOOP z tej aplikacji. Brakuje księgowości migracji zawartej w kopii zapasowej NOOP (wygląda jak baza danych innej aplikacji), a przywrócenie jej spowodowałoby zablokowanie Twojego sklepu. Aby przenieść swoją historię między platformami, wyeksportuj format WHOOP CSV na drugie urządzenie (Ustawienia → Eksportuj dane) i zaimportuj go tutaj lub zaimportuj oryginalny eksport WHOOP / Apple Health."
           }
         }
       }
@@ -197884,64 +197587,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "WHOOP 5.0/MG można sparować z jedną aplikacją na raz. Jeśli nic nie zostanie znalezione, rozłącz parę w oficjalnej aplikacji WHOOP i całkowicie zamknij tę aplikację, a następnie zeskanuj."
-          }
-        }
-      }
-    },
-    "WHOOP 5/MG straps hand a fresh app only live heart rate. The official app switches on the deeper streams (high-rate HR + motion + history) by writing a set of feature flags, a sequence two independent projects have documented. With this on, the button below sends that exact sequence to your strap. Unlike everything else here it does write to the strap, but it's reversible (it only changes which data the strap chooses to emit) and is the same thing the official app does. Experimental: it may do nothing on your firmware. iPhone/Android only. A Mac can't write to a 5/MG.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "WHOOP-5/MG-Straps geben einer frischen App nur Live-Herzfrequenz. Die offizielle App schaltet die tieferen Streams (hochfrequente HF + Bewegung + Verlauf) ein, indem sie einen Satz Feature-Flags schreibt – eine Sequenz, die zwei unabhängige Projekte dokumentiert haben. Ist das an, sendet der Knopf unten exakt diese Sequenz an deinen Strap. Anders als alles andere hier schreibt es auf den Strap, ist aber umkehrbar (es ändert nur, welche Daten der Strap sendet) und ist dasselbe, was die offizielle App tut. Experimentell: Auf deiner Firmware passiert vielleicht nichts. Nur iPhone/Android. Ein Mac kann nicht auf ein 5/MG schreiben."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Las pulseras WHOOP 5/MG solo dan frecuencia cardíaca en vivo a una app nueva. La app oficial activa los flujos más profundos (FC de alta frecuencia + movimiento + historial) escribiendo un conjunto de indicadores, una secuencia que dos proyectos independientes han documentado. Con esto activado, el botón de abajo envía esa secuencia exacta a tu pulsera. A diferencia de todo lo demás aquí, sí escribe en la pulsera, pero es reversible (solo cambia qué datos elige emitir la pulsera) y es lo mismo que hace la app oficial. Experimental: puede que no haga nada en tu firmware. Solo iPhone/Android. Un Mac no puede escribir en una 5/MG."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les bracelets WHOOP 5/MG ne fournissent à une application nouvelle que la fréquence cardiaque en direct. L'application officielle active les flux plus poussés (FC haute fréquence + mouvement + historique) en écrivant un ensemble d'indicateurs de fonctionnalités, une séquence que deux projets indépendants ont documentée. Une fois activé, le bouton ci-dessous envoie cette séquence exacte à votre bracelet. Contrairement à tout le reste ici, cela écrit bien sur le bracelet, mais c'est réversible (cela change seulement les données que le bracelet choisit d'émettre) et c'est la même chose que fait l'application officielle. Expérimental : il se peut que cela ne fasse rien sur votre firmware. iPhone/Android uniquement. Un Mac ne peut pas écrire sur un 5/MG."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le fasce WHOOP 5/MG forniscono a una nuova app solo la frequenza cardiaca in diretta. L'app ufficiale attiva i flussi più approfonditi (FC ad alta frequenza + movimento + cronologia) scrivendo una serie di flag delle funzionalità, una sequenza documentata da due progetti indipendenti. Con questa opzione attiva, il pulsante qui sotto invia esattamente quella sequenza alla tua fascia. A differenza di tutto il resto qui, scrive effettivamente sulla fascia, ma è reversibile (cambia solo quali dati la fascia sceglie di emettere) ed è la stessa cosa che fa l'app ufficiale. Sperimentale: potrebbe non avere alcun effetto sul tuo firmware. Solo iPhone/Android, un Mac non può scrivere su un 5/MG."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "As braceletes WHOOP 5/MG fornecem uma nova aplicação apenas para frequência cardíaca em direto. A aplicação oficial ativa os fluxos mais profundos (HR de alta taxa + movimento + histórico) escrevendo um conjunto de sinalizadores de recursos, uma sequência documentada por dois projetos independentes. Com isto ativado, o botão abaixo envia esta sequência exata para a tua bracelete. Ao contrário de tudo aqui, grava na bracelete, mas é reversível (apenas altera os dados que a bracelete escolhe emitir) e é a mesma coisa que a aplicação oficial faz. Experimental: pode não fazer nada no teu firmware. Apenas iPhone/Android. Um Mac não pode gravar num 5/MG."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Браслеты WHOOP 5/MG передают новому приложению только пульс в реальном времени. Официальное приложение включает более глубокие потоки данных (пульс высокой частоты + движение + история), записывая набор флагов функций — последовательность, задокументированную двумя независимыми проектами. Если это включено, кнопка ниже отправит браслету точно такую же последовательность. В отличие от всего остального здесь, это действие записывает данные в браслет, но оно обратимо (меняет только то, какие данные браслет решает передавать) и делает то же самое, что и официальное приложение. Экспериментально: на вашей прошивке может не сработать. Только iPhone/Android. Mac не может записывать данные в 5/MG."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "WHOOP 5/MG 手环只向一个全新的应用提供实时心率。官方应用通过写入一组功能标志位来开启更深层的数据流（高速率心率 + 运动 + 历史）， 这是两个独立项目都已记录的一个序列。开启此项后，下面的按钮会将那个确切的序列发送到你的手环。与这里的其他一切不同，它确实会向手环写入，但它是可逆的（它只改变手环选择发出哪些数据），并且与官方应用所做的相同。实验性：在你的固件上它可能什么都不做。仅限 iPhone/Android，Mac 无法向 5/MG 写入。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "WHOOP 5/MG 手環只向一個全新的應用程式提供即時心率。官方應用程式透過寫入一組功能旗標來開啟更深層的資料流（高速率心率 + 運動 + 歷史）， 這是兩個獨立專案都已記錄的一個序列。開啟此項後，下面的按鈕會將那個確切的序列發送到你的手環。與這裡的其他一切不同，它確實會向手環寫入，但它是可逆的（它只改變手環選擇發出哪些資料），並且與官方應用程式所做的相同。實驗性：在你的韌體上它可能什麼都不做。僅限 iPhone/Android，Mac 無法向 5/MG 寫入。"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Paski WHOOP 5/MG zapewniają nową aplikację, wyświetlającą tylko tętno na żywo. Oficjalna aplikacja włącza głębsze strumienie (wysokie tętno + ruch + historia), zapisując zestaw flag funkcji, zgodnie z sekwencją udokumentowaną przez dwa niezależne projekty. Po włączeniu tej opcji poniższy przycisk wysyła dokładnie tę sekwencję do Twojego paska. W przeciwieństwie do wszystkiego innego zapisuje dane na pasku, ale jest to odwracalne (zmienia tylko dane, które pasek zdecyduje się emitować) i działa w ten sam sposób, co oficjalna aplikacja. Eksperymentalne: może nie mieć żadnego wpływu na oprogramowanie sprzętowe. Tylko iPhone/Android. Komputer Mac nie może zapisywać na 5/MG."
           }
         }
       }

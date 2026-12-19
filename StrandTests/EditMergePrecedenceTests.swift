@@ -83,8 +83,7 @@ final class EditMergePrecedenceTests: XCTestCase {
     //
     // The resolver derives the Rest composite from a banked DailyMetric's sleep totals when no
     // metricSeries point covers the day (a Bluetooth-only / just-synced selected day). Without it the
-    // selected day resolved to nothing and Today borrowed the latest historical Rest. Mirrors Android
-    // EditMergePrecedenceTest.
+    // selected day resolved to nothing and Today borrowed the latest historical Rest.
 
     /// A banked night with sleep totals derives the SAME Rest the persisted sleep_performance series
     /// carries (single source of truth: `AnalyticsEngine.Rest.composite(daily:)`).

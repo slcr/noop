@@ -112,7 +112,7 @@ struct OpenAIClient: AIProviderClient {
             body["service_tier"] = fastMode ? "fast" : "default"
         }
         // #1074: 900 truncated detailed coaching replies mid-sentence; 4096 lets a full multi-section
-        // reply complete (a cap, not a target — the system prompt keeps it short). Matches Gemini + Android.
+        // reply complete (a cap, not a target — the system prompt keeps it short).
         if modernParams {
             body["max_completion_tokens"] = 4096
             // Reasoning shares the completion budget with the visible coaching reply.

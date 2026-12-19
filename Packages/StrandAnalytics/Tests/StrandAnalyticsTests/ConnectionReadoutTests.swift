@@ -2,8 +2,7 @@ import XCTest
 @testable import StrandAnalytics
 
 /// The Connection & Sync line formatters + readout parsers (Test Centre). Pure - no clock, no BLE - so
-/// fixtures pin the exact line shapes the Swift and Kotlin emitters share. Twin of the Android
-/// ConnectionReadoutTest.
+/// fixtures pin the exact line shapes.
 final class ConnectionTraceTests: XCTestCase {
 
     // A strap whose newest record sits before wall-now reads clockOk, with the [oldest, newest] span.
@@ -238,8 +237,7 @@ final class ConnectionReadoutTests: XCTestCase {
                        "no model-specific mechanism claim in copy shown to every model")
 
         // Pin the VALUE, not just the symbol: feeding the constant back into the function under test
-        // can never catch a wrong threshold, and nothing else would catch it drifting away from the
-        // Kotlin twin - the two platforms would each keep passing while giving different advice.
+        // can never catch a wrong threshold.
         XCTAssertEqual(ConnectionReadout.rtcAlreadyChargedPct, 95)
 
         // Boundary, from both sides, with literals: inclusive at 95, charge advice at 94.
@@ -356,7 +354,7 @@ final class UniversalTraceRRTransportTests: XCTestCase {
         XCTAssertTrue(line!.contains("gapDays=30"))
     }
 
-    /// The WHOLE line, byte for byte, with the identical literal pinned on the Kotlin side.
+    /// The WHOLE line.
     ///
     /// The other cases here assert fragments, which would let the two platforms drift on anything a
     /// `contains` does not look at: field order, spacing, or the shared date format. A report is diffed
@@ -383,8 +381,7 @@ final class UniversalTraceRRTransportTests: XCTestCase {
     ///
     /// A last value alone cannot separate a link that was marginal all along from one that walked out
     /// of range, and a supervision timeout asks exactly that. The field log that prompted this carried
-    /// 467 readings across three links and reported two of them. Twin of the Kotlin test, so the two
-    /// platforms print the same bytes.
+    /// 467 readings across three links and reported two of them.
     func testLinkEpitaphReportsTheSignalShape() {
         let line = ConnectionReadout.linkEpitaph(upMillis: 60_000, inboundFrames: 100,
                                                  inboundBytes: 2_000, cmdChannelFrames: 0,

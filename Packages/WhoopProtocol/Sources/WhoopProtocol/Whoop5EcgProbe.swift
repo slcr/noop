@@ -7,10 +7,9 @@ import Foundation
 /// Pure + deterministic, so `swift test` covers it with no strap. Structurally the twin of
 /// `BodyLocationProbe` / `ExtendedBatteryProbe`.
 ///
-/// Mirrored in Kotlin as `com.noop.protocol.Whoop5EcgProbe` even though the Android client has no ECG
-/// app layer to drive it. The classification below decides how a null result gets reported, which is
-/// the claim this probe exists to make — a rule that important is worth two independent
-/// implementations and two test suites, and both suites pin the same runs.
+/// The classification below decides how a null result gets reported, which is the claim this probe
+/// exists to make — a rule that important is worth two independent implementations and two test
+/// suites, and both suites pin the same runs.
 ///
 /// ## The verdicts name observations, not mechanisms
 ///
@@ -255,8 +254,6 @@ public enum Whoop5EcgProbe {
     ///
     /// A terminal frame inside the first `maxCandidateLines` is kept by the ordinary rule and still spends
     /// one reserve slot, so a run can never record more than the ceiling either way.
-    ///
-    /// Kotlin twin: `Whoop5EcgProbe.retainsCandidate`.
     public static func retainsCandidate(linesKept: Int,
                                         terminalLinesKept: Int,
                                         isTerminal: Bool) -> Bool {
@@ -270,8 +267,6 @@ public enum Whoop5EcgProbe {
     /// ONCE per run (`alreadyExtended`), because the strap sends more than one terminal frame: extending
     /// on each would let a terminal stream push the verdict out indefinitely and the report would never
     /// render.
-    ///
-    /// Kotlin twin: `Whoop5EcgProbe.terminalGraceSeconds`.
     public static func terminalGraceSeconds(isTerminal: Bool, alreadyExtended: Bool) -> Int? {
         guard isTerminal, !alreadyExtended else { return nil }
         return Window.terminalGrace

@@ -3,9 +3,8 @@ import WhoopStore
 @testable import StrandImport
 
 /// THE round-trip contract: serialize with WhoopCsvExporter, re-parse with the REAL
-/// WhoopExportImporter, assert field-level equality. Mirrors the Android WhoopCsvExporterTest so
-/// the exported zip is re-importable by NOOP on either platform. `@testable` is needed because the
-/// importer's `parse*` helpers and CSVTable are internal.
+/// WhoopExportImporter, assert field-level equality. `@testable` is needed because the importer's
+/// `parse*` helpers and CSVTable are internal.
 final class WhoopCsvExporterTests: XCTestCase {
 
     func testCyclesRoundTripThroughRealImporter() throws {
@@ -73,7 +72,7 @@ final class WhoopCsvExporterTests: XCTestCase {
     }
 
     func testSleepsRoundTripAllStageShapes() {
-        // macOS-import minutes dict, Android [{stage,min}], and the stager's segment array.
+        // macOS-import minutes dict.
         let dictNight = CachedSleepSession(startTs: 1_750_000_000, endTs: 1_750_027_300,
                                            efficiency: 0.923, restingHr: nil, avgHrv: nil,
                                            stagesJSON: #"{"light":210,"deep":95,"rem":115,"awake":35}"#)

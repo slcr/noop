@@ -7,9 +7,9 @@ import AppKit
 
 // MARK: - Known workout types (catalog lockstep)
 //
-// Raw values match `WorkoutCatalog.all` / Android `WorkoutSport.all` display names exactly.
-// Free-text sports resolve into these cases (or the unknown fallback) so UI never switches on
-// ad-hoc strings. When the catalogue gains a sport, add a case here in the same PR.
+// Raw values match `WorkoutCatalog.all` display names exactly. Free-text sports resolve into
+// these cases (or the unknown fallback) so UI never switches on ad-hoc strings. When the
+// catalogue gains a sport, add a case here in the same PR.
 
 /// Every named sport the workout pickers suggest. Exhaustive for iconography.
 public enum KnownWorkoutType: String, CaseIterable, Sendable {
@@ -68,7 +68,7 @@ public enum KnownWorkoutType: String, CaseIterable, Sendable {
     case padel = "Padel"
     case pickleball = "Pickleball"
     case bowling = "Bowling"
-    // #222 follow-up batch. Raw values byte-identical to WorkoutCatalog / Android WorkoutSport.
+    // #222 follow-up batch. Raw values byte-identical to WorkoutCatalog.
     case iceHockey = "Ice Hockey"
     case americanFootball = "American football"
     case australianFootball = "Australian football"
@@ -100,7 +100,7 @@ public enum KnownWorkoutType: String, CaseIterable, Sendable {
     case spinning = "Spinning"
     case jumpRope = "Jump rope"
     case powerlifting = "Powerlifting"
-    // Long-tail batch. Raw values byte-identical to WorkoutCatalog / Android.
+    // Long-tail batch. Raw values byte-identical to WorkoutCatalog.
     case rucking = "Rucking"
     case sandVolleyball = "Sand volleyball"
     case archery = "Archery"
@@ -110,8 +110,8 @@ public enum KnownWorkoutType: String, CaseIterable, Sendable {
     case netball = "Netball"
     case gaelicFootball = "Gaelic football"
     case spikeball = "Spikeball"
-    // WHOOP-parity batch: activities in WHOOP's catalogue NOOP lacked (raw values byte-identical to
-    // WorkoutCatalog / Android WorkoutSport). Icons are distinct SF Symbols available on iOS 17 / macOS 13.
+    // WHOOP-parity batch: activities in WHOOP's catalogue NOOP lacked. Icons are distinct SF Symbols
+    // available on iOS 17 / macOS 13.
     case meditation = "Meditation"
     case horsebackRiding = "Horseback riding"
     case wheelchair = "Wheelchair"

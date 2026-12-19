@@ -21,13 +21,13 @@ import Foundation
 // HARD privacy rule: firstFailingRow + failingFileSample are user data. They are masked + capped HERE,
 // before the line is handed to the redacting sink (which masks MAC/serial/UUID but NOT arbitrary CSV
 // health values), and the export re-scrubs every line again. No clock, no I/O, no raw PII. A fixture
-// pins the exact lines. No em-dashes. The Kotlin twin is ImportTrace (ImportTrace.kt), byte-aligned.
+// pins the exact lines. No em-dashes.
 
 public enum ImportTrace {
 
     /// Bump when a line shape changes so a shared report's parser version is unambiguous. Stamped into
     /// the parserVersion line alongside the per-importer source label, so a maintainer reading a bundle
-    /// knows exactly which emitter wrote it. The Kotlin twin carries the SAME value.
+    /// knows exactly which emitter wrote it.
     public static let traceVersion = 1
 
     // MARK: - parserVersion + fileMeta
@@ -75,8 +75,7 @@ public enum ImportTrace {
     /// clause rather than left for the reader to spot among a dozen numbers; the clause is omitted when
     /// every column arrived, so the healthy case is quiet but still present.
     ///
-    /// Known at parse time, so it carries none of the store-write ambiguity that keeps `rowsOut` honest
-    /// but unverified on Android — this line means the same thing on both platforms.
+    /// Known at parse time, before any store write.
     public static func columnCoverageLine(stage: String, rows: Int, counts: [(String, Int)]) -> String {
         // Built from the non-empty parts rather than interpolated positionally: an empty `counts` would
         // otherwise leave a trailing space, and a malformed line is worse than a useless one for anything
@@ -203,7 +202,7 @@ public enum ImportTrace {
 /// Pure values for the Import & Data Ingest live-readout panel. Parses the `.dataImport`-tagged log tail
 /// the import emitters write, so the panel reflects exactly the last import run without the app layer
 /// exposing new published properties (mirrors the Connection / Workouts / Steps readouts). No state, no
-/// side effects, no em-dashes. The Kotlin twin is the ImportReadout object in ImportTrace.kt.
+/// side effects, no em-dashes.
 public enum ImportReadout {
 
     /// The last import summary for the `lastImportSummary` id: the most recent parser-identity fragment

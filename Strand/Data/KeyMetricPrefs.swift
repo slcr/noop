@@ -6,12 +6,10 @@ import SwiftUI
 // Keep the default grid complementary to the score rings and recovery vitals.
 // The editor still offers every metric and preserves explicit selections.
 // Stored as a single comma-joined string of metric keys in @AppStorage (UserDefaults), the same
-// mechanism every other macOS NOOP preference uses. The Android side mirrors this exactly in
-// KeyMetricPrefs.kt (SharedPreferences "today.keyMetrics"). Unknown keys are dropped on read and any
-// known key missing from the saved list is appended (disabled) so a future tile addition can't be lost.
+// mechanism every other macOS NOOP preference uses. Unknown keys are dropped on read and any known key
+// missing from the saved list is appended (disabled) so a future tile addition can't be lost.
 
-/// One of the Today screen's Key-Metric tiles. The rawValue is the stable persisted identifier — keep it
-/// byte-identical to the Android `KeyMetric` enum so a backup/restore reads the same layout on either OS.
+/// One of the Today screen's Key-Metric tiles. The rawValue is the stable persisted identifier.
 enum KeyMetric: String, CaseIterable, Identifiable {
     case charge
     case effort
@@ -54,7 +52,7 @@ enum KeyMetric: String, CaseIterable, Identifiable {
 }
 
 /// Display-only persistence for the Key-Metrics layout. Holds an ORDERED list of the enabled tiles; a
-/// tile not in the list is hidden. Mirrors the macOS @AppStorage("today.keyMetrics") + Android side.
+/// tile not in the list is hidden.
 enum KeyMetricPrefs {
     /// UserDefaults key — a comma-joined list of `KeyMetric` rawValues in display order.
     static let layoutKey = "today.keyMetrics"
@@ -74,9 +72,7 @@ enum KeyMetricPrefs {
         var result: [KeyMetric] = []
         for token in trimmed.split(separator: ",") {
             // #1518: trim EACH token, not just the whole string. `KeyMetric(rawValue:)` matches exactly, so
-            // "charge, effort" dropped `effort` on the space alone. Kotlin's twin already does this
-            // (`KeyMetric.fromRaw(token.trim())`), as does `DashboardCards.decodeEnabled`, so Swift was the
-            // only decoder that could lose a tile the user had enabled.
+            // "charge, effort" dropped `effort` on the space alone.
             //
             // Latent rather than live: `encode` joins rawValues with no spaces, and this key is not in the
             // `.noopbak` whitelist, so nothing in the app writes a spaced value today. It is fixed because

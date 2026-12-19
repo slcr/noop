@@ -3,7 +3,7 @@ import XCTest
 
 /// Pins the Hevy Web API parsers beyond the workouts page: exercise templates (the authoritative
 /// muscle attribution), body measurements, workout events (the only endpoint that reports deletions),
-/// and the two trivial ones. Kotlin twin: HevyApiTest.
+/// and the two trivial ones.
 final class HevyAPITests: XCTestCase {
 
     private func data(_ s: String) -> Data { Data(s.utf8) }

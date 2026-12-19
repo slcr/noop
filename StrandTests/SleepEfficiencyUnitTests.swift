@@ -6,7 +6,6 @@ import WhoopStore
 /// `sleep_efficiency` is a percentage everywhere it is read: an imported metricSeries point is WHOOP's
 /// 0–100 figure and the catalog labels the key "%". `DailyMetric.efficiency` is the 0–1 fraction, and it
 /// was passed through unscaled, so a history mixing imported and strap-only days charted ~0.9 beside ~90.
-/// Twin of the Kotlin `SleepEfficiencyUnitTest`.
 final class SleepEfficiencyUnitTests: XCTestCase {
 
     private let strapId = "my-whoop"
@@ -18,8 +17,7 @@ final class SleepEfficiencyUnitTests: XCTestCase {
                     exerciseCount: 0)
     }
 
-    /// The literals are the expected values of the Kotlin test too. Exact equality on purpose: the two
-    /// platforms must produce the same bits, FP dust included.
+    /// Exact equality on purpose: the two platforms must produce the same bits, FP dust included.
     func testDailyColumnReturnsPercent() {
         let cases: [(stored: Double, percent: Double)] = [
             (0.0, 0.0),

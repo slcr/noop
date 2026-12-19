@@ -76,7 +76,7 @@ def decode_v18(frame):
         "wake_quality": (frame[81] >> 2) & 3,  # @81 b2-3 quality code (nonzero only in wake)
         "sleep_state": (frame[81] >> 4) & 3,
         "aux_byte_82": frame[82],            # @82 raw (nonzero only while asleep)
-        # In-band only (70–100): mirrors Swift spo2_candidate_82 / Kotlin twin — instrumentation.
+        # In-band only (70–100): mirrors Swift spo2_candidate_82 — instrumentation.
         "spo2_candidate_82": frame[82] if 70 <= frame[82] <= 100 else None,
         "motion_count": u16le(frame, 57),
         "step_cadence": frame[59],           # @59 cadence-like byte (raw)

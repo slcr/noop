@@ -11,7 +11,7 @@ import Foundation
 /// This is the shared collapse rule, applied wherever banked sessions are assembled before day
 /// assignment / scoring (habitual-midsleep learning, band sleep-state consumption, and the
 /// post-upsert store heal in IntelligenceEngine). Pure + deterministic so it is unit-tested
-/// directly and the Kotlin twin (`com.noop.analytics.SleepSessionDedup`) mirrors it byte-for-byte.
+/// directly.
 public enum SleepSessionDedup {
 
     /// Absolute overlap (seconds) at or above which two sessions are copies of the same night.
@@ -128,7 +128,7 @@ public enum SleepSessionDedup {
     /// row the pass READ in the device's own table — the stalest row of the night by the time the heal runs,
     /// not the freshest. Handing them to that sweep ranked the read row above every fuller re-serve banked
     /// while the pass was in flight, and the heal deleted the full night. Every id but `computedId` therefore
-    /// gets no witness and falls back to longest-wins, the read-side default. Twin of Kotlin's `healWitness`.
+    /// gets no witness and falls back to longest-wins, the read-side default.
     public static func healWitness(for healId: String, computedId: String, keptStarts: Set<Int>) -> Set<Int> {
         healId == computedId ? keptStarts : []
     }

@@ -3,7 +3,6 @@ import XCTest
 
 /// #1008: `ord` is the per-TIMESTAMP occurrence counter assigned at write time, so it restarts at 0 for
 /// every delivery. That is what separates the two remaining explanations for a second carrying many beats.
-/// Kotlin twin: `HrvAnalyzerSampleOrdTest`.
 final class HRVAnalyzerSampleOrdTests: XCTestCase {
 
     func testASecondDeliveredOnceReadsAsOneContiguousRun() {
@@ -65,9 +64,8 @@ final class HRVAnalyzerSampleOrdTests: XCTestCase {
                        + " multiMs=0% maxDeliv=1 secsNoStart=1 ordUnknown=2")
     }
 
-    /// Beat-time rounds half-UP on both platforms. `.rounded()` (Swift, half-away-from-zero) and
-    /// `kotlin.math.round` (half-toward-+infinity) agree only for positive values; this pins the explicit
-    /// behaviour so the agreement cannot quietly become a coincidence again (#1473).
+    /// Beat-time rounds half-UP. `.rounded()` is half-away-from-zero; this pins the
+    /// explicit behaviour (#1473).
     func testMsRoundsHalfUpWithoutStdlibRounding() {
         XCTAssertEqual(HRVAnalyzer.msToInt(0.5), 1)
         XCTAssertEqual(HRVAnalyzer.msToInt(1.5), 2)
@@ -83,23 +81,22 @@ final class HRVAnalyzerSampleOrdTests: XCTestCase {
         XCTAssertEqual(HRVAnalyzer.pct(0, 0), 0)
     }
 
-    /// Twin of Kotlin `pctSurvivesAWholeNightOfBeatTime`. `deliveryHistogram` passes a whole night's
-    /// beat-time in milliseconds, so `part * 200` needs more than 32 bits. `Int` is 64-bit here, so this
-    /// passed before the widening as well - it is a parity pin and a guard for `arm64_32`, where
-    /// StrandAnalytics also builds and where the Kotlin failure would reproduce exactly.
+    /// `deliveryHistogram` passes a whole night's beat-time in milliseconds, so `part * 200` needs more
+    /// than 32 bits. `Int` is 64-bit here, so this passed before the widening as well - it is a guard
+    /// for `arm64_32`, where StrandAnalytics also builds.
     func testPctSurvivesAWholeNightOfBeatTime() {
         XCTAssertEqual(HRVAnalyzer.pct(15_264_177, 35_498_088), 43)
         XCTAssertEqual(HRVAnalyzer.pct(36_296_594, 39_886_368), 91)
     }
 
-    /// Twin of Kotlin `pctWrapWasNotAlwaysNegative`. The 32-bit wrap did not always produce a NEGATIVE
-    /// percentage, so "is it negative" was never a sound test for an affected capture.
+    /// The 32-bit wrap did not always produce a NEGATIVE percentage, so "is it negative" was never a
+    /// sound test for an affected capture.
     ///
     /// These pin the exact boundary and the readable-wrong case. The bound is `part * 200 + total`
     /// exceeding `Int32.max`, not `part * 200` alone: 10,683,998 was still computed correctly in 32
     /// bits, 10,683,999 wrapped to -100, and a 100% multi-share 8 h night wrapped to 25 - positive,
     /// plausible, and wrong by 75 points. `Int` is 64-bit here, so these pass either way; they are a
-    /// parity pin and a guard for `arm64_32`, where the Kotlin failure would reproduce exactly.
+    /// guard for `arm64_32`.
     func testPctWrapWasNotAlwaysNegative() {
         XCTAssertEqual(HRVAnalyzer.pct(10_683_998, 10_683_998), 100)
         XCTAssertEqual(HRVAnalyzer.pct(10_683_999, 10_683_999), 100)

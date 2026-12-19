@@ -16,8 +16,8 @@ import Foundation
 public struct PpgHrSample: Equatable, Codable, Sendable {
     public let ts: Int          // wall-clock unix seconds (one estimate per second)
     public let bpm: Int         // PPG-derived heart rate, whole bpm — the same Int domain as the
-                                // measured HRSample.bpm and the Android PpgHr.Estimate.bpm, so the
-                                // stored value and type match across platforms (#219).
+                                // measured HRSample.bpm, so the stored value and type match
+                                // (#219).
     public let conf: Double     // normalised autocorrelation peak behind `bpm` (0…1)
     public init(ts: Int, bpm: Int, conf: Double) {
         self.ts = ts; self.bpm = bpm; self.conf = conf
@@ -138,7 +138,7 @@ public enum PpgHr {
         // parabola to the ACF peak and its two neighbours, so a true HR sitting BETWEEN two integer lags is
         // not quantized (integer lags step ~16 bpm near 150 bpm, so the estimate can be off up to ~±8 bpm).
         // Guarded to interior lags; a non-concave fit (denom >= 0) or a clamp-defended one falls back to the
-        // integer lag. Default OFF is byte-identical to the integer-lag estimate. Mirror of the Kotlin branch.
+        // integer lag. Default OFF is byte-identical to the integer-lag estimate.
         var refinedLag = Double(lag)
         if subLagInterp, lag - 1 >= loLag, lag + 1 <= hiLag {
             let y0 = vals[lag - 1]!, y1 = vals[lag]!, y2 = vals[lag + 1]!
@@ -148,8 +148,8 @@ public enum PpgHr {
                 refinedLag = min(Double(hiLag), max(Double(loLag), Double(lag) + delta))
             }
         }
-        // Round to whole bpm (matching Android's Math.round) — whole bpm keeps the value + type in lockstep
-        // with Android (#219). conf stays the integer `lag`'s peak (refinement moves frequency, not confidence).
+        // Round to whole bpm (#219). conf stays the integer `lag`'s peak (refinement moves frequency, not
+        // confidence).
         let bpm = (fsD * 60 / refinedLag).rounded()
         let conf = (vals[lag]! * 1000).rounded() / 1000
         return (bpm, conf)

@@ -46,7 +46,7 @@ public enum DaytimeStress {
     /// three quarters. The curve is smoother either way, and a denser line invites the reader to see
     /// detail it cannot resolve: a 30-minute spike still moves an hour's worth of weight, just sooner.
     /// Half is the least overlap that still doubles the resolution, and it keeps every on-the-hour
-    /// point exactly where the hourly pass put it. Byte-twin of the Kotlin `timelineStepSeconds`.
+    /// point exactly where the hourly pass put it.
     public static let timelineStepSeconds: Int = 1_800
     /// Band floor for "high" on the shared 0–3 scale (matches StressBand .high).
     public static let highBandFloor: Double = 2.0

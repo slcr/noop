@@ -1,18 +1,16 @@
 import Foundation
 
 /// Live Sessions (silent guardian) — the two, and only two, wrist signals the coach ever sends. Pure,
-/// platform-agnostic: signal-in, pulse-list-out, no I/O and no BLE. The trigger (`BLEManager.buzz` on Apple,
-/// `WhoopBleClient` on Android) walks the list and fires each pulse through the EXISTING hardware buzz,
-/// weighting it by `Pulse.isLong` (a long pulse = the heavier 2-loop buzz, a short pulse = the lighter
-/// 1-loop) — the same mechanism the Haptic Clock and Breath Pacer already use.
+/// platform-agnostic: signal-in, pulse-list-out, no I/O and no BLE. The trigger (`BLEManager.buzz` on Apple)
+/// walks the list and fires each pulse through the EXISTING hardware buzz, weighting it by `Pulse.isLong` (a
+/// long pulse = the heavier 2-loop buzz, a short pulse = the lighter 1-loop) — the same mechanism the Haptic
+/// Clock and Breath Pacer already use.
 ///
 /// The vocabulary is deliberately tiny and distinguishable by FEEL alone, mid-effort, no screen:
 ///   • `push`    — two LIGHT taps  → "give a bit more"
 ///   • `easeOff` — three HEAVY taps → "ease off, today can't pay for this"
 ///
-/// Kotlin twin: `android/app/src/main/java/com/noop/protocol/LiveSessionHaptics.kt`; the two pulse lists are
-/// pinned identical by matching unit tests on both platforms. Design contract:
-/// docs/superpowers/specs/2026-07-04-live-sessions-design.md.
+/// Design contract: docs/superpowers/specs/2026-07-04-live-sessions-design.md.
 public enum LiveSessionHaptics {
 
     /// The coach's entire signalling vocabulary. Silence (no signal) is the third, most common, state and

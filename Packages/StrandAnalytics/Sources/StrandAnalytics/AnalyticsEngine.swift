@@ -21,7 +21,6 @@ public enum AnalyticsEngine {
     /// end of the read window. An unmatched tail may end earlier when sustained valid HR resumes;
     /// explicit OFF/ON pairs are never shortened. Events need not be pre-sorted; kinds are formatted "NAME(n)" (e.g.
     /// "WRIST_OFF(10)"), matched by prefix. Repeated OFFs/ONs without a partner are coalesced.
-    /// Kotlin twin: `AnalyticsEngine.offWristIntervals`.
     public static func offWristIntervals(events: [WhoopEvent], windowEnd: Int,
                                          hr: [HRSample] = []) -> [(start: Int, end: Int)] {
         let wear = events
@@ -190,12 +189,9 @@ public enum AnalyticsEngine {
     /// UTC-midnight epoch seconds of an ISO `day` key (yyyy-MM-dd). `isoDay` is a FIXED-UTC formatter,
     /// so `dayString(ts, offsetSec:) == day` ⇔ `(ts + offsetSec) ∈ [dayStartUtcSeconds(day), +86400)` —
     /// an integer range check that replaces the per-sample DateFormatter the full-day stream filters in
-    /// `analyzeDay` used to run (~170k formatter invocations per scored day, ×maxDays, every pass; #996,
-    /// found by ryanbr's Kotlin↔Swift diff review). A malformed `day` falls back to 0 — an empty 1970
-    /// window no real sample matches — rather than trapping. Unreachable in practice (`day` always comes
-    /// from `dayString`), and the Kotlin mirror degrades the SAME way (`runCatching { … }.getOrDefault(0)`)
-    /// instead of throwing, so a single bad day key can never take down a whole scoring pass on either
-    /// platform (nil-tolerant over fail-fast, per the #996 review).
+    /// `analyzeDay` used to run (~170k formatter invocations per scored day, ×maxDays, every pass, #996). A
+    /// malformed `day` falls back to 0 — an empty 1970 window no real sample matches — rather than
+    /// trapping. Unreachable in practice (`day` always comes from `dayString`).
     ///
     /// This is a UTC midnight that callers pair with one captured offset and fixed 86,400-second blocks,
     /// so every boundary beyond a clock change sits an hour from the local midnight it names.
@@ -236,7 +232,7 @@ public enum AnalyticsEngine {
     /// Cross-checked against `LocalDayWindows`, which computes the same length from the zone rules
     /// instead: `AnalyticsEngineDayWindowSkewTests` asserts this arithmetic reproduces the 90,000 and
     /// 82,800 second days that the committed `local_day_windows_oracle.json` already pins, so the cheap
-    /// path and the correct one are held to the same answer. Kotlin twin: `dayWindowSkewLine`.
+    /// path and the correct one are held to the same answer.
     public static func dayWindowSkewLine(day: String, offsetAtStart: Int,
                                              offsetAtFixedEnd: Int) -> String? {
         guard offsetAtStart != offsetAtFixedEnd else { return nil }
@@ -263,8 +259,7 @@ public enum AnalyticsEngine {
     /// `h.ts = p.ts` anti-join, so coalescing-then-filtering equals coalescing over the day range. The
     /// guards are self-protecting — a DST-shifted `dayLo`/`dayHi` simply falls outside the window and
     /// declines — so the shortcut can only ever DECLINE to a direct read, never return wrong data.
-    /// Mirrors Kotlin `AnalyticsEngine.daySliceFromNight`; lives here (like `offWristIntervals`)
-    /// so the pure logic is package-testable. (#997)
+    /// (#997)
     public static func daySliceFromNight<T>(_ night: [T],
                                             nightLo: Int, nightHi: Int,
                                             dayLo: Int, dayHi: Int,
@@ -329,7 +324,7 @@ public enum AnalyticsEngine {
     ///   - maxHROverride: explicit HRmax (bpm) to use for strain/zones; nil →
     ///     Tanaka from profile.age.
     /// The night's respiratory rate (breaths/min) from a strap's OWN per-window rate rows, or nil when
-    /// the night has too little of it to summarise. Pure → unit-testable, and byte-twinned in Kotlin.
+    /// the night has too little of it to summarise. Pure → unit-testable.
     ///
     /// This is NOT the RSA estimate `SleepStager.respRateFromRR` computes: these rows are a measurement
     /// the device made and NOOP decoded (the Oura ring's 0x6A `breath`, stored in milli-bpm), so the
@@ -356,10 +351,9 @@ public enum AnalyticsEngine {
 
     /// Minimum span (seconds) a night's vendor respiration rows must cover before their median is taken
     /// as the night's rate. One hour: enough that the value describes the night rather than a fragment,
-    /// and low enough to keep a partially-drained night. Twin of the Kotlin constant.
+    /// and low enough to keep a partially-drained night.
     public static let vendorRespMinSpanS = 3_600
 
-    /// Kotlin twin: `AnalyticsEngine.analyzeDay`.
     public static func analyzeDay(day: String,
                                   // Optional sink for the Effort funnel line. Nil (the default) builds
                                   // nothing at all — see StrainScorer.strain. A parameter rather than a
@@ -588,10 +582,9 @@ public enum AnalyticsEngine {
                 guard s.restingHR == nil || s.avgHRV == nil else { return s }
                 let rhr = s.restingHR ?? SleepStager.sessionRestingHR(start: s.start, end: s.end, hr: hr)
                 let hrv = s.avgHRV ?? SleepStager.sessionAvgHRV(start: s.start, end: s.end, rr: rrSorted)
-                // `hrOnly` carried explicitly: unlike Kotlin's `copy`, this rebuilds the struct field by
-                // field, so a new flag is dropped by DEFAULT unless named here. #1884 removed the guard
-                // that used to keep HR-only nights away from this line, so this is now the only thing
-                // standing between the flag and silent loss rather than a belt.
+                // `hrOnly` carried explicitly. #1884 removed the guard that used to keep HR-only nights
+                // away from this line, so this is now the only thing standing between the flag and
+                // silent loss rather than a belt.
                 return SleepSession(start: s.start, end: s.end, efficiency: s.efficiency,
                                     stages: s.stages, restingHR: rhr, avgHRV: hrv, hrOnly: s.hrOnly)
             }
@@ -799,7 +792,7 @@ public enum AnalyticsEngine {
             // night. So when a main-group session's HRV is nil BECAUSE the gate refused it, only the main
             // group is pooled, and the day holds (nil) unless another fragment of that night measured
             // cleanly. A main night that simply banked no R-R is not refused, so #1884's fill-in from the
-            // day's other sessions is unchanged. Byte-parity twin of Kotlin `avgHRVDaily`.
+            // day's other sessions is unchanged.
             let mainNightRefused = mainGroup.contains { s in
                 s.avgHRV == nil && SleepStager.sessionHrvOverCounted(start: s.start, end: s.end, rr: rr)
             }
@@ -1112,8 +1105,7 @@ public enum AnalyticsEngine {
             // emptied it. They are NOT equivalent now that the set FALLS BACK to `matched`: it can never
             // be empty when `matched` is not, which would have pinned this flag to false forever and
             // silently retired the #1879 note. Deriving it from `hrOnly` states what the flag has always
-            // meant and is independent of how the physiology set is chosen. Byte-identical twin of Kotlin
-            // `AnalyticsEngine`'s `sleepHrOnly = if (matched.isEmpty()) null else matched.all { it.hrOnly }`.
+            // meant and is independent of how the physiology set is chosen.
             sleepHrOnly: matched.isEmpty ? nil : matched.allSatisfy { $0.hrOnly })
         _ = sleepStart; _ = sleepEnd  // available for callers wiring sleep_start/end columns
 
@@ -1187,8 +1179,7 @@ public enum AnalyticsEngine {
                          mainNightBlocks: mainGroup.map { SleepStageTotals.NightBlock(start: $0.start, end: $0.end) })
     }
 
-    /// The R-R rows the always-on `hrv diag` line describes (#2425). Pure. Byte-parity twin of Kotlin
-    /// `AnalyticsEngine.hrvDiagnosticRows`.
+    /// The R-R rows the always-on `hrv diag` line describes (#2425). Pure.
     ///
     /// The line used to pool every sleep session of the day and divide their beat-time by first-to-last
     /// beat, so the hours BETWEEN a night and a nap entered the denominator. On a real day whose main night
@@ -1220,7 +1211,7 @@ public enum AnalyticsEngine {
     ///   - consistency (0.10): sleep/wake regularity in [0,1]; a single day carries no
     ///     regularity signal, so the caller supplies it from history — nil → neutral 0.5.
     /// All sub-scores clamp to [0,1]; the weighted sum scales to [0,100]. Kept
-    /// dependency-free + constant-explicit so the Kotlin mirror is byte-identical.
+    /// dependency-free + constant-explicit.
     ///
     /// DEEP-sleep honesty (Reddit HRV/sleep report): pooling deep+REM let a night with normal REM
     /// but almost no DEEP still earn near-full restorative credit (so Rest read 95+ with little deep).
@@ -1388,8 +1379,7 @@ public enum AnalyticsEngine {
     /// proprietary curve. Unlike skin temp there is deliberately no worn-HR / plausible-range gate: the
     /// value is surfaced honestly as raw ADC, never scored, so there's nothing to poison into a fake %.
     /// No wear gate (unlike skin temp): the strap streams SpO2 only on-wrist, so there's nothing to
-    /// exclude, and this name — matching the Kotlin `nightlySpo2RawMeans` twin — avoids the "worn"
-    /// prefix's false implication of a gate. (#93)
+    /// exclude, and this name avoids the "worn" prefix's false implication of a gate. (#93)
     static func nightlySpo2RawMeans(_ sessions: [SleepSession], spo2: [SpO2Sample]) -> (red: Int, ir: Int)? {
         guard !sessions.isEmpty, !spo2.isEmpty else { return nil }
         var redSum = 0, irSum = 0, kept = 0
@@ -1427,8 +1417,7 @@ public enum AnalyticsEngine {
     /// zero, silently biasing every candidate down by up to 0.99 (e.g. a true 97.97 shipped as 97,
     /// missing an app-displayed 98 the transform's own precise value would have round-matched). Every
     /// value in range is positive (70...100), so round-half-up and round-half-away-from-zero agree —
-    /// no platform-divergence risk from the rounding rule itself. Byte-parity twin of the Kotlin
-    /// `nightlySpo2CandidateMean`.
+    /// no platform-divergence risk from the rounding rule itself.
     public static func nightlySpo2CandidateMean(_ sessions: [SleepSession],
                                          aux: [V18AuxSample]) -> (mean: Int, samples: Int)? {
         guard !sessions.isEmpty, !aux.isEmpty else { return nil }
@@ -1474,8 +1463,7 @@ public enum AnalyticsEngine {
     /// `nightlySpo2CandidateMean` just above (found 2026-08-24 comparing a live-persisted 08-23/24
     /// row against the Oura app: the transform's precise mean, 97.97, round-matched the app's 98%,
     /// but the shipped `sum / kept` Int division floored it to 97, a spurious miss). All values here
-    /// are positive too, so the rounding-rule choice is again inert. Byte-parity twin of the Kotlin
-    /// `nightlySpo2CeilingMean`.
+    /// are positive too, so the rounding-rule choice is again inert.
     public static func nightlySpo2CeilingMean(_ sessions: [SleepSession],
                                         spo2: [SpO2Sample]) -> (mean: Int, samples: Int)? {
         guard !sessions.isEmpty, !spo2.isEmpty else { return nil }
@@ -1494,7 +1482,6 @@ public enum AnalyticsEngine {
     /// definition is UNCHANGED). `IntelligenceEngine` stores the result beside the shipped nightly HR FLOOR
     /// (`daily.restingHr`) as "rhr_primary_session" — instrumentation only, never shown, never scored — so
     /// the mean-vs-floor comparison #1169 asks for can be evaluated from exports without a headline switch.
-    /// Byte-parity twin of the Kotlin `primarySessionRestingHR`.
     public static func primarySessionRestingHR(
         sessions: [SleepSession], hr: [HRSample],
         validBpm: ClosedRange<Int> = PrimarySessionRestingHR.defaultValidBpm,
@@ -1505,8 +1492,7 @@ public enum AnalyticsEngine {
 
     /// #1169 coverage inputs for the shadow `rhr_primary_session` mean (valid-sample count + primary-session
     /// duration). Builds the SAME per-session inputs as `primarySessionRestingHR` and delegates to
-    /// `PrimarySessionRestingHR.coverage`, so it is `nil` in lockstep with the mean. Byte-parity twin of the
-    /// Kotlin `primarySessionRestingHRCoverage`.
+    /// `PrimarySessionRestingHR.coverage`, so it is `nil` in lockstep with the mean.
     public static func primarySessionRestingHRCoverage(
         sessions: [SleepSession], hr: [HRSample],
         validBpm: ClosedRange<Int> = PrimarySessionRestingHR.defaultValidBpm,
@@ -1517,7 +1503,7 @@ public enum AnalyticsEngine {
 
     /// Window `hr` to each session's `[start, end)` once — the shared input BOTH the #1169 mean and its coverage
     /// average over. Extracted so a caller that needs both windows the samples a SINGLE time (this is O(sessions
-    /// × hr); doing it once per metric is pure duplicate work). Twin of the Kotlin `primarySessions`.
+    /// × hr); doing it once per metric is pure duplicate work).
     private static func primarySessions(sessions: [SleepSession], hr: [HRSample]) -> [PrimarySessionRestingHR.Session] {
         sessions.map { s in
             PrimarySessionRestingHR.Session(
@@ -1529,7 +1515,6 @@ public enum AnalyticsEngine {
     /// The #1169 mean AND its coverage from ONE windowing of `hr` (both read the same longest primary session).
     /// Byte-identical to calling `primarySessionRestingHR` + `primarySessionRestingHRCoverage` separately, but
     /// windows the per-session samples once instead of twice — the only caller (IntelligenceEngine) needs both.
-    /// Twin of the Kotlin `primarySessionRestingHRWithCoverage`.
     public static func primarySessionRestingHRWithCoverage(
         sessions: [SleepSession], hr: [HRSample],
         validBpm: ClosedRange<Int> = PrimarySessionRestingHR.defaultValidBpm,

@@ -56,8 +56,8 @@ public enum SourceKind: String, Sendable, CaseIterable {
     /// behind the experimental add-device tier. Additive: only the experimental wizard writes it.
     /// (Garmin uses `liveBLE` — its live HR is the standard broadcast-HR path, no proprietary protocol.)
     case huami
-    /// Apple Watch streamed via HealthKit (live HealthKit observer + background delivery). Apple-only,
-    /// no Android twin. Additive: only the Apple Watch device registration writes it.
+    /// Apple Watch streamed via HealthKit (live HealthKit observer + background delivery). Written
+    /// only on Apple. Additive: only the Apple Watch device registration writes it.
     case liveAppleWatch
     /// An EXPERIMENTAL live Oura Ring (gen 3/4/5) source over the ring's own clean-room BLE protocol
     /// (OuraProtocol package). Owns its OWN central/GATT, never the WHOOP path. Surfaces only the ring's

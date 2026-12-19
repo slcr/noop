@@ -165,9 +165,8 @@ public enum HealthWriteback {
     /// becomes unreachable to the delete-then-write reconciliation (the delete predicate is built from
     /// the id that is active NOW). The stranded records stay in Apple Health permanently as duplicates.
     ///
-    /// Dropping the id segment matches the Android twin (`HealthConnectWriter.clientRecordId` carries
-    /// no device id — `noop-workout-<startTs>`) and makes the key mean what it is: a natural key over
-    /// the record's own identity, stable across strap lifecycle changes.
+    /// Dropping the id segment makes the key mean what it is: a natural key over the record's own
+    /// identity, stable across strap lifecycle changes.
     ///
     /// `kind` is the metric's `HKQuantityTypeIdentifier.rawValue` for vitals, `"sleep"` for sleep
     /// sessions, or `"workout"` for workouts. `identity` is the day key ("yyyy-MM-dd") for vitals or

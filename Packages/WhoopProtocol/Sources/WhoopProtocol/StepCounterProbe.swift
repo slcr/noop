@@ -1,7 +1,7 @@
 /// #2945: WHOOP 4.0 v24 frame offset 92 is a cumulative step-like u32 counter. Instrumentation only:
 /// callers log/store the result behind a default-off flag and never show it as steps. Against
 /// hand-counted walks it read ~21% high and counted arm shaking, so `scale` is a per-user knob
-/// (e.g. 624/755 ≈ 0.83) until the field is understood. Kotlin twin: com.noop.protocol (not yet written).
+/// (e.g. 624/755 ≈ 0.83) until the field is understood.
 public enum StepCounterProbe {
     /// Frame offset of the counter in a v24 record.
     public static let frameOffset = 92

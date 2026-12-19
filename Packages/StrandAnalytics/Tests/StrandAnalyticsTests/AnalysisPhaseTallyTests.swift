@@ -1,9 +1,8 @@
 import XCTest
 @testable import StrandAnalytics
 
-/// The post-loop phase line. Mirrored by the Kotlin `AnalysisPhaseTallyTest` against the SAME literals:
-/// the two platforms name their own phases (the passes genuinely differ after the day loop), but the
-/// rendering — order, rounding, the total, the empty case — is one contract.
+/// The post-loop phase line. The rendering — order, rounding, the total, the empty case — is the
+/// contract.
 final class AnalysisPhaseTallyTests: XCTestCase {
 
     func testPhasesRenderInOrderWithATotal() {
@@ -26,8 +25,7 @@ final class AnalysisPhaseTallyTests: XCTestCase {
     }
 
     /// A backwards wall-clock step (an NTP correction mid-pass is enough) yields a negative interval.
-    /// It floors at zero rather than printing a negative duration — and, more to the point, that is the
-    /// one input where Swift's round-half-away-from-zero and Kotlin's round-half-up would disagree.
+    /// It floors at zero rather than printing a negative duration.
     func testNegativeAndNonFinitePhasesFloorAtZero() {
         XCTAssertEqual(AnalysisPhaseTally.logLine(scope: "postLoop", [(name: "skew", seconds: -0.0005)]),
                        "analyzeRecent postLoop total=0ms skew=0ms")
@@ -42,9 +40,7 @@ final class AnalysisPhaseTallyTests: XCTestCase {
                        "analyzeRecent postLoop total=750ms a=500ms b=250ms")
     }
 
-    /// The scope is the caller's, not a constant. Android brackets only its persist helper (the JaCoCo
-    /// method-size ratchet leaves no room in `analyzeRecentOnCpu`), so its line must not claim a `postLoop`
-    /// total it never measured. Same phases, different scope, different line.
+    /// The scope is the caller's, not a constant. Same phases, different scope, different line.
     func testScopeNamesWhatWasActuallyBracketed() {
         let phases: [(name: String, seconds: Double)] = [(name: "weekly", seconds: 0.07),
                                                          (name: "steps", seconds: 28.93)]

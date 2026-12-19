@@ -46,7 +46,7 @@ final class TestBundleMetaTests: XCTestCase {
     }
 
     func testSortedKeysAreStableForParity() throws {
-        // sortedKeys is required so the Swift and Kotlin bundles produce a byte-aligned ordering.
+        // sortedKeys is required so the bundle has a stable ordering.
         let a = String(data: sample().encoded(), encoding: .utf8)!
         let b = String(data: sample().encoded(), encoding: .utf8)!
         XCTAssertEqual(a, b)

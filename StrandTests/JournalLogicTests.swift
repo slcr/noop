@@ -3,7 +3,7 @@ import WhoopStore
 @testable import Strand
 
 /// Pins native journal-entry merging and the production typed catalog. Canonical question strings
-/// remain exact-match keys to the effects engines on both platforms.
+/// remain exact-match keys to the effects engines.
 final class JournalLogicTests: XCTestCase {
 
     private func isolatedDefaults() -> UserDefaults {

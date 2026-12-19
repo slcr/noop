@@ -84,7 +84,7 @@ final class DatabaseIntegrityTests: XCTestCase {
                         "A missing file can't be verified and must be refused")
     }
 
-    // MARK: - verdict(fromRows:) golden vectors (mirrored by Android's quickCheckVerdict)
+    // MARK: - verdict(fromRows:) golden vectors
 
     func testVerdictGoldenVectors() {
         // Healthy: the single canonical "ok" row (SQLite emits it lowercase; accept any case).
@@ -107,8 +107,6 @@ final class DatabaseIntegrityTests: XCTestCase {
                        "Page 9 is never used")
     }
 
-    /// Swift twin of the Kotlin `DataBackupIntegrityTest` readableComplaint cases: the verdict stays
-    /// forensic and verbatim, this is the half a person is shown.
     func testReadableComplaintDropsTheBannerAndKeepsTheDiagnosis() {
         // The reported shape: ONE row carrying the banner, a newline, then the only informative half.
         XCTAssertEqual(

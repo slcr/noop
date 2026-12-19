@@ -107,15 +107,15 @@ public enum Baselines {
     /// what a 14-day-old imported respiratory rate did, surfacing as "Respiratory 15.6" on the Sleep
     /// tab's Night detail with no date beside it). A week comfortably covers a missed night or a
     /// weekend off-strap while staying decisively short of `staleDays`, past which the personal
-    /// baseline that judges the value is itself stale. Byte-twin of the Android `vitalCarryDays`.
+    /// baseline that judges the value is itself stale.
     public static let vitalCarryDays: Int = 7
 
     /// The freshest `(day, value)` pair that is still fresh enough to present as "latest", or nil when
     /// the newest one is older than `vitalCarryDays` relative to `todayKey`. Both keys are `yyyy-MM-dd`,
     /// which compares chronologically as a string, so no calendar math (or time zone) is involved —
     /// `points` need only be sorted oldest→newest. Shared by every "latest vital" resolver so the Sleep
-    /// tab's Night detail, the Health tab's Vital Signs and the Android twin cannot disagree about when
-    /// a carried value has gone stale.
+    /// tab's Night detail and the Health tab's Vital Signs cannot disagree about when a carried value
+    /// has gone stale.
     public static func freshestCarried<T>(_ points: [(day: String, value: T)],
                                           todayKey: String,
                                           carryDays: Int = vitalCarryDays) -> (day: String, value: T)? {
@@ -189,7 +189,7 @@ public enum Baselines {
     /// the dominant Charge driver and re-anchors on its own epoch today, while the resting-HR /
     /// respiration / skin-temp baselines that also feed Charge re-anchor on THIS epoch. The Settings
     /// "Recalibrate Charge baseline" button writes BOTH keys to now (see `recalibrateRecoveryBaselines`)
-    /// so the whole Charge build-up restarts cleanly. Same string on iOS UserDefaults + Android prefs.
+    /// so the whole Charge build-up restarts cleanly.
     public static let recoveryBaselineEpochKey: String = "noop.recoveryBaselineEpoch"
 
     /// Default per-metric configurations (HRV, resting HR, respiration, skin temp, daily
@@ -277,9 +277,9 @@ public enum Baselines {
     /// or nil when there is none / a key can't be parsed. This is DISTINCT from `calibrationNights` (which
     /// counts progress TOWARD a usable baseline) — it measures staleness, so a surface can say "no new nights
     /// from your strap for N days" when the baseline aged out silently instead of only "building your
-    /// baseline". Pure and TZ-free (civil-day arithmetic); mirror EXACTLY in the Kotlin twin.
-    /// `dayKeys`/`nightlyHrv` are parallel (same night per index); `today` is an ISO `yyyy-MM-dd` key.
-    /// Nights the app OBSERVED in the recent window, and how many of them carried no usable HRV.
+    /// baseline". Pure and TZ-free (civil-day arithmetic). `dayKeys`/`nightlyHrv` are parallel (same night
+    /// per index); `today` is an ISO `yyyy-MM-dd` key. Nights the app OBSERVED in the recent window, and how
+    /// many of them carried no usable HRV.
     ///
     /// Distinct from both neighbours, and the gap between them. `calibrationNights` counts progress
     /// toward a baseline; `nightsSinceNewestValidNight` measures a TOTAL drought and only speaks once it
@@ -289,7 +289,7 @@ public enum Baselines {
     /// to answer.
     ///
     /// Counts only days the app has a row for, so a new install is not charged for nights before it owned
-    /// the strap. Pure and TZ-free (civil-day arithmetic); mirror EXACTLY in the Kotlin twin.
+    /// the strap. Pure and TZ-free (civil-day arithmetic).
     public static func recentHrvCoverage(dayKeys: [String], nightlyHrv: [Double?], today: String,
                                          window: Int = staleDays) -> (observed: Int, missing: Int) {
         guard let t = isoEpochDay(today) else { return (0, 0) }
@@ -314,7 +314,7 @@ public enum Baselines {
     }
 
     /// Days from civil epoch (proleptic Gregorian) for an ISO `yyyy-MM-dd`, or nil if unparseable. TZ-free
-    /// (Howard Hinnant's algorithm), so Swift and Kotlin agree bit-for-bit on the day difference.
+    /// (Howard Hinnant's algorithm).
     static func isoEpochDay(_ iso: String) -> Int? {
         let p = iso.split(separator: "-")
         guard p.count == 3, let y = Int(p[0]), let m = Int(p[1]), let d = Int(p[2]), m >= 1, m <= 12 else { return nil }
@@ -550,15 +550,14 @@ public enum Baselines {
     ///
     /// The brand bucket is intentionally coarse and NOT `DeviceFamily` (that only splits WHOOP 4 vs 5,
     /// both the same HRV scale): every WHOOP-origin id (the canonical import, the active strap, the
-    /// "-noop" computed sibling, Health-Connect/Apple rows that ride the strap source) is ONE brand;
-    /// each wearable-export brand (oura/fitbit/garmin) is its own. Pure + unit-pinned; the caller
-    /// assembles `sourceDays` from the ORIGINAL per-source reads (brand is lost once a wearable day is
-    /// re-homed under the computed WHOOP id, so detection must precede the merge). Mirrors the Kotlin twin.
+    /// "-noop" computed sibling) is ONE brand; each wearable-export brand (oura/fitbit/garmin) is its own.
+    /// Pure + unit-pinned; the caller assembles `sourceDays` from the ORIGINAL per-source reads (brand is
+    /// lost once a wearable day is re-homed under the computed WHOOP id, so detection must precede the
+    /// merge).
     public static func deviceEraEpoch(_ sourceDays: [(day: String, sourceId: String)]) -> Double {
         if sourceDays.isEmpty { return 0.0 }
         // Total order by (day, sourceId) — a same-day mixed-brand row (an overlap night) must break the
-        // tie IDENTICALLY to the Kotlin twin, so a plain by-day sort (Swift's is not stable) can't
-        // diverge the computed epoch across platforms.
+        // tie deterministically, and a plain by-day sort is not stable in Swift.
         let sorted = sourceDays.sorted { $0.day != $1.day ? $0.day < $1.day : $0.sourceId < $1.sourceId }
         let currentBrand = brandBucket(sorted.last!.sourceId)
         // No brand change anywhere → no epoch (byte-identical fold for every single-brand user).
@@ -577,18 +576,16 @@ public enum Baselines {
     }
 
     /// Coarse HRV-scale brand for a source id (#459). Every WHOOP-origin id shares ONE scale; each
-    /// wearable-export brand is its own. Unknown ids bucket to "whoop" (the strap source and its Apple/
-    /// Health-Connect riders), so only a positively-identified wearable export changes the era. Mirrors
-    /// the Kotlin twin.
+    /// wearable-export brand is its own. Unknown ids bucket to "whoop", so only a positively-identified
+    /// wearable export changes the era.
     static func brandBucket(_ sourceId: String) -> String {
         // `hasPrefix` deliberately catches BOTH the export id ("oura-import") and the cloud id
         // ("oura-api"), so an Oura-cloud era and an Oura-export era read as the same brand.
         if sourceId.hasPrefix("oura") { return "oura" }
         if sourceId.hasPrefix("fitbit") { return "fitbit" }
         if sourceId.hasPrefix("garmin") { return "garmin" }
-        // "apple-health" / "health-connect" fall through to "whoop" ON PURPOSE: NOOP's Apple/HC daily
-        // rows ride the strap source's scale, and HC is a pass-through whose true origin is unknowable,
-        // so they must NOT open a false era boundary against WHOOP nights.
+        // "apple-health" falls through to "whoop" ON PURPOSE: NOOP's Apple daily rows ride the strap
+        // source's scale, so they must NOT open a false era boundary against WHOOP nights.
         return "whoop"
     }
 

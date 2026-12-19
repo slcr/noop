@@ -156,12 +156,12 @@ struct StressView: View {
         // stepping through whole clock hours (#2144). The scored unit is still a full hour; this only
         // decides how often that hour is re-read, so a thin ten minutes costs the windows that overlap
         // it rather than a whole hour of chart. The Today card and the widget have always asked for
-        // this; the screen people actually study was the one still stepping. Twin of the Kotlin change.
-        // #2181: this is pure, database-free computation over a whole local day of samples, and it used
-        // to run inline on this view's (main) actor. `analyze` memoises behind a lock-guarded
-        // `AnalyticsMemoCache`, so it is safe off the main actor and the Today card already reads its own
-        // stress the same way. Moving it here is what lets the timeline be published — and drawn — before
-        // the advanced readouts below are started.
+        // this; the screen people actually study was the one still stepping. #2181: this is pure,
+        // database-free computation over a whole local day of samples, and it used to run inline on this
+        // view's (main) actor. `analyze` memoises behind a lock-guarded `AnalyticsMemoCache`, so it is
+        // safe off the main actor and the Today card already reads its own stress the same way. Moving it
+        // here is what lets the timeline be published — and drawn — before the advanced readouts below
+        // are started.
         //
         // `runUnescalated`, NOT `await Task.detached(...).value`: awaiting a task from a @MainActor
         // caller makes it a child and hands it the caller's priority, so a `.utility` label on a
@@ -281,8 +281,7 @@ struct StressView: View {
     /// Deliberately NOT the "no stress history" note: that is a conclusion, this says the answer is still
     /// being computed, which is what a caller waiting on the thirty-day fold needs to see. Keeps the header
     /// and tint `daytimeSection` uses, so the section does not appear out of nowhere when the read lands; the
-    /// height is approximate, not equal, since the real card carries a chart. Twin of the Kotlin
-    /// `StressDaytimeLoading`.
+    /// height is approximate, not equal, since the real card carries a chart.
     @ViewBuilder
     private func daytimeLoading() -> some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
@@ -1062,8 +1061,8 @@ struct DaytimeLoadLine: View {
                 // the x-axis: a calm 9pm hour rendered amber and a tense 7am one blue, so the colour
                 // said nothing about the score while looking exactly as though it did. Because y maps
                 // the 0-3 level onto the chart, a vertical ramp makes vertical position the level, which
-                // is what the Kotlin twin does and what the legend claims. Amber at the top, blue at the
-                // bottom: `StressRamp.gradient` runs calm-first, so it is reversed here.
+                // is what the legend claims. Amber at the top, blue at the bottom: `StressRamp.gradient`
+                // runs calm-first, so it is reversed here.
                 let levelRamp = LinearGradient(
                     gradient: Gradient(colors: Array(StressRamp.stops.map(\.color).reversed())),
                     startPoint: .top, endPoint: .bottom
@@ -1108,7 +1107,7 @@ struct DaytimeLoadLine: View {
     /// The old path `compactMap`-ed the unscored hours away and stroked a smooth curve through whatever
     /// was left, which draws a reading straight across an hour that has none — the one thing the caption
     /// promises it will not do. Splitting into runs lets each be stroked and filled separately, so a
-    /// hole in the day stays a hole. The Kotlin twin has always broken the line here.
+    /// hole in the day stays a hole.
     private func scoredRuns(width w: CGFloat, height h: CGFloat) -> [[(CGFloat, CGFloat)]] {
         let n = max(hours.count, 1)
         var out: [[(CGFloat, CGFloat)]] = []

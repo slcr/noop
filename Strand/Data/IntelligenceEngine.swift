@@ -30,14 +30,11 @@ private final class SelectedNightReadState: @unchecked Sendable {
 /// itself rather than relying on the values WHOOP computed in the imported CSV.
 @MainActor
 final class IntelligenceEngine: ObservableObject {
-    /// Minimum raw HR samples a day needs before it is scored at all. Mirrors the Kotlin
-    /// `IntelligenceEngine.MIN_HR_SAMPLES`, which has been a named constant there while this side carried
-    /// the literal in more than one place — so a threshold change had to find every copy on this platform
-    /// and exactly one on the other.
-    /// Spelled `IntelligenceEngine.minHrSamples` at both use sites rather than `Self.` — both are inside
-    /// the `Task.detached` @Sendable closure, and the explicit type name cannot raise a dynamic-`Self` or
-    /// closure-capture question there. No app-target Swift compiles outside app-build, so the boring form
-    /// is worth the few characters.
+    /// Minimum raw HR samples a day needs before it is scored at all. Named so a threshold change has one
+    /// place to edit. Spelled `IntelligenceEngine.minHrSamples` at both use sites rather than `Self.` —
+    /// both are inside the `Task.detached` @Sendable closure, and the explicit type name cannot raise a
+    /// dynamic-`Self` or closure-capture question there. No app-target Swift compiles outside app-build,
+    /// so the boring form is worth the few characters.
     static let minHrSamples = 200
 
     private let dayCycleCache = DayCycleIntelligenceIntegration.Cache()
@@ -93,8 +90,8 @@ final class IntelligenceEngine: ObservableObject {
     private var runningPassStart: UInt64?
     private var runningPassDays = 0
     /// #899 heal bound: true while the last heal already re-armed a rescore, so a heal firing again on
-    /// the very next pass cannot re-arm a second time (the Android twin is hard-bounded to exactly one
-    /// re-pass; this mirrors it). Reset by any pass whose heal finds nothing, restoring the budget.
+    /// the very next pass cannot re-arm a second time. Reset by any pass whose heal finds nothing,
+    /// restoring the budget.
     private var healRearmedThisCycle = false
 
     /// #1005 BATTERY: in-memory per-day reuse for `analyzeRecent`'s pass-1 loop, keyed by day → (per-day
@@ -148,7 +145,7 @@ final class IntelligenceEngine: ObservableObject {
     ///
     /// Kept beside the reader rather than at the construction site so that site stays a plain value list.
     /// The cost is that the two must stay in step, which `changedConfigField` refuses to guess about when
-    /// they are not. Kotlin twin: `IntelligenceEngine.DAY_CACHE_CONFIG_FIELDS`.
+    /// they are not.
     ///
     /// `nonisolated` for the same reason the reader below is: the engine is @MainActor, so a plain
     /// `static let` inherits that isolation, and neither a nonisolated function nor a synchronous test
@@ -173,7 +170,6 @@ final class IntelligenceEngine: ObservableObject {
     ///
     /// `nonisolated` because it is a pure function of its arguments: the engine is @MainActor, and without
     /// this the rule would inherit that isolation and could not be driven from a synchronous test.
-    /// Kotlin twin: `IntelligenceEngine.changedConfigField`.
     nonisolated static func changedConfigField(previous: String, current: String) -> String {
         if previous.isEmpty { return "first" }
         let a = previous.split(separator: "|", omittingEmptySubsequences: false)
@@ -185,15 +181,15 @@ final class IntelligenceEngine: ObservableObject {
 
     /// Who supplies the dashboard headline for a By-Day row. The By-Day card always shows NOOP's OWN
     /// on-device numbers, but the WHOLE-DASHBOARD value for the same day can come from an IMPORTED row
-    /// that won the per-day merge (imports win field-by-field over computed , see Repository.mergeDaily).
+    /// that won the per-day merge (imports win field-by-field over computed, see Repository.mergeDaily).
     /// We resolve the REAL provenance so the card's badge tells a strap-scored night apart from an
-    /// imported one, instead of always claiming "NOOP-computed". (Sleep overhaul §2.6 honesty fix.)
-    /// The `stages=` token of the per-day sleep diagnostic line (#386): `<deep>+<rem>+<light>=<sum>` in
-    /// rounded minutes when the day carries a full banked stage split, `nil` when any component is
-    /// absent (an unstaged night, or an imported day that only brought a total). The sum is printed
-    /// rather than left to the reader so a rollup-vs-stages divergence — the exact identity a "homepage
-    /// disagrees with the Sleep tab" report hinges on — is a one-line visual check against the
-    /// `totalSleepMin=` field beside it. Pure; mirrors the Android `sleepStagesLogToken` byte-for-byte.
+    /// imported one, instead of always claiming "NOOP-computed". (Sleep overhaul §2.6 honesty fix.) The
+    /// `stages=` token of the per-day sleep diagnostic line (#386): `<deep>+<rem>+<light>=<sum>` in
+    /// rounded minutes when the day carries a full banked stage split, `nil` when any component is absent
+    /// (an unstaged night, or an imported day that only brought a total). The sum is printed rather than
+    /// left to the reader so a rollup-vs-stages divergence — the exact identity a "homepage disagrees
+    /// with the Sleep tab" report hinges on — is a one-line visual check against the `totalSleepMin=`
+    /// field beside it.
     static func sleepStagesLogToken(deep: Double?, rem: Double?, light: Double?) -> String {
         guard let deep, let rem, let light else { return "nil" }
         return "\(Int(deep.rounded()))+\(Int(rem.rounded()))+\(Int(light.rounded()))=\(Int((deep + rem + light).rounded()))"
@@ -227,11 +223,11 @@ final class IntelligenceEngine: ObservableObject {
         }
 
         /// Resolve a day's provenance from the imported day-key sets. A WHOOP export covering the day
-        /// WINS the dashboard merge over our computed row (imports win field-by-field , Repository
-        /// .mergeDaily), so it takes precedence; Apple Health is next; otherwise the day is purely
-        /// computed. WHOOP-over-Apple matches the merge's source priority (whoopImport 0 < appleHealth 2
-        /// in DailyMetricSource.vitalPriority). Pure + set-based so it's unit-tested directly and is the
-        /// SAME logic `analyzeRecent` ships. Mirrors the Android `IntelligenceEngine.daySourceToken`. (§2.6)
+        /// WINS the dashboard merge over our computed row (imports win field-by-field,
+        /// Repository.mergeDaily), so it takes precedence; Apple Health is next; otherwise the day is purely
+        /// computed. WHOOP-over-Apple matches the merge's source priority (whoopImport 0 < appleHealth 2 in
+        /// DailyMetricSource.vitalPriority). Pure + set-based so it's unit-tested directly and is the SAME
+        /// logic `analyzeRecent` ships. (§2.6)
         static func classify(day: String, importedWhoopDays: Set<String>,
                              appleHealthDays: Set<String>) -> DaySource {
             if importedWhoopDays.contains(day) { return .whoopImport }
@@ -380,15 +376,15 @@ final class IntelligenceEngine: ObservableObject {
     }
 
     /// The per-day RHR floor-vs-mean diagnostic line (#691). NOOP's `floor` is the WHOOP-style resting
-    /// HR , the lowest SUSTAINED 5-min in-bed level (SleepStager picks the min 5-min rolling-mean HR per
-    /// session, the day takes the .min() across them) , whereas a "sleeping HR" app reports the night MEAN
+    /// HR, the lowest SUSTAINED 5-min in-bed level (SleepStager picks the min 5-min rolling-mean HR per
+    /// session, the day takes the.min() across them), whereas a "sleeping HR" app reports the night MEAN
     /// over the whole asleep span. The mean always sits at-or-above the floor, so NOOP reading lower is BY
     /// DESIGN, not a bug; logging both makes a "NOOP RHR is lower than my other app" report explainable
     /// from the strap log. `inBedBpms` is the bpm of every HR sample inside a matched in-bed session (the
     /// SAME span the floor came from, so the two numbers are directly comparable). Empty in-bed → nightMean
-    /// is "nil". Counts/bpm only , no timestamps or PII. Pure so it's unit-tested directly and is the SAME
-    /// line `analyzeRecent` ships. Byte-identical to the Android `rhrFloorMeanLogLine`.
-    /// #1331 diagnostic line: the night's computed respiratory rate (breaths/min) or "nil".
+    /// is "nil". Counts/bpm only, no timestamps or PII. Pure so it's unit-tested directly and is the SAME
+    /// line `analyzeRecent` ships. #1331 diagnostic line: the night's computed respiratory rate
+    /// (breaths/min) or "nil".
     ///
     /// When the rate is nil the line now carries WHY, because "nil" on its own sent an investigation
     /// across two subsystems to find out. The RSA estimate needs per-beat-accurate R-R, so
@@ -402,17 +398,14 @@ final class IntelligenceEngine: ObservableObject {
     /// beats, too short a span, too coarse a grid), which this deliberately does not guess between.
     /// Omitting `beatAccurate` restores the original one-field line exactly, so a night that never
     /// reached the HRV block reads as it always did.
-    ///
-    /// Byte-identical to the Android `respRateLogLine`.
     nonisolated static func respRateLogLine(day: String,
                                             respRateBpm: Double?,
                                             beatAccurate: Double? = nil,
                                             rrIntegrity: String? = nil) -> String {
         let base = "resp day=\(day) rpm=\(respRateBpm.map { String(format: "%.1f", $0) } ?? "nil")"
         guard respRateBpm == nil, let beatAccurate else { return base }
-        // "NaN" explicitly rather than via %.2f: C-style %f renders a non-finite as "nan" while the
-        // JVM renders it "NaN", so leaving it to the formatter would make the twin lines differ on
-        // exactly the input the gate treats specially. One spelling, chosen here, on both platforms.
+        // "NaN" explicitly rather than via %.2f, which renders a non-finite as "nan". One spelling,
+        // chosen here.
         let acc = beatAccurate.isNaN ? "NaN" : String(format: "%.2f", beatAccurate)
         let gate = String(format: "%.2f", HRVAnalyzer.beatAccuracyMinFraction)
         let integrity = rrIntegrity ?? "unknown"
@@ -463,25 +456,24 @@ final class IntelligenceEngine: ObservableObject {
     /// longest, ties broken by the later END.
     ///
     /// The tie-break is the point. Selecting on duration alone left the OUTPUT undefined whenever two
-    /// sessions ran the same length, because `Array.max(by:)` and Kotlin's `maxByOrNull` do not agree on
-    /// which of two equal elements they keep, and the field actually printed is the END day. Two equal
-    /// sessions ending on different days would then render differently on the two platforms from
-    /// identical input, on a line whose whole contract is being byte-identical across them.
+    /// sessions ran the same length, because `Array.max(by:)` does not say which of two equal elements
+    /// it keeps, and the field actually printed is the END day. Two equal sessions ending on different
+    /// days would then render differently on the two platforms from identical input, on a line whose
+    /// whole contract is being byte-identical across them.
     ///
     /// Equal-length sessions are not a corner case: the HR-only spine works in fixed epochs, so
     /// durations are quantised and repeat. Ordering by (duration, end) makes any surviving tie one where
     /// both printed fields are equal anyway, so the output is deterministic even where the choice of
     /// element is not.
     ///
-    /// Pure and `nonisolated` so both the picked duration and its day key are unit-tested directly;
-    /// byte-identical twin of the Kotlin `longestProvidedForDiag`.
+    /// Pure and `nonisolated` so both the picked duration and its day key are unit-tested directly.
     nonisolated static func longestProvidedForDiag(_ sessions: [SleepSession]) -> SleepSession? {
         return sessions.max(by: { ($0.end - $0.start, $0.end) < ($1.end - $1.start, $1.end) })
     }
 
     /// Counts, a window length and day keys only — same privacy class as the sibling `sleep day=` line,
     /// no PII. Pure so
-    /// it's unit-tested directly; byte-identical to the Android `sleepDetectNoNightLogLine`.
+    /// it's unit-tested directly.
 /// Fold the per-day diagnostic lines onto the one channel that already replays them.
     ///
     /// `hrvDiag` is not really "the HRV line" any more — it is the loop-1 diagnostic channel, replayed
@@ -601,7 +593,7 @@ final class IntelligenceEngine: ObservableObject {
     /// nothing (often a day absorbed into a neighbour's coupled window, so it never got its own pass). That
     /// total leaks to Today/Coupled while the Sleep tab (session-backed) shows nothing. `editFold` = how
     /// many edited/manual rows folded a total onto this session-less day, so the next capture proves whether
-    /// it's an orphaned edit. Counts only, no PII. Pure; byte-identical to the Kotlin `sleepDivergenceLogLine`.
+    /// it's an orphaned edit. Counts only, no PII.
     nonisolated static func sleepDivergenceLogLine(day: String, totalSleepMin: Int, editFold: Int) -> String {
         return "sleep divergence day=\(day) totalSleepMin=\(totalSleepMin) matched=0 editFold=\(editFold)"
     }
@@ -611,7 +603,7 @@ final class IntelligenceEngine: ObservableObject {
     /// so a computedId-only heal never sees (or collapses) those rows, and they are re-read as
     /// `providedSleep` and re-detected every pass — one night ballooned to 14 stored rows / 9 phantom
     /// "naps". The de-duplicated union, sorted for a deterministic sweep order. Pure so it's unit-tested
-    /// directly; byte-identical to the Android `healDeviceIds`.
+    /// directly.
     nonisolated static func healDeviceIds(computedId: String, registeredIds: [String]) -> [String] {
         Set([computedId] + registeredIds).sorted()
     }
@@ -629,9 +621,8 @@ final class IntelligenceEngine: ObservableObject {
 
     /// Assess Fitness Age readiness from `gateDays` (the merged last-7 the readiness card counts) and, when
     /// ready, build the fitness_age (+ optional vo2max) points for `satKey`. Empty when not ready. The
-    /// SINGLE source of the gate + compute , shared by the recompute pass and the manual "refresh Fitness
+    /// SINGLE source of the gate + compute, shared by the recompute pass and the manual "refresh Fitness
     /// Age" button so the two can never drift. Profile passed as primitives (no cross-actor object read).
-    /// Mirrors the Android `IntelligenceEngine.fitnessAgeRows`.
     static func fitnessAgeRows(
         gateDays: [DailyMetric], age: Int, sex: String, waistCm: Double, heightCm: Double, weightKg: Double,
         computedId: String, satKey: String,
@@ -657,7 +648,7 @@ final class IntelligenceEngine: ObservableObject {
         // the SAME formula the calorie path already uses), so any user past the age+RHR fitness-age gate gets
         // a (rougher) VO₂max instead of a blank. HRmax via the shared Tanaka estimator (no HR history here →
         // age-predicted); RHR = the same median the Nes value used. Both persist under "vo2max_est"; the card
-        // labels it "Estimated". Mirrors the Android twin.
+        // labels it "Estimated".
         let vo2 = res.vo2max
             ?? Calories.vo2maxFor(hrmax: StrainScorer.estimateHRmax([], age: Double(age)).0, restingHR: medianOf(rhrs))
         if let v = vo2 { rows.append(MetricPoint(day: satKey, key: "vo2max_est", value: v)) }
@@ -679,10 +670,9 @@ final class IntelligenceEngine: ObservableObject {
     }
 
     /// Manual "refresh Fitness Age" (the button on the not-ready card): recompute the weekly Fitness Age NOW
-    /// from the PERSISTED merged daily history , NO raw-HR rescoring , and upsert it. Same gate
+    /// from the PERSISTED merged daily history, NO raw-HR rescoring, and upsert it. Same gate
     /// (`fitnessAgeRows`) + date/window logic as the recompute pass, so it reads exactly what the readiness
-    /// card shows. Light + works offline (stored data only). Returns true if a value was written. Mirrors
-    /// the Android `recomputeFitnessAgeOnly`.
+    /// card shows. Light + works offline (stored data only). Returns true if a value was written.
     func recomputeFitnessAgeOnly(maxDays: Int = 21) async -> Bool {
         guard let store = await repo.storeHandle() else { return false }
         let computedId = deviceId + "-noop"
@@ -907,7 +897,7 @@ final class IntelligenceEngine: ObservableObject {
         // #1538: read the stored watermark ONCE for both gates and the attribution line below. There is no
         // suspension point between them, so the three reads this replaces could not disagree — but the log
         // line asserting `newData` and the gate deciding whether to run must be the SAME comparison by
-        // construction, not by the reader checking for an `await`. Twin of the Android AppViewModel hoist.
+        // construction, not by the reader checking for an `await`.
         let storedWatermark = UserDefaults.standard.string(forKey: Self.analyzeWatermarkKey)
         if !force, !wmKey.isEmpty, storedWatermark == wmKey {
             return
@@ -919,7 +909,7 @@ final class IntelligenceEngine: ObservableObject {
         // flicker between full and empty — a scare that looked like data loss (#1196). Scoped via
         // `skipIfUnchanged` to the post-offload caller (refreshAfterCompletedBackfill) ONLY, so an
         // import/edit/settings/recalibrate re-score — which changes scores WITHOUT changing the HR
-        // fingerprint — always runs. Twin of the Android WhoopBleClient post-offload `newData` gate.
+        // fingerprint — always runs.
         if force, skipIfUnchanged, !wmKey.isEmpty, storedWatermark == wmKey {
             // #2238: name the caller that actually skipped. This label was hardcoded while the post-offload
             // path was the only one opting in; the resume opts in now, and a skip reported under someone
@@ -943,12 +933,11 @@ final class IntelligenceEngine: ObservableObject {
         // duplicate offload still pays for a full maxDays pass over the whole raw store (#1146).
         // `newData=no` means the fingerprint already equals the watermark the last run advanced: a re-score
         // driven by the trigger, not by data (#1005 background battery). Diagnostic only; the pass runs
-        // either way. Twin of the Android WhoopBleClient / AppViewModel attribution.
-        // #2238: a caller that knows its own name says so. The derivation below reads
-        // `skipIfUnchanged` as "post-offload", which was an exact witness while that was the only
-        // caller opting in; the #1538 resume now opts in too when its debt came from a completed
-        // pass, and labelling it post-offload would put the investigation on the wrong caller for
-        // the second time in this area.
+        // either way. #2238: a caller that knows its own name says so. The derivation below reads
+        // `skipIfUnchanged` as "post-offload", which was an exact witness while that was the only caller
+        // opting in; the #1538 resume now opts in too when its debt came from a completed pass, and
+        // labelling it post-offload would put the investigation on the wrong caller for the second time in
+        // this area.
         let trigger = triggerLabel ?? (!force ? "idle" : (skipIfUnchanged ? "post-offload" : "forced"))
         let hadNew = wmKey.isEmpty || storedWatermark != wmKey
         diagnosticSink?("re-score: trigger=\(trigger) "
@@ -976,9 +965,7 @@ final class IntelligenceEngine: ObservableObject {
         // capture the value at the start, compare against it at the end, never re-read. `wmKey` is read
         // once at the top and the pass writes back THAT value, so HR arriving mid-pass leaves the
         // watermark behind and the next trigger re-scores. The owed flag was the one piece of per-pass
-        // state that skipped the capture and just cleared, which is exactly where #1681 lived. The
-        // Kotlin post-offload gate makes the same point in its own words: "captured before the run,
-        // written only on success".
+        // state that skipped the capture and just cleared, which is exactly where #1681 lived.
         let owedToken = selectedNight == nil ? RescoreBackgroundScheduler.markRescoreOwed(passStarting: true) : nil
         // Pace before night 0 too: the night loop's point skips offset 0, and a post-offload pass starts
         // right after the drain, with its CPU still in the kernel's window. After the debt is marked, so a
@@ -1004,11 +991,11 @@ final class IntelligenceEngine: ObservableObject {
         // harvest them to SEED the baseline and re-score in pass 2. foldHistory winsorizes outliers.
         //
         // Read the imported rows DIRECTLY (deviceId is the imported id; computed rows live under the
-        // sibling `-noop` id) over the full history, sorted chronologically , NOT `repo.days`, which is
+        // sibling `-noop` id) over the full history, sorted chronologically, NOT `repo.days`, which is
         // the merged published cache (it pre-loads prior computed `-noop` rows and back-fills nil
         // imported HRV/RHR/resp fields from computed values). Using the merge contaminated this very
         // "imported-only" baseline with computed values and made the fold window depend on whichever
-        // refresh last ran (4000 vs 120 days). This mirrors the Android port's `days(importedDeviceId)`.
+        // refresh last ran (4000 vs 120 days).
         let histFrom = selectedNight.map { AnalyticsEngine.dayString($0.start - 20 * 86_400, offsetSec: tzOffset) } ?? "0000-01-01"
         let histTo = selectedNight?.day ?? "9999-12-31"
         let hist = ((await selectedReadState.read { try await store.dailyMetrics(deviceId: deviceId, from: histFrom, to: histTo) }) ?? [])
@@ -1067,18 +1054,17 @@ final class IntelligenceEngine: ObservableObject {
             }
         }
 
-        // Device-registry snapshot for per-day owner resolution (invariant I2 , a day's scores come from
-        // exactly ONE source). Read once before the loop: the paired-device list + the active id are
-        // stable for the run. With only the seeded 'my-whoop' row paired (the default and every
-        // single-WHOOP install) the active strap is `deviceId`, so `resolveDayOwner` below returns
-        // `deviceId` for every day and the per-day reads are byte-identical to the pre-I2 behaviour.
-        // #1567: `try?` used to swallow this read, and an empty device list is NOT a neutral outcome —
-        // every day then resolves to `.whoop5` (see `skinTempFamily(forOwner:devices:)`), so a WHOOP 4.0's
-        // raw skin temp is read on the wrong scale and dropped by the 4.0 src gate, and the night yields
-        // nothing. `regDevices` also supplies the owner's model/brand below, so a failed read degrades more
-        // than skin temp alone. Still non-fatal — the pass proceeds on exactly the fallbacks it always did
-        // — but it no longer does so in silence. The Kotlin twin reaches this state by a different route (a
-        // caller omitting `ownerSource`), hence the different cause token; see `registryUnavailableLine`.
+        // Device-registry snapshot for per-day owner resolution (invariant I2, a day's scores come from
+        // exactly ONE source). Read once before the loop: the paired-device list + the active id are stable
+        // for the run. With only the seeded 'my-whoop' row paired (the default and every single-WHOOP
+        // install) the active strap is `deviceId`, so `resolveDayOwner` below returns `deviceId` for every
+        // day and the per-day reads are byte-identical to the pre-I2 behaviour. #1567: `try?` used to
+        // swallow this read, and an empty device list is NOT a neutral outcome — every day then resolves to
+        // `.whoop5` (see `skinTempFamily(forOwner:devices:)`), so a WHOOP 4.0's raw skin temp is read on
+        // the wrong scale and dropped by the 4.0 src gate, and the night yields nothing. `regDevices` also
+        // supplies the owner's model/brand below, so a failed read degrades more than skin temp alone.
+        // Still non-fatal — the pass proceeds on exactly the fallbacks it always did — but it no longer
+        // does so in silence.
         let regDevices: [PairedDevice]
         do {
             regDevices = try registry.all()
@@ -1177,8 +1163,7 @@ final class IntelligenceEngine: ObservableObject {
         // #1575: an active trace no longer disables reuse. Swift was already safe by construction here —
         // `DayScan` carries `sleepTrace` / `hrvTrace` / `stepsTrace`, a cache hit appends the whole scan, and
         // the main-actor loop replays all three — so the gate was the only thing costing a full 21-day
-        // re-read + re-score on every pass whenever a diagnostic was switched on. (Kotlin emits its trace
-        // inline in pass 1 and therefore needed per-day recorders to reach the same place.)
+        // re-read + re-score on every pass whenever a diagnostic was switched on.
         let dayCacheEligible = true
         // The pass config signature — every input that feeds `analyzeDay` but is NOT in the per-day key, so
         // a change to any of them must invalidate every cached night. baselines1 is signed structurally
@@ -1201,15 +1186,13 @@ final class IntelligenceEngine: ObservableObject {
         // swings are large rather than drift, so no tolerance both preserves scores and stops the drop.
         // What stops the churn instead is learning only from nights that finished before today
         // (`computeHabitualSleep(finishedBefore:)`): the night still being synced was the one moving.
-        // What keeps it affordable is that the post-backfill re-score is COALESCED on both platforms: iOS
-        // refreshes once on the drain-ended event (#1538), Android gates on `analyzeAfterBackfillScheduled`
-        // plus a trailing delay. So this fires once per completed backfill, not once per chunk. That coalescing is
-        // load-bearing for the cache — removing it would reintroduce the #1402 storm in a form no signature
-        // change can fix.
-        // Field names live in `dayCacheConfigFields`, in this exact order. Kept there rather than here so
-        // the construction stays a plain value list. Add or reorder here and add or reorder there:
-        // `changedConfigField` refuses to name anything when the counts disagree, but it cannot see a
-        // REORDER, which would quietly label the wrong field.
+        // What keeps it affordable is that the post-backfill re-score is COALESCED: iOS
+        // refreshes once on the drain-ended event (#1538). So this fires once per completed backfill, not once per
+        // chunk. That coalescing is load-bearing for the cache — removing it would reintroduce the #1402 storm in
+        // a form no signature change can fix. Field names live in `dayCacheConfigFields`, in this exact order.
+        // Kept there rather than here so the construction stays a plain value list. Add or reorder here and add or
+        // reorder there: `changedConfigField` refuses to name anything when the counts disagree, but it cannot see
+        // a REORDER, which would quietly label the wrong field.
         let dayCacheConfigSig = [
             String(describing: baselines1.hrv),
             String(describing: baselines1.restingHR),
@@ -1273,14 +1256,11 @@ final class IntelligenceEngine: ObservableObject {
             var out: [DayScan] = []
             // Days skipped below (too few HR samples) never get a DayScan, so this diagnostic can't ride
             // along on one; carried out alongside `out` and replayed through `diagnosticSink` on the main
-            // actor below, same as `rhrLine`/the trace arrays. Mirrors the Kotlin `diag` sink.
+            // actor below, same as `rhrLine`/the trace arrays.
             var skippedDayLines: [String] = []
             // #1121: days skipped for too little raw HR, collected and emitted as ONE line after the loop
-            // instead of one line each, every pass — see `skippedSleepDaysLine`. A LOCAL here, where the
-            // Kotlin twin has to use a field: its `analyzeRecentOnCpu` is `suspend` and sits against the JVM
-            // method-size ceiling, so an extra local live across the loop costs a save/restore at every
-            // suspension point. No such constraint applies here, and the emitted line is identical either
-            // way — do not "align" the two shapes.
+            // instead of one line each, every pass — see `skippedSleepDaysLine`. No such constraint applies
+            // here, and the emitted line is identical either way — do not "align" the two shapes.
             var skippedSleepDays: [(day: String, hrSamples: Int)] = []
             // #2945: WHOOP 4.0 skin temp (@76, °C = raw/10) is gated once per owner over the whole scan
             // window: default-off switch + per-device plausibility. A blocked owner gets NO 4.0 skin temp.
@@ -1700,10 +1680,9 @@ final class IntelligenceEngine: ObservableObject {
                 // its count with rmssd=nil). A SEPARATE analyzer pass over the in-sleep R-R — does NOT touch the
                 // shipped windowed avgHrv. Built here (loop 1) where `rr` is in scope, but EMITTED in the
                 // main-actor replay loop below (diagnosticSink is main-actor isolated), carried on `hrvDiag`.
-                // Byte-identical to the Kotlin line.
-                // #2425: the MAIN night the #1118 gate judged, not every session of the day pooled over the
-                // gaps between them; see `AnalyticsEngine.hrvDiagnosticRows`. `hrvOverCounted` and the RSA
-                // resp gate below read the same rows, so they now agree with the gate too.
+                // #2425: the MAIN night the #1118 gate judged, not every session of the day pooled over the gaps
+                // between them; see `AnalyticsEngine.hrvDiagnosticRows`. `hrvOverCounted` and the RSA resp gate
+                // below read the same rows, so they now agree with the gate too.
                 let sleepRrRows = AnalyticsEngine.hrvDiagnosticRows(
                     rr, mainNight: res.mainNightBlocks,
                     fallback: res.cachedSleep.map { SleepStageTotals.NightBlock(start: $0.startTs, end: $0.endTs) })
@@ -1724,7 +1703,7 @@ final class IntelligenceEngine: ObservableObject {
                     // the read span in whole hours (30 h back → next local midnight, or +18 h for today).
                     if res.cachedSleep.isEmpty {
                         // from/to are Int unix seconds; the span is always a whole-hour multiple
-                        // (30 h + 24 h, or 30 h + 18 h), so integer division is exact. Matches Kotlin.
+                        // (30 h + 24 h, or 30 h + 18 h), so integer division is exact.
                         let windowHours = (to - from) / 3_600
                         // Attribute each provided session the same way `analyzeDay` does — by the LOCAL
                         // day its END falls in — so this line and the filter that emptied the night agree
@@ -1778,15 +1757,14 @@ final class IntelligenceEngine: ObservableObject {
                     // survives an over-count. RMSSD is not withheld FROM THIS LINE either, but it no longer
                     // reaches the card, the daily row or the baseline on an over-counted night — the gate
                     // that stops it lives in `SleepStager.sessionAvgHRV` (#1118). Printing the computed
-                    // value here while the app refused to use it is a known wart, held back to keep this
-                    // line byte-identical to the Kotlin twin, whose method budget has no room for it.
-                    // P7' follow-up: the over-count verdict is necessary but NOT sufficient. The
-                    // 2026-08-06 Oura night measured coverage 1.03 / `plausible` — no duplication at
-                    // all, its records tiling the timeline at a fill ratio of 0.990 — and still printed
-                    // SDNN 174 ms. A BANKED stream stamps a whole record of intervals on one timestamp,
-                    // so its stored values are a decomposition of a record period, not beat-to-beat
-                    // measurements: the per-record SUM is right to ~1% (meanNN and RHR stay correct and
-                    // WHOOP-validated) while the individual intervals are not. Gate on that too.
+                    // value here while the app refused to use it is a known wart. P7' follow-up: the
+                    // over-count verdict is necessary but NOT sufficient. The 2026-08-06 Oura night measured
+                    // coverage 1.03 / `plausible` — no duplication at all, its records tiling the timeline
+                    // at a fill ratio of 0.990 — and still printed SDNN 174 ms. A BANKED stream stamps a
+                    // whole record of intervals on one timestamp, so its stored values are a decomposition
+                    // of a record period, not beat-to-beat measurements: the per-record SUM is right to ~1%
+                    // (meanNN and RHR stay correct and WHOOP-validated) while the individual intervals are
+                    // not. Gate on that too.
                     let accVal = HRVAnalyzer.beatAccurateFraction(tsSec: ts, rrMs: sleepRr)
                     respGateAcc = accVal
                     let acc = String(format: "%.2f", accVal)
@@ -1801,7 +1779,7 @@ final class IntelligenceEngine: ObservableObject {
                     // #1008: on an OVER-COUNT night only, append a raw-row sample around the densest second
                     // (carried as a second \n-joined line, split back apart at the emit site) so the
                     // over-count's MECHANISM is readable from the always-on log — clean nights stay quiet.
-                    // srcChannel rides from the read model. Byte-identical to the Kotlin `hrv rrsample` line.
+                    // srcChannel rides from the read model.
                     if verdict == .crossSecondOverCount || verdict == .sameSecondOverCount {
                         // Built ONCE for all three diagnostics below. Each call materialised its own copy
                         // of the night's ords — ~70k elements, on a path that runs ~21 times per
@@ -1813,7 +1791,7 @@ final class IntelligenceEngine: ObservableObject {
                         if !sample.isEmpty { diagLine += "\nhrv rrsample day=\(res.daily.day) \(sample)" }
                         // #1331/#1008: the sample above shows ords for a handful of seconds; this counts
                         // them across the WHOLE night, which is what decides whether the fix belongs at
-                        // ingest. Kotlin twin.
+                        // ingest.
                         let deliveries = HRVAnalyzer.deliveryHistogram(
                             tsSec: ts, rrMs: sleepRr, ords: rrOrds)
                         if !deliveries.isEmpty { diagLine += "\n\(deliveries) day=\(res.daily.day)" }
@@ -1821,7 +1799,7 @@ final class IntelligenceEngine: ObservableObject {
                         // they wrote. If the live and historical copies are the same beat in two units, a
                         // duplicated second holds two values 1024/1000 apart; if they are different beats,
                         // the ratios scatter. One pair cannot tell those apart — a night's worth can.
-                        // Measurement only, takes no view on the answer. Kotlin twin.
+                        // Measurement only, takes no view on the answer.
                         let dupPairs = HRVAnalyzer.duplicatePairRatios(
                             tsSec: ts, rrMs: sleepRr, ords: rrOrds)
                         if !dupPairs.isEmpty { diagLine += "\n\(dupPairs) day=\(res.daily.day)" }
@@ -1830,18 +1808,18 @@ final class IntelligenceEngine: ObservableObject {
                         // against WHOOP's own numbers and @artemc's Polar H10 BEFORE it becomes the read
                         // path. Instrumentation only — the shipped HRV/resp is unchanged. If de-dup works:
                         // coverage→~1.0, beatAccurate high (would pass #1127's RSA gate → resp returns, the
-                        // #1331 fix), and rmssd/sdnn become physiological + should match WHOOP. Kotlin twin.
-                        // Two candidates so validation isn't confounded: EXACT-dup collapse (rrTolMs 0 —
-                        // same ts AND same value, provably no real-beat loss) is the safe floor; the ~40 ms
+                        // #1331 fix), and rmssd/sdnn become physiological + should match WHOOP. Two
+                        // candidates so validation isn't confounded: EXACT-dup collapse (rrTolMs 0 — same ts
+                        // AND same value, provably no real-beat loss) is the safe floor; the ~40 ms
                         // same-second collapse is the aggressive UPPER BOUND (it also catches the two-channel
                         // twins but can over-merge two real neighbours whose values sit within 40 ms). The
-                        // real de-dup lives between them; the log shows both so we can see where.
-                        // #1331 RETIRED (two of them). `xsec` — the 40 ms collapse widened to a 1-second
-                        // window — was a strict UPPER BOUND that over-merges real beats, kept only to size
-                        // how far a cross-second collapse COULD get. It has now produced that number in the
-                        // field: covXsec 0.80 with beatAccXsec 0.26, i.e. it eats real beats exactly as its
-                        // own comment predicted. And the same-second TOLERANCE SWEEP (20/34/60) was sizing a
-                        // fix already ruled out — every affected night reads `crossSecondOverCount`, so no
+                        // real de-dup lives between them; the log shows both so we can see where. #1331
+                        // RETIRED (two of them). `xsec` — the 40 ms collapse widened to a 1-second window —
+                        // was a strict UPPER BOUND that over-merges real beats, kept only to size how far a
+                        // cross-second collapse COULD get. It has now produced that number in the field:
+                        // covXsec 0.80 with beatAccXsec 0.26, i.e. it eats real beats exactly as its own
+                        // comment predicted. And the same-second TOLERANCE SWEEP (20/34/60) was sizing a fix
+                        // already ruled out — every affected night reads `crossSecondOverCount`, so no
                         // same-second tolerance can reach duplicates that straddle the boundary.
                         //
                         // Both cost real work on the phones least able to spare it: this block runs for
@@ -1869,7 +1847,7 @@ final class IntelligenceEngine: ObservableObject {
                         // (`collapseOverCount`'s default tolerance is 40), and each collapse sorts the night's
                         // intervals — ~50k on an over-count night. Reusing them keeps the sweep to three extra
                         // passes instead of five on a block that runs for EVERY night of an affected strap,
-                        // inside the per-day rescore loop #836 already had to slim down. Twin of Kotlin.
+                        // inside the per-day rescore loop #836 already had to slim down.
                     }
                     hrvDiag = diagLine
                     // #1118: flag this night's HRV as over-counted (same verdict the diag logs) so the
@@ -1885,7 +1863,6 @@ final class IntelligenceEngine: ObservableObject {
                 // #807 — only a counter strap (WHOOP 5/MG) banks step samples; a WHOOP 4.0 has none, so
                 // without the daySteps guard the trace spams "counterSamples=0 (need >=2 for a delta)" every
                 // day and buries the motion-volume calibration trace that actually explains a 4.0's steps.
-                // Mirrors the Android IntelligenceEngine guard (stepsTraceSink != null && daySteps.isNotEmpty()).
                 if stepsTraceActive && !daySteps.isEmpty {
                     stepsTrace = StepsEstimateEngine.rawCounterTrace(
                         daySteps: daySteps, dayKey: day, tzOffsetSeconds: tzOffset,
@@ -1937,13 +1914,11 @@ final class IntelligenceEngine: ObservableObject {
                 // boundary for the WHOOP path.
                 var spo2CandidateMean: Int? = nil
                 if spo2CandidateDisplayOn {
-                    // Through the catalog, NOT `regDevices…?.brand == "Oura"`. Kotlin resolves this with
-                    // `DeviceBrandCatalog.isOura(owner)` — id-PREFIX to `sourceKind` — and the Swift twin is
-                    // byte-identical, so the brand-string compare that shipped here made the two platforms
-                    // key on different things: a device with an `oura-` id but no registry row (or a row
-                    // whose brand text differs) was Oura on Android and not on iOS, so Android computed the
-                    // ceiling@100 candidate and iOS did not. `Repository.activeDeviceIsOura` already routes
-                    // through the catalog for exactly this reason ("rather than an ad-hoc 'oura' literal").
+                    // Through the catalog, NOT `regDevices…?.brand == "Oura"`.
+                    // `DeviceBrandCatalog.isOura(owner)` maps id-PREFIX to `sourceKind`; the brand-string
+                    // compare that shipped here missed a device with an `oura-` id but no registry row (or a
+                    // row whose brand text differs). `Repository.activeDeviceIsOura` already routes through
+                    // the catalog for exactly this reason ("rather than an ad-hoc 'oura' literal").
                     let ownerIsOura = DeviceBrandCatalog.isOura(owner)
                     if ownerIsOura {
                         if let cand = AnalyticsEngine.nightlySpo2CeilingMean(res.sleepSessions, spo2: spo2) {
@@ -2039,7 +2014,7 @@ final class IntelligenceEngine: ObservableObject {
             // #1538: what the sliding windows saved, beside the line the decision to build them was made
             // from. A pass where `served` is ~0 means they are declining (truncation, an owner flip, or a
             // gap left by a dayCache hit) and the reads are back to what they were — the honest outcome
-            // rather than a silent one. Byte-identical to the Kotlin `analyzeWindowsLogLine`.
+            // rather than a silent one.
             skippedDayLines.append(WindowedStreamPlan.logLine(
                 hrRead: hrWindow.rowsRead, hrServed: hrWindow.rowsServed,
                 hrTruncated: hrWindow.truncatedReads,
@@ -2076,7 +2051,7 @@ final class IntelligenceEngine: ObservableObject {
         }
 
         // #714: replay each skipped day's diagnostic now that we're back on the main actor (diagnosticSink
-        // is MainActor-bound). Always-on , not gated behind a test mode, mirroring the Kotlin `diag` sink.
+        // is MainActor-bound). Always-on, not gated behind a test mode.
         for line in skippedDayLines { diagnosticSink?(line, nil) }
 
         // CAPTURE-B (#814/#799): per-day resolved READ owner + that owner's HR-row count, keyed by day, so
@@ -2248,9 +2223,9 @@ final class IntelligenceEngine: ObservableObject {
         // user who BOTH has real sessions AND wears the strap doesn't see the same session twice (the
         // per-day merge precedence does not cover the workout table). This covers BOTH directions of
         // the cross-source duplicate (#107): the strap source carries imported WHOOP rows AND manual /
-        // re-labelled rows (both written under `deviceId`), and apple-health carries Health imports ,
-        // a detected bout overlapping ANY of them is skipped below. Port of the Android dedup block.
-        // (`computedId` is bound once above, before the off-actor scan loop.)
+        // re-labelled rows (both written under `deviceId`), and apple-health carries Health imports, a
+        // detected bout overlapping ANY of them is skipped below. (`computedId` is bound once above,
+        // before the off-actor scan loop.)
         let windowStart = selectedNight?.readStart ?? (now - maxDays * 86_400 - StreamReadCap.lookbackSeconds)
         var realWorkouts = (await selectedReadState.read { try await store.workouts(deviceId: deviceId, from: windowStart,
                                                        to: now, limit: 100_000) }) ?? []
@@ -2447,7 +2422,7 @@ final class IntelligenceEngine: ObservableObject {
             // so an "HRV reads high / deep-sleep window not changing" report is self-diagnosing straight
             // from the strap log — the whole-night vs deep-sleep value, and `avgHrv=nil window=deep` when a
             // deep-window night has no detected deep sleep — without needing the HRV & Autonomic test mode.
-            // Counts-only (a rounded ms + the window), PII-free; byte-identical to the Kotlin line.
+            // Counts-only (a rounded ms + the window), PII-free.
             let hrvLog = daily.avgHrv.map { String(format: "%.1f", $0) } ?? "nil"
             diagnosticSink?("hrv day=\(daily.day) window=\(deepHrvWindow ? "deep" : "whole") avgHrv=\(hrvLog)", nil)
             // #195: the whole-night HRV cleaning summary built in loop 1 (rmssd vs sdnn / cleaning counts).
@@ -2612,27 +2587,26 @@ final class IntelligenceEngine: ObservableObject {
         // rows across the recompute window [oldest enumerated local day, newest]: UPSERT the freshly
         // local-keyed rows FIRST, then delete only the STALE rows the new run no longer produces.
         //
-        // #521: the old order was delete-the-whole-window THEN re-upsert , a non-atomic gap where a
-        // concurrent refresh could read `repo.days.count` LOWER (post-delete) then HIGHER (post-upsert),
-        // which the Today inbox mistook for new history and announced as "New data added" on a loop. By
-        // upserting before deleting, the row count is MONOTONIC (it only grows or holds during a
-        // recompute), so recompute churn can never masquerade as growth. Scoped to the computed source
-        // only , imported "my-whoop" rows are never touched (a BLE-only WHOOP 4.0 user has no import
-        // fallback). Rows older than the window keep their old keys (cosmetic off-by-one, acceptable).
-        // yyyy-MM-dd sorts chronologically, so the string range IS a date range.
-        // ── Source-only Charge/Rest fold for wearable imports (Oura / Fitbit / Garmin / Health Connect) ──
-        // Same honesty gap the watch fold above closes (#823), extended to the other import-only sources: a
-        // user who ONLY imports an Oura/Fitbit/Garmin export (or Health Connect) has DAILY aggregates (HRV +
-        // resting HR) but no raw HR stream, so the raw-HR loop never scored their days and the import left
-        // recovery nil , Today/Recovery show a blank Charge. Score it from the daily aggregate vs the person's
-        // own baseline with the SAME `watchRecoveries` engine the apple fold uses (which reuses
-        // RecoveryScorer.recovery verbatim), then write the score under the COMPUTED ("-noop") source so it
-        // merges onto Today exactly like a live day. The imported daily row keeps its raw values untouched;
-        // the computed row carries the NOOP-derived Charge + the Rest composite. HONEST DATA: the engine
-        // returns nil + calibrating until the HRV baseline is usable, so an import-only day stays calibrating
-        // rather than faking a number. The strap and a real WHOOP/Apple import keep winning , we skip any day
-        // already scored this pass (`dailies`) or owned by a WHOOP/Apple import. The window matches the
-        // computed reconcile below, so the fold's rows survive the stale-row eviction.
+        // #521: the old order was delete-the-whole-window THEN re-upsert, a non-atomic gap where a concurrent
+        // refresh could read `repo.days.count` LOWER (post-delete) then HIGHER (post-upsert), which the Today
+        // inbox mistook for new history and announced as "New data added" on a loop. By upserting before
+        // deleting, the row count is MONOTONIC (it only grows or holds during a recompute), so recompute churn
+        // can never masquerade as growth. Scoped to the computed source only, imported "my-whoop" rows are
+        // never touched (a BLE-only WHOOP 4.0 user has no import fallback). Rows older than the window keep
+        // their old keys (cosmetic off-by-one, acceptable). yyyy-MM-dd sorts chronologically, so the string
+        // range IS a date range. ── Source-only Charge/Rest fold for wearable imports ── Same honesty gap the
+        // watch fold above closes (#823), extended to the other import-only sources: a user who ONLY imports
+        // an Oura/Fitbit/Garmin export has DAILY aggregates (HRV + resting HR) but no raw HR stream, so the
+        // raw-HR loop never scored their days and the import left recovery nil, Today/Recovery show a blank
+        // Charge. Score it from the daily aggregate vs the person's own baseline with the SAME
+        // `watchRecoveries` engine the apple fold uses (which reuses RecoveryScorer.recovery verbatim), then
+        // write the score under the COMPUTED ("-noop") source so it merges onto Today exactly like a live day.
+        // The imported daily row keeps its raw values untouched; the computed row carries the NOOP-derived
+        // Charge + the Rest composite. HONEST DATA: the engine returns nil + calibrating until the HRV
+        // baseline is usable, so an import-only day stays calibrating rather than faking a number. The strap
+        // and a real WHOOP/Apple import keep winning, we skip any day already scored this pass (`dailies`) or
+        // owned by a WHOOP/Apple import. The window matches the computed reconcile below, so the fold's rows
+        // survive the stale-row eviction.
         var importScoredDays = Set(dailies.map { $0.day }).union(importedWhoopDays).union(appleHealthDays)
         for source in Repository.wearableImportSources {
             let rows = ((await selectedReadState.read { try await store.dailyMetrics(deviceId: source, from: oldestDay, to: newestDay) }) ?? [])
@@ -2686,10 +2660,9 @@ final class IntelligenceEngine: ObservableObject {
         // (Today / Recovery / Strain / Sleep / Trends), not just this screen, reads them. The
         // Repository merges these UNDER any imported "my-whoop" rows, so a real WHOOP import
         // always wins; this only fills the days the strap collected but no import covered.
-        // Snapshot the persisted/merged daily history BEFORE the upsert + stale-evict below , the
-        // accumulated view the readiness card + dashboard read (incl. IMPORTED Apple Health / Health Connect
-        // resting HR, which the engine's computed-only `dailies` never carries). Captured here so the
-        // Fitness Age gate can't be undercut by this pass's own scoring/eviction. Windowed to the range.
+        // Snapshot the persisted/merged daily history BEFORE the upsert + stale-evict below, the accumulated
+        // view the readiness card + dashboard read. Captured here so the Fitness Age gate can't be undercut
+        // by this pass's own scoring/eviction. Windowed to the range.
         let faPriorDaily = await repo.dailyMetrics(fromDay: oldestDay, toDay: newestDay)
 
         // Score provenance is metric-specific and lives outside dayOwnership (which remains solely a
@@ -2740,9 +2713,9 @@ final class IntelligenceEngine: ObservableObject {
         // detected twin. Sleep has no delete-reinsert pass (unlike dailyMetric/workout), so this is the
         // idempotency guard for the edited case. (#318)
         let editedWindows = editedRows.map { (start: $0.effectiveStartTs, end: $0.endTs) }
-        // #68: also drop any re-detected night the user has DELETED , a dismissedSleep tombstone keeps it
+        // #68: also drop any re-detected night the user has DELETED, a dismissedSleep tombstone keeps it
         // from regenerating, mirroring the dismissed-WORKOUT guard above. Overlap (not exact startTs)
-        // because a re-detected onset drifts as more raw data arrives. (Android twin: dismissedWindows.)
+        // because a re-detected onset drifts as more raw data arrives.
         let dismissedWindows = repo.dismissedSleepWindows()
         let skipWindows = editedWindows + dismissedWindows
         let cachedSleepKept = cachedSleep.filter { s in
@@ -2803,7 +2776,7 @@ final class IntelligenceEngine: ObservableObject {
             return
         }
 
-        // Now evict only the STALE computed rows in the window , those a prior (e.g. UTC-keyed) run left
+        // Now evict only the STALE computed rows in the window, those a prior (e.g. UTC-keyed) run left
         // behind that the current local-keyed run no longer produces. Read the window, diff against the
         // keys we just upserted, and delete each leftover day individually (from == to == key). This
         // removes #277's UTC/local duplicates WITHOUT the wide delete-then-reinsert dip. No-op in steady
@@ -2812,8 +2785,7 @@ final class IntelligenceEngine: ObservableObject {
         // over a still-incomplete raw store during a reconnect/offload storm, or the active strap
         // momentarily resolving to an empty id) never evicts the whole window. In steady state `dailies`
         // covers the window, so eviction runs exactly as before; `persistComputedScores` is guarded the
-        // same way, so an empty pass leaves the persisted window untouched. Twin of the Android
-        // WhoopDao.replaceComputedScoreWindow empty guard.
+        // same way, so an empty pass leaves the persisted window untouched.
         if !preserveUnscoredHistory && !persistedDailies.isEmpty {
             let freshKeys = Set(persistedDailies.map { $0.day })
             let existingWindow = (await selectedReadState.read { try await store.dailyMetrics(deviceId: computedId, from: oldestDay, to: newestDay) }) ?? []
@@ -2936,9 +2908,9 @@ final class IntelligenceEngine: ObservableObject {
             await Task.detached(priority: .utility) {
             // Phone reference steps per day, from the apple-health daily rows (steps > 0 only).
             // #693: read `appleDaily`, NOT `dailyMetrics`. Apple-Health import writes the phone step count into
-            // `appleDaily.steps` (Int?), never into a dailyMetric `steps` row , so the old `dailyMetrics` read
-            // was always empty and the calibration never advanced past "Need 3 more days" (Android already reads
-            // appleDaily here, IntelligenceEngine.kt:676). `store.appleDaily(deviceId:from:to:)` already exists.
+            // `appleDaily.steps` (Int?), never into a dailyMetric `steps` row, so the old `dailyMetrics` read
+            // was always empty and the calibration never advanced past "Need 3 more days".
+            // `store.appleDaily(deviceId:from:to:)` already exists.
             let appleRows = (await selectedReadState.read { try await store.appleDaily(deviceId: Repository.appleHealthSource,
                                                          from: calOldest, to: newestDay) }) ?? []
             var refSteps: [String: Double] = [:]
@@ -3147,8 +3119,7 @@ final class IntelligenceEngine: ObservableObject {
         // re-serve the ring banked while the pass was in flight (hours, when iOS suspends the app between
         // the read and this heal): on 09-19/20 the heal deleted the 598-min full night one second after it
         // landed and kept the 337-min row read at 04:14, so the day ended at 04:48 instead of 08:21.
-        // `SleepSessionDedup.healWitness` is the one shared rule (twin of Kotlin's). Sorted for a
-        // deterministic order.
+        // `SleepSessionDedup.healWitness` is the one shared rule. Sorted for a deterministic order.
         let healDeviceIds = selectedNight != nil ? [] : Self.healDeviceIds(computedId: computedId, registeredIds: regDevices.map { $0.id })
         // Compact shape of a row for the #1284 heal log — the two measures that adjudicate WHICH copy is
         // fuller (stage-segment count + decoded JSON length), in the SAME format as the dup-gen diagnostic
@@ -3190,8 +3161,8 @@ final class IntelligenceEngine: ObservableObject {
             // pass consumed the read-side deduped view, but that view had no bank-recency witness (the
             // fresh detections weren't banked yet), so its survivor can differ from the heal's. One
             // forced re-pass reconciles them. HARD-BOUNDED: if the re-pass's own heal drops rows
-            // again (detection oscillating under its own feedback), it does NOT re-arm a second time,
-            // matching the Android one-re-pass bound; the budget restores once a pass heals nothing.
+            // again (detection oscillating under its own feedback), it does NOT re-arm a second time;
+            // the budget restores once a pass heals nothing.
             if !healRearmedThisCycle {
                 healRearmedThisCycle = true
                 pendingForcedRescoreAllGated = Self.followUpKeepsGate(
@@ -3211,17 +3182,16 @@ final class IntelligenceEngine: ObservableObject {
         }
 
         markPostLoopPhase("sleepHeal")
-        // #137: a manually-started workout is scored from sparse live HR at save time , near-zero
+        // #137: a manually-started workout is scored from sparse live HR at save time, near-zero
         // calories/strain on a 5/MG. Now that offloaded HR may cover the window, re-score the
-        // under-sampled ones from that denser data.
-        // #950: score the workout against the wearer's MEASURED resting HR, not the hardcoded 60 —
-        // the day total above already uses the measured value, and the mismatch is what made a workout's
-        // Effort incomparable to its own day's. The most recent scored day that has one is the best
-        // available estimate; nil (cold start) keeps the old default. Twin of the Kotlin derivation.
-        // FIRST, not last: `out` is NEWEST-FIRST, because the scoring loop counts backwards from today
-        // (`for offset in 0..<maxDays` with `dayStart = nowLocalMidnight - offset * 86_400`), so out[0] is
-        // today and the tail is the oldest day in the window. Taking the last match would have scored
-        // today's workout against a resting HR up to `maxDays` old.
+        // under-sampled ones from that denser data. #950: score the workout against the wearer's MEASURED
+        // resting HR, not the hardcoded 60 — the day total above already uses the measured value, and the
+        // mismatch is what made a workout's Effort incomparable to its own day's. The most recent scored
+        // day that has one is the best available estimate; nil (cold start) keeps the old default. FIRST,
+        // not last: `out` is NEWEST-FIRST, because the scoring loop counts backwards from today (`for
+        // offset in 0..<maxDays` with `dayStart = nowLocalMidnight - offset * 86_400`), so out[0] is today
+        // and the tail is the oldest day in the window. Taking the last match would have scored today's
+        // workout against a resting HR up to `maxDays` old.
         let measuredResting = out.first(where: { $0.rhr != nil })?.rhr.map(Double.init)
         if selectedNight == nil { await rescoreManualWorkouts(store: store, profile: up, restingHR: measuredResting,
                                     effortMethod: effortMethodGlobal) }
@@ -3402,7 +3372,7 @@ final class IntelligenceEngine: ObservableObject {
         //
         // #137: an activity-file ride ranks BELOW whole-day imports (priority 3 vs 2), so a full-day
         // WHOOP CSV/cloud import keeps ownership of a day it has HR for; the ride only wins a day that
-        // nothing else covers (a strap-less day). Kotlin RegistryDayOwnerSource mirrors this ordering.
+        // nothing else covers (a strap-less day).
         let ranked: [(id: String, priority: Int)] = devices.map { d in
             let isImport = d.sourceKind == .cloudImport || d.sourceKind == .fileImport
             let priority: Int
@@ -3416,9 +3386,7 @@ final class IntelligenceEngine: ObservableObject {
         // Sorted on (priority, ORIGINAL INDEX), not priority alone. Swift's `sorted` is not a stable sort
         // by contract, so two candidates sharing a priority — which two non-active straps do, both being
         // priority 1 — could come back in either order and the first-with-data probe would then pick
-        // either one. Kotlin's `sortedBy` is stable and its resolver's `minByOrNull` takes the first
-        // minimum, so leaving this to the sort would let the platforms disagree on a tie. Carrying the
-        // index makes the order total and matches Kotlin exactly.
+        // either one. Carrying the index makes the order total.
         .enumerated().sorted { ($0.element.priority, $0.offset) < ($1.element.priority, $1.offset) }
         .map(\.element)
         for c in ranked {
@@ -3477,7 +3445,7 @@ final class IntelligenceEngine: ObservableObject {
                                        // rather than re-read. Re-reading would let a toggle flipped
                                        // mid-pass score a manual workout by one recipe and the day it
                                        // sits in by the other — the exact day-vs-bout contradiction the
-                                       // threading exists to prevent. Twin of the Kotlin parameter.
+                                       // threading exists to prevent.
                                        effortMethod: StrainScorer.Method = .edwards) async {
         let now = Int(Date().timeIntervalSince1970)
         let since = now - 14 * 86_400
@@ -3580,8 +3548,7 @@ final class IntelligenceEngine: ObservableObject {
     /// Re-score ONLY the recovery composite for a day against a (re-seeded) baseline. Every other field
     /// in `daily` is baseline-independent and already final from pass 1. Returns nil until the HRV
     /// baseline is usable (RecoveryScorer gates on `hrvBaseline.usable`, i.e. ≥ minNightsSeed valid
-    /// nights) , so the honest null-until-4-nights cold-start is free. Mirrors AnalyticsEngine's own
-    /// recovery call + Android IntelligenceEngine.recomputeRecovery. (#78)
+    /// nights), so the honest null-until-4-nights cold-start is free. (#78)
     private static func recomputeRecovery(_ daily: DailyMetric, _ baselines: AnalyticsEngine.ProfileBaselines) -> Double? {
         guard let hrvVal = daily.avgHrv, let rhrVal = daily.restingHr, let hrvBase = baselines.hrv else { return nil }
         // Charge enrichment: feed the Rest COMPOSITE (÷100) as the sleep-quality term instead of raw
@@ -3680,15 +3647,14 @@ final class IntelligenceEngine: ObservableObject {
     /// Override a day's detected sleep aggregates with the user's hand-corrected window when one of the
     /// night's blocks was edited. Substitutes each edited block (matched by its stable startTs) for its
     /// detected twin and recomputes totalSleep / efficiency / stage minutes from the reshaped stages, so
-    /// the Rest composite and recovery score the corrected sleep , not the auto-detected window. No edit
-    /// touching the night → the detected daily is returned unchanged. (#318)
-    /// #299: the edited / hand-logged sleep rows that belong to `day` — the ones whose edits may be folded
-    /// into THAT day's sleep total. An edit belongs to the day its night ENDS on (`dayString(endTs)`),
-    /// matching AnalyticsEngine's end-day session bucket; `endTs` is stable under a bedtime edit (only the
-    /// onset moves). Scoping this per day is the fix: the edit set was built window-wide and
-    /// `sleepEditedDaily` folds any row that isn't a twin of a day's detected sessions in as a "manual"
-    /// block, so one edit / nap leaked its total onto EVERY night. Byte-identical twin of Android
-    /// `IntelligenceEngine.editedRowsForDay`.
+    /// the Rest composite and recovery score the corrected sleep, not the auto-detected window. No edit
+    /// touching the night → the detected daily is returned unchanged. (#318) #299: the edited /
+    /// hand-logged sleep rows that belong to `day` — the ones whose edits may be folded into THAT day's
+    /// sleep total. An edit belongs to the day its night ENDS on (`dayString(endTs)`), matching
+    /// AnalyticsEngine's end-day session bucket; `endTs` is stable under a bedtime edit (only the onset
+    /// moves). Scoping this per day is the fix: the edit set was built window-wide and `sleepEditedDaily`
+    /// folds any row that isn't a twin of a day's detected sessions in as a "manual" block, so one edit /
+    /// nap leaked its total onto EVERY night.
     static func editedRowsForDay(_ editedRows: [CachedSleepSession], day: String,
                                  tzOffsetSeconds: Int) -> [CachedSleepSession] {
         editedRows.filter { AnalyticsEngine.dayString($0.endTs, offsetSec: tzOffsetSeconds) == day }
@@ -3746,20 +3712,19 @@ final class IntelligenceEngine: ObservableObject {
 
     /// The user's habitual midsleep (local time-of-day seconds), or nil under `habitualMinDays` of
     /// history (cold-start). Reads the stored sleep sessions (imported + computed) over the window, makes
-    /// one `HistoryBlock` per session , start/end are the EFFECTIVE (edited) bounds so a corrected bedtime
-    /// is learned, dayKey is the LOCAL calendar day of the midpoint , and defers to
+    /// one `HistoryBlock` per session, start/end are the EFFECTIVE (edited) bounds so a corrected bedtime is
+    /// learned, dayKey is the LOCAL calendar day of the midpoint, and defers to
     /// `SleepStageTotals.habitualMidsleepSec`, which keeps the longest block per day (naps drop out). The
     /// imported + computed sets can overlap; both are unioned and the learner de-dupes per day by length.
-    /// (#547) Mirrors the Android `computeHabitualSleep`.
-    /// CONSUME (#531 / H8): the prior pass's persisted v18 BAND sleep_state for sessions overlapping
-    /// `[from, to]`, expanded to timestamped `(ts, state)` samples on the 30 s epoch grid, for the H7
+    /// CONSUME (#531 / H8): the prior pass's persisted v18 BAND sleep_state for sessions overlapping `[from,
+    /// to]`, expanded to timestamped `(ts, state)` samples on the 30 s epoch grid, for the H7
     /// morning-stillness guard's re-onset confirmation. Reads the computed sessions in the window, then each
-    /// one's persisted per-epoch sleep_state (NULL when never banded , first pass / imported night), and maps
+    /// one's persisted per-epoch sleep_state (NULL when never banded, first pass / imported night), and maps
     /// epoch `i` to `startTs + i*30`. Empty when nothing is banded yet, so the guard simply falls back to the
     /// HR bar. Honest: only real banded states are surfaced, never a fabricated reading. The grid here mirrors
     /// `SleepStager`'s 30 s epoch grid, so an epoch's timestamp lands inside the candidate run it scores.
-    /// `nonisolated static` (FIX 1): touches only the `store` actor + value params, so the off-main scan
-    /// loop calls it without hopping back to the main actor each iteration. Logic identical.
+    /// `nonisolated static` (FIX 1): touches only the `store` actor + value params, so the off-main scan loop
+    /// calls it without hopping back to the main actor each iteration. Logic identical.
     nonisolated static func bandSleepStateSamples(computedId: String, from: Int, to: Int,
                                                   store: WhoopStore) async -> [(ts: Int, state: Int)] {
         let epochS = 30
@@ -3840,22 +3805,19 @@ final class IntelligenceEngine: ObservableObject {
         return (midsleep, nightlyHours)
     }
 
-    /// Floor a unix-seconds timestamp to 00:00:00 of its UTC calendar day. Mirrors the Android
-    /// IntelligenceEngine.midnightUtc; the floorMod form is correct for any sign.
+    /// Floor a unix-seconds timestamp to 00:00:00 of its UTC calendar day.
     nonisolated static func midnightUtc(_ ts: Int) -> Int { ts - floorMod(ts, 86_400) }
 
     /// Floor a unix-seconds timestamp to 00:00:00 of its LOCAL calendar day (#277). `offsetSec` is
     /// seconds EAST of UTC. Shift into local time, floor to the local day, shift back:
     /// `ts - floorMod(ts + offsetSec, 86400)`. floorMod keeps the floor correct for negative offsets
-    /// and negative timestamps. `offsetSec == 0` reduces exactly to `midnightUtc`. Mirrors the
-    /// Android IntelligenceEngine.midnightLocal byte-for-byte.
+    /// and negative timestamps. `offsetSec == 0` reduces exactly to `midnightUtc`.
     nonisolated static func midnightLocal(_ ts: Int, offsetSec: Int) -> Int {
         ts - floorMod(ts + offsetSec, 86_400)
     }
 
-    /// Euclidean modulo (result has the sign of the divisor) , matches Kotlin/Java Math.floorMod, so
-    /// the LOCAL-midnight floor is identical across platforms for any sign of ts/offset. Swift's `%`
-    /// is a remainder (sign of the dividend), which would mis-floor negative inputs.
+    /// Euclidean modulo (result has the sign of the divisor). Swift's `%` is a remainder (sign of
+    /// the dividend), which would mis-floor negative inputs.
     nonisolated private static func floorMod(_ a: Int, _ b: Int) -> Int {
         let r = a % b
         return (r != 0 && (r < 0) != (b < 0)) ? r + b : r

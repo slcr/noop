@@ -4,8 +4,8 @@ import WhoopProtocol
 
 /// End-to-end routing for the WHOOP 5/MG battery pack's own charge: an intact pushed event reaches
 /// `LiveState`, the shared displayability gate refuses an impossible value, and both detach and link
-/// teardown clear the reading. The event payloads are the same real-hardware vectors pinned by the
-/// Swift/Kotlin protocol twins; only the verified WHOOP 5 envelope is assembled here.
+/// teardown clear the reading. The event payloads are real-hardware vectors; only the verified WHOOP
+/// 5 envelope is assembled here.
 @MainActor
 final class FrameRouterBatteryPackTests: XCTestCase {
     private func bytes(_ hex: String) -> [UInt8] {

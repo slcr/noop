@@ -9,11 +9,9 @@ import StrandDesign
 // MARK: - Custom background image (#custom-background)
 //
 // A user-picked photo drawn full-bleed behind EVERY screen, REPLACING the day-cycle sky when enabled
-// (precedence: image > sky > flat canvas). The Kotlin twin is BackgroundImageStore.kt; the pref KEYS +
-// the BackgroundFillMode rawValues are byte-identical (both read StrandDesign's BackgroundImagePrefs /
-// BackgroundFillMode). The bytes live in a FILE under Application Support rather than a UserDefaults
-// blob, because a full-screen photo is large. The file and its toggles are device-local and
-// deliberately NOT in the `.noopbak` whitelist.
+// (precedence: image > sky > flat canvas). The bytes live in a FILE under Application Support rather
+// than a UserDefaults blob, because a full-screen photo is large. The file and its toggles are
+// device-local and deliberately NOT in the `.noopbak` whitelist.
 //
 // A single shared, @MainActor ObservableObject: the decoded `Image` is cached once and every scaffold's
 // backdrop (LiquidScaffoldSky) + Today's inline sky observe THE SAME instance, so the identical picture
@@ -139,10 +137,10 @@ final class BackgroundImageStore: ObservableObject {
         d.set(!recents.isEmpty, forKey: BackgroundImagePrefs.presentKey)
     }
 
-    /// How many recent images the "presets" strip keeps (MRU). Mirrors the Kotlin MAX_RECENTS.
+    /// How many recent images the "presets" strip keeps (MRU).
     static let maxRecents = 3
 
-    /// Longest edge (px) the stored image is downscaled to. Mirrors the Kotlin MAX_DIMEN.
+    /// Longest edge (px) the stored image is downscaled to.
     private static let maxDimension: CGFloat = 2560
 
     /// `"<file>,<mode>;<file>,<mode>"`. Filenames never contain `,`/`;`.
@@ -208,7 +206,7 @@ final class BackgroundImageStore: ObservableObject {
 //
 // Draws the cached custom image full-bleed under the whole screen, scaled per the store's fill mode. Drop
 // it into a scaffold's `topBackground` slot (or a Today/MetricExplorer inline `.background` ZStack) above
-// `surfaceBase`. Non-interactive + accessibility-hidden (pure decoration). Mirrors the Compose twin.
+// `surfaceBase`. Non-interactive + accessibility-hidden (pure decoration).
 
 struct BackgroundImageBackdrop: View {
     @ObservedObject private var store = BackgroundImageStore.shared

@@ -35,7 +35,7 @@ final class SleepRecalculationDependentsTests: XCTestCase {
         XCTAssertNotEqual(updates(hrv: 20, refresh: true), updates(hrv: 120, refresh: true))
     }
 
-    func testSwiftOracleForKotlin() {
+    func testPinnedOracle() {
         var actual: [String] = []
         for hrv in [20.0, 40.0, 80.0, 120.0] {
             for refresh in [false, true] {

@@ -11,8 +11,8 @@ import StrandAnalytics
 ///
 /// All gating + de-dup logic lives in the shipped, unit-tested `SedentaryDetector` engine. The UI edits
 /// the knobs here; the BLE offload hook (`BLEManager.maybeBuzzInactivity`) reads the engine seams
-/// (`Config.load` / `State.load` / `State.save`) straight from UserDefaults — exactly as the Android
-/// `WhoopBleClient` reads SharedPreferences — and feeds them to `SedentaryDetector.evaluate`.
+/// (`Config.load` / `State.load` / `State.save`) straight from UserDefaults and feeds them to
+/// `SedentaryDetector.evaluate`.
 ///
 /// The active-hours window is evaluated by the engine against the candidate bout's LOCAL end time, NOT
 /// `now`: gravity only reaches the app on the strap's offload flush, so an overnight bout is processed
@@ -66,8 +66,7 @@ final class InactivityPrefs: ObservableObject {
     // MARK: - Engine seams (UserDefaults-direct; safe to call off the UI store)
     //
     // These read/write the SAME keys as the @Published store above. The BLE hook uses them so it never
-    // has to reach a MainActor ObservableObject through the connection layer — it just reads defaults,
-    // exactly like the Android WhoopBleClient reads SharedPreferences.
+    // has to reach a MainActor ObservableObject through the connection layer — it just reads defaults.
 
     /// The notification settings keys reused for the global gates (written by NotificationSettingsStore).
     private enum NotifK {

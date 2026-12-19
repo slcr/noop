@@ -23,8 +23,6 @@ import WhoopProtocol
 /// still will not answer, the automatic reconnects behind it stay suppressed instead of re-earning the
 /// give-up over five more refusals. The latch is dropped by a genuine bond (it demonstrably works now) or
 /// by forgetting the strap, which are the two events that are actually evidence about this device.
-///
-/// Kotlin twin: `com.noop.ble.shouldSendClientHello`.
 func shouldSendClientHello(suppressedForDevice: Bool, userInitiated: Bool) -> Bool {
     !suppressedForDevice || userInitiated
 }
@@ -43,15 +41,11 @@ func shouldSendClientHello(suppressedForDevice: Bool, userInitiated: Bool) -> Bo
 /// Not 2, which is exactly where the pairing hint fires: a strap whose hello is unanswered twice by some
 /// transient would latch a PERSISTED verdict with no margin at all. 3 keeps one cycle of margin and still
 /// takes roughly 40% off the churn.
-///
-/// Kotlin twin: `com.noop.ble.UNANSWERED_GIVE_UP_THRESHOLD`.
 let unansweredGiveUpThreshold = 3
 
 /// The give-up threshold for the refusal in hand. Keyed on the same `authRefusal` that decides whether the
 /// give-up suppresses or pauses (`giveUpSuppressesHello`), so the two can never disagree about which branch
 /// a refusal belongs to.
-///
-/// Kotlin twin: `com.noop.ble.giveUpThresholdFor`.
 func giveUpThresholdFor(authRefusal: Bool, pauseThreshold: Int) -> Int {
     authRefusal ? pauseThreshold : unansweredGiveUpThreshold
 }
@@ -69,8 +63,6 @@ func giveUpThresholdFor(authRefusal: Bool, pauseThreshold: Int) -> Int {
 ///
 /// Splitting them is the whole point: before this, both ended in the same pause, so the strap that could
 /// still deliver HR was treated exactly like the one that could not.
-///
-/// Kotlin twin: `com.noop.ble.giveUpSuppressesHello`.
 func giveUpSuppressesHello(authRefusal: Bool) -> Bool { !authRefusal }
 
 /// Does this disconnect count as the strap refusing to bond?
@@ -85,7 +77,7 @@ func giveUpSuppressesHello(authRefusal: Bool) -> Bool { !authRefusal }
 /// separately, so the user-facing guidance can stay honest about which was observed. An auth refusal
 /// supports naming a cause; an unanswered handshake does not.
 ///
-/// Pure so the rule is unit-tested without a radio. Kotlin twin: `com.noop.ble.countsAsBondRefusal`.
+/// Pure so the rule is unit-tested without a radio.
 func countsAsBondRefusal(
     isAuthRefusalStatus: Bool,
     helloUnacked: Bool,
@@ -103,12 +95,8 @@ func countsAsBondRefusal(
 /// identifier in different cases across sessions, and a case-sensitive key would silently latch a second
 /// time under a second key instead of reading the first.
 ///
-/// DIVERGENCE FROM ANDROID (deliberate, PII): the identifier here is the CoreBluetooth-local peripheral
-/// UUID, which is per-install rather than the hardware address. The key SHAPE is shared with the Kotlin
-/// twin so the two are recognisably the same latch; the value that goes into it is not the same kind of
-/// identifier, and deliberately so.
-///
-/// Kotlin twin: `com.noop.ble.helloSuppressionPrefKey`.
+/// The identifier here is the CoreBluetooth-local peripheral UUID, which is per-install rather than the
+/// hardware address (deliberate, PII).
 func helloSuppressionPrefKey(_ peripheralId: String?) -> String? {
     guard let raw = peripheralId?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else {
         return nil
@@ -117,7 +105,7 @@ func helloSuppressionPrefKey(_ peripheralId: String?) -> String? {
 }
 
 /// Read/write the per-strap hello-suppression latch. Kept beside the key helper so no caller hand-rolls
-/// the key, which is how the Android side ended up with a case-sensitivity bug worth a comment.
+/// the key.
 enum HelloSuppressionStore {
     static func suppressed(_ peripheralId: String?) -> Bool {
         guard let key = helloSuppressionPrefKey(peripheralId) else { return false }
@@ -149,8 +137,6 @@ enum HelloSuppressionStore {
 /// reading and is kept. Widening the rejection to cover it would start discarding spec-valid readings on
 /// a guess, which is the worse trade for a diagnostic. The age printed beside the value in the epitaph is
 /// what a reader uses to judge a suspicious one.
-///
-/// Twin of the Kotlin `WhoopBleClient.rssiReadingIsUsable`.
 func rssiReadingIsUsable(_ rssi: Int) -> Bool { (-127...20).contains(rssi) }
 
 
@@ -162,9 +148,9 @@ func rssiReadingIsUsable(_ rssi: Int) -> Bool { (-127...20).contains(rssi) }
 /// The stable-live-HR promise would have quietly depended on a stream nothing was watching.
 ///
 /// So a 5/MG that is STREAMING (`bonded` is the live-HR shortcut of #8/#69, set when HR actually arrives
-/// over the standard profile) is admitted too. Deliberately narrower than the Android twin, which admits
-/// any `bonded` link: here it is 5/MG only, and only as far as the watchdog — the caller re-guards on the
-/// real bond before anything puffin-framed, which an unbonded link cannot land anyway.
+/// over the standard profile) is admitted too. Deliberately narrow: 5/MG only, and only as far as the
+/// watchdog — the caller re-guards on the real bond before anything puffin-framed, which an unbonded link
+/// cannot land anyway.
 ///
 /// Pure so the rule is pinned without a radio.
 func keepAliveMayRun(connected: Bool, didBond: Bool, bonded: Bool, family: DeviceFamily) -> Bool {

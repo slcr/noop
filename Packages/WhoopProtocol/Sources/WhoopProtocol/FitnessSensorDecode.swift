@@ -85,8 +85,8 @@ public struct FitnessSensorReading: Equatable, Sendable {
     public var cumulativeWheelRevolutions: UInt32?
     /// Last wheel-event time, wrapping at 65536 (u16). UNIT IS SOURCE-DEPENDENT: 1/1024 s from CSC
     /// (0x2A5B) but 1/2048 s from CPS (0x2A63) — Cycling Power Service 1.1, Wheel Revolution Data.
-    /// `FitnessRateComputer` branches on `kind`; the field name keeps the CSC unit for Kotlin↔Swift
-    /// parity with the shipped schema rather than churning every call-site (PR #1007).
+    /// `FitnessRateComputer` branches on `kind`; the field name keeps the CSC unit rather than
+    /// churning every call-site (PR #1007).
     public var lastWheelEventTime1024: Int?
     /// Cumulative crank revolutions (CSC crank data, or CPS crank data) — u16.
     public var cumulativeCrankRevolutions: Int?

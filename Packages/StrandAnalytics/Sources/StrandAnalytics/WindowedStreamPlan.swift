@@ -10,7 +10,7 @@ import Foundation
 /// larger half and the overlap is worth removing.
 ///
 /// This is the DECISION half, kept pure so both platforms can be pinned against one oracle. Splicing the
-/// rows is mechanical and stays with the caller. Twin of Kotlin `WindowedStreamPlan`.
+/// rows is mechanical and stays with the caller.
 ///
 /// The planner REFUSES rather than guesses. Every case it cannot prove safe returns `.fullRead`, which is
 /// byte-for-byte the behaviour that shipped before this existed — the same stance `daySliceFromNight` takes
@@ -32,8 +32,7 @@ public enum WindowedStreamPlan {
     /// other, and no way to tell which cause fired. Hence this counter rather than a guess.
     ///
     /// Lives HERE rather than on the engine so both platforms put it in the same place and both are
-    /// covered by default CI — the Swift engine is app-target and has none. Byte-identical to the Kotlin
-    /// `WindowedStreamPlan.logLine`.
+    /// covered by default CI — the Swift engine is app-target and has none.
     public static func logLine(
         hrRead: Int,
         hrServed: Int,

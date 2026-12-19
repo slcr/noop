@@ -3,8 +3,7 @@ import Foundation
 import BackgroundTasks
 #endif
 
-/// The DAILY scheduled debug auto-export (#510 — maddognik) for Apple, in PARITY with Android's
-/// `DebugExportScheduler`.
+/// The DAILY scheduled debug auto-export (#510 — maddognik).
 ///
 /// At the user's chosen time-of-day this writes the durable strap-log tail ([LiveState.scheduledExportText])
 /// — and, when a raw 5/MG capture exists, copies that alongside — to the app's Documents directory under a
@@ -27,11 +26,11 @@ import BackgroundTasks
 /// RETENTION (#650): every write is pruned to `keepCount` generations (default 14), oldest first, and
 /// the Test Centre export card offers a manual "Clear scheduled exports" for an immediate wipe — these
 /// files sit in Documents (Files-visible) with no UI in the loop reminding anyone they exist, so a
-/// default cap and a visible clear action both matter. Mirrors Android's `LogExport` retention.
+/// default cap and a visible clear action both matter.
 @MainActor
 enum ScheduledDebugExport {
 
-    // MARK: - Persisted settings (own keys; mirror Android `DebugExportSettings` + the WindDownNudge shape)
+    // MARK: - Persisted settings (own keys)
 
     private enum K {
         static let enabled = "debugExport.enabled"          // master enable; default OFF
@@ -40,15 +39,15 @@ enum ScheduledDebugExport {
         static let keepCount = "debugExport.keepCount"      // retention: generations to keep (#650)
     }
 
-    /// 07:00 — a log waiting when you wake (matches Android's `DEFAULT_TIME`).
+    /// 07:00 — a log waiting when you wake.
     static let defaultTimeMinutes = 7 * 60
     private static let minutesPerDay = 24 * 60
 
     // MARK: - Retention (#650: these accumulated in Documents with no cleanup and no visible cap)
 
-    /// Retention choices offered by the scheduled-export keep-count picker. Mirrors Android's
-    /// `EXPORT_KEEP_OPTIONS`. A longer range than `FolderBackup.keepOptions` (the `.noopbak` backup
-    /// picker) since a scheduled export is a small text/JSON pair, not a whole-DB snapshot.
+    /// Retention choices offered by the scheduled-export keep-count picker. A longer range than
+    /// `FolderBackup.keepOptions` (the `.noopbak` backup picker) since a scheduled export is a
+    /// small text/JSON pair, not a whole-DB snapshot.
     static let keepOptions = [3, 7, 14, 30, 60]
 
     private static let defaultKeepCount = 14
@@ -71,8 +70,7 @@ enum ScheduledDebugExport {
     private static let rawPrefix = "noop-raw-capture-"
 
     /// The `yyMMdd-HHmm` stamp embedded in one scheduled-export filename (log `.txt` or raw `.json`),
-    /// or nil if `name` isn't one of ours. Mirrors Android `LogExport.scheduledExportStamp`. Pure — no
-    /// file IO — so retention math is unit-testable.
+    /// or nil if `name` isn't one of ours. Pure — no file IO — so retention math is unit-testable.
     static func exportStamp(fromFilename name: String) -> String? {
         if name.hasPrefix(logPrefix), name.hasSuffix(".txt") {
             return String(name.dropFirst(logPrefix.count).dropLast(4))
@@ -84,10 +82,9 @@ enum ScheduledDebugExport {
     }
 
     /// Scheduled-export STAMPS (not filenames) to prune to keep only the `keep` newest generations — a
-    /// day's log+raw pair shares a stamp and counts once. Mirrors Android
-    /// `LogExport.scheduledExportStampsToPrune`. `yyMMdd-HHmm` is fixed-width and zero-padded, so a
-    /// plain string sort orders it correctly with no date parsing needed (same trick as the Android
-    /// twin's `yyyyMMdd-HHmmss`). Empty when already within budget.
+    /// day's log+raw pair shares a stamp and counts once. `yyMMdd-HHmm` is fixed-width and
+    /// zero-padded, so a plain string sort orders it correctly with no date parsing needed. Empty when
+    /// already within budget.
     static func exportStampsToPrune(_ names: [String], keep: Int) -> Set<String> {
         let stamps = Array(Set(names.compactMap { exportStamp(fromFilename: $0) })).sorted(by: >)
         guard stamps.count > keep else { return [] }
@@ -159,8 +156,7 @@ enum ScheduledDebugExport {
         }
     }
 
-    /// Update the time-of-day and reschedule so the new time takes effect immediately (the Android
-    /// `applyTimeChange` analogue).
+    /// Update the time-of-day and reschedule so the new time takes effect immediately.
     static func setTimeMinutes(_ minutes: Int) {
         UserDefaults.standard.set(min(max(minutes, 0), minutesPerDay - 1), forKey: K.time)
         if isEnabled { scheduleNext() }
@@ -240,7 +236,7 @@ enum ScheduledDebugExport {
     }
 
     /// Seconds from now until the next wall-clock occurrence of `minuteOfDay` (today if still ahead, else
-    /// tomorrow). Mirrors Android's `delayToNextOccurrenceMs`.
+    /// tomorrow).
     private static func secondsToNextOccurrence(_ minuteOfDay: Int, now: Date = Date()) -> TimeInterval {
         let cal = Calendar.current
         var comps = cal.dateComponents([.year, .month, .day], from: now)
@@ -283,8 +279,7 @@ enum ScheduledDebugExport {
             UserDefaults.standard.set(dayKey(Date()), forKey: K.lastRun)
         }
         // Retention (#650): these accumulate in Documents with no UI in the loop to notice, so prune
-        // after every write (scheduled OR manual "Run now") — mirrors Android pruning on every
-        // `writeScheduledExport` call.
+        // after every write (scheduled OR manual "Run now").
         pruneScheduledExports(in: docs, keep: keepCount)
         return logURL
     }

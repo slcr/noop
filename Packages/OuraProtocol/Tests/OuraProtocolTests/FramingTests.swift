@@ -206,8 +206,8 @@ final class FramingTests: XCTestCase {
     func testFeedOnRealPackedNotificationsFromTheRing() {
         // Two 184/188-byte notifications captured verbatim from a Gen 3 ring on 2026-09-15 07:39:25
         // (raw diagnostics sidecar), while it served the official app's history request. Expected
-        // records are the standalone Swift twin's output over the same bytes, pasted verbatim (the same
-        // literal gates the Kotlin twin). Ten packets each, of mixed tags, ring-times ascending.
+        // records are the standalone Swift twin's output over the same bytes, pasted verbatim. Ten
+        // packets each, of mixed tags, ring-times ascending.
         let r = OuraReassembler()
         let a = r.feed(bytes(
             "5a1209e7b30206f00000005555555555555555405a120ae7b302070000014555555555555545f0ff5a120be7b30208"

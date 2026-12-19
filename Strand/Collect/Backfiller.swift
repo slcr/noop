@@ -125,8 +125,8 @@ final class Backfiller {
     /// cursor) fails this session. While set, `finishChunk` must NOT ack — not even a subsequent EMPTY END,
     /// which skips the insert and would otherwise advance the strap's trim PAST the held records-carrying
     /// chunks, freeing history we never stored. The offload stalls safely (strap keeps everything past the
-    /// last GOOD ack); a fresh session (`begin`) clears it. Twin of the Android guard. Exposed read-only so
-    /// the client can surface a "history isn't persisting" signal in the debug export (#57).
+    /// last GOOD ack); a fresh session (`begin`) clears it. Exposed read-only so the client can surface a
+    /// "history isn't persisting" signal in the debug export (#57).
     private(set) var persistStalled = false
     private(set) var sessionMotionRows = 0
     /// #727: skin-temp samples banked this session. WHOOP 4.0 carries skin temp (and the raw SpO2 channel)
@@ -203,10 +203,8 @@ final class Backfiller {
     /// no frame of that type.
     ///
     /// Pure and static so the SELECTION is pinnable: the census names a type, and this has to find the
-    /// bytes that earned the name. Byte-identical to the Android line, which sources its hex from
-    /// `StreamBatch.unhandledPacketSamples` because the Kotlin extractor is handed raw ByteArrays and can
-    /// sample in place. Swift's extractor only sees `ParsedFrame`s whose `rawHex` is empty on the ingest
-    /// fast path (`collectFields: false`, D#969), so the bytes have to be zipped back in here.
+    /// bytes that earned the name. Swift's extractor only sees `ParsedFrame`s whose `rawHex` is empty on
+    /// the ingest fast path (`collectFields: false`, D#969), so the bytes have to be zipped back in here.
     /// Takes `typeNames` rather than the `ParsedFrame`s they came from: the selection only needs the
     /// name, and `ParsedFrame`'s memberwise init is internal to WhoopProtocol, so a StrandTests case
     /// cannot build one. A helper that cannot be called from its own test is not a testable helper.
@@ -231,7 +229,7 @@ final class Backfiller {
     /// connection, emits 8 long hex lines each time, floods the 2000-line rolling log, and evicts its own
     /// earlier dumps along with the context needed to read them.
     ///
-    /// Pure, so the arithmetic is testable without a Backfiller. Kotlin twin: `hexDumpAllowance`.
+    /// Pure, so the arithmetic is testable without a Backfiller.
     static func hexDumpAllowance(_ rejectedCount: Int, _ budgetRemaining: Int,
                                  perChunkCap: Int = 8) -> Int {
         max(0, min(rejectedCount, perChunkCap, budgetRemaining))
@@ -239,8 +237,7 @@ final class Backfiller {
 
     /// Distinct historical layout versions logged this session. Unlike `loggedUnmappedVersions` (which
     /// only fires for layouts NOOP can't decode), this surfaces the layout on a HEALTHY sync too, so a
-    /// shared strap log always reveals what the strap emits (v18/v24/v25/v26). Mirrors the Android
-    /// Backfiller (PR #241, ryanbr); reset per session in `begin`.
+    /// shared strap log always reveals what the strap emits (v18/v24/v25/v26).
     private var loggedLayoutVersions: Set<Int> = []
 
     /// SpO2 RE dump (PR #945, reimplemented): how many full-record dumps this session emitted, bounded by
@@ -249,11 +246,11 @@ final class Backfiller {
 
     /// SpO2 RE dump: how many records this session dumped for each layout version, so one layout cannot
     /// spend the whole session budget. Key -1 buckets a record whose `hist_version` did not decode.
-    /// Session-scoped alongside `spo2Dumped`; reset in `begin`. Twin of the Android `spo2DumpedByVersion`.
+    /// Session-scoped alongside `spo2Dumped`; reset in `begin`.
     private var spo2DumpedByVersion: [Int: Int] = [:]
 
     /// SpO2 RE dump: records EXAMINED this session, bounded by `Spo2ReTrace.maxExamined`. Applied here so
-    /// both platforms examine the same frames and dump the same records. Twin of Android `spo2Examined`.
+    /// both platforms examine the same frames and dump the same records.
     private var spo2Examined = 0
 
     /// Durably archives undecodable record frames BEFORE the trim ack (#77 / #91). Returns true once
@@ -507,8 +504,8 @@ final class Backfiller {
     }
 
     /// #773: the recovery-hint line for a corrupt future-dated strap RTC. Names the cause plainly (the
-    /// strap's clock, not a NOOP bug) and gives the fix (charge + reconnect re-syncs the RTC). Byte-identical
-    /// to the Android twin. No em-dash (project rule).
+    /// strap's clock, not a NOOP bug) and gives the fix (charge + reconnect re-syncs the RTC). No em-dash
+    /// (project rule).
     nonisolated static func futureRtcLine(endUnix: Int, wallNowUnix: Int) -> String {
         let aheadDays = max(0, (endUnix - wallNowUnix)) / 86_400
         return "Backfill: the strap reported a record dated about \(aheadDays) day(s) in the FUTURE - its clock (RTC) is corrupt, not a NOOP problem. Those records can't be filed onto the right day. Fully charge the strap to 100% and reconnect so it re-syncs its clock; if it persists, forget and re-pair the strap."
@@ -539,7 +536,7 @@ final class Backfiller {
     /// It also says the part the existing advice omits: NOOP re-sends SET_CLOCK on every connect, so
     /// "charge it" alone has already been retried every session.
     ///
-    /// Byte-identical to the Android twin. No em-dash (project rule).
+    /// No em-dash (project rule).
     nonisolated static func staleRecordLine(newestUnix: Int, wallNowUnix: Int) -> String {
         let ageDays = max(0, wallNowUnix - newestUnix) / 86_400
         return "Backfill: this sync banked nothing and the strap's newest stored record is about \(ageDays) day(s) old. If you have worn it since then, it has stopped saving history to its flash. NOOP already re-sends the clock on every connect, so charging alone may not be enough: charge to 100% and reconnect, then use Restart strap in Devices, and if that does not help forget and re-pair. If the official WHOOP app is also missing these days, the strap is the cause and not NOOP."
@@ -555,11 +552,11 @@ final class Backfiller {
     /// banner that keeps promising something that keeps not happening teaches people to distrust the app
     /// rather than their strap.
     ///
-    /// Byte-identical to the Android twin. Not localized, matching the sibling `lastSyncError` copy on
-    /// both platforms; localizing that surface is its own change. No em-dash (project rule).
-    /// ponytail: lastSyncError family unlocalized; localize as a group.
-    /// #1754: the empty-offload banner from the ACTUAL state, so it never blames the clock when this
-    /// connect's GET_CLOCK correlated. Three facts, each with its own next action:
+    /// Not localized, matching the sibling `lastSyncError` copy; localizing that
+    /// surface is its own change. No em-dash (project rule). ponytail: lastSyncError family
+    /// unlocalized; localize as a group. #1754: the empty-offload banner from the ACTUAL state, so it
+    /// never blames the clock when this connect's GET_CLOCK correlated. Three facts, each with its own
+    /// next action:
     /// - `clockCorrelated`: the strap answered GET_CLOCK this connect (not the #700 derived fallback);
     /// - `noFlashCursor`: the strap reported trim=0xFFFFFFFF (no valid flash cursor);
     /// - `staleNewest`: its newest stored record is old (dates the silence).
@@ -592,16 +589,15 @@ final class Backfiller {
 
     /// #1754: the banner for an empty offload whose flash cursor is VALID and ADVANCING — the strap is
     /// writing pages but banking no sensor records, so the clock/charge advice does not apply. The
-    /// cause points at the sensor front-end or power state, not the RTC. Byte-identical to the Android
-    /// twin (`Backfiller.noSensorRecordsBanner`). Not localized, matching the sibling `lastSyncError`
-    /// copy on both platforms; localizing that surface is its own change. No em-dash (project rule).
+    /// cause points at the sensor front-end or power state, not the RTC. Not localized, matching the
+    /// sibling `lastSyncError` copy; localizing that surface is its own change. No
+    /// em-dash (project rule).
     nonisolated static let noSensorRecordsBanner =
         "Synced, but your strap handed over no sensor records - only its diagnostic output. The strap's flash cursor is valid and advancing, so this is not a clock problem; it points at the sensor front-end or power state. If this persists across reconnects, please share a strap log so the cause can be identified."
 
     /// #1754: the banner for an empty offload whose flash cursor is the 0xFFFFFFFF sentinel — the strap
     /// has no banked history at all, the clock/charge advice IS correct. Kept as a constant so the two
     /// banners stay side by side and the caller's branch reads as a choice between two named states.
-    /// Byte-identical to the Android twin (`Backfiller.noFlashCursorBanner`).
     nonisolated static let noFlashCursorBanner =
         "Synced, but your strap had no stored history to hand over - only its diagnostic output. This usually means its clock has lost sync, so it isn't saving data to flash. Fully charge it to 100%, then reconnect, and it should start banking again."
 
@@ -727,7 +723,7 @@ final class Backfiller {
             // historical records (a decoded `unix`) spend the sample budget - the strap's type-50 console
             // frames carry no record bytes to correlate. Records dump whether or not they carry SpO2
             // channels, so "nothing banked" is provable too. Never a user-facing number (never-fabricate;
-            // the #194 lesson). Twin of the Android Backfiller emit.
+            // the #194 lesson).
             if spo2Dumped < Spo2ReTrace.maxSamples, spo2Examined < Spo2ReTrace.maxExamined,
                connectionActive(), let connectionLog {
                 for (raw, p) in zip(frames, parsed) where spo2Dumped < Spo2ReTrace.maxSamples {
@@ -844,12 +840,12 @@ final class Backfiller {
                     // the frame and the reject archive only ever holds type-47. First sighting only, so a
                     // long offload of one unmapped type still costs exactly one dump.
                     //
-                    // Taken HERE rather than in the extractor, which is where the Android twin collects it:
-                    // `extractHistoricalStreams` receives already-parsed frames, and `ParsedFrame.rawHex` is
-                    // deliberately empty on the ingest fast path (`collectFields: false`, D#969), so reading
-                    // it there would emit an empty dump on every real offload while passing any test that
-                    // builds its own ParsedFrame. The raw bytes only exist at this level. Same log line on
-                    // both platforms; no prefix cap, for the reason the reject dump has none.
+                    // Taken HERE rather than in the extractor: `extractHistoricalStreams` receives
+                    // already-parsed frames, and `ParsedFrame.rawHex` is deliberately empty on the ingest
+                    // fast path (`collectFields: false`, D#969), so reading it there would emit an empty
+                    // dump on every real offload while passing any test that builds its own ParsedFrame. The
+                    // raw bytes only exist at this level. Same log line; no prefix cap,
+                    // for the reason the reject dump has none.
                     if let line = Backfiller.unmappedTypeDumpLine(typeName: typeName, frames: frames,
                                                                   typeNames: parsed.map(\.typeName)) {
                         log?(line)
@@ -1012,7 +1008,7 @@ final class Backfiller {
         // even for this (possibly empty/metadata) END. An empty END skips the insert and never throws;
         // acking it would trim the strap PAST the held records-carrying chunks, freeing history we never
         // stored. Stall the whole offload until a fresh session with a working store re-offers everything
-        // past the last GOOD ack. Twin of the Android guard.
+        // past the last GOOD ack.
         if persistStalled {
             log?("Backfill: persist stalled earlier this session — NOT acking trim=\(trim) so the strap can't trim past un-stored history. Reconnect once the store is healthy (#57).")
             return

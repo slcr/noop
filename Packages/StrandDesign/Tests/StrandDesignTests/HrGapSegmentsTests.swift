@@ -4,9 +4,6 @@ import XCTest
 /// A bucket aggregate omits buckets that had no samples, so without a break the line joins the two
 /// sides of an absence and draws a steady climb across hours the strap recorded nothing. These ids are
 /// what break it.
-///
-/// The same table is asserted in Kotlin `HrGapSegmentsTest`, so the two platforms cannot start
-/// disagreeing about what counts as a gap.
 final class HrGapSegmentsTests: XCTestCase {
 
     private let b = 300

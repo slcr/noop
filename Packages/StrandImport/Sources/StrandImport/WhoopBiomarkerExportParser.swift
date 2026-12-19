@@ -2,9 +2,7 @@ import Foundation
 
 // MARK: - WHOOP biomarker CSV export parser (source "whoop-biomarkers")
 //
-// WhoopBiomarkerExportParser.swift — Kotlin twin of
-// android/app/src/main/java/com/noop/ingest/WhoopBiomarkerExportParser.kt. Keep the two
-// byte-identical.
+// WhoopBiomarkerExportParser.swift. Keep the two byte-identical.
 //
 // WHOOP's own biomarker export ("Biomarker Name","Value","Status","Recorded On Date") matches
 // none of the generic `LabMarkerCsvImport` column aliases cleanly and differs in four further
@@ -34,7 +32,7 @@ public enum WhoopBiomarkerExportParser {
     public static let sourceId = "whoop-biomarkers"
 
     /// WHOOP export header keys (post-`HeaderNorm.normalize`; the foreign-alias map is wearable-only,
-    /// so these biomarker headers pass through unaliased on both platforms).
+    /// so these biomarker headers pass through unaliased).
     private static let nameCol = "biomarker_name"
     private static let valueCol = "value"
     private static let statusCol = "status"

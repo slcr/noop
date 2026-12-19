@@ -4,11 +4,11 @@ import StrandAnalytics
 /// The machine-readable tie between a strap log and the test profile that produced it: meta.json,
 /// schema v1 (spec section 5.1). Folds in build-provenance and the storage / DB-size block so a
 /// maintainer sees the version, channel, signing and on-disk footprint without asking. snake_case
-/// wire keys match the spec JSON sample; sortedKeys keeps the Swift and Kotlin output byte-aligned.
+/// wire keys match the spec JSON sample; sortedKeys keeps the output stable.
 struct TestBundleMeta: Codable {
     let schema: Int                    // always 1
     let appVersion: String
-    let platform: String               // "iOS" | "macOS" | "Android"
+    let platform: String               // "iOS" | "macOS"
     let osVersion: String
     let strapModel: String?
     let source: [String]               // e.g. ["Live Bluetooth"]

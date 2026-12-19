@@ -44,7 +44,7 @@ import WhoopProtocol
 // `Strand/Screens/SettingsView.swift`), consistent with CLAUDE.md's rule for a derived physiological
 // signal: land it as an opt-in refinement, never the default, until it has more than this one reference
 // night behind it. All thresholds below are NAMED CONSTANTS fixed a-priori from that reference night, not
-// fit to labels. Pure, deterministic, no I/O — the Kotlin twin is `WakeMotionRefinement.kt`.
+// fit to labels. Pure, deterministic, no I/O.
 public enum WakeMotionRefinement {
 
     // MARK: - Tunables (named, documented constants — see the header for where each one comes from)
@@ -135,11 +135,9 @@ public enum WakeMotionRefinement {
         let newStages = refine(session.stages, grav: grav, steps: steps)
         guard newStages != session.stages else { return session }
         let newEfficiency = SleepStager.efficiency(start: session.start, end: session.end, stages: newStages)
-        // `hrOnly` carried explicitly. The Kotlin twin is a `copy`, which preserves a new field for
-        // free; this rebuilds the struct field by field and drops one BY DEFAULT. Refinement only ever
-        // sees motion-detected sessions today, so an HR-only night never reaches here — but the two
-        // platforms would have disagreed silently the moment it did, which is the shape of divergence
-        // the parity contract exists to catch.
+        // `hrOnly` carried explicitly. Refinement only ever sees motion-detected sessions today, so an
+        // HR-only night never reaches here — but the two platforms would have disagreed silently the
+        // moment it did, which is the shape of divergence the parity contract exists to catch.
         return SleepSession(start: session.start, end: session.end, efficiency: newEfficiency,
                             stages: newStages, restingHR: session.restingHR, avgHRV: session.avgHRV,
                             hrOnly: session.hrOnly)

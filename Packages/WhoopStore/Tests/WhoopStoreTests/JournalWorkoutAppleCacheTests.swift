@@ -302,9 +302,9 @@ final class JournalWorkoutAppleCacheTests: XCTestCase {
     }
 
     func testDeleteWorkoutsBySportAndRange() async throws {
-        // Pins deleteWorkouts (detected-workout idempotency, port of WhoopDao.deleteWorkoutsBySport):
-        // deletes only the matching (deviceId, sport, startTs-range) rows, leaving other sports,
-        // other devices and out-of-range rows untouched.
+        // Pins deleteWorkouts (detected-workout idempotency): deletes only the matching (deviceId,
+        // sport, startTs-range) rows, leaving other sports, other devices and out-of-range rows
+        // untouched.
         let store = try await WhoopStore.inMemory()
         func row(_ ts: Int, _ sport: String) -> WorkoutRow {
             WorkoutRow(startTs: ts, endTs: ts + 600, sport: sport, source: "devA-noop",

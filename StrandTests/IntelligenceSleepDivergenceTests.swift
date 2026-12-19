@@ -6,7 +6,7 @@ import XCTest
 /// absorbed into a neighbour's coupled window, so it never got its own pass). That total leaks to
 /// Today/Coupled while the Sleep tab (session-backed) shows nothing. The line names the fold (`editFold=`)
 /// so the next capture proves whether it's an orphaned edit. Pure formatter the loop calls; tested directly
-/// (no store). Mirrors the Android `sleepDivergenceLogLine` so the two platforms log a byte-identical line.
+/// (no store).
 @MainActor
 final class IntelligenceSleepDivergenceTests: XCTestCase {
 

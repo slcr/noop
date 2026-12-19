@@ -1,9 +1,7 @@
 import XCTest
 @testable import StrandAnalytics
 
-/// Byte-identical oracle against the Kotlin `liveInsertFailedLine`. The expected strings are the exact
-/// ones `StalledLinkDiagnosticsTest` pins on the Android side, so a one-sided wording change fails here
-/// rather than drifting apart in the two field logs these are meant to be read beside each other.
+/// The expected strings are exact, so a wording change fails here.
 final class LivePersistTraceTests: XCTestCase {
     func testStandardHRHostReceiptSeparatesAcceptedAndRejectedRows() {
         XCTAssertEqual(
@@ -85,7 +83,7 @@ final class LivePersistTraceTests: XCTestCase {
 
     /// Whole-line equality, not `contains`: this is the assertion that actually holds the two platforms
     /// together, since a stray space or a moved clause would still satisfy every check above.
-    func testWholeLineMatchesTheKotlinRendering() {
+    func testWholeLineRendering() {
         XCTAssertEqual(
             LivePersistTrace.liveInsertFailedLine(
                 transport: "live-standard", errorName: "SQLiteFullException",

@@ -223,8 +223,7 @@ public struct OnboardingWizard: View {
     /// notification permission — everything before this only explained why (the `NotificationsStep`
     /// card). Without this, NOOP never showed up under Settings → Notifications at all unless a user
     /// later found and enabled one of the opt-in automations (wind-down, battery, illness) buried in
-    /// More → Alarms/Automations, each of which lazily requests on its own toggle. Mirrors the Android
-    /// onboarding's `OnboardingPage.Notifications` step (`OnboardingScreen.kt`): request only if not
+    /// More → Alarms/Automations, each of which lazily requests on its own toggle. Request only if not
     /// already determined (so a re-run/upgrade doesn't re-prompt), and advance once the OS dialog is
     /// dismissed either way — the per-feature toggles still handle a later denial on their own.
     private func advance() {
@@ -816,7 +815,7 @@ private struct ProfileStep: View {
 
                         // Steppers, not sliders — matches the Age row above and the macOS Settings
                         // profile editor (same ranges/steps), so every numeric profile field is
-                        // consistent across onboarding and Settings on both platforms.
+                        // consistent across onboarding and Settings.
                         Stepper(value: $profile.weightKg, in: 30...250, step: 0.5) {
                             FieldRow(label: String(localized: "Weight"),
                                      value: UnitFormatter.massFromKilograms(profile.weightKg, system: unitSystem))

@@ -78,8 +78,7 @@ struct SleepCustomizationSheet: View {
     }
 
     private func save() {
-        // Store the FULL order (shown ++ hidden, so a hidden card keeps a stable slot) + the hidden set,
-        // matching SleepLayoutPrefs and the Android SleepArrangeSheet.
+        // Store the FULL order (shown ++ hidden, so a hidden card keeps a stable slot) + the hidden set.
         sectionOrderRaw = SleepLayoutPrefs.encode(draft.visible + draft.hidden)
         hiddenSectionsRaw = SleepLayoutPrefs.encodeHidden(draft.hidden)
         dismiss()

@@ -1,9 +1,7 @@
 import XCTest
 @testable import StrandAnalytics
 
-/// The per-night baseline-fold trace. Twin of the Kotlin `BaselinesTraceTest` — the SAME fixtures and
-/// the SAME expected strings, because a diagnostic whose two platforms word things differently cannot
-/// be compared across a pair of reports.
+/// The per-night baseline-fold trace.
 ///
 /// The contract that matters most is the first test: the traced state must BE the real fold's, so the
 /// trace can never describe a baseline the scorer isn't using.

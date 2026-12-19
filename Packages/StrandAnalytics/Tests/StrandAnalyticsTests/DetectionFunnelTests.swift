@@ -8,8 +8,6 @@ import WhoopProtocol
 /// The `effort bout` line explains a bout that EXISTS, so it is silent on the harder report — a strap log
 /// with 37 days and zero detected workouts, where every gate looks equally plausible from outside. These
 /// tests pin that the funnel separates the causes rather than just confirming the zero.
-///
-/// Byte-parity twin of Kotlin `DetectionFunnelTest`.
 final class DetectionFunnelTests: XCTestCase {
 
     private func hrs(_ n: Int, _ bpm: Int, from: Int = 0) -> [HRSample] {

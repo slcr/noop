@@ -380,10 +380,9 @@ final class BatteryCriticalAlertTests: XCTestCase {
         XCTAssertEqual(try! XCTUnwrap(r.runway).shortfallHours, 9.95, accuracy: 0.15)
     }
 
-    /// The shared bedtime arithmetic, pinned to the same literals as the Kotlin twin's
-    /// `sharedBedtimeArithmeticFixture` (expected values from a standalone `swiftc` oracle of the helpers).
-    /// Covers the midnight wrap both ways, a half-second rounding tie (1/3600 h → 0.5 s → 1) and a
-    /// fractional night. Rows are (midsleepSec, sleepHours, halfNightSec, bedtimeSec).
+    /// The shared bedtime arithmetic, pinned to literals (expected values from a standalone `swiftc` oracle
+    /// of the helpers). Covers the midnight wrap both ways, a half-second rounding tie (1/3600 h → 0.5 s →
+    /// 1) and a fractional night. Rows are (midsleepSec, sleepHours, halfNightSec, bedtimeSec).
     func testSharedBedtimeArithmeticFixture() {
         let fixture: [(Int, Double, Int, Int)] = [
             (12600, 8.0, 14400, 84600),

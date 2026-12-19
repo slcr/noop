@@ -242,8 +242,7 @@ public enum RecoveryScorer {
     /// `Baselines.computeStatus` gates CALIBRATING on, so N now tracks the baseline the Charge ring rides
     /// and can never over-state it. Never claims "calibrating" at/above the seed gate (a nil recovery
     /// there is some other gap). `baselineEpoch` nil reads the persisted HRV epoch from UserDefaults,
-    /// exactly like the engine's fold. Mirrors Android TodayScreen.recoveryCalibrationNights
-    /// (RecoveryCalibrationTest is the oracle).
+    /// exactly like the engine's fold.
     public static func calibrationNights(nightlyHrv: [Double?],
                                          dayKeys: [String],
                                          hasRecovery: Bool,

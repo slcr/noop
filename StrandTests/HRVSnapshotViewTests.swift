@@ -55,11 +55,11 @@ final class HRVSnapshotViewTests: XCTestCase {
         XCTAssertFalse(HRVSnapshotView.captureWindowOpen(elapsedMs: 75_000))
     }
 
-    // MARK: - Snapshot constants match the Android twin
+    // MARK: - Snapshot constants
 
     func testSnapshotKeyAndSourceAreStable() {
         // These strings are the cross-platform contract for the saved metric series; if either
-        // changes, the Android `HRV_SNAPSHOT_*` constants must change in lockstep.
+        // changes.
         XCTAssertEqual(HRVSnapshot.metricKey, "hrv_snapshot")
         XCTAssertEqual(HRVSnapshot.sourceId, "manual-hrv")
     }

@@ -4,17 +4,14 @@ import Foundation
 ///
 /// These are WHOOP 5.0/MG protocol facts — command numbers, field offsets and byte layouts —
 /// documented as factual wire-format observations for interoperability; no proprietary code is
-/// reproduced (see ATTRIBUTION.md / DISCLAIMER.md). Swift twin of the Android
-/// `protocol/AlarmPayload.kt`; byte parity is pinned by cross-platform golden frames in both
-/// test suites. All multi-byte fields are little-endian. Revision values: REVISION_1=1,
-/// REVISION_2=2, REVISION_4=4.
+/// reproduced (see ATTRIBUTION.md / DISCLAIMER.md). All multi-byte fields are little-endian.
+/// Revision values: REVISION_1=1, REVISION_2=2, REVISION_4=4.
 ///
-/// EXPERIMENTAL (same posture as the Android client): unlike the maverick buzz (hardware-confirmed
-/// on a real MG), the rev4 alarm layout is self-consistent and arming has been ACKed on hardware.
-/// One full wake chain has since been captured on an MG, STRAP_DRIVEN_ALARM_EXECUTED (57) then
-/// HAPTICS_FIRED (60) (#864, 2026-08-25), with a second wake reported on a 5.0 without a log
-/// (#2464). Neither has been shown to repeat, so the caller still gates this behind Protocol probes
-/// and the UI does not promise a wake.
+/// EXPERIMENTAL: unlike the maverick buzz (hardware-confirmed on a real MG), the rev4 alarm layout
+/// is self-consistent and arming has been ACKed on hardware. One full wake chain has since been
+/// captured on an MG, STRAP_DRIVEN_ALARM_EXECUTED (57) then HAPTICS_FIRED (60) (#864, 2026-08-25),
+/// with a second wake reported on a 5.0 without a log (#2464). Neither has been shown to repeat, so
+/// the caller still gates this behind Protocol probes and the UI does not promise a wake.
 
 /// The canonical WHOOP waveform-effect pair, used by both the notification buzz and the wake alarm.
 private let waveformEffects: [UInt8] = [47, 152, 0, 0, 0, 0, 0, 0]
@@ -26,8 +23,8 @@ public enum MaverickHaptics {
     /// `overallLoop` counts the repeats that follow the FIRST pulse, not the total, so `loops` is written
     /// as `loops - 1`. HARDWARE-CONFIRMED on a real WHOOP 5/MG by @dwehrmann (#926): writing 3 produced
     /// FOUR buzzes. The model also explains the behaviour that shipped for years — the hardcoded `0` in
-    /// `BLEManager.send` / `WhoopBleClient.send` meant "no repeats", which is exactly the single identical
-    /// buzz every BuzzPattern used to give; a reading where 0 meant "zero buzzes" would predict silence.
+    /// `BLEManager.send` meant "no repeats", which is exactly the single identical buzz every BuzzPattern
+    /// used to give; a reading where 0 meant "zero buzzes" would predict silence.
     ///
     /// This function ENCODED THE OPPOSITE convention until that measurement existed — it wrote `loops`
     /// straight into the byte, so asking it for one buzz would have produced two. It was documented as the
@@ -38,8 +35,6 @@ public enum MaverickHaptics {
     /// Clamped to 1...8 (`overallLoop` 0...7), 7 being the largest value any captured body evidences — the
     /// alarm's long wake train (`AlarmPayload.setAlarmRev4`, pinned in `DeviceFamilyFramingTests`). The old
     /// `UInt8(clamping:)` admitted 255, a value nothing has ever observed on the wire.
-    ///
-    /// Kotlin twin: `WhoopBleClient.maverickHapticBody`.
     public static func notificationBuzz(loops: Int, effect: UInt8 = 47) -> [UInt8] {
         // `effect` swaps the first waveform slot. The strap's haptic driver is a TI DRV2625 (it names it
         // in its own log), whose ROM library has 47 = "Buzz 1 – 100%" and 48…51 = 80/60/40/20%. The

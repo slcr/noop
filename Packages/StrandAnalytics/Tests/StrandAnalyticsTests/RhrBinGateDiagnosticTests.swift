@@ -5,8 +5,7 @@ import WhoopProtocol
 /// #1943 conformance check: the line reports when the gate MOVED the floor by comparing the UNGATED
 /// floor (the old rule: min over every non-empty bin) against the shipped one (which IS the gated
 /// floor). The line fires when the gate excluded the bin that would otherwise have won — which is
-/// the frequency and magnitude the measure-only diagnostic was meant to learn. Byte-parity twin of
-/// Kotlin `RhrBinGateDiagnosticTest`.
+/// the frequency and magnitude the measure-only diagnostic was meant to learn.
 final class RhrBinGateDiagnosticTests: XCTestCase {
 
     private func hr(_ start: Int, _ count: Int, _ bpm: Int) -> [HRSample] {

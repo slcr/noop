@@ -334,20 +334,17 @@ final class SleepStagerV2Tests: XCTestCase {
 
     // MARK: - #277: lock the V2 recipe shape + parity (golden) and the tuned deep-boundary values (directly)
 
-    /// Fixed integer "breathing" wave — no float rounding, so Swift + Kotlin build byte-identical samples
-    /// (Kotlin `roundToInt` is half-up, Swift `.rounded()` is half-away-from-zero; integers avoid the gap).
+    /// Fixed integer "breathing" wave — no float rounding.
     private func rsaWave(_ ph: Int, _ i: Int) -> Int {
         let amp = [12, 60, 30, 20][ph]
         return [0, amp, 0, -amp][i % 4]
     }
 
-    /// Byte-parity twin of Kotlin `SleepStagerV2Test.frozenGoldenHypnogramPinsTheRecipeShapeAndParity`. A
-    /// crafted 4-phase night must reproduce this EXACT hypnogram. This locks the recipe's END-TO-END behaviour
-    /// and, asserting the SAME sequence from byte-identical input as the Kotlin twin, proves the full staging
-    /// path stays Swift↔Kotlin parity-identical (the whole Viterbi path). It catches GROSS regressions; it is
-    /// deliberately NOT the guard for the exact #277 tuned VALUES (on this stark input reverting them doesn't
-    /// move a boundary) — those are pinned in `testTunedDeepBoundaryConstantsArePinned`. Integer-only /
-    /// fixed-literal input so both languages build identical samples. Regenerate deliberately if retuned.
+    /// A crafted 4-phase night must reproduce this EXACT hypnogram. This locks the recipe's END-TO-END
+    /// behaviour (the whole Viterbi path). It catches GROSS regressions; it is deliberately NOT the guard for
+    /// the exact #277 tuned VALUES (on this stark input reverting them doesn't move a boundary) — those are
+    /// pinned in `testTunedDeepBoundaryConstantsArePinned`. Integer-only / fixed-literal input so both
+    /// languages build identical samples. Regenerate deliberately if retuned.
     func testFrozenGoldenHypnogram() {
         let start = 1_749_517_200
         let phase = 90 * 60
@@ -384,11 +381,10 @@ final class SleepStagerV2Tests: XCTestCase {
     }
 
     /// Directly pin the #277 deep-boundary tune — the reliable guard the end-to-end golden can't be (a golden
-    /// is only sensitive where the input sits near a decision boundary). Asserts the exact tuned VALUES and
-    /// their Swift↔Kotlin equality (twin: `SleepStagerV2Test.tunedDeepBoundaryConstantsArePinned`), so a
-    /// fat-finger or a one-sided edit to deepGateThresh / the deep transition row fails immediately. The
-    /// row-sum invariant catches a renormalisation typo in the hand-edited matrix. (The inline deep EMISSION
-    /// weights aren't named constants, so they stay guarded only at the gross level by the golden.)
+    /// is only sensitive where the input sits near a decision boundary). Asserts the exact tuned VALUES, so a
+    /// fat-finger edit to deepGateThresh / the deep transition row fails immediately. The row-sum invariant
+    /// catches a renormalisation typo in the hand-edited matrix. (The inline deep EMISSION weights aren't
+    /// named constants, so they stay guarded only at the gross level by the golden.)
     func testTunedDeepBoundaryConstantsArePinned() {
         XCTAssertEqual(SleepStagerV2.deepGateThresh, 0.25)
         XCTAssertEqual(SleepStagerV2.transition["deep"]!,

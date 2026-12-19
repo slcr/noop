@@ -3,11 +3,11 @@ import Foundation
 /// Counters for what the home-screen widgets cost, so "the widget drains my battery" is decidable
 /// from an export instead of being argued from the code.
 ///
-/// Twin of Android's `WidgetTelemetry`, and deliberately only HALF of it. The push accounting maps
-/// one to one — `HRPublishThrottle` gates, `saveAndReloadIfChanged` either reloads or declines — so
-/// the same four outcomes exist here and are worth the same counters. The bitmap accounting does not
-/// map at all: this widget draws a SwiftUI `Path` inside the extension, with no bitmap and no Binder
-/// transaction, so draws, bytes and MB/h would be measuring something that does not happen.
+/// The push accounting maps one to one — `HRPublishThrottle` gates, `saveAndReloadIfChanged` either
+/// reloads or declines — so the same four outcomes exist here and are worth the same counters. The
+/// bitmap accounting does not map at all: this widget draws a SwiftUI `Path` inside the extension,
+/// with no bitmap and no Binder transaction, so draws, bytes and MB/h would be measuring something
+/// that does not happen.
 ///
 /// One cost is iOS-ONLY and is the reason this is worth having rather than merely symmetrical.
 /// WidgetKit budgets timeline reloads, and spending the budget does not cost battery — it makes the
@@ -23,8 +23,8 @@ public enum WidgetTelemetry {
     ///
     /// The snapshot's fields populate one after another at launch and each is a content change that
     /// publishes immediately, so a launch produces a burst that the once-a-minute HR throttle has
-    /// nothing to do with. An Android capture reported six pushes in a hundred seconds as 215/h
-    /// against a steady state of about sixty; the same shape applies here.
+    /// nothing to do with. One capture reported six pushes in a hundred seconds as 215/h against a
+    /// steady state of about sixty.
     private static let warmup: TimeInterval = 60
 
     private static let lock = NSLock()
@@ -76,10 +76,10 @@ public enum WidgetTelemetry {
 
     /// A reload asked for with no widget installed to receive it.
     ///
-    /// Android learned this the hard way: an export taken with the widget REMOVED is half of the
-    /// comparison that answers whether the widget costs anything, and counting these as reloads made
-    /// both halves read alike. iOS never checks whether a widget is placed before calling
-    /// `reloadAllTimelines`, so without this the same figure would be just as blind here.
+    /// An export taken with the widget REMOVED is half of the comparison that answers whether the
+    /// widget costs anything, and counting these as reloads made both halves read alike. iOS never
+    /// checks whether a widget is placed before calling `reloadAllTimelines`, so without this the
+    /// same figure would be just as blind here.
     public static func noteNoWidget() {
         lock.lock(); defer { lock.unlock() }
         noWidget += 1
@@ -159,8 +159,7 @@ public enum WidgetTelemetry {
             return Double(steadyReloads) * 3600 / steady
         }
 
-        /// One line for the diagnostics header, matching the Android wording so two exports from the
-        /// same household read the same way.
+        /// One line for the diagnostics header.
         public func render() -> String {
             guard offered > 0 else { return "Widgets:     no publishes this app session" }
             var parts: [String] = ["\(reloaded) reloaded / \(admitted) admitted / \(offered) offered"]

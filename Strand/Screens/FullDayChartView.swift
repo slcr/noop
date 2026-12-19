@@ -308,11 +308,10 @@ struct FullDayChartView: View {
 
     /// #623: on a 5.0/MG the SpO2 + raw respiration tracks are PERMANENTLY empty (4.0-only wire signals),
     /// so say that instead of a generic "nothing offloaded" that reads as broken, and point respiration at
-    /// the Health screen where the R-R/RSA estimate surfaces. Strap view only (ownedOnly). Twin of Android
-    /// FullDayChartScreen.EmptyTimelineState.
+    /// the Health screen where the R-R/RSA estimate surfaces. Strap view only (ownedOnly).
     private var emptyReason: String {
         if ownedOnly, metricUnsupported, metric == .spo2 {
-            return String(localized: "This strap doesn’t send SpO₂ over Bluetooth. Import a WHOOP export or Health Connect to see it.")
+            return String(localized: "This strap doesn’t send SpO₂ over Bluetooth. Import a WHOOP or Apple Health export to see it.")
         }
         if ownedOnly, metricUnsupported, metric == .respiration {
             return String(localized: "This strap sends no raw respiration stream. Your estimated respiratory rate appears on the Health screen.")

@@ -2,7 +2,7 @@ import Foundation
 import WhoopProtocol
 
 /// Estimate daily steps for a WHOOP 4.0 from the strap's MOTION, calibrated per-user against a phone
-/// step count (Apple Health / Health Connect).
+/// step count.
 ///
 /// WHY THIS IS A CALIBRATED ESTIMATE, NOT A PEDOMETER. A WHOOP 4.0 does not send a step count over BLE,
 /// and the accelerometer/gravity data we DO get is sparse (~one vector per stored record, roughly minute
@@ -21,8 +21,7 @@ import WhoopProtocol
 /// every day count equally. A user with no phone step history to fit against can set `k` manually with the
 /// calibration slider.
 ///
-/// Pure value type — no I/O, fully unit-tested. The Kotlin twin is StepsEstimateEngine.kt (kept byte-for-byte
-/// equivalent: same motion sum, same median fit, same confidence curve, same clamps).
+/// Pure value type — no I/O, fully unit-tested.
 public enum StepsEstimateEngine {
 
     // MARK: - Tunables
@@ -64,13 +63,12 @@ public enum StepsEstimateEngine {
     }
 
     /// A coarse confidence tier for the auto-fit, for a one-word badge on the steps tile/Settings. Derived
-    /// from the engine's 0–1 confidence by fixed thresholds so iOS + Android show the SAME word. A manual `k`
-    /// is reported as `.high` (the user asserted it). (#760/#792)
+    /// from the engine's 0–1 confidence by fixed thresholds so every surface shows the SAME word. A manual
+    /// `k` is reported as `.high` (the user asserted it). (#760/#792)
     public enum ConfidenceTier: String, Equatable {
         case low, medium, high
 
-        /// 0–1 confidence → tier. < 0.34 low, < 0.67 medium, else high. Thresholds are byte-identical to
-        /// the Kotlin twin so the badge never disagrees across platforms.
+        /// 0–1 confidence → tier. < 0.34 low, < 0.67 medium, else high.
         public static func from(_ confidence: Double) -> ConfidenceTier {
             if confidence < 0.34 { return .low }
             if confidence < 0.67 { return .medium }
@@ -165,8 +163,7 @@ public enum StepsEstimateEngine {
         }
     }
 
-    /// Format the steps coefficient `k` to one decimal place for the status line (US-neutral, locale-free so
-    /// iOS + Android match byte-for-byte). (#760/#792)
+    /// Format the steps coefficient `k` to one decimal place for the status line (US-neutral). (#760/#792)
     static func formatK(_ k: Double) -> String {
         String(format: "%.1f", k)
     }
@@ -175,7 +172,7 @@ public enum StepsEstimateEngine {
     /// so the UI can explain WHY the steps tile is (or isn't) showing an estimate without re-deriving the
     /// fit. A positive `manualOverride` always reports `.manual`. Otherwise we count the usable overlapping
     /// days (same filter the fit uses) and report `.calibrated` once `minCalibrationDays` are met, else
-    /// `.needsMoreDays`. Mirror of the Kotlin `status(...)`.
+    /// `.needsMoreDays`.
     public static func status(_ points: [CalibrationPoint], manualOverride: Double? = nil) -> CalibrationStatus {
         let usableDays = points.filter(isUsableCalibrationPoint).count
         if let k = manualOverride, k > 0 {

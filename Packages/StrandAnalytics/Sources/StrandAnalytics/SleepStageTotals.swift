@@ -51,7 +51,7 @@ public enum SleepStageTotals {
     /// dict (imported) shape and any unparseable JSON are returned UNCHANGED. A no-op when every segment
     /// already starts at/after the onset (the common, already-consistent case). The result is re-parsed by
     /// `minutes` / `dailyAggregate` on the SAME platform, so only the decoded minute totals need
-    /// cross-platform parity, not the exact string. Mirrors Kotlin `clampStagesToOnset`.
+    /// cross-platform parity, not the exact string.
     public static func clampStagesToOnset(_ stagesJSON: String?, onsetSec: Int) -> String? {
         guard let stagesJSON, let data = stagesJSON.data(using: .utf8),
               let arr = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]] else {
@@ -59,9 +59,8 @@ public enum SleepStageTotals {
         }
         var out: [[String: Any]] = []
         for seg in arr {
-            // Shape check is start+end only (matches Kotlin): a {stage:min} entry has neither → bail
-            // unchanged. A malformed segment missing only `stage` defaults to "" (minutes() ignores it),
-            // exactly as the Kotlin twin's `optString("stage", "")` does.
+            // Shape check is start+end only: a {stage:min} entry has neither → bail unchanged. A
+            // malformed segment missing only `stage` defaults to "" (minutes() ignores it).
             guard let rawS = (seg["start"] as? NSNumber)?.intValue,
                   let e = (seg["end"] as? NSNumber)?.intValue else { return stagesJSON }
             let name = seg["stage"] as? String ?? ""
@@ -188,8 +187,7 @@ public enum SleepStageTotals {
     // MARK: - Selection reason (explainability — WHY this block is the main night) (spec 2026-06-20)
 
     /// Why the selector chose the block it did, derived from the EXACT signals the score used, so the UI
-    /// can explain the pick in plain English without re-deriving anything. Identical cases + identical
-    /// ordering as the Kotlin `MainNightReason` (cross-platform parity is mandatory). (spec 2026-06-20)
+    /// can explain the pick in plain English without re-deriving anything. (spec 2026-06-20)
     public enum MainNightReason: String, Equatable {
         /// The day has a single sleep block, so there is nothing to choose between.
         case onlyBlock
@@ -216,7 +214,7 @@ public enum SleepStageTotals {
     /// chosen block's index, the reason it won, and the chosen block's ASLEEP duration so the copy can
     /// fill {DUR} (Xh Ym) without re-decoding. `asleepSeconds`/`asleepMinutes` are the SAME duration the
     /// score used for that block (clock span for the `NightBlock` overload; decoded asleep minutes for the
-    /// stages overload). Mirrors the Kotlin `MainNightSelection`. (spec 2026-06-20)
+    /// stages overload). (spec 2026-06-20)
     public struct MainNightSelection: Equatable {
         public let index: Int
         public let reason: MainNightReason
@@ -323,7 +321,7 @@ public enum SleepStageTotals {
     /// (#561 short-wake, plus the #861 overnight night-tail widening), WITHOUT the winner pick. A
     /// negative gap (a block starting inside the previous span) does not bridge — pinned legacy
     /// semantics, `gap >= 0` — and never fabricates a seam. Groups ordered by start; pure and
-    /// deterministic; Kotlin twin `bridgedNightGroups`. (#364)
+    /// deterministic. (#364)
     public static func bridgedNightGroups(_ blocks: [NightBlock], offsetSec: Int) -> [BridgedNightGroup] {
         guard !blocks.isEmpty else { return [] }
         // Sort indices by onset so bridging sees neighbours, exactly as `bridgeAdjacent` sorts the blocks.
@@ -483,11 +481,10 @@ public enum SleepStageTotals {
     }
 
     /// Decide the `MainNightReason` from the chosen block + the duration-only winner, using ONLY signals
-    /// the score already computed. Pure so it is unit-tested directly and shared byte-for-byte with Kotlin.
-    /// `chosenIsDurationWinnerOnset` is the chosen block's onset; the chosen block IS the duration-only
-    /// winner iff (its asleep == the longest asleep) AND (its onset == the duration-only winner's onset) —
-    /// matching the longest figure and the earlier-onset tie-break the duration-only ranking uses.
-    /// (spec 2026-06-20)
+    /// the score already computed. Pure so it is unit-tested directly. `chosenIsDurationWinnerOnset` is the
+    /// chosen block's onset; the chosen block IS the duration-only winner iff (its asleep == the longest
+    /// asleep) AND (its onset == the duration-only winner's onset) — matching the longest figure and the
+    /// earlier-onset tie-break the duration-only ranking uses. (spec 2026-06-20)
     static func mainNightReason(chosenAsleepSec: Int, chosenOnset: Int, chosenMidLocalSec: Int,
                                 blockCount: Int, longestAsleepSec: Int, longestOnset: Int,
                                 chosenIsDurationWinnerOnset: Int, habitualMidsleepSec: Int?) -> MainNightReason {
@@ -581,7 +578,7 @@ public enum SleepStageTotals {
                 // segments in the stored stagesJSON; summing them in full pushes asleep past time-in-bed (the
                 // impossible "6h41m asleep / 4h33m in bed" card). Selection above ran on the ORIGINAL blocks,
                 // so no #525/#547 pick regression — only the SUMMED main-night total is clamped. A block
-                // already staged from its onset (the common case) is unchanged. Mirrors Kotlin.
+                // already staged from its onset (the common case) is unchanged.
                 let clampedStages: [String?] = group.map { i in
                     if let onset = onsetByStart[blocks[i].startTs] {
                         return clampStagesToOnset(blocks[i].stagesJSON, onsetSec: onset)
@@ -807,8 +804,8 @@ public enum SleepStageTotals {
 
     /// Minimum mean-resultant-vector length (R = |Σ(sin,cos)| / n, in [0, 1]) for a circular mean to be
     /// meaningful. Below this the midpoint angles are antipodal/uniform: their resultant is ~0 so atan2
-    /// returns an arbitrary direction that Swift and Kotlin can disagree on (a parity break in the
-    /// degenerate case). Tiny and identical cross-platform so both sides reject the SAME inputs. (#547)
+    /// returns an arbitrary direction. Tiny and identical cross-platform so both sides reject the SAME
+    /// inputs. (#547)
     static let circularMeanMinResultant = 1e-9
 
     /// Circular mean of times-of-day (seconds in [0, 86400)) via the mean unit vector (atan2 of summed

@@ -1,7 +1,7 @@
 import XCTest
 @testable import Strand
 
-/// Pins the paired-device inventory. Kotlin twin: `DeviceInventoryTest`.
+/// Pins the paired-device inventory.
 ///
 /// The block exists because the header above it reads the last-connected prefs rather than the registry,
 /// so a two-strap install produced a log that never mentioned the second strap.

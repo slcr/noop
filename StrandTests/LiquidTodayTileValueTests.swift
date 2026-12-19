@@ -4,8 +4,7 @@ import XCTest
 /// Pins the Key Metrics tile's value/unit join (#492, and the `–%` it left behind).
 ///
 /// The reported symptom was an empty Strain tile reading `–%`: the placeholder kept its unit, so "no data"
-/// rendered as something that parses like a negative percentage. Android has always suppressed the unit on
-/// its no-data sentinel; these pin the iOS twin so the two cannot drift apart again.
+/// rendered as something that parses like a negative percentage.
 final class LiquidTodayTileValueTests: XCTestCase {
 
     /// The reported bug, exactly: a missing metric must not carry a unit.

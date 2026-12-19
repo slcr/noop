@@ -1,8 +1,7 @@
 import XCTest
 @testable import StrandAnalytics
 
-/// #1635: the per-link banked line, split by PATH. Byte-identical twin of the Kotlin
-/// `LinkBankedSummaryTest`, including the exact sentences.
+/// #1635: the per-link banked line, split by PATH.
 ///
 /// The split is by path rather than by stream because the realtime decoder yields only
 /// hr/rr/events/battery — gravity, respiratory, skin temperature, SpO2 and steps arrive solely through
@@ -52,7 +51,6 @@ final class LinkBankedSummaryTests: XCTestCase {
         XCTAssertFalse(l.contains("-3"))
     }
 
-    /// Twin of the Kotlin case: "never ran" and "ran with nothing new" are different findings.
     func testAnOffloadThatRanWithNothingNewIsADifferentFinding() {
         XCTAssertEqual(line(liveHr: 1, liveRr: 1, chunks: 6),
                        "banked this link: live hr=1 rr=1 | offload ran 6 chunk(s), no new rows")

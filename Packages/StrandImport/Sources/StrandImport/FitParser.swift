@@ -237,7 +237,7 @@ private struct FitDecoder {
     private mutating func consumeData(_ def: Definition, at start: Int) {
         switch def.globalNum {
         // file_id (0) is read by some parsers to gate on activity-vs-course; we don't gate (a course /
-        // workout file can still carry a useful track), matching the Kotlin decoder — so it's skipped.
+        // workout file can still carry a useful track), so it's skipped.
         case 20: consumeRecord(def, at: start)
         case 19: consumeLap(def, at: start)
         case 18: consumeSession(def, at: start)
@@ -501,7 +501,7 @@ private struct FitDecoder {
             hrSampleCount: hrSampleCount,
             route: ActivityFileImporter.cappedRoute(route),
             // #137: the real per-record HR series, via the SHARED extractor so FIT persists a
-            // byte-identical HR stream to the GPX/TCX paths (and the Kotlin twin).
+            // byte-identical HR stream to the GPX/TCX paths.
             hrSamples: ActivityFileImporter.hrSamples(from: samples)
         )
         return ActivityFileImportResult(activity: activity, kind: .fit, skipped: skipped)

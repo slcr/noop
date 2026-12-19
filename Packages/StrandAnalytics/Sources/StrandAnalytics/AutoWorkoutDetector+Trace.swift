@@ -15,7 +15,7 @@ import WhoopProtocol
 // the two platforms read identically and a fixture pins them). Everything here is pure, no clock, no I/O, no
 // PII (counts / bpm / seconds / sport keys only). The Workouts test mode gates each call behind
 // TestCentre.active(.workouts) at the call site; when the mode is off it is never called, so there is zero
-// cost. No em-dashes. The Kotlin twin is AutoWorkoutDetectorTrace / WorkoutsTrace.
+// cost. No em-dashes.
 
 extension AutoWorkoutDetector {
 
@@ -29,8 +29,7 @@ extension AutoWorkoutDetector {
     /// plus the trace. The returned windows ARE `detect(...)`'s verbatim, so the trace can never disagree
     /// with what the Today card actually suggests. The trace logs the inputs + the thresholds, then walks the
     /// detector's own gates (sustained-minutes, motion-confirm, saved-overlap) to name why each merged window
-    /// survived or dropped, mirroring the algorithm exactly. The Kotlin twin is
-    /// `AutoWorkoutDetectorTrace.detectTrace`.
+    /// survived or dropped, mirroring the algorithm exactly.
     ///
     /// - Parameters mirror `detect(...)` exactly. `minimumSustainedMinutes` defaults to the published
     ///   12-minute policy; explicit 10/15-minute values are for local shadow diagnostics only. `path` tags
@@ -276,7 +275,7 @@ extension AutoWorkoutDetector {
     /// Hungarian assignment over candidate rows and saved-label + dummy columns. Every positive-overlap
     /// edge receives a cardinality bonus larger than the maximum possible total overlap, making the scalar
     /// objective exactly lexicographic: match count first, summed overlap second. Canonical input order and
-    /// lowest-column tie breaks keep equal optima deterministic across Swift and Kotlin.
+    /// lowest-column tie breaks keep equal optima deterministic.
     private static func maximumCardinalityOverlapPairs(possibleByCandidate: [[ShadowPair]],
                                                        savedCount: Int) -> [ShadowPair] {
         let candidateCount = possibleByCandidate.count
@@ -359,7 +358,7 @@ extension AutoWorkoutDetector {
         }
     }
 
-    /// Locale-independent policy label for byte-identical Swift/Kotlin shadow lines.
+    /// Locale-independent policy label for the shadow lines.
     private static func shadowMinuteLabel(_ value: Double) -> String {
         if value.isFinite, abs(value) < 1e15, value.rounded() == value {
             return String(Int(value))
@@ -380,7 +379,7 @@ extension AutoWorkoutDetector {
 /// (AppModel session lifecycle, GpsWorkoutRecorder fixes, Repository cross-source dedup) own the live state;
 /// these own the line SHAPE so both platforms read identically and a fixture pins them. WorkoutsReadout
 /// parses the `.workouts`-tagged log tail back into the `lastSessionSummary` id the panel binds. No state,
-/// no side effects, no PII (counts / seconds / sport keys only). No em-dashes. The Kotlin twin is WorkoutsTrace.
+/// no side effects, no PII (counts / seconds / sport keys only). No em-dashes.
 public enum WorkoutsTrace {
 
     /// A session-lifecycle line. `event` is "start" / "end" / "discarded"; the counts are the captured HR
@@ -401,9 +400,8 @@ public enum WorkoutsTrace {
     /// running distance. So a route that under-records (a weak signal, a denied permission) is visible.
     ///
     /// `rawFixes` is OPTIONAL: macOS sees the pre-filter raw stream and passes a real count, so the line can
-    /// show a true accept rate. Android's LocationTracker pre-filters upstream, so the raw count is NOT
-    /// available at the GpsSession seam (every fix here is already accepted); it passes nil and the line
-    /// renders `rawFixes=n/a` rather than implying an accept rate the platform cannot actually measure.
+    /// show a true accept rate. When the raw count is not available it is nil and the line renders
+    /// `rawFixes=n/a` rather than implying an accept rate that was not measured.
     public static func gpsLine(rawFixes: Int?, acceptedPoints: Int, distanceM: Double) -> String {
         "gps rawFixes=\(rawFixes.map(String.init) ?? "n/a") accepted=\(acceptedPoints) "
             + "distanceM=\(Int(distanceM.rounded())) (filter: accuracy+speed gate)"
@@ -414,7 +412,7 @@ public enum WorkoutsTrace {
     /// with no real overlap is `analyticsOnly`; one overlapping a manual/imported row is either
     /// `droppedOverlapBackfilled` when it supplied missing metrics, or `droppedOverlap` when that row was
     /// already complete. On an overlap, `overlapSource` names the real row. `durMin` is the whole-minute bout
-    /// length. No PII (a source label + minutes + bpm only). Mirrors Kotlin `WorkoutsTrace.detectedBoutLine`.
+    /// length. No PII (a source label + minutes + bpm only).
     public static func detectedBoutLine(verdict: String,
                                         durMin: Int,
                                         avgBpm: Int,
@@ -439,7 +437,7 @@ public enum WorkoutsTrace {
 
 /// Pure values for the Workouts & GPS live-readout panel. Parses the `.workouts`-tagged log tail the
 /// emitters write, so the panel reflects exactly the last session without the app layer exposing new
-/// published properties. No state, no side effects, no em-dashes. The Kotlin twin is the WorkoutsReadout object.
+/// published properties. No state, no side effects, no em-dashes.
 public enum WorkoutsReadout {
 
     /// The last session summary for the `lastSessionSummary` id: the most recent session-lifecycle line's

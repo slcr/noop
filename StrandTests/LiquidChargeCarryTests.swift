@@ -8,11 +8,11 @@ import StrandAnalytics
 /// #543 gave the classic `TodayView` a prior-day Charge carry: right after the 04:00 logical-day rollover
 /// the new day has no recovery (tonight's night isn't scored until it's worn and offloaded), so a
 /// baseline-established wearer saw a blank Charge while live HR kept ticking — which reads as broken. The
-/// widget / watch / Live Activity got the same carry via `Repository.widgetAnchor` (#911), and Android has
-/// it as `TodayScreen.lastScoredRecoveryDay`. The v8 Liquid redesign — the DEFAULT iOS Today — shipped
-/// without it: its Rest hero carries (`freshRestScore`, #977) and its vitals carry (`Repository
-/// .lastVitalsDay`), but the Charge hero read `displayDay?.recovery` raw. So Charge alone blanked while
-/// everything around it held, on a screen where every other surface in the app showed a number.
+/// widget / watch / Live Activity got the same carry via `Repository.widgetAnchor` (#911). The v8 Liquid
+/// redesign — the DEFAULT iOS Today — shipped without it: its Rest hero carries (`freshRestScore`, #977)
+/// and its vitals carry (`Repository.lastVitalsDay`), but the Charge hero read `displayDay?.recovery` raw.
+/// So Charge alone blanked while everything around it held, on a screen where every other surface in the
+/// app showed a number.
 ///
 /// The selection itself is NOT re-implemented here: `resolve` composes `TodayView.lastScoredRecoveryDay`
 /// (the #547 future-day guard included) and `TodayView.carriedCaption`, so Liquid and Classic cannot drift.
@@ -37,7 +37,7 @@ final class LiquidChargeCarryTests: XCTestCase {
 
     // MARK: - THE regression: an unscored today must carry, not blank
 
-    /// The rollover case (#543). Liquid blanked here; classic/widget/watch/Android all carry.
+    /// The rollover case (#543). Liquid blanked here; classic/widget/watch all carry.
     func testUnscoredTodayCarriesTheLastScoredNight() {
         let d = Display.resolve(todayRecovery: nil, priorScored: day("2026-07-14", recovery: 82.3),
                                 calibrationNights: nil, todayKey: "2026-07-15")

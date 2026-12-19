@@ -7,8 +7,6 @@ import XCTest
 /// The damaging shape is `stage != "wake"`, used to mean "asleep": an imported `"awake"` segment fell
 /// through it and was counted as SLEEP, inflating the efficiency figure. The mirror shape,
 /// `stage == "wake"`, under-counted wake time and made the #987 wake refinement skip those segments.
-///
-/// Twin of the Kotlin `SleepStageVocabularyTest`; same cases in the same order.
 final class SleepStageVocabularyTests: XCTestCase {
 
     /// Both spellings are wake. This is the whole point.

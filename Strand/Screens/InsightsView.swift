@@ -139,8 +139,7 @@ struct InsightsView: View {
 
     // MARK: Personal-experiment state (LOCAL ONLY, UserDefaults-backed, single user)
     //
-    // A running n-of-1 plan: one behaviour, one outcome, a short window. All five
-    // keys mirror the Android SharedPreferences keys (InsightsScreen.kt) for parity.
+    // A running n-of-1 plan: one behaviour, one outcome, a short window.
     @AppStorage("noop.experiment.behaviour")    private var experimentBehaviour = ""
     @AppStorage("noop.experiment.outcome")      private var experimentOutcomeRaw = Outcome.recovery.rawValue
     @AppStorage("noop.experiment.startedDay")   private var experimentStartedDay = ""
@@ -934,7 +933,7 @@ struct InsightsView: View {
     }
 
     /// The namespaced outcome key a numeric journal item's series is folded under (#322). Prefixed so
-    /// it can never collide with a fixed metric outcome key. Pure + tested (mirrors Android).
+    /// it can never collide with a fixed metric outcome key. Pure + tested.
     static func numericJournalKey(_ question: String) -> String { "journal.numeric:" + question }
 
     private struct ExperimentSnapshot {

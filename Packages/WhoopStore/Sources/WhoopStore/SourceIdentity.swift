@@ -4,7 +4,7 @@ import Foundation
 ///
 /// Split out of `BLEManager` because it is the whole of the decision and none of the CoreBluetooth: BLE
 /// behaviour cannot be tested in CI, but *this* can, and it is the part that silently files rows under the
-/// wrong device when it is wrong. The Kotlin twin is `com.noop.ble.SourceIdentity`.
+/// wrong device when it is wrong.
 ///
 /// The bug it exists to prevent: `BLEManager` held one `deviceId` meaning "the active device" and reused it
 /// as "the device these bytes came from". Those were the same thing only while every registered device was
@@ -22,12 +22,10 @@ public enum SourceIdentity {
     ///     if it does, re-pointing the strap's id at it would be the very bug this prevents.
     ///   • the matched row is already the current id → nil, so there is no write on the common path.
     ///
-    /// Matching is case-insensitive because the two platforms disagree about case: Apple stores an uppercase
-    /// `CBPeripheral.identifier.uuidString`, Android an uppercase MAC — but neither is guaranteed by the OS,
-    /// and a row written by an older build may carry either.
+    /// Matching is case-insensitive: Apple's `CBPeripheral.identifier.uuidString` is uppercase, but that is
+    /// not guaranteed by the OS, and a row written by an older build may carry either.
     public static func resolve(address: String?, rows: [PairedDevice], currentId: String) -> String? {
-        // BLANK, not merely empty, so the two platforms agree: Kotlin's `isNullOrBlank` refuses a
-        // whitespace-only address, and a bare `isEmpty` here would let one match a stored blank.
+        // BLANK, not merely empty, so the two platforms agree.
         guard let address, !address.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             return nil
         }
@@ -42,7 +40,7 @@ public enum SourceIdentity {
 
     /// A device is a WHOOP when it is the seeded legacy row or its brand says so. Kept here beside the
     /// resolver rather than reaching into the app target, so this file has no dependency to test around.
-    /// Byte-identical to `SourceCoordinator.isWhoop` on both platforms.
+    /// Byte-identical to `SourceCoordinator.isWhoop`.
     public static func isWhoop(_ device: PairedDevice) -> Bool {
         device.id == "my-whoop" || device.brand.caseInsensitiveCompare("WHOOP") == .orderedSame
     }

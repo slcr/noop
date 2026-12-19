@@ -2,8 +2,6 @@ import XCTest
 @testable import Strand
 
 /// Pure snapshot-naming / selection / prune logic behind Backup & Sync (the folder destination).
-/// Mirror of the Android `BackupSyncTest` - same filename scheme, same newest-first selection, same
-/// keep-N prune semantics - so the two platforms stay behaviourally identical (must-fix #6).
 final class BackupSyncTests: XCTestCase {
 
     func testNameRoundTripsToUtcSecond() {
@@ -122,8 +120,7 @@ final class BackupSyncTests: XCTestCase {
 
     func testRestorablesTieBreakOnNameWhenTimesEqual() {
         // Two hand-named files that resolve to the SAME time (identical file-modification date) must order
-        // deterministically by name asc - the same tie-break Kotlin uses - so equal-time rows list
-        // identically on both platforms and there's no order flap between listings.
+        // deterministically by name asc.
         let z = "zeta.noopbak"
         let a = "alpha.noopbak"
         let sameMs = 1_782_000_000_000

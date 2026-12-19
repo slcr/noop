@@ -1,29 +1,25 @@
 import XCTest
 @testable import WhoopProtocol
 
-/// GOLDEN DECODER ORACLE (lane-4 A8) , the Swift half of a shared Swift<->Kotlin drift guard.
+/// GOLDEN DECODER ORACLE (lane-4 A8): a drift guard for the decoder.
 ///
 /// `Resources/decoder_oracle.json` is a fixture of REAL captured WHOOP type-47 HISTORICAL_DATA frames
-/// plus their expected decode. The IDENTICAL file is committed at
-/// `android/app/src/test/resources/decoder_oracle.json`, and `DecoderOracleTest.kt` runs the same
-/// assertions through the Kotlin `decodeHistorical`. Because both decoders are independent
-/// reimplementations of the same byte layout, decoding the same fixture and asserting the same output
-/// is what catches a one-sided edit (a moved offset / changed scaling on one platform only).
+/// plus their expected decode. Because both decoders are independent reimplementations of the same
+/// byte layout, decoding the same fixture and asserting the same output is what catches a one-sided
+/// edit (a moved offset / changed scaling on one platform only).
 ///
 /// The fixture was seeded from existing in-repo test vectors (Whoop4HistoricalV24HardwareTests,
-/// Whoop4HistoricalV25Tests, Whoop5HistoricalTests and their Kotlin twins), so every expected value is
-/// already independently grounded , this test only proves the two decoders agree on it.
+/// Whoop4HistoricalV25Tests), so every expected value is already independently grounded, this test
+/// only proves the two decoders agree on it.
 ///
-/// The oracle pins THREE layers, each with a twin test in `DecoderOracleTest.kt` (#647, #775):
+/// The oracle pins THREE layers (#647, #775):
 ///  1. `frames`         , decoded VALUES. A per-platform fixture-hex test cannot catch a 32-vs-64-bit
 ///                        or signedness divergence: the wire bytes are identical on both platforms and
 ///                        each suite asserts its own answer. Comparing the decoded NUMBERS against one
-///                        shared expectation is what catches it (PR #848: a u32 with bit 31 set read
-///                        3232194973 on Swift and -1062772323 on Kotlin).
+///                        shared expectation is what catches it (#848).
 ///  2. `stream_batches` , the ASSEMBLED shape. Frame decode agreeing does not imply assembly agrees ,
-///                        PR #848 also shipped a Kotlin `StreamBatch.isEmpty` that omitted a stream
-///                        Swift's `Streams.isEmpty` included, and `insert` early-returns on empty, so
-///                        that batch banked nothing on Android alone.
+///                        An `isEmpty` that omits a stream makes `insert` early-return on a batch
+///                        that holds data, so nothing is banked (PR #848).
 ///  3. `coverage`       , the self-defence manifest, so the oracle cannot silently stop covering
 ///                        something. Deleting an `expect` key, a frame or a batch fails a test.
 final class DecoderOracleTests: XCTestCase {
@@ -66,7 +62,7 @@ final class DecoderOracleTests: XCTestCase {
         let sessionNewestUnix: Int?
         /// Optional #547 future-bound override. Absent → the production default (the live clock).
         /// A batch whose records are post-2038 MUST set it, or the live clock rejects them for an
-        /// unrelated reason and the batch asserts nothing. Kotlin passes the same value.
+        /// unrelated reason and the batch asserts nothing.
         let wallNow: Int?
         let expect: BatchExpect
         private enum CodingKeys: String, CodingKey {
@@ -226,12 +222,11 @@ final class DecoderOracleTests: XCTestCase {
         ]
     }
 
-    /// EVERY stream on its own makes the batch non-empty. This is the exhaustive form of the #848 bug:
-    /// Kotlin's `StreamBatch.isEmpty` omitted one stream, and because `insert` early-returns on an empty
-    /// batch, a batch carrying ONLY that stream banked nothing on Android. A batch fixture can only catch
-    /// that for the streams it happens to populate; constructing a one-stream batch per stream catches it
-    /// for all of them. The cases are keyed by the oracle's stream names and cross-checked against the
-    /// manifest, so a stream added to `Streams` without a case here fails `testDeclaredStreams…` below.
+    /// EVERY stream on its own makes the batch non-empty. This is the exhaustive form of the #848 bug. A
+    /// batch fixture can only catch that for the streams it happens to populate; constructing a
+    /// one-stream batch per stream catches it for all of them. The cases are keyed by the oracle's stream
+    /// names and cross-checked against the manifest, so a stream added to `Streams` without a case here
+    /// fails `testDeclaredStreams…` below.
     func testEmptinessVerdictCoversEveryStream() throws {
         let oracle = try loadOracle()
         let oneOf: [String: Streams] = [
@@ -322,7 +317,7 @@ final class DecoderOracleTests: XCTestCase {
     /// is the direction the manifest alone cannot cover: a NEW stream added to `Streams` (and to the
     /// emptiness verdict) but never given oracle counts would otherwise be invisible to every check
     /// above. Diagnostics that are arrays but deliberately excluded from the verdict are listed in
-    /// `coverage.non_stream_lists`. The Kotlin twin reflects `StreamBatch` the same way.
+    /// `coverage.non_stream_lists`.
     func testDeclaredStreamsMatchOracleManifest() throws {
         let oracle = try loadOracle()
         let declared = Mirror(reflecting: Streams()).children.compactMap { child -> String? in
@@ -342,32 +337,5 @@ final class DecoderOracleTests: XCTestCase {
             if ch.isUppercase { out.append("_"); out.append(Character(ch.lowercased())) } else { out.append(ch) }
         }
         return out
-    }
-
-    /// The Swift and Android copies of the oracle MUST be byte-identical, so neither platform can edit
-    /// its fixture without the other. Compares the bundled Swift resource against the Android source
-    /// copy (located relative to this test file). Skips gracefully if the Android tree isn't present
-    /// (e.g. a Swift-only checkout) rather than failing for the wrong reason.
-    func testOracleCopiesAreIdentical() throws {
-        let swiftURL = try XCTUnwrap(Bundle.module.url(forResource: "decoder_oracle", withExtension: "json"))
-        let swiftData = try Data(contentsOf: swiftURL)
-
-        // .../Packages/WhoopProtocol/Tests/WhoopProtocolTests/DecoderOracleTests.swift -> repo root
-        let here = URL(fileURLWithPath: #filePath)
-        let repoRoot = here
-            .deletingLastPathComponent()  // WhoopProtocolTests
-            .deletingLastPathComponent()  // Tests
-            .deletingLastPathComponent()  // WhoopProtocol
-            .deletingLastPathComponent()  // Packages
-            .deletingLastPathComponent()  // repo root
-        let androidURL = repoRoot
-            .appendingPathComponent("android/app/src/test/resources/decoder_oracle.json")
-
-        guard FileManager.default.fileExists(atPath: androidURL.path) else {
-            throw XCTSkip("android oracle copy not present at \(androidURL.path)")
-        }
-        let androidData = try Data(contentsOf: androidURL)
-        XCTAssertEqual(swiftData, androidData,
-                       "decoder_oracle.json copies differ , keep the Swift and Android copies in lockstep")
     }
 }

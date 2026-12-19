@@ -2,7 +2,7 @@ import XCTest
 @testable import StrandAnalytics
 
 /// Pins the sliding read buffer against the only contract that matters: for every window, it returns
-/// EXACTLY what a direct store read would have returned. Twin of Kotlin `SlidingStreamWindowTest`.
+/// EXACTLY what a direct store read would have returned.
 ///
 /// The test store is a plain sorted array, so "what a direct read would have returned" is computable
 /// independently rather than asserted from the implementation's own behaviour — otherwise the test would
@@ -52,7 +52,7 @@ final class SlidingStreamWindowTests: XCTestCase {
     /// A truncated read cannot be sliced, because `ORDER BY ts ASC LIMIT` drops the NEWEST rows — the
     /// buffer would be missing its tail with nothing to say so.
     /// The truncation counter is the one diagnostic here that means a SCORE may be wrong rather than
-    /// merely slow, so pin when it moves and when it does not. Twin of the Kotlin case of the same name.
+    /// merely slow, so pin when it moves and when it does not.
     func testTruncatedReadsCountsOnlyReadsThatLostRows() async {
         let clean = window()
         _ = await clean.rows(owner: "owner", from: midnight - h30, to: midnight + day)
@@ -97,8 +97,7 @@ final class SlidingStreamWindowTests: XCTestCase {
         XCTAssertEqual(got, direct(skipStart - h30, skipStart + day))
     }
 
-    /// A FAILED read must not be cached as if it were an empty range. Twin of Kotlin
-    /// `failedReadIsNotCachedAsEmpty`.
+    /// A FAILED read must not be cached as if it were an empty range.
     ///
     /// This is the one that bites silently. An empty SUCCESSFUL read is a true statement — there are no
     /// rows in that span — so the next day may splice against it. An empty FAILED read says nothing, and

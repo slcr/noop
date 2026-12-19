@@ -267,7 +267,7 @@ public enum OuraDecoders {
     /// open_oura), unlike 0x77 which really is a raw DC channel and tags itself `"dc_raw"`. The string
     /// is deliberately left alone: it is a persisted column (`Database.swift` spo2 `unit`), no consumer
     /// branches on it (only the CLI dump and one log line read it), and rewriting it would split stored
-    /// history across two spellings of the same channel for a cosmetic gain. Kotlin matches exactly.
+    /// history across two spellings of the same channel for a cosmetic gain.
     ///
     /// s6.5 also records an OPEN ISSUE: ~47% of decoded 0x6F samples exceed 100%, which no ground truth
     /// yet explains, so no offset is applied here — a guessed calibration would be worse than the gap.

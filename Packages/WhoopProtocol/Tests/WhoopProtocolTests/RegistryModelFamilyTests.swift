@@ -1,7 +1,7 @@
 import XCTest
 @testable import WhoopProtocol
 
-/// Registry model-label → `DeviceFamily` resolution (#171). Mirrors the Android `RegistryModelFamilyTest`.
+/// Registry model-label → `DeviceFamily` resolution (#171).
 ///
 /// The device registry holds several historical spellings for the same hardware — the Add-Device
 /// wizard's bare "4.0" / "5.0 MG", the full picker labels ("WHOOP 4.0" / "WHOOP 5.0 / MG"), and the

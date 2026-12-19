@@ -69,8 +69,7 @@ final class BondRefusalGiveUpTests: XCTestCase {
         XCTAssertFalse(hint.contains("\u{2014}"))
     }
 
-    /// A per-refusal threshold moves the crossing without duplicating it. Kotlin twin:
-    /// `BondRefusalGiveUpTest."a lower threshold latches sooner, and the latch still reports once"`.
+    /// A per-refusal threshold moves the crossing without duplicating it.
     func testPerRefusalThresholdLatchesSoonerAndStillReportsOnce() {
         var g = BondRefusalGiveUp()          // pause threshold 5
         XCTAssertFalse(g.recordRefusal(threshold: 3))

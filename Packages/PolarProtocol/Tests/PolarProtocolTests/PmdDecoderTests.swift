@@ -2,7 +2,7 @@ import XCTest
 @testable import PolarProtocol
 
 /// Pins the clean-room Polar PMD decode against hand-built frames in the documented byte layout. Pure —
-/// no CoreBluetooth, no strap; the Kotlin twin (`com.noop.polar.PmdDecoderTest`) asserts the same vectors.
+/// no CoreBluetooth, no strap.
 final class PmdDecoderTests: XCTestCase {
 
     /// Little-endian bytes for the 8-byte PMD frame timestamp 0x0102030405060708.

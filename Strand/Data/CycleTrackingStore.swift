@@ -5,9 +5,9 @@ import WhoopStore
 //
 // A logged period start is one value-1 metricSeries point under the dedicated local source
 // `noop-cycle`. The source is intentionally separate from strap/import/computed ids so an import or
-// re-analysis cannot overwrite sensitive user-entered history. This is the byte-parity twin of Android
-// `CycleTrackingStore`: same source id, key, value, local ISO day, ordering, and real-delete semantics.
-// No schema change is needed and no data leaves the device.
+// re-analysis cannot overwrite sensitive user-entered history. Fixed source id, key, value, local ISO
+// day and ordering, with real-delete semantics. No schema change is needed and no data leaves the
+// device.
 
 enum CycleTrackingStore {
     static let sourceId = "noop-cycle"

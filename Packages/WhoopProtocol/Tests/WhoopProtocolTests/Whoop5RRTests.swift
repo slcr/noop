@@ -53,9 +53,7 @@ final class Whoop5RRTests: XCTestCase {
         XCTAssertEqual(RRSourceChannel.allCases.map(\.rawValue), Array(1...10))
     }
 
-    /// The table below is the parity contract for the "this night cannot be scored" explanation. The
-    /// Kotlin `legacyUnscorableNight` test carries the SAME rows, so the two platforms cannot start
-    /// explaining a different set of nights to the wearer.
+    /// The table below is the parity contract for the "this night cannot be scored" explanation.
     func testLegacyUnscorableNight() {
         let cases: [(String, Bool, String, String?, String?, Double?, Double?, Bool)] = [
             // (strictWhoop5, day, firstRecordedDay, firstScorableDay, avgHrv, totalSleepMin) -> claimed

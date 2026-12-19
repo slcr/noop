@@ -8,7 +8,7 @@ import WhoopStore
 ///
 /// This characterises the CURRENT answer and is expected to change when the day policy does. Every
 /// expectation is the shipped engine's own output, captured from the compiled Swift and pinned verbatim
-/// on both platforms. Kotlin twin: `AnalyticsEngineDstMembershipTest`.
+///.
 ///
 /// Distinct from its two neighbours, which is why it is its own file. `AnalyticsEngineDayBoundsTests`
 /// pins the #996 integer-bounds equivalence, that the fast membership check matches the formatter it
@@ -109,8 +109,7 @@ final class AnalyticsEngineDstMembershipTests: XCTestCase {
             realDaySteps: StepsCounter.stepsInWindow(daySteps.filter { realSet.contains($0.ts) }) ?? -1)
     }
 
-    /// One line per vector, in the order above, captured from this compiled engine and pinned verbatim
-    /// in the Kotlin twin too.
+    /// One line per vector, in the order above, captured from this compiled engine.
     ///
     /// THE SHAPE IS THE FINDING. A flat window always scores 1,440 minutes, so:
     ///   * a 23-hour day (1,380 real minutes) PULLS IN 60 minutes from a neighbour, the next day when
@@ -121,9 +120,8 @@ final class AnalyticsEngineDstMembershipTests: XCTestCase {
     /// pass captures one offset for its whole run.
     ///
     /// Regenerate with `swift test --filter AnalyticsEngineDstMembershipTests` after setting
-    /// `emitOracle` to true, and paste the ORACLE lines here and into the Kotlin twin. These
-    /// expectations characterise TODAY's behaviour and must be replaced, not defended, when the day
-    /// policy changes.
+    /// `emitOracle` to true, and paste the ORACLE lines here. These expectations characterise
+    /// TODAY's behaviour and must be replaced, not defended, when the day policy changes.
     private let expected: [String] = [
         "America/New_York 2025-03-09 offset=before(-18000) realS=82800 realMin=1380 scoredMin=1440 "
             + "missedStart=0 missedEnd=0 pulledPrev=0 pulledNext=60 steps=10073",
@@ -143,7 +141,7 @@ final class AnalyticsEngineDstMembershipTests: XCTestCase {
             + "missedStart=60 missedEnd=0 pulledPrev=0 pulledNext=0 steps=10073",
     ]
 
-    /// Set true, run, paste the printed ORACLE lines into `expected` and the Kotlin twin, set back.
+    /// Set true, run, paste the printed ORACLE lines into `expected`, set back.
     private let emitOracle = false
 
     private func line(_ v: Vector, _ m: Measured) -> String {

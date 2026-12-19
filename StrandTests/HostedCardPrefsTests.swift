@@ -3,16 +3,15 @@ import XCTest
 
 /// Pins the Today-hosted card selection (#today-hosted-cards): the origin-namespaced rawValues (a
 /// byte-identical cross-platform contract), the EMPTY opt-in default, and the encode/decode idiom (JSON
-/// array, unknown-id drop, de-dupe, order-preserving). Mirrors the Android `HostedCardPrefsTest`
-/// case-for-case; a drift on either side fails one of the twins.
+/// array, unknown-id drop, de-dupe, order-preserving).
 final class HostedCardPrefsTests: XCTestCase {
 
     /// The rawValues are persisted + cross the .noopbak wire, so they are frozen. Origin-namespaced.
     func testRawValuesAreTheFrozenNamespacedContract() {
         XCTAssertEqual(HostedCard.sleepMarks.rawValue, "sleep.sleepMarks")
         XCTAssertEqual(HostedCard.asleepDuration.rawValue, "sleep.asleepDuration")
-        // Byte-identical to the Kotlin `HostedCard.STRESS_TODAY`. This id rides .noopbak, so a
-        // difference of one character means an Android backup restored here silently drops the card.
+        // This id rides.noopbak, so a difference of one character means an older backup restored
+        // here silently drops the card.
         XCTAssertEqual(HostedCard.stressToday.rawValue, "stress.today")
         XCTAssertEqual(HostedCard.trendHRV.rawValue, "trends.hrv")
         XCTAssertEqual(HostedCard.trendRestingHR.rawValue, "trends.restingHr")
@@ -60,8 +59,7 @@ final class HostedCardPrefsTests: XCTestCase {
         for card in HostedCard.allCases where card.origin == sleepOrigin && card != .sleepMarks {
             XCTAssertEqual(card.route, .sleep, "\(card.rawValue) should open Sleep")
         }
-        // Named explicitly, as the Kotlin twin names it: the generic checks above would still pass if
-        // this card were quietly pointed at the wrong tab.
+        // Named explicitly.
         XCTAssertEqual(HostedCard.stressToday.route, .stress)
         // The metric's own page, with the SOURCE pinned: `rhr` exists under both my-whoop and
         // xiaomi-band, so a bare key would resolve by catalog declaration order.

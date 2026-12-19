@@ -7,8 +7,6 @@ import StrandAnalytics
 /// Every other test for this fix sits one layer BELOW this: they pin the engine helpers and the
 /// headline sentence, so reverting `valueText` to `metric.unit` would leave all of them green while
 /// the exported page went back to printing °C. This is the one that fails.
-///
-/// Twin of Kotlin `TrendsReportValueTextTest`; same fixtures, same assertions.
 final class TrendsReportValueTextTests: XCTestCase {
 
     private let celsius = ReportDisplayUnits.stored
@@ -61,8 +59,7 @@ final class TrendsReportValueTextTests: XCTestCase {
         }
     }
 
-    /// Half away from zero, the rule the engine and the Android page share. Android rounded ties
-    /// toward +∞ until #1637; these are the values that disagreed.
+    /// Half away from zero, the rule the engine uses.
     func testNegativeTiesRoundAwayFromZero() {
         let p = page(celsius)
         XCTAssertEqual(p.round1Text(-0.25), "-0.3")
@@ -84,7 +81,7 @@ final class TrendsReportValueTextTests: XCTestCase {
     }
 
     /// A negative tie must reach the SKIN TEMP row, not just the formatter.
-    func testANegativeTieRendersIdenticallyToKotlinInTheRowItself() {
+    func testANegativeTieRendersInTheRowItself() {
         XCTAssertEqual(page(celsius).valueText(-0.25, .skinTempDev), "-0.3 Δ°C")
     }
 }

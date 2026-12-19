@@ -4,9 +4,8 @@ import Foundation
 import UIKit
 
 /// Wrist alert for incoming calls: buzzes the strap for as long as a call rings, like an Apple Watch,
-/// and stops once it is answered, declined or ends. iOS counterpart of Android's `CallAlertController`
-/// (#66), which instead stops after 4 buzzes. Same privacy line: NOOP only learns THAT a call is ringing,
-/// never who is calling or from which app.
+/// and stops once it is answered, declined or ends. Same privacy line: NOOP only learns THAT a call is
+/// ringing, never who is calling or from which app.
 ///
 /// Detection is `CXCallObserver`, which sees every CallKit call on the phone: regular phone calls,
 /// FaceTime, and VoIP apps that ring through CallKit (WhatsApp audio and video, Messenger, Teams, …).
@@ -25,8 +24,8 @@ final class CallBuzzMonitor: NSObject, CXCallObserverDelegate {
     /// "SEQ done"), so a new burst every 2 s keeps the wrist buzzing with a short pause between bursts.
     /// Kept short because a burst already sent plays out after a double-tap silences the alert.
     static let repeatInterval: TimeInterval = 2
-    /// Self-heal ceiling (Android `MAX_RING_WINDOW_MS`): a cycle never runs longer than this even if
-    /// the call's end is never observed. Longer than any normal ring before voicemail.
+    /// Self-heal ceiling: a cycle never runs longer than this even if the call's end is never
+    /// observed. Longer than any normal ring before voicemail.
     static let maxRingWindow: TimeInterval = 90
 
     static var isEnabled: Bool { UserDefaults.standard.bool(forKey: enabledKey) }

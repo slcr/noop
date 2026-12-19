@@ -6,9 +6,6 @@ import XCTest
 /// The live crossings in `BatteryAlertPolicy` can only judge a percentage the app received, and both run off
 /// the connection, so a strap that goes flat out of range crosses 15 and 12 unseen. On an unbonded 5/MG,
 /// where a link can average under two minutes, that is the ordinary case rather than an exotic one.
-///
-/// Same cases and same expected values as the Kotlin `StaleBatteryAlertPolicyTest`, both taken from one
-/// oracle rather than from reading either implementation back.
 final class StaleBatteryAlertPolicyTests: XCTestCase {
 
     private let now = 1_790_000_000
@@ -78,8 +75,8 @@ final class StaleBatteryAlertPolicyTests: XCTestCase {
         XCTAssertFalse(ev(soc: nil, ts: nil, charging: nil).fire)
     }
 
-    /// The age label is what the wearer actually reads, and it is shared phrasing with the Kotlin twin, so
-    /// both ends of the pair pin the same boundary. Hours below two days, days above.
+    /// The age label is what the wearer actually reads, so its boundary is pinned. Hours below two days,
+    /// days above.
     func testTheAgeLabelReadsInHoursBelowTwoDaysAndInDaysAbove() {
         let l = BatteryNotifier.StaleBatteryAlertPolicy.ageLabel
         XCTAssertEqual(l(hours(2)), "2h")

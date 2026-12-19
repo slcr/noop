@@ -270,7 +270,6 @@ public struct AppleHealthImporter {
 ///
 /// Both platforms take the FIRST qualifying entry in archive order, so they pick the same file.
 enum AppleHealthExportLocator {
-    /// Kotlin twin: `AppleHealthImporter.isMainExportEntry` (`com.noop.ingest`).
     static func isMainExportEntry(_ path: String) -> Bool {
         let parts = path.replacingOccurrences(of: "\\", with: "/")
             .split(separator: "/", omittingEmptySubsequences: true)
@@ -341,9 +340,7 @@ final class HealthXMLDelegate: NSObject, XMLParserDelegate {
     // hash is stable, so identical keys always dedupe.
     private var seenSampleKeys: Set<Int> = []
 
-    /// 64-bit FNV-1a over `s`'s UTF-16 code units — byte-identical to the Android `hash64` (both iterate
-    /// UTF-16 units with the same offset basis + prime, wrapping at 64 bits), so the two platforms produce
-    /// the same dedupe hashes and drop the exact same look-alike duplicates (#183).
+    /// 64-bit FNV-1a over `s`'s UTF-16 code units.
     static func hash64(_ s: String) -> Int {
         var h: UInt64 = 0xcbf29ce484222325   // FNV-1a 64-bit offset basis
         for u in s.utf16 {
@@ -531,8 +528,7 @@ final class HealthXMLDelegate: NSObject, XMLParserDelegate {
             sourceName: sourceName
         )
         // Dedupe on type+start+end+source+value (correctness-critical). Retain only the key's 64-bit
-        // hash, not the String, so the set stays ~10x smaller on a huge export (#183). Uses the SAME
-        // FNV-1a as Android (NOT Swift's per-run-randomized hashValue) so both platforms dedupe identically.
+        // hash, not the String, so the set stays ~10x smaller on a huge export (#183).
         if seenSampleKeys.insert(Self.hash64(sample.dedupeKey)).inserted {
             // Always fold into the bounded per-day accumulator.
             dailyAcc.add(sample)

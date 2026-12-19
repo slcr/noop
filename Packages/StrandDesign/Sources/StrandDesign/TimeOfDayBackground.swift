@@ -54,8 +54,7 @@ public struct TimeOfDayBackground: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var colorScheme
     /// Low Power Mode and the in-app "Reduce motion in NOOP" toggle, neither of which has a SwiftUI
-    /// environment key. The Android twin (`TimeOfDayBackground.kt`) has consulted battery saver since
-    /// #911; this side was left reading Reduce Motion alone.
+    /// environment key. This was left reading Reduce Motion alone.
     @ObservedObject private var motion = NoopMotionState.shared
 
     public init(dayPart: DayPart, animated: Bool = true) {

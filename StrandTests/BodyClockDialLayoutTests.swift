@@ -11,8 +11,6 @@ import XCTest
 /// the arithmetic: given the named radii and widths, no two bands may share space, and a dash must be
 /// longer than its stroke is wide. That is the part of "does this look right" a test can honestly own.
 /// Whether the result READS well still needs eyes on a device.
-///
-/// Twin of the Kotlin `BodyClockDialLayoutTest`, same numbers, since the two dials are drawn to one spec.
 final class BodyClockDialLayoutTests: XCTestCase {
 
     /// A band is the radial span a drawn element occupies, from the dial centre outwards.
@@ -64,8 +62,8 @@ final class BodyClockDialLayoutTests: XCTestCase {
     ///
     /// With fixed offsets the nesting depth stayed 58 pt however small the card got, so a narrow one
     /// drove the bed through the centre and the night arc to a negative radius, which is undefined for
-    /// `addArc` and draws nothing in the Kotlin twin. Checking a single rim asserted the design was
-    /// sound at one size and said nothing about the range, which is the shape of test that lets it by.
+    /// `addArc`. Checking a single rim asserted the design was sound at one size and said nothing
+    /// about the range, which is the shape of test that lets it by.
     func testTheInnermostBandClearsTheCentreAtAnySize() {
         for rim in rimsToCheck {
             let innermost = bands(rim: rim)[bands(rim: rim).count - 1]

@@ -1,8 +1,7 @@
 import XCTest
 @testable import WhoopProtocol
 
-/// #324 — the pure strap-log formatters for a bad-clock strap. Deterministic (now is injected), so the
-/// Kotlin twin (`BadClockDiagnostics` in WhoopBleClient) must produce byte-identical strings.
+/// #324 — the pure strap-log formatters for a bad-clock strap. Deterministic (now is injected).
 final class BadClockDiagnosticsTests: XCTestCase {
 
     func testIsoDayIsUTC() {

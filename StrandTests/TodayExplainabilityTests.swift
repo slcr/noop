@@ -32,7 +32,7 @@ private func rendered(_ key: LocalizedStringKey?) -> String? {
 ///
 /// "No bare number without a STATE, a REASON, and a NEXT STEP." These pin the honest precedence and the
 /// verbatim copy of the three Today components implemented in TodayView, so the wording and the honesty
-/// rules can't silently regress and stay byte-for-byte in step with the Kotlin Today lane:
+/// rules can't silently regress:
 ///   • Component 2 — explained score states (calibrating / carriedLastNight / needsStrap)
 ///   • Component 3 — recording status (recording / lastSynced Xm ago / notRecording)
 ///   • Component 4 — provenance label (On-device / WHOOP / Apple Health = the real per-day merge winner)
@@ -100,7 +100,6 @@ final class TodayExplainabilityTests: XCTestCase {
         // whole-history fold and the carry genuinely used to win. The count is converted to "nights
         // remaining" with the same expression the TodayView call site uses, so the nil that lets the
         // carry through is the production one.
-        // Twin of the Kotlin `scoreState_gapLongerThanTheChargeWindow_calibratesRatherThanCarrying`.
         let anchor = "2026-02-11"
         // 2026-01-01..2026-01-14 are 41..28 days before the anchor: fourteen nights, every one of them
         // outside the 21-day window (which opens 2026-01-22).
@@ -410,7 +409,6 @@ final class TodayExplainabilityTests: XCTestCase {
     func testTodayScoreProviderLabel_coversImportedAndRegisteredProviders() {
         XCTAssertEqual(TodayView.todayScoreProviderLabel(sourceId: "my-whoop", brand: "WHOOP"), "WHOOP")
         XCTAssertEqual(TodayView.todayScoreProviderLabel(sourceId: "apple-health", brand: nil), "Apple Watch")
-        XCTAssertEqual(TodayView.todayScoreProviderLabel(sourceId: "health-connect", brand: nil), "Health Connect")
         XCTAssertEqual(TodayView.todayScoreProviderLabel(sourceId: "oura-import", brand: nil), "Oura")
         XCTAssertEqual(TodayView.todayScoreProviderLabel(sourceId: "fitbit-import", brand: nil), "Fitbit")
         XCTAssertEqual(TodayView.todayScoreProviderLabel(sourceId: "garmin-import", brand: nil), "Garmin")

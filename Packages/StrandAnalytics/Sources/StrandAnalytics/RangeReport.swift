@@ -133,13 +133,11 @@ public enum ReportMetric: String, CaseIterable, Sendable {
 /// This engine stays pure and never reads UserDefaults; the app resolves the settings and hands them
 /// over. `.stored` is the identity — °C and the native 0–100 axis, i.e. exactly what is on disk —
 /// and is the default everywhere, so an untouched call site is byte-identical to before.
-///
-/// Twin of `com.noop.analytics.ReportDisplayUnits`.
 public struct ReportDisplayUnits: Equatable, Sendable {
     /// Render temperatures in °F. A DEVIATION scales ×9/5 with no +32 offset (see `displayValue`).
     public let fahrenheit: Bool
     /// Multiplier onto the stored 0–100 Effort value: 1.0 for NOOP's native axis, 21/100 for WHOOP's
-    /// 0–21 Day Strain axis. Matches `UnitFormatter.effortScaleFactor` / the Kotlin twin.
+    /// 0–21 Day Strain axis.
     public let effortFactor: Double
 
     public init(fahrenheit: Bool, effortFactor: Double) {
@@ -459,7 +457,7 @@ public enum RangeReportEngine {
         return d + (153 * mm + 2) / 5 + 365 * yy + yy / 4 - yy / 100 + yy / 400 - 32045
     }
 
-    // MARK: - Stats (self-contained so the Kotlin mirror is line-for-line)
+    // MARK: - Stats
 
     static func mean(_ values: [Double]) -> Double {
         guard !values.isEmpty else { return 0 }

@@ -5,8 +5,7 @@ import GRDB
 /// v40 (#1636): the nightly ABSOLUTE skin temperature, kept beside the deviation derived from it.
 ///
 /// The engine computed this mean on every pass and discarded it once `skinTempDevC` was taken, so a
-/// wearer saw "+0.5 Δ°C" with no way to learn what it moved from. Twin of the Kotlin
-/// `DailySkinTempAbsoluteMigrationTest` (v33 → v34).
+/// wearer saw "+0.5 Δ°C" with no way to learn what it moved from.
 final class DailySkinTempAbsoluteTests: XCTestCase {
 
     func testV40SkinTempAbsoluteColumnPresent() async throws {

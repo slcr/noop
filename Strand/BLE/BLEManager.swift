@@ -137,8 +137,7 @@ struct PostBondTimeoutLoopDetector {
 
 /// Why auto-reconnect is paused, so the paused-disconnect line names what was observed rather than one
 /// cause for all of them. The pause trips on a refused bond (#747), on a link that drops within seconds of
-/// pairing (#617), or (Android only) on a pairing that never finishes (#971/#982); only the first is a
-/// refusal. Twin of Kotlin `BondLoopPauseCause`, same phrases.
+/// pairing (#617), or on a pairing that never finishes (#971/#982); only the first is a refusal.
 enum BondLoopPauseCause: Equatable {
     case refusedBond
     case pairingNeverFinished
@@ -205,13 +204,13 @@ struct BondRefusalGiveUp {
     /// #750: the one-line bond-refusal EPITAPH. Records the streak + an OPAQUE install-local id only, never
     /// a MAC or serial. `opaqueId` should be a short token derived from the CoreBluetooth-local peripheral
     /// UUID (per-install, not the hardware address), which carries no PII. Pure so a fixture pins it. No
-    /// em-dash (project rule). Byte-identical to the Android twin.
+    /// em-dash (project rule).
     static func epitaphLine(refusals: Int, opaqueId: String) -> String {
         "Bond epitaph: the strap [\(opaqueId)] refused the encrypted bond \(refusals)x in a row with no successful bond - giving up auto-reconnect to stop hammering it. It is almost certainly held by the official WHOOP app or a stale phone pairing. Free it (close the WHOOP app, put the strap in pairing mode, forget it in Bluetooth settings) then reconnect in NOOP."
     }
 
     /// #747: the honest user-facing hint shown when auto-reconnect pauses. Tells them WHY it stopped and how
-    /// to get going again. Pure; no em-dash. Byte-identical to the Android twin.
+    /// to get going again. Pure; no em-dash.
     static func pausedHint() -> String {
         "NOOP stopped retrying because your strap keeps refusing to pair. It is likely still held by the official WHOOP app, or your phone is holding an old pairing. Close the WHOOP app, put the strap in pairing mode (tap until the LEDs flash blue), and if it is listed in your Bluetooth settings choose Forget This Device. Then tap Connect to try again."
     }
@@ -222,7 +221,7 @@ struct BondRefusalGiveUp {
     /// official WHOOP app") that only an auth refusal supports. Reusing it here would print a confident
     /// explanation for a write that simply vanished.
     ///
-    /// Pure. Byte-identical to the Kotlin `BondRefusalGiveUp.helloSuppressedEpitaph`.
+    /// Pure.
     static func helloSuppressedEpitaph(refusals: Int, opaqueId: String) -> String {
         "Bond epitaph: the strap [\(opaqueId)] never acknowledged the secure handshake \(refusals)x in a row, and the attempt is what drops the link - leaving the handshake off so live heart rate keeps streaming. Tap Connect to try it again."
     }
@@ -239,7 +238,7 @@ struct BondRefusalGiveUp {
     /// hedged accordingly) and keeps Connect as the follow-up. It also no longer claims HRV and resting
     /// heart rate are unavailable: since #1884 an HR-only night reports both.
     ///
-    /// Pure. Byte-identical to the Kotlin `BondRefusalGiveUp.helloSuppressedHint`.
+    /// Pure.
     static func helloSuppressedHint() -> String {
         "The secure handshake with your strap never completes, and the attempt itself is what drops the link. NOOP has switched it off for this strap so live heart rate keeps streaming. History sync stays unavailable until it pairs, and so do motion, skin temperature, SpO₂ and respiratory rate, so sleep is staged from heart rate alone. Some straps have paired again after being put in pairing mode. Tap until the LEDs flash blue, then tap Connect."
     }
@@ -253,14 +252,14 @@ struct BondRefusalGiveUp {
     /// possible causes. Telling that user to close the WHOOP app would be a guess dressed as instruction,
     /// and if it is wrong they have no way to know.
     ///
-    /// Pure. Byte-identical to the Kotlin `BondRefusalGiveUp.pausedHintHandshakeUnanswered`.
+    /// Pure.
     static func pausedHintHandshakeUnanswered() -> String {
         "NOOP stopped retrying because the secure handshake with your strap never completes: the strap does not answer, and the link drops a few seconds later. Auto-reconnect is paused so it stops draining both batteries. Tap Connect to try again, and if it keeps happening please share your strap log."
     }
 
     /// #750: a short OPAQUE token from a CoreBluetooth-local peripheral UUID for the epitaph. The CB UUID is
     /// per-install (NOT the hardware MAC), and we keep only its first 8 hex chars, so the token is stable
-    /// within a log but carries no device-identifying PII. Pure + deterministic. Twin of the Android helper.
+    /// within a log but carries no device-identifying PII. Pure + deterministic.
     static func opaqueId(fromLocalUUID uuid: String) -> String {
         let hex = uuid.replacingOccurrences(of: "-", with: "").lowercased()
         return String(hex.prefix(8))
@@ -310,7 +309,7 @@ struct EmptySyncTracker {
 /// caller can (a) surface an honest "connected, history sync experimental on 5.0" state instead of a
 /// sync error, and (b) back off the bounce loop. Any offload that DOES hand over real records clears the
 /// streak — so a strap that later starts banking recovers immediately. Value type → unit-testable
-/// (Whoop5EmptyOffloadTrackerTests) without a CoreBluetooth seam. Mirrored on Android.
+/// (Whoop5EmptyOffloadTrackerTests) without a CoreBluetooth seam.
 struct Whoop5EmptyOffloadTracker {
     /// Consecutive empty 5/MG offloads before we treat the strap as history-empty (experimental). 2 (not
     /// 1): the very first offload after connect can race the strap waking its flash, so one empty cycle is
@@ -359,7 +358,7 @@ struct Whoop5EmptyOffloadTracker {
 /// still connected, there's demonstrably more backlog, and we're still making progress.
 ///
 /// Pure + value-typed so the decision is unit-testable without a CoreBluetooth seam (Backfill
-/// ContinuationTests). Mirrored byte-for-behaviour on Android (WhoopBleClient.shouldAutoContinue).
+/// ContinuationTests).
 ///
 /// The four guards (ALL must hold):
 ///  1. `stillConnected` — connected + bonded; a dropped link goes through the normal reconnect path.
@@ -415,8 +414,6 @@ struct BackfillContinuation {
     ///    (unworn, charging, flat). Applied as a clock offset it silently shifts that offload's history
     ///    forward by exactly that gap once it clears `histStaleClockThresholdSec` (1 day) — a strap off
     ///    the wrist for a weekend would land its next backfill on the wrong days.
-    ///
-    /// Pure so the Kotlin twin (`WhoopBleClient.derivesClockCorrelation`) can assert the same rule.
     static func derivesClockCorrelation(_ family: DeviceFamily) -> Bool { family == .whoop4 }
 
     /// #1012: is the strap-reported "newest banked record" FUTURE-dated beyond the skew allowance — more
@@ -502,10 +499,9 @@ struct BackfillContinuation {
 /// daytime Stress just gets sparser readings, since Stress reads this realtime R-R stream).
 ///
 /// The window reuses the app's quiet-hours convention byte-for-byte (the NotificationSettingsStore keys,
-/// the same defaults, and the same wrap-aware membership as SedentaryDetector.windowContains and the
-/// Android NotifPrefs.inQuietHours): minutes since LOCAL midnight, inclusive start, exclusive end, and
-/// the window may cross midnight (22:00 → 07:00 by default). Local wall time keeps it DST-agnostic the
-/// same way quiet hours are: a DST jump moves the wall clock, the window definition never changes.
+/// the same defaults): minutes since LOCAL midnight, inclusive start, exclusive end, and the window may
+/// cross midnight (22:00 → 07:00 by default). Local wall time keeps it DST-agnostic the same way quiet
+/// hours are: a DST jump moves the wall clock, the window definition never changes.
 ///
 /// The MODE is composed from the two persisted booleans so existing users need no migration:
 ///   continuous OFF                → stream never held open (unchanged)
@@ -524,8 +520,8 @@ struct ContinuousHrvSchedule {
     static let defaultEndMinutes = 7 * 60
 
     /// Wrap-aware membership: is `minuteOfDay` inside `[startMin, endMin)`, where the window may cross
-    /// midnight? Byte-for-byte the quiet-hours semantics (SedentaryDetector.windowContains / the Android
-    /// NotifPrefs.inQuietHours): start <= end is the plain daytime interval; start > end wraps midnight.
+    /// midnight? Byte-for-byte the quiet-hours semantics: start <= end is the plain daytime interval;
+    /// start > end wraps midnight.
     static func windowContains(_ minuteOfDay: Int, startMin: Int, endMin: Int) -> Bool {
         if startMin <= endMin { return minuteOfDay >= startMin && minuteOfDay < endMin }
         return minuteOfDay >= startMin || minuteOfDay < endMin
@@ -580,7 +576,7 @@ public final class BLEManager: NSObject, ObservableObject {
     static let disSwRevChar     = CBUUID(string: "2A28") // Software Revision String
     /// Every DIS characteristic NOOP reads, in ONE place. The failure reporter tests membership here, so
     /// a characteristic added beside these cannot go silently unreported — the exact "a refused read is
-    /// indistinguishable from one never issued" gap the reporter exists to close. Kotlin twin: DIS_CHARS.
+    /// indistinguishable from one never issued" gap the reporter exists to close.
     static let disChars: Set<CBUUID> = [
         disSerialChar, disHwRevChar, disFwRevChar,
         disManufacturerChar, disModelNumberChar, disSwRevChar,
@@ -631,7 +627,7 @@ public final class BLEManager: NSObject, ObservableObject {
     static let deepPacketLiveCooldownSeconds: TimeInterval = 10
     /// How far back the inactivity reminder (#419) reads gravity on each offload completion (4 h
     /// comfortably spans the threshold + re-nudge cadence and a separating Active break for bout
-    /// continuity). Mirrors the Android WhoopBleClient.INACTIVITY_LOOKBACK_S.
+    /// continuity).
     static let inactivityLookbackSeconds = 4 * 3600
     /// Safety-net detector: strap reports newer data than us AND our frontier frozen 10 min ⇒ flag for
     /// reboot. behindGapSeconds avoids false positives when off-wrist / caught up. Insurance only.
@@ -663,8 +659,7 @@ public final class BLEManager: NSObject, ObservableObject {
     /// system work instead of waking the CPU at an unnecessarily exact instant.
     static let backfillTimerLeewaySeconds = 60
     /// #477: stretched offload cadence while low on power (45 min). The strap banks to flash meanwhile,
-    /// so this only delays sync (larger batches), never loses data. Mirrors Android
-    /// `LOW_BATTERY_BACKFILL_INTERVAL_MS`.
+    /// so this only delays sync (larger batches), never loses data.
     static let lowBatteryBackfillIntervalSeconds = 2700
     /// Low-refresh cadence (60 min): the user-elected sub-option of Power saving. Unlike the battery
     /// lever above it is NOT battery-gated — once chosen it is the baseline the other levers stretch
@@ -676,9 +671,9 @@ public final class BLEManager: NSObject, ObservableObject {
     /// are for). Fewer periodic offloads = fewer reconnect bursts, which is the measured 4.0 drain.
     static let lowRefreshBackfillIntervalSeconds = 3600
 
-    /// Pure battery-adaptive gate (#477), the twin of Android `WhoopBleClient.idleThrottleActive`. Keyed
-    /// on the STRAP's battery: armed by `thresholdPct` > 0, engages while the strap is discharging at/below
-    /// `thresholdPct`. The phone's own Low Power Mode deliberately does NOT trigger it. Charging never engages.
+    /// Pure battery-adaptive gate (#477). Keyed on the STRAP's battery: armed by `thresholdPct` > 0, engages
+    /// while the strap is discharging at/below `thresholdPct`. The phone's own Low Power Mode deliberately does
+    /// NOT trigger it. Charging never engages.
     ///
     /// `charging` is not purely "is charging" (#1935): on a 5/MG it is also set on pack ATTACH, so a
     /// depleted or badly-seated pack reads true while nothing charges, and this gate then stays off. The
@@ -690,7 +685,7 @@ public final class BLEManager: NSObject, ObservableObject {
         thresholdPct > 0 && !charging && batteryPct <= thresholdPct
     }
 
-    /// Pure offload-interval decision (#477), the twin of Android `offloadIntervalMsFor`.
+    /// Pure offload-interval decision (#477).
     static func offloadInterval(baseSeconds: Int, lowSeconds: Int,
                                 batteryPct: Int, charging: Bool, thresholdPct: Int) -> Int {
         lowPowerThrottleActive(batteryPct: batteryPct, charging: charging, thresholdPct: thresholdPct)
@@ -713,7 +708,7 @@ public final class BLEManager: NSObject, ObservableObject {
     ///
     /// The charge state itself rides bit 0 of the BATTERY_LEVEL event, so it is only learned FROM a poll:
     /// docking is still noticed on the ordinary ~60 s cadence, and the faster rate applies from the next
-    /// tick onward. Twin of the Kotlin `batteryPollDue`.
+    /// tick onward.
     static func batteryPollDue(tick: Int, charging: Bool) -> Bool {
         charging || tick % 2 == 0
     }
@@ -722,8 +717,7 @@ public final class BLEManager: NSObject, ObservableObject {
     /// Returns true when no prior read exists (the first read of a connection, or post-disconnect re-seed)
     /// OR when at least `whoop5BatteryReadMinIntervalSeconds` has elapsed since the last read — HALVED
     /// while the strap is charging, for the reason given on `batteryPollDue` above. Stops the 30 s
-    /// keep-alive tick from re-reading 0x2A19 every cycle. Twin of the Android `keepAliveTick % 2 == 0`
-    /// ~60 s cadence (WhoopBleClient keepAliveFire).
+    /// keep-alive tick from re-reading 0x2A19 every cycle.
     static func shouldPollWhoop5Battery(lastReadAt: Date?, now: Date = Date(),
                                         charging: Bool = false) -> Bool {
         guard let last = lastReadAt else { return true }
@@ -738,8 +732,7 @@ public final class BLEManager: NSObject, ObservableObject {
     /// #battery: pure periodic-offload interval for a 5/MG whose history is known-empty, unit-testable
     /// without a CoreBluetooth seam. Stretches to the low-battery floor (45 min) regardless of battery %,
     /// because an experimental-history 5/MG banks nothing per pass. Stacks with the BackfillPolicy
-    /// empty-backoff (which engages one cycle later, at 3 empties). Twin of Android `nextBackfillDelayMs`'s
-    /// `whoop5EmptyOffload.historyEmpty` branch.
+    /// empty-backoff (which engages one cycle later, at 3 empties).
     static func whoop5EmptyHistoryBackfillInterval(baseSeconds: Int, lowSeconds: Int,
                                                    historyEmpty: Bool) -> Int {
         historyEmpty ? max(baseSeconds, lowSeconds) : baseSeconds
@@ -752,12 +745,11 @@ public final class BLEManager: NSObject, ObservableObject {
     private var keepAliveTick = 0
     /// #battery: minimum gap between 5/MG 0x2A19 battery reads. `enableLiveNotifications` fires from the
     /// 30 s keep-alive tick AND once each from the CLIENT_HELLO-ack / post-bond callers, so without a
-    /// throttle a 5/MG was READ every ~30 s — 2 880 GATT reads/day, 2× the Android twin's ~60 s cadence
-    /// (WhoopBleClient keepAliveFire polls 5/MG battery on `keepAliveTick % 2 == 0`) and 20× finer than
-    /// the BatteryEstimator's own 600 s same-% throttle can consume. The post-bond / CLIENT_HELLO-ack
-    /// reads still fire promptly (the first read of a connection has `lastBatteryReadAt == nil`); only
-    /// the repeating keep-alive ticks are spaced to this floor. Reset to nil on disconnect so the next
-    /// connect reads immediately. Parity fix — Android was already at ~60 s, this brings iOS to match.
+    /// throttle a 5/MG was READ every ~30 s — 2 880 GATT reads/day, 20× finer than the
+    /// BatteryEstimator's own 600 s same-% throttle can consume. The post-bond / CLIENT_HELLO-ack reads
+    /// still fire promptly (the first read of a connection has `lastBatteryReadAt == nil`); only the
+    /// repeating keep-alive ticks are spaced to this floor. Reset to nil on disconnect so the next
+    /// connect reads immediately.
     static let whoop5BatteryReadMinIntervalSeconds: TimeInterval = 60
     private var lastBatteryReadAt: Date?
     /// If a persisted/missing strap-family preference points at the wrong service, a service-filtered
@@ -820,12 +812,12 @@ public final class BLEManager: NSObject, ObservableObject {
     /// When `lastRssiDbm` was read. Monotonic, matching `linkUpSince`, so a wall-clock change mid-link
     /// cannot make the printed age negative. Meaningless unless `lastRssiDbm` is non-nil.
     private var lastRssiAt: DispatchTime?
-    /// Throttle for the keep-alive RSSI read. Apple cannot use Android's `keepAliveTick % 2` here:
+    /// Throttle for the keep-alive RSSI read. A `keepAliveTick % 2` throttle would not work:
     /// `keepAliveTick` only advances past the WHOOP4-only guard in `keepAliveFire`, so on a 5/MG (the
     /// family this diagnostic is for) it never increments. A wall-clock throttle reaches both families
-    /// and both bond states, and lands on the same ~60 s cadence as the Android twin.
+    /// and both bond states, and lands on a ~60 s cadence.
     private var lastRssiReadAt: Date?
-    /// ~60 s between link RSSI reads, matching the Android odd-tick cadence.
+    /// ~60 s between link RSSI reads.
     private static let rssiReadIntervalSeconds: TimeInterval = 60
 
     /// Uptime clock for the epitaph. Monotonic, so a wall-clock change mid-link cannot make it negative.
@@ -838,14 +830,14 @@ public final class BLEManager: NSObject, ObservableObject {
     /// True while the "Continuous HRV capture" preference wants the realtime stream held open even with
     /// no Live screen visible, so the strap banks dense beat-to-beat R-R 24/7 (better overnight
     /// HRV/recovery/sleep). The second input to `wantsRealtime`. Default off; set by
-    /// `setKeepRealtimeForData(_:)`. Mirrors the Android `keepStreamForData`. #927: this is the RAW
-    /// preference intent; the effective want is window-gated through `continuousCaptureWantsNow()` when
-    /// "overnight only" is on, re-derived at every arm site.
+    /// `setKeepRealtimeForData(_:)`. #927: this is the RAW preference intent; the effective want is
+    /// window-gated through `continuousCaptureWantsNow()` when "overnight only" is on, re-derived at
+    /// every arm site.
     private var keepRealtimeForData = false
-    /// #477 battery (parity with Android): STRAP battery-% at/below which the periodic offload cadence
-    /// stretches to `lowBatteryBackfillIntervalSeconds` (0 = off), and at/below which the background
-    /// continuous-HRV stream is released. Both key off the STRAP's charge (not the phone's), and both are
-    /// benign (no link risk). Set from Settings via `setLowBatteryOffloadThrottle`/`setPauseCaptureOnPowerSave`.
+    /// #477 battery: STRAP battery-% at/below which the periodic offload cadence stretches to
+    /// `lowBatteryBackfillIntervalSeconds` (0 = off), and at/below which the background continuous-HRV stream is
+    /// released. Both key off the STRAP's charge (not the phone's), and both are benign (no link risk). Set from
+    /// Settings via `setLowBatteryOffloadThrottle`/`setPauseCaptureOnPowerSave`.
     private var lowBatteryOffloadPct = 0
     /// STRAP battery-% at/below which the continuous-HRV pause engages (0 = off) — like the offload lever.
     private var pauseCaptureBatteryPct = 0
@@ -893,7 +885,6 @@ public final class BLEManager: NSObject, ObservableObject {
     /// switched on after something already looks wrong, so a stamp taken under the gate would carry a
     /// previous session's start. Never cleared on the way down, so read it only where a session is known
     /// to have been held (`didDisconnectPeripheral`, which fires only for a peripheral that connected).
-    /// Android twin: `WhoopBleClient.connectedAtMs`.
     private var connSessionStartedAt: Date?
     /// #126 false-alarm guard: tracks CONSECUTIVE console-only completed syncs so the "clock has lost
     /// sync" banner only fires on sustained emptiness, not a single transient empty cycle on a healthy strap.
@@ -926,8 +917,7 @@ public final class BLEManager: NSObject, ObservableObject {
     /// stops spinning the radio on a strap returning nothing (a capture showed ~6 empty stalls/hour with no
     /// backoff, because only HISTORY_COMPLETE fed emptySyncTracker). SEPARATE from that tracker — which
     /// stays console-only-specific for the clock-lost banner — so counting stalls can never falsely fire
-    /// that banner. Any banked rows reset it; the productive auto-continue tail doesn't count. Twin of
-    /// Android `consecutiveEmptyOffloads`.
+    /// that banner. Any banked rows reset it; the productive auto-continue tail doesn't count.
     private var consecutiveEmptyOffloads = 0
     /// #364 spin-detector: the trim cursor as of the END of the previous backfill session this
     /// connection. exitBackfilling compares the current Backfiller.lastAckedTrim against this to decide
@@ -1049,7 +1039,7 @@ public final class BLEManager: NSObject, ObservableObject {
     /// When the 5/MG CLIENT_HELLO went out, or nil when none is outstanding. Consumed ONLY by a
     /// completion on the hello's own characteristic (or a failed one, or the link dropping) — never by an
     /// unrelated command's callback, which would otherwise either inherit the window or close it out from
-    /// under a genuine ack still in flight (#1635). Kotlin twin: `WhoopBleClient.clientHelloWriteAtMs`.
+    /// under a genuine ack still in flight (#1635).
     private var clientHelloWriteAt: Date?
     private var cmdCharacteristic: CBCharacteristic?
     /// #613: true when a command would ACTUALLY reach the strap right now — the same condition `send()`
@@ -1083,11 +1073,11 @@ public final class BLEManager: NSObject, ObservableObject {
     private var disSerialCharacteristic: CBCharacteristic?
     private var disHwRevCharacteristic: CBCharacteristic?
     private var disRead = false
-    /// 3.0s — the Kotlin twin's `BATTERY_ON_CONNECT_DELAY_MS * 2` (1500 × 2), and the same 1.5s on-connect
-    /// pacing this file already uses before `requestSync(.connect)`. Long enough that the link has settled
-    /// after the suppression decision, short enough to land in the same session. Pinned to the twin's
-    /// number rather than an independently chosen one: this read can cost the link, so the two platforms
-    /// should not be probing at different moments when a field capture has to explain a drop.
+    /// 3.0s — twice the 1.5s on-connect pacing this file already uses before `requestSync(.connect)`. Long
+    /// enough that the link has settled after the suppression decision, short enough to land in the same
+    /// session. Pinned to the twin's number rather than an independently chosen one: this read can cost
+    /// the link, so the two platforms should not be probing at different moments when a field capture has
+    /// to explain a drop.
     static let unbondedDisReadDelay: TimeInterval = 3.0
     /// #1193: the WHOOP 4.0 strap serial from `GET_HELLO_HARVARD`, once it has been seen TWICE.
     ///
@@ -1130,7 +1120,7 @@ public final class BLEManager: NSObject, ObservableObject {
     /// #1635: one explicit Connect grants one fresh CLIENT_HELLO even when the suppression latch is set.
     /// Consumed unconditionally by the write site, so the retry belongs to THIS session — leaving it set
     /// would hand a stale retry to some later automatic reconnect and restart the loop the suppression
-    /// exists to end. Kotlin twin: `WhoopBleClient.helloRetryRequested`.
+    /// exists to end.
     private var helloRetryRequested = false
     /// WHOOP 5/MG only: realtime HR has been armed (puffin TOGGLE_REALTIME_HR sent) once for this
     /// connection, so the post-bond callback re-firing on later `.withResponse` writes doesn't re-send it.
@@ -1273,7 +1263,7 @@ public final class BLEManager: NSObject, ObservableObject {
             // #1539: while the bond-loop pause is latched this must stay PASSIVE. The scanning fallback is
             // active radio work, which is precisely what the pause exists to stop, so with no cached
             // peripheral to park against there is nothing safe to do here — the foreground probe remains
-            // the escape, exactly as on Android. Outside the pause the fallback is unchanged.
+            // the escape. Outside the pause the fallback is unchanged.
             guard !whilePausedForBondLoop else {
                 log("Bond-loop pause: no cached strap to park a standing connect against — staying passive (#1539)")
                 return
@@ -1352,7 +1342,7 @@ public final class BLEManager: NSObject, ObservableObject {
     /// `selectedModel` so a view can tell whether the firmware-alarm path is the experimental 5/MG one
     /// (see `armStrapAlarm`, which only arms a 5/MG when Protocol probes is on). #864: the iOS Smart-alarm
     /// UI needs this so it stops telling a 5/MG owner the strap is armed when, without that opt-in, it
-    /// isn't. Mirrors the Android `LiveState.whoop5Detected` signal the equivalent screen reads.
+    /// isn't.
     var isWhoop5: Bool { selectedModel.deviceFamily == .whoop5 }
 
     /// True when the selected/connected strap is a WHOOP 4.0. Read-only window onto the private
@@ -1643,12 +1633,11 @@ public final class BLEManager: NSObject, ObservableObject {
 
         // Battery "~X days left" seed (#7): `LiveState.batterySamples` is fed ONLY by live BLE events, so
         // after a reconnect the runtime estimate restarted from an empty buffer and ignored the discharge
-        // history already on disk (Android seeds from its persisted battery table over a 14-day window;
-        // iOS/macOS did not = divergence). Read the persisted SoC series for the active device over the last
-        // 14 days and seed the live buffer once the store is up. The setter de-dupes against any points
-        // already banked from live events this session, so a seed that races the first live reading is safe.
-        // nil-SoC rows are dropped here (the buffer is non-optional %); a read failure is non-fatal, the
-        // estimate just cold-starts as before.
+        // history already on disk. Read the persisted SoC series for the active device over the last 14 days
+        // and seed the live buffer once the store is up. The setter de-dupes against any points already
+        // banked from live events this session, so a seed that races the first live reading is safe. nil-SoC
+        // rows are dropped here (the buffer is non-optional %); a read failure is non-fatal, the estimate
+        // just cold-starts as before.
         batterySeedStore = store
         await seedBatteryHistory(from: store)
     }
@@ -1722,7 +1711,7 @@ public final class BLEManager: NSObject, ObservableObject {
     /// the deferred reconnect timers, the salvage probe) MUST use `connectFromSystem()` instead - the
     /// old single entry point let every poweredOn event (a Bluetooth toggle, a bluetoothd restart)
     /// silently un-pause the give-up and re-run the full refusal hammer, forever, one burst per event
-    /// (#78 hole-2; Android's onBluetoothRadioOn always had the correct one-attempt-latched shape).
+    /// (#78 hole-2).
     public func connect(model: WhoopModel = .persisted) {
         // #747/#750: re-arm on the user's explicit retry: clear the give-up streak + pause so this fresh
         // attempt isn't immediately re-paused and the auto-reconnect works again if it bonds.
@@ -1737,20 +1726,18 @@ public final class BLEManager: NSObject, ObservableObject {
         // grants ONE connect's worth of hello and leaves the latch standing, so if the strap still will
         // not answer, the automatic reconnects behind this attempt stay suppressed. The latch is cleared
         // by the attempt SUCCEEDING (didWriteValueFor's genuine ack) or by forgetDevice, never by the tap
-        // itself — Kotlin `pairingHintClearDropsSuppressionLatch` is the twin of that rule, and it had to
-        // be made one: clearing on the tap there re-paid the whole give-up on every press.
-        // Deliberately NOT in connectCore: a system-initiated reconnect must not.
+        // itself. Deliberately NOT in connectCore: a system-initiated reconnect must not.
         helloRetryRequested = true
         bondGiveUp.reset()
         connectCore(model: model)
     }
 
     /// SYSTEM-initiated connect: byte-identical to `connect()` except it NEVER resets the bond-loop
-    /// give-up (#78 hole-2). While paused this makes at most one bounded attempt (Android
-    /// onBluetoothRadioOn parity): a refusal during it cannot write a second epitaph
-    /// (`BondRefusalGiveUp.gaveUp` latches, `recordRefusal()` returns false) and the paused disconnect
-    /// path schedules nothing afterwards, so the hammer loop cannot restart. A genuine bond still fully
-    /// resets via the didWriteValueFor path, so a strap freed since the give-up self-heals.
+    /// give-up (#78 hole-2). While paused this makes at most one bounded attempt: a refusal during it
+    /// cannot write a second epitaph (`BondRefusalGiveUp.gaveUp` latches, `recordRefusal()` returns
+    /// false) and the paused disconnect path schedules nothing afterwards, so the hammer loop cannot
+    /// restart. A genuine bond still fully resets via the didWriteValueFor path, so a strap freed since
+    /// the give-up self-heals.
     func connectFromSystem(model: WhoopModel = .persisted) {
         // #1881: the gate belongs HERE, not in the shared `connectCore`. This file already draws the line
         // the fix needs — `connect()` is the user's explicit Connect button, and every system-initiated
@@ -2019,11 +2006,10 @@ public final class BLEManager: NSObject, ObservableObject {
     /// locale-proof. Foundation LOCALIZES CoreBluetooth error strings, so the old
     /// `localizedDescription.contains("encryption"/"authentication")` check silently never matched on a
     /// non-English device - no pairing hint, no give-up, no #52 pin handoff: exactly the futile reconnect
-    /// loop #78 describes, still live for the (large) localized user base. Android was always immune (it
-    /// matches GATT status ints 5/15). The English string match is kept as a FALLBACK only, never
-    /// replaced: some CoreBluetooth paths surface plain NSErrors outside the CBATTError domain, and the
-    /// code check must be additive so English-device detection can't regress. Pure + nonisolated so a
-    /// unit test pins both routes without a CoreBluetooth seam.
+    /// loop #78 describes, still live for the (large) localized user base. The English string match is
+    /// kept as a FALLBACK only, never replaced: some CoreBluetooth paths surface plain NSErrors outside
+    /// the CBATTError domain, and the code check must be additive so English-device detection can't
+    /// regress. Pure + nonisolated so a unit test pins both routes without a CoreBluetooth seam.
     nonisolated static func isInsufficientAuthError(_ error: Error) -> Bool {
         if let att = error as? CBATTError,
            att.code == .insufficientEncryption || att.code == .insufficientAuthentication {
@@ -2057,11 +2043,11 @@ public final class BLEManager: NSObject, ObservableObject {
     /// `bondLoopPausedAt` so a strap that is reachable and still refusing gets one attempt per window
     /// rather than a connect/refuse spin.
     ///
-    /// Evaluated on the next main-queue turn, as the Kotlin twin's `handler.post` is. Every trip site runs
-    /// inside `didDisconnectPeripheral` before that handler sets `state.connected = false`; read there, the
-    /// dying link still counted as up, nothing was parked, and the floored re-park in the paused branch then
-    /// refused because the trip had just started the floor. The pause stayed stranded until the next app
-    /// foreground, the #1539 symptom this exists to prevent.
+    /// Evaluated on the next main-queue turn. Every trip site runs inside `didDisconnectPeripheral` before
+    /// that handler sets `state.connected = false`; read there, the dying link still counted as up, nothing
+    /// was parked, and the floored re-park in the paused branch then refused because the trip had just
+    /// started the floor. The pause stayed stranded until the next app foreground, the #1539 symptom this
+    /// exists to prevent.
     func standingConnectWhilePausedIfDue(now: Date = Date(), justTripped: Bool = false) {
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
@@ -2475,10 +2461,9 @@ public final class BLEManager: NSObject, ObservableObject {
     public func send(_ command: WhoopCommand, payload: [UInt8] = [0x00],
                      writeType: CBCharacteristicWriteType = .withoutResponse,
                      maverickEffect: UInt8 = 47) {   // 5/MG buzz strength, see MaverickHaptics.notificationBuzz
-        // #314 parity: CoreBluetooth already covers both Android defects here — this `p.state == .connected`
-        // guard makes a write a no-op once the radio powers off (no DeadObjectException to crash on), and
-        // centralManagerDidUpdateState publishes state.connected = false on .poweredOff, so the iOS/macOS UI
-        // can't show a stale-connected link. The Android fix re-creates both behaviours; no Swift change needed.
+        // #314: this `p.state ==.connected` guard makes a write a no-op once the radio powers off, and
+        // centralManagerDidUpdateState publishes state.connected = false on.poweredOff, so the UI can't show a
+        // stale-connected link.
         guard state.connected, let p = peripheral, p.state == .connected, let ch = cmdCharacteristic else {
             let reason = state.connected ? "command characteristic unavailable" : "not connected"
             log("send(\(command.label)) ignored — \(reason)")
@@ -2618,7 +2603,7 @@ public final class BLEManager: NSObject, ObservableObject {
             // and the live-session long/short cues — felt identical on a 5/MG. The 4.0 payload this
             // substitutes for is `[patternId, loops, …]`, so the count is byte 1. A single buzz still
             // rebuilds the old literal EXACTLY (overallLoop = 1 - 1 = 0), so nothing changes for a caller
-            // that asked for one. Kotlin twin: `WhoopBleClient.maverickHapticBody`.
+            // that asked for one.
             let buzzLoops = payload.count >= 2 ? Int(payload[1]) : 1
             let puffinPayload: [UInt8] = isHaptics
                 ? MaverickHaptics.notificationBuzz(loops: buzzLoops, effect: maverickEffect) : payload
@@ -2914,8 +2899,6 @@ public final class BLEManager: NSObject, ObservableObject {
     /// to exactly today's behaviour (frames keep arriving and are dropped) rather than leaving the UI
     /// wedged in "Syncing". That is deliberate: the opcode is confirmed in use on WHOOP 4.0 by OpenStrap
     /// Edge but is NOT hardware-confirmed here, on either family.
-    ///
-    /// Twin of Android `abortBackfill()`.
     public func abortBackfill() {
         guard backfilling else {
             log("Abort sync ignored — no offload in flight")
@@ -3045,18 +3028,17 @@ public final class BLEManager: NSObject, ObservableObject {
             let aheadH = ((strapNewestTs ?? 0) - wallNowForBanner) / 3600
             log("Backfill: the strap's newest banked record is \(aheadH)h AHEAD of the wall clock (#324/#928) - clock set in the future; showing the future-clock banner and importing nothing from this range.")
         }
-        // Honest sync outcome for a cloud-free user (mirrors Android exitBackfilling, ed6a31d):
-        // HISTORY_COMPLETE stamps lastSyncedAt + clears any error; the idle-watchdog timeout surfaces
-        // a non-silent error. A disconnect mid-sync bypasses this path (didDisconnectPeripheral resets
-        // the flags directly) — that's not a sync failure, and the next connect re-offloads.
-        // #battery: maintain the empty-offload backoff counter for EVERY exit reason (twin of Android
-        // consecutiveEmptyOffloads). A 0-row session — clean HISTORY_COMPLETE-empty OR an idle-timeout STALL
-        // — feeds BackfillPolicy's exponential backoff so the periodic poll stops spinning on a strap
-        // handing over nothing; any banked rows reset it, and a productive auto-continue tail doesn't count.
-        // #1146: snapshot THIS completed session's persisted-row verdict ONCE (frontier advanced iff a new
-        // sensor row landed) at function scope, so the auto-continue decision below gates on this snapshot —
-        // never a fresh `backfiller.sessionRowsPersisted` re-read that a re-kicked session / trailing frames
-        // could have mutated across the offload boundary.
+        // Honest sync outcome for a cloud-free user: HISTORY_COMPLETE stamps lastSyncedAt + clears any
+        // error; the idle-watchdog timeout surfaces a non-silent error. A disconnect mid-sync bypasses this
+        // path (didDisconnectPeripheral resets the flags directly) — that's not a sync failure, and the next
+        // connect re-offloads. #battery: maintain the empty-offload backoff counter for EVERY exit reason. A
+        // 0-row session — clean HISTORY_COMPLETE-empty OR an idle-timeout STALL — feeds BackfillPolicy's
+        // exponential backoff so the periodic poll stops spinning on a strap handing over nothing; any
+        // banked rows reset it, and a productive auto-continue tail doesn't count. #1146: snapshot THIS
+        // completed session's persisted-row verdict ONCE (frontier advanced iff a new sensor row landed) at
+        // function scope, so the auto-continue decision below gates on this snapshot — never a fresh
+        // `backfiller.sessionRowsPersisted` re-read that a re-kicked session / trailing frames could have
+        // mutated across the offload boundary.
         let persistedSensorRows = (backfiller?.sessionRowsPersisted ?? 0) > 0
         if persistedSensorRows { consecutiveEmptyOffloads = 0 }
         else if consecutiveAutoContinues == 0 { consecutiveEmptyOffloads += 1 }
@@ -3136,10 +3118,10 @@ public final class BLEManager: NSObject, ObservableObject {
                 let wallNowUnix = Int(Date().timeIntervalSince1970)
                 // Read the field ONCE: it feeds both the log line and the banner below, and they must not
                 // disagree about whether the strap is stale.
-                // WHOOP4 only, explicitly, on BOTH platforms. Redundant here today - `strapNewestTs` is
+                // WHOOP4 only, explicitly. Redundant here today - `strapNewestTs` is
                 // only assigned when `feedsSync` (#695), which is WHOOP4 - but stated so a later widening
-                // of feedsSync cannot make this fire where the Android twin does not. A 5/MG that cannot
-                // offload has no business being told it stopped saving to flash.
+                // of feedsSync cannot make this fire wrongly. A 5/MG that cannot offload has no business
+                // being told it stopped saving to flash.
                 let staleNewest: Int? = selectedModel.deviceFamily == .whoop4
                     ? strapNewestTs.flatMap {
                         Backfiller.isStaleNewestRecord(newestUnix: $0, wallNowUnix: wallNowUnix) ? $0 : nil
@@ -3180,7 +3162,7 @@ public final class BLEManager: NSObject, ObservableObject {
             }
             // Stamped against the strap that actually completed this offload, never globally: the single
             // key reported one strap's sync on another's screen, and it read as reassuring rather than
-            // wrong — see LastSyncAttribution. Kotlin twin: NoopPrefs.setLastSyncAtFor.
+            // wrong — see LastSyncAttribution.
             if let key = LastSyncAttribution.prefKey(peripheralId: peripheral?.identifier.uuidString) {
                 UserDefaults.standard.set(state.lastSyncedAt, forKey: key)
             }
@@ -3428,9 +3410,7 @@ public final class BLEManager: NSObject, ObservableObject {
     ///
     /// Deliberately NOT a frame count. A stalled session still receives frames — three in one field log ran
     /// 66–109s and took 42, 51 and 59 frames while banking ZERO rows. Gating the "strap went quiet" banner
-    /// on frames would therefore silence it on exactly the sessions it exists for. Twin of the Kotlin
-    /// `offloadBankedAnything`; both platforms must answer this the same way or one of them goes quiet on a
-    /// real stall.
+    /// on frames would therefore silence it on exactly the sessions it exists for.
     nonisolated static func offloadBankedAnything(chunks: Int, rows: Int, deepPackets: Int) -> Bool {
         chunks > 0 || rows > 0 || deepPackets > 0
     }
@@ -3438,15 +3418,14 @@ public final class BLEManager: NSObject, ObservableObject {
     /// #2384: the `HR notify:` line, so a strap log says whether the standard 0x2A37 profile is
     /// delivering anything at all, and whether what it delivered was usable.
     ///
-    /// Extracted from the emitter below it, unchanged, because Android had no twin of this line and is
-    /// getting one. A reporter's 5/MG banked `live hr=0 rr=0` on ten consecutive links while the
-    /// historical offload ran perfectly, and an Android log could not distinguish the strap never
-    /// notifying on 0x2A37 from it notifying with a value the 30...220 gate below drops without a word.
-    /// Those call for opposite fixes. Pinning the wording here means the answer reads the same whichever
-    /// platform the log came from.
+    /// Extracted from the emitter below it, unchanged, so it can be tested. A reporter's 5/MG banked
+    /// `live hr=0 rr=0` on ten consecutive links while the historical offload ran perfectly, and the log
+    /// could not distinguish the strap never notifying on 0x2A37 from it notifying with a value the
+    /// 30...220 gate below drops without a word. Those call for opposite fixes. Pinning the wording here
+    /// means the answer reads the same whichever platform the log came from.
     ///
     /// The range is the value gate's own: `ignored` means the reading reached neither the UI nor the
-    /// store. Twin of the Kotlin `WhoopBleClient.standardHrNotifyLine`.
+    /// store.
     nonisolated static func standardHrNotifyLine(hr: Int, rrCount: Int) -> String {
         let plausibility = (30...220).contains(hr) ? "" : " ignored"
         return "HR notify: \(hr) bpm\(plausibility), rr=\(rrCount)"
@@ -3461,9 +3440,8 @@ public final class BLEManager: NSObject, ObservableObject {
     /// Their session had banked 56,879, 183,266, 37,645 and 40,386 rows under four of those timeouts.
     ///
     /// Rows, not frames: a stalled session still receives frames, and rows is what the summary line beside
-    /// this one reports, so the two cannot disagree. Same test the notify path already applies
-    /// (`shouldNotifySuccessfulOffload` on Kotlin). Empty for any other reason, which keeps
-    /// HISTORY_COMPLETE and the disconnect paths byte-identical to before.
+    /// this one reports, so the two cannot disagree. Same test the notify path already applies. Empty for
+    /// any other reason, which keeps HISTORY_COMPLETE and the disconnect paths byte-identical to before.
     nonisolated static func sessionEndedOutcome(reason: String, bankedRows: Bool) -> String {
         guard reason == "timeout" else { return "" }
         return bankedRows ? " outcome=drained" : " outcome=nothing-banked"
@@ -3479,7 +3457,7 @@ public final class BLEManager: NSObject, ObservableObject {
     /// a failure, and teaches the user to ignore the banner that matters when a sync really does stall.
     ///
     /// A future-dated clock still wins: it names a cause and a remedy, and #324/#928 showed that strap
-    /// times out precisely BECAUSE of the bad clock. Twin of the Kotlin `timeoutSyncError`.
+    /// times out precisely BECAUSE of the bad clock.
     nonisolated static func timeoutSyncError(futureClockBanner: String?,
                                              bankedThisOffload: Bool) -> String? {
         if let futureClockBanner { return futureClockBanner }
@@ -3514,7 +3492,7 @@ public final class BLEManager: NSObject, ObservableObject {
     /// (#324). Returns the user-facing string when the strap-reported newest record is future-dated
     /// beyond the 48 h skew allowance (`BackfillContinuation.isFutureDatedNewest`), else nil. Pure and
     /// deterministic — one detection is decisive (nothing legitimate banks 48 h ahead), so no streak
-    /// gate is needed. Mirrors Android `futureDatedStrapBanner`.
+    /// gate is needed.
     nonisolated static func futureDatedStrapBanner(strapNewestTs: Int?, wallNowUnix: Int) -> String? {
         guard BackfillContinuation.isFutureDatedNewest(strapNewestTs, wallNowUnix: wallNowUnix) else { return nil }
         return "Synced, but your strap's clock is set in the future - its banked history is dated ahead of "
@@ -3561,9 +3539,9 @@ public final class BLEManager: NSObject, ObservableObject {
     }
 
     /// The "Continuous HRV capture" preference flipped: hold the realtime stream open with no Live screen
-    /// visible (true) or release it (false), then reconcile. Driven from the app model. Mirrors the
-    /// Android `setKeepStreamForData`. #927: also called with the UNCHANGED preference when "overnight
-    /// only" flips, purely to re-run the reconciler with the fresh window gate.
+    /// visible (true) or release it (false), then reconcile. Driven from the app model. #927: also called
+    /// with the UNCHANGED preference when "overnight only" flips, purely to re-run the reconciler with
+    /// the fresh window gate.
     public func setKeepRealtimeForData(_ keep: Bool) {
         keepRealtimeForData = keep
         reconcileRealtime()
@@ -3577,7 +3555,7 @@ public final class BLEManager: NSObject, ObservableObject {
 
     /// Settings sub-option of Power saving: the user-elected hourly background cadence. Applies on the
     /// NEXT re-arm exactly like the battery lever beside it, so a sync already in flight is never
-    /// interrupted (the cadence is re-read at each re-arm). Twin of Android `setLowRefreshMode`.
+    /// interrupted (the cadence is re-read at each re-arm).
     public func setLowRefreshMode(_ enabled: Bool) {
         lowRefreshMode = enabled
     }
@@ -3607,8 +3585,8 @@ public final class BLEManager: NSObject, ObservableObject {
     /// battery % — history sync is experimental on 5.0 and such a strap banks nothing per pass, so a 15-min
     /// periodic kick just holds the link ~60 s for zero data. The BackfillPolicy empty-backoff also
     /// stretches (after 3 empties, doubling to a 1-hr cap), but this engages one cycle earlier (the
-    /// tracker's quietThreshold is 2) and at a fixed 45-min floor that stacks with it. Twin of Android
-    /// `nextBackfillDelayMs`. Resets with `whoop5EmptyOffload` on disconnect (a fresh connect re-probes).
+    /// tracker's quietThreshold is 2) and at a fixed 45-min floor that stacks with it. Resets with
+    /// `whoop5EmptyOffload` on disconnect (a fresh connect re-probes).
     private func nextBackfillInterval() -> Int {
         // Low refresh moves the BASE the other levers stretch from; each one composes with `max`, so the
         // cadence can only get quieter, never faster than the user asked for.
@@ -3634,7 +3612,6 @@ public final class BLEManager: NSObject, ObservableObject {
     /// wall clock sits inside the nightly window (the reused quiet-hours window, 22:00 → 07:00 by
     /// default). RE-DERIVED at every arm site (reconcile / keep-alive tick / post-bond arm) instead of
     /// precomputed, so a reconnect outside the window can never arm the flood from a stale value.
-    /// Mirrors the Android `continuousCaptureWantsNow`.
     private func continuousCaptureWantsNow(now: Date = Date()) -> Bool {
         guard keepRealtimeForData else { return false }
         // #477: while the STRAP's battery is low (≤ threshold, discharging), release the held-open
@@ -3666,8 +3643,7 @@ public final class BLEManager: NSObject, ObservableObject {
     /// false↔true edge of that derived want — so a Live screen closing while the preference still wants
     /// it does NOT disarm, and turning the preference off with no screen open DOES disarm. The toggle only
     /// reaches the strap once it's a WHOOP4 (custom channels open immediately) or a bonded 5/MG (puffin
-    /// framing); otherwise the want is remembered and the post-bond branch arms it. Mirrors the Android
-    /// `reconcileRealtime`.
+    /// framing); otherwise the want is remembered and the post-bond branch arms it.
     private func reconcileRealtime() {
         let want = screenWantsRealtime || continuousCaptureWantsNow()
         wantsRealtime = want   // keep-alive + post-bond arm-on-connect read this derived value
@@ -3816,8 +3792,7 @@ public final class BLEManager: NSObject, ObservableObject {
     /// Same guards as the enable: 5/MG family, explicit opt-in, full encrypted bond. `worn` is deliberately
     /// NOT required — the on-wrist gate exists because the R22 STREAM is on-wrist-only, and a user turning
     /// the feature off should not have to put the strap back on to do it. Result goes to
-    /// `LiveState.r22DisableReport` and the strap log; no new storage. Twin of Android
-    /// `disableWhoop5DeepData()`.
+    /// `LiveState.r22DisableReport` and the strap log; no new storage.
     public func disableWhoop5DeepData() {
         guard selectedModel.deviceFamily == .whoop5 else {
             log("Deep-data disable: needs a WHOOP 5.0/MG strap selected — ignored."); return
@@ -3905,7 +3880,7 @@ public final class BLEManager: NSObject, ObservableObject {
         state.r22DisableReport = text
     }
 
-    /// Clear the #174 disable result (Settings card dismissed). Twin of Android clearR22DisableReport().
+    /// Clear the #174 disable result (Settings card dismissed).
     public func clearR22DisableReport() { state.r22DisableReport = nil }
 
     /// #174: one COMMAND_RESPONSE belonging to a disable run — either a `SET_FF_VALUE(120)` write ack or a
@@ -4087,7 +4062,7 @@ public final class BLEManager: NSObject, ObservableObject {
         log("ECG gate (#891):\n\(report.render())")
     }
 
-    /// Clear the #891 result (Settings row dismissed / disconnect). Twin of Android clearEcgRawDataGate().
+    /// Clear the #891 result (Settings row dismissed / disconnect).
     public func clearEcgRawDataGate() { state.ecgRawDataGate = nil }
 
     /// The write's own COMMAND_RESPONSE — recorded, never treated as proof (#891). Routed here from the
@@ -4256,7 +4231,7 @@ public final class BLEManager: NSObject, ObservableObject {
         }
     }
 
-    /// Clear the #592 probe result (Devices dialog dismissed). Twin of Android clearExtendedBatteryProbe().
+    /// Clear the #592 probe result (Devices dialog dismissed).
     public func clearExtendedBatteryProbe() { state.extendedBatteryProbe = nil }
 
     /// #592: format a GET_EXTENDED_BATTERY_INFO COMMAND_RESPONSE and publish it, diffing against the
@@ -4272,8 +4247,7 @@ public final class BLEManager: NSObject, ObservableObject {
 
     /// #690 opcode probe: send the read-only GET_BODY_LOCATION_AND_STATUS(84) and surface the strap's reply
     /// (raw hex + payload triage + capture diff) on `LiveState.bodyLocationProbe` for the Devices dialog.
-    /// READ-ONLY: never changes wear detection, sleep gating, or scoring. User-initiated only. Twin of
-    /// Android WhoopBleClient.probeBodyLocationAndStatus().
+    /// READ-ONLY: never changes wear detection, sleep gating, or scoring. User-initiated only.
     public func probeBodyLocationAndStatus() {
         guard state.connected else {
             log("Body-location probe (#690) ignored — not connected")
@@ -4293,7 +4267,7 @@ public final class BLEManager: NSObject, ObservableObject {
         }
     }
 
-    /// Clear the #690 probe result (Devices dialog dismissed). Twin of Android clearBodyLocationProbe().
+    /// Clear the #690 probe result (Devices dialog dismissed).
     public func clearBodyLocationProbe() { state.bodyLocationProbe = nil }
 
     // MARK: #761 feature-flag enumeration probe (READ-ONLY)
@@ -4324,7 +4298,7 @@ public final class BLEManager: NSObject, ObservableObject {
     /// The strap's own key list is the direct evidence #103 lacks: if a 5/MG names no oxygen-related flag,
     /// Blood Oxygen is not client-writable; if it names one, that is the answer outright. Result goes to
     /// `LiveState.featureFlagProbe` (the Devices dialog) and to the strap log — no new storage.
-    /// User-initiated only, Test Centre → Connection gated. Twin of Android `probeFeatureFlags()`.
+    /// User-initiated only, Test Centre → Connection gated.
     public func probeFeatureFlags() {
         guard state.connected else {
             log("Feature-flag probe (#761) ignored — not connected")
@@ -4378,7 +4352,7 @@ public final class BLEManager: NSObject, ObservableObject {
         state.featureFlagProbe = text
     }
 
-    /// Clear the #761 probe result (Devices dialog dismissed). Twin of Android clearFeatureFlagProbe().
+    /// Clear the #761 probe result (Devices dialog dismissed).
     public func clearFeatureFlagProbe() { state.featureFlagProbe = nil }
 
     // MARK: #103 device-config read probe (READ-ONLY)
@@ -4410,8 +4384,7 @@ public final class BLEManager: NSObject, ObservableObject {
     /// establishing that before it does anything else, and a clean "neither verb is served" is a useful
     /// result. Only a verb that answers goes on to read the sixteen known flag values and the short list
     /// of guessed oxygen key names. Result goes to `LiveState.deviceConfigProbe` (the Devices dialog) and
-    /// to the strap log — no new storage. User-initiated only, Test Centre → Connection gated. Twin of
-    /// Android `probeDeviceConfigValues()`.
+    /// to the strap log — no new storage. User-initiated only, Test Centre → Connection gated.
     public func probeDeviceConfigValues() {
         guard state.connected else {
             log("Device-config read probe (#103) ignored — not connected")
@@ -4428,7 +4401,6 @@ public final class BLEManager: NSObject, ObservableObject {
             return
         }
         // Platform exception: this hardware investigation is explicitly scoped to macOS.
-        // Keep iOS and Android's established plans until the additional reads are verified there.
         #if os(macOS)
         let flagKeys = DeviceConfigReadProbe.knownFlagKeys(for: selectedModel.deviceFamily)
         #else
@@ -4486,7 +4458,7 @@ public final class BLEManager: NSObject, ObservableObject {
         state.deviceConfigProbe = text
     }
 
-    /// Clear the #103 probe result (Devices dialog dismissed). Twin of Android clearDeviceConfigProbe().
+    /// Clear the #103 probe result (Devices dialog dismissed).
     public func clearDeviceConfigProbe() { state.deviceConfigProbe = nil }
 
     /// #103: one COMMAND_RESPONSE for 121/128. Guarded on a probe being IN-FLIGHT (like #690/#761) so a
@@ -4549,8 +4521,8 @@ public final class BLEManager: NSObject, ObservableObject {
 
     /// #690: format a GET_BODY_LOCATION_AND_STATUS COMMAND_RESPONSE and publish it, diffing against the
     /// persisted previous payload. Called from the inbound frame handler for both families. Guarded on a
-    /// probe being IN-FLIGHT (parity with Android): 0x54 could coincide with a data frame's cmd-offset byte,
-    /// and this is a strictly user-triggered diagnostic, so a stray match must never surface a result.
+    /// probe being IN-FLIGHT: 0x54 could coincide with a data frame's cmd-offset byte, and this is a
+    /// strictly user-triggered diagnostic, so a stray match must never surface a result.
     private func handleBodyLocationProbeResponse(_ frame: [UInt8], isWhoop5: Bool) {
         guard state.bodyLocationProbe == BLEManager.bodyLocationProbeWaiting else { return }
         let prev = UserDefaults.standard.string(forKey: BLEManager.bodyLocationPrevPayloadKey)
@@ -4957,8 +4929,7 @@ public final class BLEManager: NSObject, ObservableObject {
         // neither was visible in the old line.
         // The disclaimer is NOT repeated per line. `Whoop5EcgProbe.report` already ends with it and the
         // result sheet pins it above the text, so a third copy here was noise — and it forced the notes
-        // below to land after a closing parenthesis. It also made this string differ from the Kotlin
-        // twin's, which never carried it, so the two platforms' reports quoted different text.
+        // below to land after a closing parenthesis.
         let line = String(format: "type=0x%02x len=%d seq=%d samples=%d quality=%d presence=%d "
                           + "progress=%d state=%d hr=%d avgHr=%d var=%d classifierRaw=%d unreadable=0x%02x",
                           Int(packet.packetType), frame.count, Int(packet.sequence),
@@ -5064,12 +5035,11 @@ public final class BLEManager: NSObject, ObservableObject {
         // #1635: a SUPPRESSED 5/MG never bonds, so a bare `didBond` gate switches this whole timer off for
         // exactly the link that now stays up for hours - taking the liveness watchdog below with it and
         // leaving a stalled stream with nothing to bounce it. That would quietly break the "stable live HR"
-        // the suppression exists to deliver. Android gates its twin on `bonded` (the live-HR shortcut, #69)
-        // and so reaches the same watchdog.
+        // the suppression exists to deliver.
         //
-        // Deliberately NARROWER than Android's gate: admitted only for a streaming 5/MG, and only as far as
-        // the watchdog. Everything past it needs the encrypted bond, so a second `didBond` guard closes the
-        // door again rather than letting an unbonded link issue puffin work that cannot land.
+        // Deliberately NARROW: admitted only for a streaming 5/MG, and only as far as the watchdog.
+        // Everything past it needs the encrypted bond, so a second `didBond` guard closes the door again
+        // rather than letting an unbonded link issue puffin work that cannot land.
         guard keepAliveMayRun(connected: state.connected, didBond: didBond,
                               bonded: state.bonded, family: selectedModel.deviceFamily) else { return }
         if didBond { enableLiveNotifications(reason: "keepalive") }
@@ -5110,14 +5080,12 @@ public final class BLEManager: NSObject, ObservableObject {
         // The watchdog above is the whole of the keep-alive an unbonded 5/MG can use. Everything below
         // sends puffin-framed work that needs the encrypted bond.
         //
-        // #1953: an unbonded 5/MG (the #1635 suppressed-hello case) still gets a periodic 0x2A19 battery
-        // read on Android — `keepAliveFire` there gates on `bonded` (the live-HR shortcut), not on the
-        // encrypted bond, and polls battery on the same ~60 s cadence regardless. iOS gates the tick on
-        // `keepAliveMayRun` (which admits `bonded && .whoop5`) but the battery read lives inside
-        // `enableLiveNotifications`, which is `didBond`-gated — so the tick fires and the read does not,
-        // and an unbonded 5/MG's battery % refreshes only when the UI asks. Poll 0x2A19 here on the SAME
-        // throttle `enableLiveNotifications` uses, so the two platforms read at the same cadence without
-        // doubling the rate on a bonded strap (this path only runs when `!didBond`).
+        // iOS gates the tick on `keepAliveMayRun` (which admits `bonded &&.whoop5`) but the battery read
+        // lives inside `enableLiveNotifications`, which is `didBond`-gated — so the tick fires and the
+        // read does not, and an unbonded 5/MG's battery % refreshes only when the UI asks. Poll 0x2A19
+        // here on the SAME throttle `enableLiveNotifications` uses, so the two platforms read at the
+        // same cadence without doubling the rate on a bonded strap (this path only runs when
+        // `!didBond`).
         if !didBond, selectedModel.deviceFamily == .whoop5,
            let p = peripheral, let b = batteryCharacteristic, b.properties.contains(.read),
            BLEManager.shouldPollWhoop5Battery(lastReadAt: lastBatteryReadAt,
@@ -5173,16 +5141,13 @@ public final class BLEManager: NSObject, ObservableObject {
         // `enableLiveNotifications` is separately gated on `didBond`, so on a #1635 strap the tick fires
         // and that read does not.
         //
-        // #1953 closed that divergence: the unbonded 5/MG battery read now fires from the keep-alive tick
-        // itself (above the `guard didBond` line), on the SAME throttle `enableLiveNotifications` uses, so
-        // an unbonded 5/MG gets a periodic battery read on iOS at the same ~60 s cadence Android does. The
-        // pack's charge comes from the pushed pack-info event (109) on both, that flag's only writer since
-        // #1945.
+        // #1953: the unbonded 5/MG battery read fires from the keep-alive tick itself (above the `guard
+        // didBond` line), on the SAME throttle `enableLiveNotifications` uses, so an unbonded 5/MG (the
+        // #1635 suppressed-hello case) gets a periodic battery read at a ~60 s cadence. The pack's charge
+        // comes from the pushed pack-info event (109) on both, that flag's only writer since #1945.
         //
         // This leaves opcode 151 with NO sender on iOS, which is the state `FrameRouter` already records
-        // for its own decoder ("nothing sent the command, so the decoder had no caller"). Android keeps a
-        // user-initiated probe for it; there is no iOS twin of that, so asking a 5/MG whether it answers
-        // 151 at all is an Android-side question today.
+        // for its own decoder ("nothing sent the command, so the decoder had no caller").
         if selectedModel.deviceFamily != .whoop5,
            BLEManager.batteryPollDue(tick: keepAliveTick, charging: state.charging == true) {
             send(.getBatteryLevel, payload: [])
@@ -5240,7 +5205,7 @@ public final class BLEManager: NSObject, ObservableObject {
     /// `.manual` tier — so it always passes the BackfillPolicy floor but still honours the
     /// connected+bonded+not-already-backfilling gate (a no-op, honestly, when there's no strap or a
     /// sync is already running). The caller (Health screen) only enables the control while connected, so
-    /// a tap is meaningful; this guard is the belt-and-braces. Mirrors the Android `WhoopBleClient.syncNow`.
+    /// a tap is meaningful; this guard is the belt-and-braces.
     public func syncNow() {
         guard state.connected, state.bonded else {
             log("Sync now: no strap connected — ignored.")
@@ -5455,12 +5420,10 @@ public final class BLEManager: NSObject, ObservableObject {
         // it on its own). Re-issue the read here: every caller is post-bond (CLIENT_HELLO-ack, post-bond,
         // keep-alive), so the link is encrypted and the read succeeds. #battery: THROTTLED to
         // `whoop5BatteryReadMinIntervalSeconds` (~60 s) so the 30 s keep-alive tick no longer re-reads it
-        // every cycle — matching the Android twin's `keepAliveTick % 2 == 0` ~60 s cadence and the
-        // BatteryEstimator's 600 s same-% throttle (a 30 s poll was 20× finer than the estimator uses).
-        // The first read of a connection (`lastBatteryReadAt == nil`, reset on disconnect) always fires,
-        // so the post-bond / CLIENT_HELLO-ack callers still seed the reading promptly. 4.0 is EXCLUDED —
-        // its 0x2A19 is a stub constant 100 (real value = GET_BATTERY_LEVEL; re-reading the stub would
-        // revert the true reading, #77). The 600 s same-% throttle in LiveState guards the estimator.
+        // every cycle. The first read of a connection (`lastBatteryReadAt == nil`, reset on disconnect)
+        // always fires, so the post-bond / CLIENT_HELLO-ack callers still seed the reading promptly. 4.0 is
+        // EXCLUDED — its 0x2A19 is a stub constant 100 (real value = GET_BATTERY_LEVEL; re-reading the stub
+        // would revert the true reading, #77). The 600 s same-% throttle in LiveState guards the estimator.
         if let b = batteryCharacteristic, b.properties.contains(.read),
            selectedModel.deviceFamily != .whoop4,
            BLEManager.shouldPollWhoop5Battery(lastReadAt: lastBatteryReadAt,
@@ -5488,9 +5451,7 @@ public final class BLEManager: NSObject, ObservableObject {
 
     /// Read the DIS identity extras — firmware above all, which an unbonded 5/MG has no other source for.
     ///
-    /// DIVERGENCE FROM ANDROID (deliberate, platform): the Kotlin twin CHAINS these one read per callback,
-    /// because its GATT queue runs a single operation at a time and a second read issued early is simply
-    /// dropped. CoreBluetooth queues reads itself, so chaining here would add a state machine to serialise
+    /// CoreBluetooth queues reads itself, so chaining here would add a state machine to serialise
     /// something already serialised. Same characteristics, same data, no chain.
     ///
     /// A strap need not implement all of DIS: a missing or unreadable characteristic is skipped, because
@@ -5504,8 +5465,8 @@ public final class BLEManager: NSObject, ObservableObject {
     /// The UNBONDED DIS attempt (#1635 follow-up). Deliberately separate from the post-bond identity read,
     /// which runs only inside the handshake and therefore never runs at all on a strap that will not bond.
     ///
-    /// Delayed for the same reason the Kotlin twin delays it: this is only safe in the settled state the
-    /// suppression leaves behind — no handshake outstanding, nothing else in flight, the link holding.
+    /// Delayed because this is only safe in the settled state the suppression leaves behind — no
+    /// handshake outstanding, nothing else in flight, the link holding.
     private func scheduleUnbondedDisRead() {
         DispatchQueue.main.asyncAfter(deadline: .now() + BLEManager.unbondedDisReadDelay) { [weak self] in
             self?.readDisIdentityUnbonded()
@@ -5545,9 +5506,8 @@ public final class BLEManager: NSObject, ObservableObject {
         log(disReadFailureLine(uuid: uuid.uuidString, status: error.localizedDescription))
         // Report it, but latch it ONLY for an unbonded attempt. The latch is persisted and permanent, so a
         // transient failure on a BONDED link would disable the unbonded read for this strap for good and
-        // blame the strap for something that was never its policy. This is the analogue of the Kotlin
-        // twin's explicit-bond guard: same reasoning, different thing to exclude, because the bonded read
-        // is the only way a DIS failure reaches here without being the finding we are looking for.
+        // blame the strap for something that was never its policy. The bonded read is the only way a DIS
+        // failure reaches here without being the finding we are looking for.
         guard !didBond else {
             log("DIS: not latching that refusal — the link is bonded, so the failure is not attributable to the strap's unbonded-read policy")
             return
@@ -5585,7 +5545,7 @@ public final class BLEManager: NSObject, ObservableObject {
         // the lifetime of the process — every later sighting returns nil because the value is already
         // confirmed. The 5/MG path survives the same hazard only because it re-offers its DIS serial on
         // every connect; a once-only gate has no such second chance, so it must not consume a sighting it
-        // cannot act on. Kotlin twin guards its own missing dependency the same way.
+        // cannot act on.
         guard registryStore != nil else { return }
         guard let confirmed = harvardSerialGate.offer(serial) else { return }
         harvardSerialConfirmed = confirmed
@@ -5627,8 +5587,7 @@ public final class BLEManager: NSObject, ObservableObject {
             // paths must follow in the same turn: `deviceId`, the Collector and the Backfiller all stamp
             // rows at write time, and leaving them on the now-deleted id would write new samples into a
             // second, orphaned history — the same split this phase exists to prevent, just on the
-            // provisional path instead of the legacy one. Kotlin reaches the identical call through
-            // `SourceCoordinator.pointWhoop`, which re-points any non-legacy id.
+            // provisional path instead of the legacy one.
             self.setActiveDeviceId(serialId)
             // Prefix only. `serialId` embeds the full serial, which must never reach a shareable log.
             self.log("Adopted stable serial identity (serialPrefix=\(WhoopSerialIdentity.logSafe(serial: self.adoptableSerial))) - history re-pointed off the transient pairing id (#1303)")
@@ -5655,9 +5614,9 @@ public final class BLEManager: NSObject, ObservableObject {
         // alongside a 5/MG and leaves the 4.0 active — at which point relabelling by status rewrites the
         // 4.0's row as "WHOOP 5.0 / MG" on the strength of the OTHER strap's DIS block.
         //
-        // Live since the DIS model-number read was twinned from Android (#520): a real MG reports a serial
-        // prefix and hardware revision matching neither heuristic, so only its 2A24 "MG" resolves it, and
-        // that is exactly the path on which attributing to the wrong row would corrupt a 4.0 alongside it.
+        // Live since the DIS model-number read landed (#520): a real MG reports a serial prefix and
+        // hardware revision matching neither heuristic, so only its 2A24 "MG" resolves it, and that is
+        // exactly the path on which attributing to the wrong row would corrupt a 4.0 alongside it.
         let devices = (try? rs.all())?.filter { $0.status != .archived } ?? []
         let byId = devices.first { $0.peripheralId?.caseInsensitiveCompare(attestingId) == .orderedSame }
         // The sole non-archived device is not a guess: there is nothing else the attestation could have
@@ -5711,16 +5670,15 @@ public final class BLEManager: NSObject, ObservableObject {
     /// WHOOP 4.0 sequence: SET_CLOCK first to ensure the strap RTC is UTC-correct, then the
     /// rev-1 SET_ALARM_TIME. WHOOP 5/MG sends the REVISION_4 body alone — the strap maintains
     /// its RTC (set during the connect handshake / history sync) and the official app's alarm
-    /// path doesn't re-set it (wire observation; mirrors Android WhoopBleClient.armStrapAlarm).
-    /// The WHOOP 4.0 strap buzzes at `date` even if the app is backgrounded or force-quit
-    /// (event STRAP_DRIVEN_ALARM_EXECUTED=57). The 5/MG path intends the same behavior but remains
-    /// experimental. This is the only strap-alarm path; NOOP has no light-sleep early-wake layer.
+    /// path doesn't re-set it (wire observation). The WHOOP 4.0 strap buzzes at `date` even if the
+    /// app is backgrounded or force-quit (event STRAP_DRIVEN_ALARM_EXECUTED=57). The 5/MG path
+    /// intends the same behavior but remains experimental. This is the only strap-alarm path; NOOP
+    /// has no light-sleep early-wake layer.
     ///
-    /// EXPERIMENTAL on 5/MG (same posture as the Android client): the rev-4 frame has been ACKed, and
-    /// one full wake chain HAS been captured on an MG, STRAP_DRIVEN_ALARM_EXECUTED (57) then
-    /// HAPTICS_FIRED (60), dismissed by DOUBLE_TAP (#864, 2026-08-25, WS50_r00 FW 50.41.1.0). A second
-    /// wake was reported on a 5.0 with no log and no firmware recorded (#2464). Neither has been shown
-    /// to repeat, so do not promise a wake.
+    /// EXPERIMENTAL on 5/MG: the rev-4 frame has been ACKed, and one full wake chain HAS been captured
+    /// on an MG, STRAP_DRIVEN_ALARM_EXECUTED (57) then HAPTICS_FIRED (60), dismissed by DOUBLE_TAP
+    /// (#864, 2026-08-25, WS50_r00 FW 50.41.1.0). A second wake was reported on a 5.0 with no log and
+    /// no firmware recorded (#2464). Neither has been shown to repeat, so do not promise a wake.
     func armStrapAlarm(at date: Date) {
         // Log the wake time in the user's LOCAL zone. `Date` prints in UTC by default, so an alarm
         // for (say) 07:00 in New York logged as "11:00:00 +0000" reads like a timezone bug — but it
@@ -5730,8 +5688,7 @@ public final class BLEManager: NSObject, ObservableObject {
         localFmt.dateFormat = "EEE HH:mm zzz"
         if selectedModel.deviceFamily == .whoop5 {
             // The 5/MG firmware alarm remains experimental despite reported wakes, so only arm it when
-            // the user has opted into Protocol probes — matching the Android
-            // client, which refuses to arm it otherwise. Without this a normal 5/MG user is silently
+            // the user has opted into Protocol probes. Without this a normal 5/MG user is silently
             // armed onto an alarm that may never fire.
             guard PuffinExperiment.isEnabled else {
                 log("Alarm: 5/MG firmware alarm needs Protocol probes (Test Centre) — not armed")
@@ -5848,7 +5805,7 @@ public final class BLEManager: NSObject, ObservableObject {
     /// to buzz on its own (#926), and nothing else is sent. RUN_ALARM is NOT a buzz helper there:
     /// its REVISION_2 form `[2, ID]` runs the alarm stored in that slot and then clears it
     /// (docs/PROTOCOL_ALARMS.md), so pairing it with a one-shot buzz would fire and remove an armed
-    /// wake alarm in slot 1. This matches the Android twin (`WhoopBleClient.buzzStrapOnce`).
+    /// wake alarm in slot 1.
     ///
     /// Alternative waveform form (12-byte):
     ///   [wfe1=47, wfe2=152, 0,0,0,0,0,0, loop u16=0, overall_loop=7, dur=30]
@@ -6089,8 +6046,7 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
             // stayed "Syncing" forever with a frozen frontier. Run the ordinary disconnect teardown here,
             // marked intentional: a radio power-off is not the strap failing, so it must not feed the
             // drop/bond-loop detectors, and there is no radio to reconnect into. poweredOn's
-            // connectFromSystem → connectCore clears the flag and connects afresh. Android twin:
-            // onBluetoothRadioOff → teardownAfterGattFailure (#314).
+            // connectFromSystem → connectCore clears the flag and connects afresh.
             if BLEManager.radioStateEndsLink(central.state), let p = peripheral, state.connected || didBond {
                 log("Bluetooth \(central.state == .poweredOff ? "turned off" : "reset") - ending this link here (CoreBluetooth reports no disconnect for it); the next connect starts a fresh session")
                 intentionalDisconnect = LinkIntent.radioOff.leavesLinkDown
@@ -6100,11 +6056,9 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
             // "Central state: 3" and the UI just read "not connected", so a user whose Mac had denied NOOP
             // Bluetooth (.unauthorized == raw 3) had nothing explaining why no strap was ever found. This is
             // the #280 case: an unsigned universal rebuild (8.4.0) gets a new code identity, so the earlier
-            // macOS Bluetooth TCC grant no longer applied and CoreBluetooth reported .unauthorized before
-            // any scan/connect. Surface the actionable states via lastSyncError (shown in Live + Today);
-            // leave .unknown/.resetting alone — they're transient and the next state update resolves them.
-            // Android already surfaces all three (WhoopBleClient: no-LE / off / permission), so this brings
-            // iOS+macOS up to that parity rather than adding a new behaviour.
+            // macOS Bluetooth TCC grant no longer applied and CoreBluetooth reported.unauthorized before any
+            // scan/connect. Surface the actionable states via lastSyncError (shown in Live + Today);
+            // leave.unknown/.resetting alone — they're transient and the next state update resolves them.
             switch central.state {
             case .unauthorized:
                 // #391 (design from digitalerdude's #407): CoreBluetooth on macOS can transiently report
@@ -6160,7 +6114,7 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
         } else {
             // #78 hole-2: poweredOn is SYSTEM-initiated (every Bluetooth toggle / bluetoothd restart
             // lands here), so it must not reset a latched bond-loop give-up - it gets ONE bounded
-            // attempt with the give-up intact (Android onBluetoothRadioOn parity), not a fresh hammer.
+            // attempt with the give-up intact, not a fresh hammer.
             connectFromSystem()
         }
     }
@@ -6177,7 +6131,7 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
         // refusing strap was in pairing mode, and a strap that accepts pairing should advertise
         // differently — but nothing recorded the advertisement, so no log could say. Structure only,
         // never payload: see `ScanAdvertisementSummary`. Test Centre gated. CoreBluetooth exposes no AD
-        // flags byte, so that field reads `none` here and carries on the Kotlin side.
+        // flags byte, so that field reads `none` here.
         if !advertisementLogged, TestCentre.active(.connection) {
             advertisementLogged = true
             let svc = (advertisementData[CBAdvertisementDataServiceUUIDsKey] as? [CBUUID])?
@@ -6337,11 +6291,11 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
         discoverPrimaryServices(on: peripheral)
     }
 
-    /// Connection test mode: a STABLE, integer-token reason for a BLE error, for parity with Android's
-    /// integer GATT status (which emits `status<N>`) and a tighter export surface than a localized,
-    /// locale-dependent free-text string. We emit the `CBError`/`CBATTError` raw enum value (an Int), so
-    /// the token is locale-independent and carries no free text. A nil error reads "unknown"; an error
-    /// from neither CoreBluetooth domain reads "code?" (no localizedDescription, which could carry text).
+    /// Connection test mode: a STABLE, integer-token reason for a BLE error, a tighter export surface
+    /// than a localized, locale-dependent free-text string. We emit the `CBError`/`CBATTError` raw enum
+    /// value (an Int), so the token is locale-independent and carries no free text. A nil error reads
+    /// "unknown"; an error from neither CoreBluetooth domain reads "code?" (no localizedDescription,
+    /// which could carry text).
     private func connErrorToken(_ error: Error?) -> String { BLEManager.bleErrorToken(error) }
 
     /// The stable token itself. `nonisolated static` for the same reason `isInsufficientAuthError` is:
@@ -6359,13 +6313,12 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
     /// `localizedDescription` alone is unmatchable in a shared log from a non-English phone. That is not
     /// hypothetical here: `isInsufficientAuthError` documents the same property silently defeating the
     /// old `localizedDescription.contains("encryption")` classification for the entire localized user
-    /// base (#78 hole-1), which Android was immune to because it matches GATT status ints 5/15. The
-    /// classification was made code-first then; the LOGGING still says only what the phone's locale says.
+    /// base (#78 hole-1). The classification was made code-first then; the LOGGING still says only what
+    /// the phone's locale says.
     ///
     /// ADDITIVE, never a replacement: the description stays for readability and for the CoreBluetooth
-    /// paths that surface plain NSErrors outside both domains (those read `code?`). The tokens line up
-    /// with the Android side by construction, since ATT insufficient-authentication and
-    /// insufficient-encryption are the same 5 and 15 that `gattWriteStatusLabel` names.
+    /// paths that surface plain NSErrors outside both domains (those read `code?`). ATT
+    /// insufficient-authentication and insufficient-encryption are 5 and 15.
     nonisolated static func bleErrorSuffix(_ error: Error?) -> String {
         guard error != nil else { return "" }
         return " [\(bleErrorToken(error))]"
@@ -6403,8 +6356,8 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
         // Each branch gets the hint that matches what it actually DID. The paused hints say "auto-reconnect
         // is paused"; on the suppression branch nothing is paused, so saying so would be the same
         // confidently-wrong diagnostic this issue has produced twice already (#1635). The third arm is
-        // unreachable while `giveUpSuppressesHello` is `!authRefusal`, and is kept because the Kotlin twin
-        // keeps it: if that rule ever changes, both platforms must change behaviour together.
+        // unreachable while `giveUpSuppressesHello` is `!authRefusal`, and is kept in case that rule ever
+        // changes.
         if suppress {
             state.pairingHint = BondRefusalGiveUp.helloSuppressedHint()
         } else if authRefusal {
@@ -6436,8 +6389,7 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
             rebootTimeoutWork?.cancel(); rebootTimeoutWork = nil
             // #275: a dropped LINK only proves a reboot on WHOOP 5.0 (verified fw). On WHOOP 4.0 the frame
             // is unconfirmed — opcode 29/payload01 was observed to drop the BLE link WITHOUT power-cycling
-            // the strap (the sensor stayed on) — so don't claim a reboot; report the drop honestly. Twin of
-            // Kotlin handleDisconnect.
+            // the strap (the sensor stayed on) — so don't claim a reboot; report the drop honestly.
             if selectedModel.deviceFamily == .whoop5 {
                 log("reboot: link dropped \(ms)ms after send — reboot took effect; awaiting reconnect")
             } else {
@@ -6469,11 +6421,9 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
             // rather than stored so it is measured against THIS drop; a nil value yields a nil age, so a
             // link that ended before any read prints "never read" instead of an invented number.
             //
-            // Two reads of the stash here, where the Kotlin twin deliberately takes ONE snapshot: there,
-            // `didReadRSSI`'s equivalent runs on a binder thread and a reading landing between the reads
-            // could pair a value with the wrong age. Apple builds the central with `queue: .main` and the
-            // keep-alive timer is a `.main` DispatchSource, so the write and both reads are the same
-            // queue and the pair cannot tear. If that queue ever changes, this needs the snapshot too.
+            // Apple builds the central with `queue:.main` and the keep-alive timer is a `.main`
+            // DispatchSource, so the write and both reads are the same queue and the pair cannot tear. If
+            // that queue ever changes, this needs the snapshot too.
             let rssiAgeMs = lastRssiDbm == nil ? nil : lastRssiAt.map {
                 Int(Double(DispatchTime.now().uptimeNanoseconds &- $0.uptimeNanoseconds) / 1_000_000)
             }
@@ -6727,8 +6677,7 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
             if TestCentre.active(.connection) {
                 let reason = (error as? CBError)?.code == .connectionTimeout
                     ? "connectionTimeout" : connErrorToken(error)
-                // #1020: the session's length separates the causes of a drop at a glance. Same suffix the
-                // Android twin emits, so the shared ConnectionReadout parser sees one format.
+                // #1020: the session's length separates the causes of a drop at a glance.
                 let held = ConnectionTrace.sessionHeldSuffix(
                     millis: connSessionStartedAt.map { Int(Date().timeIntervalSince($0) * 1000) } ?? -1)
                 state.append(log: "connect down (uptime ends\(held))", domain: .connection)
@@ -6769,9 +6718,7 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
             }
             state.append(log: "reconnect n=\(connReconnectCount) failedConnect reason=\(reason)", domain: .connection)
         }
-        // PARITY (#1790): Android can now CLEAR this pairing itself, behind a default-off Test Centre
-        // switch, once, after five of these failures — the step guide-line 2 asks the user to take. This
-        // side deliberately cannot, and the blocker is identity rather than a missing call:
+        // This side deliberately cannot, and the blocker is identity rather than a missing call:
         //
         //  - iOS: the same identity problem, with nothing else to reach for. The guide below already
         //    tells the user to do it themselves, which is the honest answer rather than a claim about
@@ -6783,8 +6730,8 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
         //    `IOBluetoothDevice.pairedDevices()` by NAME, and deleting a pairing on a name match removes
         //    the wrong device the moment there are two straps or one has been renamed.
         //
-        // So both platforms detect this and both give the same advice; only Android can act on it. Do not
-        // close the gap with a name match. Kotlin twin: `StaleBondRemoval.kt`.
+        // This is detected so the advice can be given; the app itself cannot act on it. Do not close the
+        // gap with a name match.
         if let cbErr = error as? CBError, cbErr.code == .peerRemovedPairingInformation {
             state.reconnectGuide = """
             Your strap's Bluetooth pairing was reset - usually by a WHOOP firmware update, or the official WHOOP app reconnecting. NOOP works fine on the new firmware; you just need to re-pair:
@@ -6946,8 +6893,7 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
     /// 5/MG-only probes so none carries over to a strap that cannot support it.
     ///
     /// Compares `deviceFamily`, not the raw value: if MG ever splits from plain 5.0 into its own case the
-    /// two would share `.whoop5`, and a raw-value compare would then reset on a same-family switch. Mirrors
-    /// the Kotlin `persistSelectedModel` service compare.
+    /// two would share `.whoop5`, and a raw-value compare would then reset on a same-family switch.
     private func persistSelectedModel(_ model: WhoopModel) {
         let previous = UserDefaults.standard.string(forKey: "selectedWhoopModel")
         UserDefaults.standard.set(model.rawValue, forKey: "selectedWhoopModel")
@@ -6997,9 +6943,8 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
         // Record the family from the services the strap ACTUALLY exposes, not just from a scan. The adopt
         // paths in connectCore (`retrieveConnectedPeripherals` / `retrievePeripherals`) reach didConnect
         // WITHOUT ever passing through didDiscover, so a strap attached that way never persisted its family
-        // and the next launch scanned the wrong service until the fallback rotation recovered. This is the
-        // Apple analogue of the Android fix in WhoopBleClient's connect-time family resolution. Checked
-        // once here rather than inside the loop so a strap exposing both services can't thrash the pref.
+        // and the next launch scanned the wrong service until the fallback rotation recovered. Checked once
+        // here rather than inside the loop so a strap exposing both services can't thrash the pref.
         if services.contains(where: { $0.uuid == BLEManager.whoop5Service }) {
             persistSelectedModel(.whoop5mg)
         } else if services.contains(where: { $0.uuid == BLEManager.customService }) {
@@ -7692,9 +7637,8 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
     /// frame[7], after [type,seq,cmd]), keep those in the unix range, return the max. nil if none.
     static func dataRangeNewestUnix(from frame: [UInt8],
                                     wallNowUnix: Int = Int(Date().timeIntervalSince1970)) -> Int? {
-        // #286 follow-up: delegate to the pure, twin-tested WhoopProtocol.DataRange (byte-identical to the
-        // Kotlin com.noop.protocol.DataRange) so this parity-critical read — it gates auto-sync via
-        // isFutureDatedNewest → BackfillPolicy — is CI-pinned on BOTH platforms, not the Kotlin side only.
+        // #286 follow-up: delegate to the pure, tested WhoopProtocol.DataRange so this critical read — it
+        // gates auto-sync via isFutureDatedNewest → BackfillPolicy — is CI-pinned.
         DataRange.newestUnix(from: frame, wallNowUnix: wallNowUnix,
                              futureSkewSeconds: BackfillContinuation.defaultFutureSkewSeconds)
     }
@@ -7704,7 +7648,7 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
     /// full banked SPAN (oldest…newest). For the recurring "last night didn't sync" reports (#364) that
     /// span is the backlog DEPTH at a glance: a strap that banked weeks of un-synced history has a wide
     /// span and simply needs time to drain oldest-first, vs. a narrow span that should clear quickly.
-    // #286 follow-up: delegate to the pure, twin-tested WhoopProtocol.DataRange (byte-identical Swift/Kotlin).
+    // #286 follow-up: delegate to the pure, twin-tested WhoopProtocol.DataRange.
     static func dataRangeOldestUnix(from frame: [UInt8]) -> Int? {
         DataRange.oldestUnix(from: frame)
     }
@@ -7743,7 +7687,7 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
             if let pages = DataRange.pagesBehind(from: frame, cmdOff: cmdOff) {
                 log("Strap backlog pages behind: \(pages) (#689 — GET_DATA_RANGE ring backlog, diagnostic only)")
                 // #815: confirmed on both WHOOP 4.0 and 5.0/MG, so bank it unconditionally. The Today sync
-                // chip reads this while backfilling is true. Twin of the Android FrameRouter branch.
+                // chip reads this while backfilling is true.
                 state.pagesBehindAtConnect = Int(pages)
             } else {
                 log("Strap backlog pages behind: not decodable from this frame (#689 — offsets may have moved; "
@@ -7867,10 +7811,9 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
             if selectedModel.deviceFamily == .whoop5, !state.bonded {
                 state.bonded = true
                 log("WHOOP 5/MG: live HR streaming — marking the link established (experimental).")
-                // #1635: a 5/MG has no confirmed-write handshake, so the keep-alive (and with it the
-                // liveness watchdog) is started HERE, on the bonded transition, exactly as the Kotlin twin
-                // does. The other two start sites are post-bond, which a suppressed strap never reaches —
-                // and this also covers an unbonded 5/MG that has not latched yet.
+                // #1635: a 5/MG has no confirmed-write handshake. The other two start sites are post-bond,
+                // which a suppressed strap never reaches — and this also covers an unbonded 5/MG that has
+                // not latched yet.
                 startKeepAlive()
             }
         case BLEManager.batteryChar:
@@ -7901,8 +7844,7 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
                 // debug export) but had no writer at all - the decoded path cannot key on identity, which
                 // its own comment concedes - so `perDevice` always resolved nil and iOS fell back to a
                 // global value that is wrong the moment a second strap exists. This site DOES have the
-                // peripheral, so it is the one place that can attribute a firmware honestly. Kotlin twin:
-                // NoopPrefs.setFirmwareFor beside the same publish.
+                // peripheral, so it is the one place that can attribute a firmware honestly.
                 if let key = FirmwareAttribution.prefKey(peripheralId: peripheral.identifier.uuidString),
                    let fw = disFirmware {
                     UserDefaults.standard.set(fw, forKey: key)
@@ -7922,7 +7864,7 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
                 .trimmingCharacters(in: CharacterSet(charactersIn: "\0").union(.whitespacesAndNewlines))
             if !v.isEmpty { log("DIS: \(characteristic.uuid.uuidString) = \(v)") }
             // #520: the model number is the ONE extra that is not merely diagnostic — it resolves an MG
-            // whose serial prefix / hardware revision match no heuristic (Android twin: WhoopBleClient).
+            // whose serial prefix / hardware revision match no heuristic.
             if characteristic.uuid == BLEManager.disModelNumberChar {
                 disModelNumber = v.isEmpty ? nil : v
                 noteWhoop5VariantFromDIS()

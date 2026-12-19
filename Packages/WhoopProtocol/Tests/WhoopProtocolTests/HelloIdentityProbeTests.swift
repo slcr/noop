@@ -6,8 +6,6 @@ import XCTest
 /// The probe exists to locate a strap serial in a block the decoder already receives and discards. Its
 /// value depends entirely on two properties, and both are pinned here: it must SURFACE a serial-shaped
 /// run, and it must WITHHOLD the session token that shares the block.
-///
-/// Byte-parity twin of Kotlin `HelloIdentityProbeTest`.
 final class HelloIdentityProbeTests: XCTestCase {
 
     /// Build a payload with printable runs at chosen offsets, zero-filled elsewhere — zeros are the

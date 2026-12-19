@@ -1,9 +1,7 @@
 import XCTest
 @testable import StrandAnalytics
 
-/// The per-day probe readout. Mirrored by the Kotlin `StoreProbeTallyTest`, which pins the SAME literals:
-/// the line is read off one shared strap log, so a one-sided change to the format would make two platforms'
-/// logs incomparable exactly when they are being compared.
+/// The per-day probe readout.
 final class StoreProbeTallyTests: XCTestCase {
 
     /// A warm two-strap pass: the scoring loop's 21 owner probes plus the steps loop's 60, and one gravity
@@ -33,9 +31,8 @@ final class StoreProbeTallyTests: XCTestCase {
 
     /// The renderer clamps, and that is a contract about the RENDERER rather than a claim about the probes:
     /// both sides now count monotonic nanoseconds, so neither can hand it a negative. It is pinned anyway
-    /// because a negative or non-finite seconds value is the one input where Swift's round-half-away-from-
-    /// zero and Kotlin's round-half-up disagree, at exactly -0.5 ms, and the two platforms render into one
-    /// shared strap log. A probe cannot take less than no time, so nothing true is lost by flooring it.
+    /// because a negative or non-finite seconds value must not reach the strap log. A probe cannot take
+    /// less than no time, so nothing true is lost by flooring it.
     func testNegativeAndNonFiniteSecondsClampToZeroOnBothSides() {
         let line = StoreProbeTally.logLine([
             (name: "ownerHr", calls: 3, seconds: -0.0005),
@@ -44,11 +41,10 @@ final class StoreProbeTallyTests: XCTestCase {
         XCTAssertEqual(line, "analyzeRecent storeProbes total=0ms ownerHr=3/0ms gravityFp=1/0ms")
     }
 
-    /// The three-probe line as the engine actually renders it, pinned against the Kotlin twin's literal in
-    /// `StoreProbeTallyTest.dayOwnerAndOwnerHrAreCountedSeparately`. The shape matters as much as the
-    /// numbers: the LOOKUP and the PROBE are separate columns because collapsing them is what hid the
-    /// lookup, and `gravityFp` renders even at zero so a pass that never reached the steps loop says so.
-    func testThreeProbeLineMatchesTheKotlinTwin() {
+    /// The three-probe line as the engine actually renders it. The shape matters as much as the numbers:
+    /// the LOOKUP and the PROBE are separate columns because collapsing them is what hid the lookup, and
+    /// `gravityFp` renders even at zero so a pass that never reached the steps loop says so.
+    func testThreeProbeLineRendering() {
         let line = StoreProbeTally.logLine([
             (name: "dayOwner", calls: 81, seconds: 1.62),
             (name: "ownerHr", calls: 132, seconds: 0.132),

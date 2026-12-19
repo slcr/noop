@@ -2,18 +2,13 @@ import Foundation
 
 /// How the Sleep hero names the night it is showing.
 ///
-/// Extracted from `SleepView` so it can be tested. The Kotlin twin has lived in `SleepHeroLogic.kt`
-/// as a pure function with its own suite from the start; the Swift side kept it private inside the
-/// view, which is why a defect here went uncaught on this platform until a report arrived. This
-/// package's tests run in ordinary CI, unlike the app-target bundle, so the logic is verified on
-/// every change rather than only when the on-demand app build is dispatched.
+/// Extracted from `SleepView` so it can be tested. This package's tests run in ordinary CI, unlike
+/// the app-target bundle, so the logic is verified on every change rather than only when the
+/// on-demand app build is dispatched.
 ///
 /// Only the arithmetic lives here. The WORDING deliberately stays in the view: it returns a
 /// `LocalizedStringKey`, so the literals have to remain in source for extraction, and pulling them
-/// into a `String` helper here would quietly drop them out of the catalogue. The Kotlin twin can share
-/// both halves because Android localises through resource ids instead.
-///
-/// Kotlin twin: `calendarNightsAgo`.
+/// into a `String` helper here would quietly drop them out of the catalogue.
 public enum SleepNightLabel {
 
     /// How many nights back the carousel entry at `offset` is FROM TODAY.

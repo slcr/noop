@@ -5,7 +5,6 @@ import Foundation
 /// is strap-side debug text, METADATA is envelope bookkeeping — and counting them on every sync would bury
 /// the one signal `Streams.unhandledPacketTypes` exists to surface. Nothing else is excluded, including
 /// named-but-unhandled types like `HISTORICAL_IMU_DATA_STREAM(52)`: those are exactly the interesting ones.
-/// Keep in lockstep with the Android `EXPECTED_UNHANDLED_HISTORICAL_TYPES`.
 let expectedUnhandledHistoricalTypes: Set<String> = ["METADATA", "CONSOLE_LOGS"]
 
 /// How stale the strap RTC must be before the `(wall - device)` offset is applied to a historical
@@ -22,8 +21,7 @@ public let histStaleClockThresholdSec = 86_400   // 1 day
 ///
 /// MIN_PLAUSIBLE_UNIX = 2023-11 — the same 1.7B floor `BLEManager.strapDataBounds` already uses.
 /// FUTURE_MARGIN = 1 day — a historical record can never post-date its own capture, so anything more
-/// than a day ahead of wall time is a bad-clock artefact. Keep these in lockstep with the Android
-/// `HistoricalStreams.kt` MIN_PLAUSIBLE_UNIX / FUTURE_MARGIN.
+/// than a day ahead of wall time is a bad-clock artefact.
 public let MIN_PLAUSIBLE_UNIX = 1_700_000_000   // 2023-11
 public let FUTURE_MARGIN = 86_400               // 1 day
 
@@ -33,7 +31,7 @@ public let FUTURE_MARGIN = 86_400               // 1 day
 /// post-date the newest by more than benign skew, so a record dated MONTHS off the strap's OWN window is a
 /// wandering-clock artefact even when it clears the absolute 2023-11 floor (e.g. a 2024-12-25 record against
 /// a 2026 strap window). 7 days absorbs marker jitter / a still-banking newest edge / DST while still
-/// catching the months-off garbage. Kept in lockstep with Android `HistoricalStreams.kt` SESSION_RANGE_MARGIN.
+/// catching the months-off garbage.
 public let SESSION_RANGE_MARGIN = 7 * 86_400    // 7 days
 
 /// #520: the stillness cut for the `dynamic_acceleration` diagnostic. Borrowed from
@@ -89,8 +87,7 @@ public func isPlausibleHistoricalUnix(_ ts: Int, wallNow: Int,
 /// it here on the version byte alone would leave it stored nowhere while its section is acked anyway.
 /// Only genuine type-47 record frames whose payload would otherwise be silently dropped are returned.
 ///
-/// Used by the Backfiller/BLEManager to archive undecodable history BEFORE acking the trim. Mirrors
-/// the Android rejectedHistoricalRecords so one mapping toolchain re-ingests both archives.
+/// Used by the Backfiller/BLEManager to archive undecodable history BEFORE acking the trim.
 ///
 /// EVIDENCE-PRESERVING READER (D8) — its verdict runs the OTHER WAY ROUND, and the difference is
 /// load-bearing. Everywhere else a negative integrity verdict means "do not act on this frame". Here it
@@ -181,7 +178,7 @@ public func rejectedHistoricalRecords(_ rawFrames: [[UInt8]], family: DeviceFami
 /// nothing. Such a frame carries no field layout to reverse-engineer, so the Backfiller skips its (large)
 /// hex dump (#1007: a strap emitting these produced ~4 MB of all-`00` in the strap log, ~8 dumps/chunk).
 /// Only the payload between the ~21-byte header and the 4-byte trailing CRC is examined; the size guard
-/// keeps a runt frame from ever reading as "empty". Mirrors the Android `isEmptyRecordFrame`.
+/// keeps a runt frame from ever reading as "empty".
 public func isEmptyRecordFrame(_ frame: [UInt8]) -> Bool {
     guard frame.count > 25 else { return false }
     return frame[21..<(frame.count - 4)].allSatisfy { $0 == 0 }
@@ -195,8 +192,8 @@ public func isEmptyRecordFrame(_ frame: [UInt8]) -> Bool {
 /// EVENT and COMMAND_RESPONSE handling is identical to extractStreams.
 /// CRC-failed and non-ok frames are skipped.
 ///
-/// Twin of Kotlin `extractHistoricalStreams`. Named here because adding `family` re-identified this
-/// function for the parity inventory, which keys on arity: the pair is unchanged, only its key moved.
+/// Named here because adding `family` re-identified this function for the parity inventory, which
+/// keys on arity: the pair is unchanged, only its key moved.
 public func extractHistoricalStreams(_ parsed: [ParsedFrame],
                                      deviceClockRef: Int, wallClockRef: Int,
                                      family: DeviceFamily? = nil,
@@ -209,16 +206,14 @@ public func extractHistoricalStreams(_ parsed: [ParsedFrame],
                                      // algorithms, default false): threaded into the v26 PPG-HR estimator below.
                                      // The pure package can't read prefs, so the app-layer caller (Backfiller /
                                      // archive replay) reads PuffinExperiment.ppgHrSubLagInterpEnabled and passes
-                                     // it. Default false = byte-identical to today. Mirrors the Android arg.
+                                     // it. Default false = byte-identical to today.
                                      subLagInterp: Bool = false,
                                      // TEST SEAM (#547 gate's "now"): overrides the live-clock upper bound
                                      // resolved just below. nil everywhere in production — every caller keeps
                                      // the live clock and today's behaviour is byte-identical. It exists so a
                                      // fixture can pin a record whose own timestamp is in the future relative
                                      // to the machine running the test, which is the only way to cover the
-                                     // post-2038 (bit-31-set) unix domain at all. Android's
-                                     // `extractHistoricalStreams` already had this parameter; this is Swift
-                                     // catching up, so the two oracle harnesses can drive the gate identically.
+                                     // post-2038 (bit-31-set) unix domain at all.
                                      wallNow wallNowOverride: Int? = nil) -> Streams {
     func wall(_ deviceTs: Int?) -> Int? {
         guard let d = deviceTs else { return nil }
@@ -369,7 +364,7 @@ public func extractHistoricalStreams(_ parsed: [ParsedFrame],
                 out.stepCounterRaw.append(StepCounterRawSample(ts: ts, raw: raw))
             }
             // step_motion_counter@57 is the WHOOP5 cumulative u16 counter — decoded but, until now,
-            // dropped on macOS (Android persists it). APPROXIMATE; semantics unverified vs the app (#78).
+            // dropped on macOS. APPROXIMATE; semantics unverified vs the app (#78).
             if let c = p["step_motion_counter"]?.intValue {
                 // activity_class@63 (0=still/1=walk/2=run) rides on the same record — nil when invalid/absent.
                 out.steps.append(StepSample(ts: ts, counter: c, activityClass: p["activity_class"]?.intValue))
@@ -536,8 +531,6 @@ public func extractHistoricalStreams(_ parsed: [ParsedFrame],
 /// CAVEAT: the deltas are SATURATED, clamped at the i16 bounds by the encoder, so a window containing a
 /// clamped delta reconstructs only approximately. Nothing here can detect that after the fact; a delta at
 /// exactly ±32,768 is the signal to distrust, and the captured fixture's largest magnitude is 1,833.
-///
-/// Mirror EXACTLY in Kotlin (`ppgWaveformAbsolute`).
 public func ppgWaveformAbsolute(baseCode: Int?, deltas: [Int]) -> [Int]? {
     guard let baseCode else { return nil }
     var out: [Int] = [baseCode]
@@ -571,8 +564,6 @@ public func isSaturatedPpgDelta(_ delta: Int) -> Bool {
 ///
 /// The base range is carried because it is the DC level over the session, which is the quantity the whole
 /// stream is banked for and the one that used to be discarded entirely.
-///
-/// Mirror EXACTLY in Kotlin (`ppgWaveformCensusLine`).
 public func ppgWaveformCensusLine(windows: Int, withBase: Int, saturatedWindows: Int,
                                   baseMin: Int?, baseMax: Int?) -> String? {
     guard windows > 0 else { return nil }

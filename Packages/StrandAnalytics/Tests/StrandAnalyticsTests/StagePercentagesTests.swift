@@ -1,7 +1,6 @@
 import XCTest
 @testable import StrandAnalytics
 
-/// The Kotlin `StagePercentagesTest` asserts the SAME vectors → the two apportionments stay byte-identical.
 final class StagePercentagesTests: XCTestCase {
 
     func testWorkedExampleSumsTo100() {

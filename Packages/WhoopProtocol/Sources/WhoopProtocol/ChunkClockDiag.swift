@@ -19,7 +19,7 @@ import Foundation
 ///     genuine duplication moves both together.
 ///
 /// Log-only and allocation-light — it walks the chunk's timestamps once. Nothing here feeds a stored
-/// value or a gate. Twin of the Kotlin `ChunkClockDiag`.
+/// value or a gate.
 public enum ChunkClockDiag {
 
     /// Build the per-chunk line, or `nil` when the chunk decoded no R-R at all (a motion/temp-only or
@@ -73,11 +73,9 @@ public enum ChunkClockDiag {
 
     /// `numerator/denominator` to 2dp, by INTEGER half-up rounding — deliberately NOT `String(format:)`.
     ///
-    /// Two traps this sidesteps, both of which would silently desync the Swift and Kotlin logs that the
-    /// tests assert are byte-identical:
+    /// Two traps this sidesteps.
     ///  - **Rounding mode.** C/Swift `printf("%.2f")` rounds half-to-EVEN; Java's `String.format` rounds
-    ///    half-UP. They disagree on any exact tie, and ties are ordinary here — `pack` of 9/8 renders
-    ///    `1.12` on Swift and `1.13` on Kotlin.
+    ///    half-UP. Ties are ordinary here — `pack` of 9/8 is 1.125 — so the rounding is explicit.
     ///  - **Locale.** A comma decimal separator on a German/French device would break a log parser.
     ///
     /// Integer math has neither problem: `+denominator` before the divide is the half-up bias, and the

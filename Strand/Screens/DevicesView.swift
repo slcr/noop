@@ -218,11 +218,10 @@ private struct DevicesContent: View {
                     // persisted fallback is WHOOP-only: "noop.lastFirmware" is written solely from a WHOOP
                     // handshake, so a non-WHOOP active device (Oura) must NOT inherit it. Single last-connected-
                     // strap key, so a not-yet-connected active strap can briefly show the other strap's build on
-                    // a multi-WHOOP install until it republishes. Twin of Android.
-                    // #1633 follow-up: resolve against THIS device, never the last strap to connect. The old
-                    // fallback read one global key, so with two straps paired a 5/MG reported the 4.0's firmware.
-                    // The legacy key is honoured only when a single device is paired, where it cannot belong to
-                    // anything else.
+                    // a multi-WHOOP install until it republishes. #1633 follow-up: resolve against THIS device,
+                    // never the last strap to connect. The old fallback read one global key, so with two straps
+                    // paired a 5/MG reported the 4.0's firmware. The legacy key is honoured only when a single
+                    // device is paired, where it cannot belong to anything else.
                     liveFirmware: FirmwareAttribution.resolve(
                         live: device.status == .active ? live.strapFirmware : nil,
                         perDevice: SourceCoordinator.isWhoop(device)
@@ -738,9 +737,8 @@ private struct DeviceSyncStatusCard: View {
 
 /// The device card's state-pill label/tone/pulsing, as a priority-ordered pure decision (#221): archived
 /// beats everything; on the active card, reconnecting > bond-refused > live > plain active; a non-active
-/// card is "Paired". Mirrors the Kotlin `devicePillState` in DevicesScreen.kt exactly (see
-/// `DevicePillStateTests` / the Kotlin `DevicePillStateTest`), so a future edit to either side can't
-/// silently reorder "Connected · not paired" vs "Active · Live" without a test catching it.
+/// card is "Paired". Pinned by a test, so a future edit can't silently reorder "Connected · not paired"
+/// vs "Active · Live".
 struct DevicePillState: Equatable {
     let label: String
     let tone: StrandTone
@@ -1342,7 +1340,7 @@ struct SignalBars: View {
 
 /// The #592 probe reply (raw hex + payload triage + capture diff), or a "waiting…" state while in flight.
 /// Read-only; the text is selectable and a Copy button puts it on the clipboard so a capture pastes into
-/// the issue without a full strap-log export. Twin of the Android BatteryInfoProbeResultDialog.
+/// the issue without a full strap-log export.
 private struct ExtendedBatteryProbeResultView: View {
     let text: String
     let onClose: () -> Void
@@ -1446,8 +1444,7 @@ private struct BodyLocationProbeSheets: ViewModifier {
 }
 
 /// The #690 body-location probe reply (raw hex + decoded record + capture diff), or a "waiting…" state
-/// while in flight. Read-only; selectable text + a Copy button. Twin of the Android BodyLocationProbe
-/// result dialog and structurally identical to ExtendedBatteryProbeResultView.
+/// while in flight. Read-only; selectable text + a Copy button.
 private struct BodyLocationProbeResultView: View {
     let text: String
     let onClose: () -> Void
@@ -1567,7 +1564,7 @@ private struct EcgProbeSheets: ViewModifier {
 
 /// The #761 enumeration report (the strap's own flag-name list + the exchange trace), or a "waiting…"
 /// state while the walk runs. Selectable text + a Copy button, structurally identical to the #592/#690
-/// result views. Twin of the Android feature-flag probe result dialog.
+/// result views.
 private struct FeatureFlagProbeResultView: View {
     let text: String
     let onClose: () -> Void
@@ -1722,7 +1719,7 @@ private struct DeviceConfigProbeSheets: ViewModifier {
 
 /// The #103 read report (per-verb verdict, the values read, the exchange transcript), or a "waiting…"
 /// state while the plan runs. Selectable text + a Copy button, structurally identical to the #592/#690/
-/// #761 result views. Twin of the Android device-config probe result dialog.
+/// #761 result views.
 private struct DeviceConfigProbeResultView: View {
     let text: String
     let onClose: () -> Void

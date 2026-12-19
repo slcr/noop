@@ -153,12 +153,10 @@ struct SettingsView: View {
     // Display preferences. `units.system` remains the body-measurement choice for compatibility;
     // exercise distance/pace can override it independently. Stored data is always SI.
     /// #1821: Clock format. Defaults to `.system`, so upgrading changes nobody's displayed times.
-    /// #1841: shared with Android by name and meaning; each platform keeps its own store. Default FALSE
-    /// on Apple (Android defaults true) because the system behaviour may not fire on our
-    /// `NavigationStack(path:)` tabs — see RootTabView.
-    /// The Coach master switch, under the same `noop.` key Android writes. Default ON, so nothing changes
-    /// for an install that never opens this row. Read by `RootTabView` (the tab), Today (the launcher card)
-    /// and `CoachBriefScheduler` (the daily background brief).
+    /// Default FALSE on Apple because the system behaviour may not fire on our `NavigationStack(path:)`
+    /// tabs — see RootTabView. The Coach master switch. Default ON, so nothing changes for an install that
+    /// never opens this row. Read by `RootTabView` (the tab), Today (the launcher card) and
+    /// `CoachBriefScheduler` (the daily background brief).
     @AppStorage("noop.coachEnabled") private var coachEnabled = true
     @AppStorage("noop.bottomBarAutoHide") private var bottomBarAutoHide = false
     @AppStorage(ClockFormatPreference.defaultsKey)
@@ -199,21 +197,20 @@ struct SettingsView: View {
     // canvas. TodayView reads the same key to gate its SceneScreenBackground.
     @AppStorage(SceneBackgroundPrefs.enabledKey) private var showDayCycleBackground = true
     // "Sky behind cards" (default ON): extend the day-cycle sky behind the whole Today scroll so
-    // Card transparency reveals it under every card. User-toggleable below. Mirrors Kotlin NoopPrefs.skyBehindCards.
+    // Card transparency reveals it under every card. User-toggleable below.
     @AppStorage(SkyBehindCardsPrefs.enabledKey) private var skyBehindCards = true
     // Card-surface opacity percent (100 = solid). Reactive — moving the slider live-updates every card.
     @AppStorage(CardAppearancePrefs.opacityKey) private var cardOpacityPercent = CardAppearancePrefs.defaultPercent
     // "Reduce motion in NOOP" (default OFF): pose every looping animation still and stop the decorative
-    // tilt sensor, without needing system Low Power Mode or system Reduce Motion. Apple-only so far —
-    // Android has no such toggle yet and its gate reads two signals, not three (#941).
+    // tilt sensor, without needing system Low Power Mode or system Reduce Motion. Apple-only so far.
     @AppStorage(QuietMotionPrefs.enabledKey) private var quietMotion = false
     // Hydration tracker (opt-in, MVP). Default OFF — when off the hydration dashboard card + detail are
-    // hidden. Mirrors the Android pref so the toggle reads the same on both platforms.
+    // hidden.
     @AppStorage(HydrationStore.enabledKey) private var hydrationEnabled = false
 
     /// Opt-in "Auto-detect workouts" (default OFF). When ON, Today scans the last day or two of HR for a
     /// sustained-elevated window and offers — via a single dismissible card — to save it as a workout.
-    /// Nothing is ever created automatically. Mirrors the Android `NoopPrefs.KEY_AUTO_DETECT_WORKOUTS`.
+    /// Nothing is ever created automatically.
     @AppStorage(PuffinExperiment.autoDetectWorkoutsKey) private var autoDetectWorkoutsEnabled = false
     #if os(iOS)
     /// Buzz the strap while an incoming call rings (`CallBuzzMonitor`). Default off.
@@ -221,13 +218,12 @@ struct SettingsView: View {
     #endif
 
     /// "Journal reminder" (#627, default ON). When ON, Today shows the persistent journal widget
-    /// (last-7-days strip + tap-through). Mirrors the Android `NoopPrefs.KEY_JOURNAL_REMINDER_ENABLED`.
+    /// (last-7-days strip + tap-through).
     @AppStorage(PuffinExperiment.journalReminderKey) private var journalReminderEnabled = true
 
     /// Opt-in "Keep screen on during a workout" (default OFF, #703). When ON, the live-workout view
     /// holds the screen awake while a manual recording is running so you can glance at your live HR
-    /// without the device dimming. The live-workout view reads this same key. The string is shared
-    /// verbatim with the Android twin (SharedPreferences "workoutKeepScreenOn").
+    /// without the device dimming. The live-workout view reads this same key.
     @AppStorage("workoutKeepScreenOn") private var workoutKeepScreenOn = false
 
     /// Opt-in "Keep screen on while syncing" (default OFF, iOS only). `SyncKeepAwake` holds the screen awake
@@ -1106,7 +1102,7 @@ struct SettingsView: View {
     /// every palette token is a dynamic `Color(light:dark:)`, the whole UI re-resolves on change.
     /// Day streak (#569): consecutive days with a Charge score, computed on-device from the merged
     /// daily metrics. A day qualifies when its `DailyMetric` has a `recovery` value. The math is the
-    /// pure `StreakCalculator` (Swift/Kotlin twin).
+    /// pure `StreakCalculator`.
     private var streakCard: some View {
         let days = model.repo.days
         let today = AnalyticsEngine.dayString(Int(Date().timeIntervalSince1970),
@@ -1253,7 +1249,7 @@ struct SettingsView: View {
                     Toggle(isOn: $skyBehindCards) {
                         Text("Sky behind cards")
                             .font(StrandFont.body)
-                            // Greyed when day-cycle is off — the sky it extends isn't drawn then (Android parity).
+                            // Greyed when day-cycle is off — the sky it extends isn't drawn then.
                             .foregroundStyle(showDayCycleBackground ? StrandPalette.textPrimary : StrandPalette.textTertiary)
                     }
                     .toggleStyle(.switch)
@@ -1562,8 +1558,7 @@ struct SettingsView: View {
         // the secure pairing handshake…", which is accurate HERE because this platform still retries the
         // CLIENT_HELLO on every connect. The #1635 suppression is now ported here too, so once it latches
         // nothing is finishing any more and the old fall-through would describe a handshake that is no
-        // longer being attempted. The `bonded && connected` arm below is that fix, matching the Android
-        // twin (`SettingsLogic.strapStatusLine`).
+        // longer being attempted. The `bonded && connected` arm below is that fix.
         if live.encryptedBond && live.connected {
             return String(localized: "Your strap is paired and sending data. Open Live for a real-time heart rate.")
         }
@@ -1700,7 +1695,7 @@ struct SettingsView: View {
             blurb: "Turn on what you use. The sample below each switch shows what it adds."
         ) {
             VStack(alignment: .leading, spacing: NoopMetrics.space2 + 2) {
-                // The Coach master switch. Offered on BOTH platforms, not only where the bottom bar is: it
+                // The Coach master switch. Offered, not only where the bottom bar is: it
                 // does not hide chrome, it turns the AI off, and macOS reaches the same Coach from its
                 // sidebar. With this off the tab (or sidebar row) goes, the Today launcher card goes, and
                 // the daily brief is cancelled -- the brief being the surface that would otherwise keep
@@ -2116,7 +2111,7 @@ struct SettingsView: View {
     /// once the store opens (`adoptActiveDeviceId`). This read used the hardcoded one, so after a
     /// remove+re-add — which mints a fresh "whoop-<uuid>" that the Collector writes today's raw under —
     /// the CSV exported the legacy id's streams rather than the strap being worn, silently, in the file
-    /// people attach to bug reports. That is #814 on the diagnostic path, and the Android twin of it.
+    /// people attach to bug reports. That is #814 on the diagnostic path.
     ///
     /// Read on the MainActor before the Task hop, as `LiveSessionRunner` does, rather than reaching into
     /// the actor-isolated repo from inside the task.
@@ -2228,7 +2223,7 @@ struct SettingsView: View {
                         .foregroundStyle(StrandPalette.textTertiary)
                         .font(StrandFont.glyph(13))
                         .accessibilityHidden(true)
-                    Text("Importing overwrites everything currently on \(Platform.deviceNounPhrase). Your old data is kept in a side file just in case. NOOP needs a relaunch for an import to take effect. Export CSV writes a WHOOP-format zip of your days, sleeps, workouts and journal that re-imports into NOOP on Mac, iPhone, or Android. On-device computed rows are marked APPROXIMATE in its Source column; the full backup stays the lossless restore path.")
+                    Text("Importing overwrites everything currently on \(Platform.deviceNounPhrase). Your old data is kept in a side file just in case. NOOP needs a relaunch for an import to take effect. Export CSV writes a WHOOP-format zip of your days, sleeps, workouts and journal that re-imports into NOOP on Mac or iPhone. On-device computed rows are marked APPROXIMATE in its Source column; the full backup stays the lossless restore path.")
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -2312,7 +2307,7 @@ struct SettingsView: View {
                 return
             case .exported(let url):
                 backupAlertTitle = String(localized: "CSV exported")
-                backupAlertMessage = String(localized: "Saved to \(url.lastPathComponent). The zip re-imports into NOOP (Data Sources → WHOOP Export) on any Mac, iPhone, or Android device.")
+                backupAlertMessage = String(localized: "Saved to \(url.lastPathComponent). The zip re-imports into NOOP (Data Sources → WHOOP Export) on any Mac or iPhone.")
                 showBackupAlert = true
             case .failure(let message):
                 backupAlertTitle = String(localized: "Export problem")
@@ -2360,8 +2355,8 @@ struct SettingsView: View {
 
     /// The real marketing version straight from the bundle (CFBundleShortVersionString, set from
     /// project.yml MARKETING_VERSION), so the About pill can never go stale the way a hand-edited
-    /// Swift constant can. Mirrors how Android's pill reads BuildConfig.VERSION_NAME. Falls back to
-    /// the hand-maintained changelog version only if the Info.plist key is somehow missing.
+    /// Swift constant can. Falls back to the hand-maintained changelog version only if the
+    /// Info.plist key is somehow missing.
     private var bundleVersionString: String { UpdateWatch.installedVersion }
 
     private var aboutCard: some View {
@@ -2518,7 +2513,7 @@ struct SettingsView: View {
                         Button {
                             // Compare the ACTUAL installed bundle version against GitHub's latest, not the
                             // hand-maintained AppChangelog.currentVersion (which drifts stale and told v7
-                            // users they were behind, #697-adjacent). Mirrors Android's BuildConfig check.
+                            // users they were behind, #697-adjacent).
                             updateChecker.check(currentVersion: bundleVersionString)
                         } label: {
                             if updateChecker.state == .checking {
@@ -3024,8 +3019,7 @@ private struct DiagnosticsSheet: View {
 // MARK: - Steps estimate calibration
 
 /// Small shared formatters for the steps-estimate calibration UI — kept apart from the sheet so the
-/// Profile-card summary row and the sheet agree on the confidence wording. Mirrors the Android
-/// `StepsCalibrationFormat` object.
+/// Profile-card summary row and the sheet agree on the confidence wording.
 enum StepsCalibrationFormat {
     /// A 0–1 confidence as Low / Medium / High — the honest read-out the sheet and the summary row share.
     /// Thirds: < 0.34 Low, < 0.67 Medium, else High. A manual coefficient is confidence 1.0 → "High".
@@ -3051,7 +3045,7 @@ private struct StepsComparisonRow: Identifiable {
 /// WHOOP 4.0 steps-ESTIMATE calibration — honest explainer + current fit + a recent estimated-vs-phone
 /// table + a manual coefficient override with a live preview. Presented as a sheet from Settings →
 /// Profile → "Steps estimate". Reads the SAME data the engine fits against (the computed `steps_est`
-/// series and the phone's `steps`), never recomputing the headline. Mirrors Android `StepsCalibrationScreen`.
+/// series and the phone's `steps`), never recomputing the headline.
 // Internal (not file-private) so the Today Steps tile can present the SAME calibration sheet directly
 // when it's showing an ESTIMATE for a WHOOP 4.0 user — one shared entry point, no duplicated screen (H6).
 struct StepsCalibrationSheet: View {

@@ -25,9 +25,9 @@ enum JournalCatalogBackupKeys {
 @MainActor
 final class JournalCatalogStore: ObservableObject {
 
-    /// Mirrors Android STARTER_JOURNAL_QUESTIONS value-for-value (JournalLog.kt). These are DATA,
-    /// not UI literals, stored verbatim in the journal table and rendered verbatim, so they must
-    /// never be localised (a translated key would start a new, disconnected behaviour).
+    /// These are DATA, not UI literals, stored verbatim in the journal table and rendered
+    /// verbatim, so they must never be localised (a translated key would start a new,
+    /// disconnected behaviour).
     nonisolated static let starterQuestions: [String] = [
         "Did you drink any alcohol?",
         "Did you have caffeine late in the day?",
@@ -41,8 +41,8 @@ final class JournalCatalogStore: ObservableObject {
         "Did you read before bed?",
     ]
 
-    /// The default group for each starter question (canonical → group). Mirrors Android
-    /// STARTER_JOURNAL_GROUPS value-for-value. Anything not listed falls to `.other`.
+    /// The default group for each starter question (canonical → group). Anything not
+    /// listed falls to `.other`.
     nonisolated static let starterGroups: [String: JournalGroup] = [
         "Did you drink any alcohol?": .nutrition,
         "Did you have caffeine late in the day?": .nutrition,
@@ -157,7 +157,6 @@ final class JournalCatalogStore: ObservableObject {
     /// sit beside the starter "Did you take magnesium?" as two rows (#224). Collapsing here folds
     /// them onto one key. The DISPLAYED string is still the original verbatim text, only the match
     /// key is normalised, so the stored behaviour key (which the effects engine joins on) is intact.
-    /// Kept value-for-value in step with Android `normJournalKey` (JournalLog.kt).
     nonisolated static func norm(_ s: String) -> String {
         s.components(separatedBy: .whitespacesAndNewlines)
             .filter { !$0.isEmpty }
@@ -298,8 +297,7 @@ enum JournalKind: Equatable, Codable {
 }
 
 /// A user-visible grouping for related journal items (display + organisation only, never a scoring
-/// change). Mirrors Android `JournalGroup` value-for-value. `rawValue` is the stable persisted key;
-/// `title` is the localised display label.
+/// change). `rawValue` is the stable persisted key; `title` is the localised display label.
 enum JournalGroup: String, CaseIterable, Codable {
     case supplements
     case nutrition
@@ -308,7 +306,7 @@ enum JournalGroup: String, CaseIterable, Codable {
     case behaviour
     case other
 
-    /// Fixed display order (matches Android). Groups render in this order; empty ones hide outside edit.
+    /// Fixed display order. Groups render in this order; empty ones hide outside edit.
     static let displayOrder: [JournalGroup] = [.nutrition, .supplements, .lifestyle, .health, .behaviour, .other]
 
     var title: String {
@@ -326,7 +324,7 @@ enum JournalGroup: String, CaseIterable, Codable {
 /// One journal catalog item. `canonical` is the verbatim DB/engine key (the exact question string
 /// the effects engine and the `journal` table join on), it is NEVER localised or rewritten, so a
 /// rename or a re-import always folds onto one behaviour. `displayName` (a rename) and `kind` /
-/// `group` / `sortIndex` are display + organisation only. Mirrors Android `JournalCatalogItem`.
+/// `group` / `sortIndex` are display + organisation only.
 struct JournalCatalogItem: Equatable, Codable, Identifiable {
     /// The stable key. Rename NEVER touches this, so history (logged + imported) is preserved.
     var canonical: String

@@ -8,7 +8,7 @@ import XCTest
 /// growing, so a total miss means something shared by every key moved. Those are different bugs and the
 /// count could not tell them apart.
 ///
-/// Keys are `owner|hrCount:hrMaxTs:anchor:detail|streams`. Same cases as the Kotlin twin.
+/// Keys are `owner|hrCount:hrMaxTs:anchor:detail|streams`.
 final class DayCacheMissReasonTests: XCTestCase {
     private func key(_ owner: String, _ hr: String, _ streams: String) -> String { "\(owner)|\(hr)|\(streams)" }
 

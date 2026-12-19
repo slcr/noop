@@ -11,7 +11,7 @@ import XCTest
 /// `BaselineState` overload (every headline caller passes through it) and `chargeDrivers` (which builds
 /// the ROW from the baseline directly, not only through the scorer). Gating one without the other would
 /// let the breakdown disagree with the headline, which is exactly what `chargeDrivers`' own contract
-/// promises never happens. Kotlin twin: `RecoveryRhrBaselineUsableTest`.
+/// promises never happens.
 final class RecoveryRhrBaselineUsableTests: XCTestCase {
 
     private func state(_ mean: Double, _ sigma: Double,

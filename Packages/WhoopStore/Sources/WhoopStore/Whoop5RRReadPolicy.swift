@@ -9,8 +9,6 @@ extension WhoopStore {
     /// unrecognised model spelling, and nil must NOT be read as "a WHOOP 4". An unregistered device falls
     /// through to the row-level check instead (does any channel-8 row exist at all), so the policy never
     /// depends on the registry being populated.
-    ///
-    /// Twin of the Kotlin `WhoopRepository.isWhoop4RrSource`.
     static func isWhoop4RRSource(db: Database, deviceId: String) throws -> Bool {
         let row = try Row.fetchOne(db, sql: "SELECT model, brand FROM pairedDevice WHERE id = ?", arguments: [deviceId])
         return DeviceFamily.confirmedRegistryFamily(model: row?["model"], brand: row?["brand"]) == .whoop4
@@ -37,12 +35,11 @@ extension WhoopStore {
     ///
     /// The row is MARKED `tsSuspect = 1`, the flag every scoring read already filters (#1073), never
     /// deleted: it stays on disk, so the fill stays inspectable. A beat whose second has no heart rate is
-    /// left alone, since nothing then says it is a fill. One literal, not a composition, so the parity
-    /// ledger can compare it with the Kotlin twin: `WHOOP5_RR_FILL_FLAG_SQL`.
+    /// left alone, since nothing then says it is a fill. One literal, not a composition.
     static let whoop5RrFillFlagSQL = "UPDATE rrInterval SET tsSuspect = 1 WHERE deviceId = :deviceId AND ts >= :fromTs AND ts <= :toTs AND rrMs = 500 AND srcChannel IN (5, 7) AND tsSuspect IS NULL AND EXISTS (SELECT 1 FROM hrSample h WHERE h.deviceId = rrInterval.deviceId AND h.ts = rrInterval.ts AND h.bpm < 100)"
 
     /// Marks every stored fill beat once, in `v47-rr-whoop5-fill`: the condition of `whoop5RrFillFlagSQL`
-    /// over the whole table. Kotlin twin: `WHOOP5_RR_FILL_MIGRATION_SQL`.
+    /// over the whole table.
     static let whoop5RrFillMigrationSQL = "UPDATE rrInterval SET tsSuspect = 1 WHERE rrMs = 500 AND srcChannel IN (5, 7) AND tsSuspect IS NULL AND EXISTS (SELECT 1 FROM hrSample h WHERE h.deviceId = rrInterval.deviceId AND h.ts = rrInterval.ts AND h.bpm < 100)"
 
     /// The earliest beat this device has banked that the unit policy can actually score, or nil when it

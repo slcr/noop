@@ -10,8 +10,8 @@ import Foundation
 // replays deterministically from a synthetic HR trace with no clock, no BLE, and no UI. The transport
 // (subscribe to live HR, fire the buzz) lives in the app; this file only decides WHAT should happen.
 //
-// Design contract: docs/superpowers/specs/2026-07-04-live-sessions-design.md. These behaviours are the
-// GOLDEN VECTORS the Kotlin `LiveSessionEngine` twin mirrors — the cross-platform parity contract.
+// Design contract: docs/superpowers/specs/2026-07-04-live-sessions-design.md. These behaviours are
+// pinned as GOLDEN VECTORS.
 //
 // Two rules dominate every threshold below:
 //   1. A WRONG buzz is unforgivable; a MISSED buzz is fine. So we bias hard toward silence: dwell, cool-down
@@ -20,7 +20,7 @@ import Foundation
 //      pauses coaching rather than guessing.
 public struct LiveSessionEngine {
 
-    // MARK: - Tuning constants (pinned by test; mirror the Kotlin twin exactly)
+    // MARK: - Tuning constants (pinned by test)
 
     /// Target-band ceiling as a fraction of heart-rate reserve (%HRR/100) on a fully-depleted Charge day.
     public static let ceilingPctAtLowCharge: Double = 0.60

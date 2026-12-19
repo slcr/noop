@@ -211,7 +211,7 @@ enum WhoopImporter {
                 // export whose Blood Oxygen column is absent looks identical to one where it arrived — and
                 // a card that stays empty after a clean import is then indistinguishable from a failed
                 // write. Counted on the parsed rows, before any store write, so it says the same thing on
-                // both platforms. Emitted between the stage and reject lines, matching the Kotlin order.
+                // both platforms. Emitted between the stage and reject lines.
                 ImportTrace.columnCoverageLine(stage: "cycles",
                                                rows: metrics.count,
                                                counts: importColumnCoverage(metrics)),

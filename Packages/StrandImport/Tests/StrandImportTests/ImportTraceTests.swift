@@ -3,8 +3,7 @@ import XCTest
 
 /// Pins the Import & Data Ingest test-mode line shapes (ImportTrace) and the readout parser (ImportReadout),
 /// plus the PRIVACY floor: a failing row / file sample is masked (digits -> #, letters -> x, structure kept)
-/// and length-capped before it can ever reach the log line. The Kotlin twin (ImportTraceTest.kt) pins the
-/// same shapes so a shared report reads identically on either platform. No em-dashes.
+/// and length-capped before it can ever reach the log line. No em-dashes.
 final class ImportTraceTests: XCTestCase {
 
     // MARK: - parserVersion + fileMeta

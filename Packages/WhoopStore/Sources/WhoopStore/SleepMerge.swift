@@ -13,8 +13,7 @@ public enum SleepMerge {
     /// Richness exception: a sparse import (no stage data on ANY of its sessions that day) must not
     /// clobber a computed day that HAS stage data — otherwise a stage-less WHOOP/Apple re-import blanks
     /// the stage breakdown for a night the strap fully staged. Days where the import carries stages, or
-    /// where neither side does, keep the imported-over-computed rule unchanged. (Swift twin of the
-    /// Android HealthConnectImporter richness fix, ryanbr/noop#240.)
+    /// where neither side does, keep the imported-over-computed rule unchanged. (ryanbr/noop#240)
     ///
     /// Richness is a RANK, not a yes/no. Presence alone was the original test, and it cannot see a
     /// device-provided hypnogram assembled from records that arrived incomplete: such a row carries many

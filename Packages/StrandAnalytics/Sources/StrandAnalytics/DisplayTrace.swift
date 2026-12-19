@@ -4,19 +4,19 @@ import Foundation
 //
 // The Display mode captures UI/runtime diagnostics: the device metrics (size class, safe-area insets,
 // Dynamic Type, orientation, theme), a rolling frame-time / hitch summary, and the memory high-water.
-// The platform layer READS the live values (UITraitCollection / UIScreen on iOS, NSScreen on macOS,
-// the Configuration on Android) and feeds them to these PURE formatters, so the exact line shapes are
-// pinned by a fixture and read identically in a shared report on either platform.
+// The platform layer READS the live values (UITraitCollection / UIScreen on iOS, NSScreen on macOS)
+// and feeds them to these PURE formatters, so the exact line shapes are pinned by a fixture and read
+// identically in a shared report on either platform.
 //
 // DisplayMetrics is the value carrier (every field already resolved by the caller, so this stays pure -
 // no UIKit / AppKit import, no clock, no IO, no PII). DisplayTrace formats the three tagged-line shapes.
 // DisplayReadout parses the deviceMetrics line back into the single liveReadout id the in-app panel
-// binds (deviceMetricsNow). No em-dashes anywhere. The Kotlin twin is DisplayTrace.kt.
+// binds (deviceMetricsNow). No em-dashes anywhere.
 
 /// A platform-resolved snapshot of the display environment. Every field is already read by the caller
-/// (UITraitCollection / UIScreen, NSScreen, or the Android Configuration), so this type is pure data and
-/// the formatter below has no platform dependency. Optionals are for metrics a platform cannot offer
-/// (e.g. a true size class is iOS-only); the formatter prints "n/a" for a nil, never fabricating a value.
+/// (UITraitCollection / UIScreen, NSScreen), so this type is pure data and the formatter below has no
+/// platform dependency. Optionals are for metrics a platform cannot offer (e.g. a true size class is
+/// iOS-only); the formatter prints "n/a" for a nil, never fabricating a value.
 public struct DisplayMetrics: Sendable, Equatable {
     /// Horizontal size class, "compact" / "regular" / nil where the platform has no size class (macOS).
     public let horizontalSizeClass: String?
@@ -32,8 +32,8 @@ public struct DisplayMetrics: Sendable, Equatable {
     public let safeBottom: Double
     public let safeLeading: Double
     public let safeTrailing: Double
-    /// Dynamic Type / font scale: the content-size category name on iOS (e.g. "L", "XXL", "AX3"), or a
-    /// scale-factor label on Android ("1.30"). nil where the platform exposes neither (macOS).
+    /// Dynamic Type / font scale: the content-size category name on iOS (e.g. "L", "XXL", "AX3"). nil
+    /// where the platform exposes none (macOS).
     public let dynamicType: String?
     /// "portrait" / "landscape" / "unknown".
     public let orientation: String
@@ -112,9 +112,9 @@ public enum DisplayTrace {
     }
 
     /// The memory high-water line: the peak resident footprint seen while the mode was active, in MB. The
-    /// caller reads the live footprint (phys_footprint via task_info on Apple, Debug / Runtime on Android)
-    /// and tracks the maximum; this formats that single peak so a "feels laggy / killed" report shows how
-    /// close the app ran to its memory ceiling.
+    /// caller reads the live footprint (phys_footprint via task_info on Apple) and tracks the maximum;
+    /// this formats that single peak so a "feels laggy / killed" report shows how close the app ran to its
+    /// memory ceiling.
     public static func memoryHighWaterLine(peakMB: Double) -> String {
         "memoryHighWater peak=\(ms(peakMB))MB"
     }
@@ -133,7 +133,6 @@ public enum DisplayTrace {
 /// Pure values for the Display & Performance live-readout panel. Parses the `.display`-tagged log tail
 /// the device-metrics emitter writes, so the panel reflects exactly the metrics line in the report
 /// without the platform layer having to expose new published properties. No state, no IO, no em-dashes.
-/// The Kotlin twin is the DisplayReadout object in DisplayTrace.kt.
 public enum DisplayReadout {
 
     /// The most recent device-metrics summary for the `deviceMetricsNow` id: everything after the

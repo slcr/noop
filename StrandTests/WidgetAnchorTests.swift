@@ -4,10 +4,9 @@ import WhoopStore
 
 /// #911: the SHARED anchor selector every off-dashboard surface (Home/Lock widget, watch snapshot AND
 /// the iOS Live Activity) resolves the row it describes through, so a fourth surface can never drift its
-/// own way around the day rollover again. Pins the SAME selection the Kotlin `widgetAnchorRow` asserts
-/// (WidgetAnchorTest.kt) so the two platforms stay byte-for-byte in agreement: anchor on today's row when
-/// scored, else carry the freshest STRICTLY-PRIOR scored day, with the #304 pre-04:00 carve-out and the
-/// #547 future-day guard folded in.
+/// own way around the day rollover again. Pins the anchor selection: today's row when scored, else carry
+/// the freshest STRICTLY-PRIOR scored day, with the #304 pre-04:00 carve-out and the #547 future-day
+/// guard folded in.
 final class WidgetAnchorTests: XCTestCase {
 
     /// A day row with an optional recovery + optional banked night, enough to exercise the resolver and

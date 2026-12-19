@@ -3,8 +3,8 @@ import XCTest
 
 /// #891: the flash-banked ECG record — type 47 HISTORICAL_DATA, data revision 16, 1584 bytes.
 ///
-/// Twin of the Kotlin `Whoop5EcgR16Test`. The layout is a protocol fact, so both platforms carry the decode
-/// and both pin it; a test only on the side that happens to call it today would not stop the other drifting.
+/// The layout is a protocol fact, so both platforms carry the decode and both pin it; a test only on the
+/// side that happens to call it today would not stop the other drifting.
 ///
 /// Fixtures here are SYNTHETIC, built from the layout in `docs/PROTOCOL_ECG.md`, in the same style as the
 /// existing R17 tests. They verify the decoder against the documented contract. They are not a hardware

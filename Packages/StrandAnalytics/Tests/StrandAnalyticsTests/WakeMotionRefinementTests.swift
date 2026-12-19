@@ -6,8 +6,7 @@ import WhoopProtocol
 /// SYNTHETIC fixtures only — no real user data. Every fixture is built from `buildNight`, which lays down
 /// a dense, still, non-ambulatory baseline (4 gravity samples/min at one fixed orientation, 1 step record/
 /// min with a flat counter and `activityClass = 0`) and overrides specific minutes to inject either a
-/// posture "burst" (a turn-over) or real walking cadence. Apple twin of the Android
-/// `WakeMotionRefinementTest`.
+/// posture "burst" (a turn-over) or real walking cadence.
 final class WakeMotionRefinementTests: XCTestCase {
 
     /// Minute-aligned so every assertion below can reason in whole minutes.

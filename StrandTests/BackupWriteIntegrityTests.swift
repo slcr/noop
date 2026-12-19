@@ -8,11 +8,8 @@ import ZIPFoundation
 /// torn one behind, and until now nothing tested that it does. These are those tests, driven against
 /// hand-built archives through the extracted `DataBackup.verifyWrittenBackup(at:)`.
 ///
-/// Twin of the Android `DataBackupWriteIntegrityTest`. The two platforms answer the same question by
-/// different means, which is the point worth pinning: opening a ZIPFoundation `Archive` parses the
-/// central directory and so fails on a torn file for free, whereas Android's `ZipInputStream` walks
-/// local headers front to back and cannot see truncation at all, and has to look for the end record
-/// itself.
+/// Opening a ZIPFoundation `Archive` parses the central directory and so fails on a torn file for
+/// free.
 final class BackupWriteIntegrityTests: XCTestCase {
 
     private var tmp: URL!
@@ -99,7 +96,7 @@ final class BackupWriteIntegrityTests: XCTestCase {
         XCTAssertEqual(DataBackup.verifyWrittenBackup(at: junk), .torn)
     }
 
-    /// The distinction the verdict exists for, and the Swift twin of the Android verdict-table test.
+    /// The distinction the verdict exists for.
     ///
     /// A file we cannot read tells us NOTHING about its contents, and the caller's answer to `torn` is to
     /// delete. Before this the check returned a plain Bool, so a transient read failure and a genuinely

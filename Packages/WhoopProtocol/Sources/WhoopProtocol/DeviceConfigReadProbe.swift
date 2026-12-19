@@ -276,8 +276,8 @@ public enum DeviceConfigReadProbe {
     /// Record bytes rendered in the report before the hex is elided.
     static let maxHexBytes = 48
 
-    /// Pad `s` on the right to `width`, used instead of a printf `%-Ns` so Swift and Kotlin render the
-    /// report identically (Swift's `%s` takes a C string, Kotlin's takes a `String`).
+    /// Pad `s` on the right to `width`, used instead of a printf `%-Ns` (Swift's `%s` takes a C
+    /// string).
     static func padded(_ s: String, to width: Int) -> String {
         s.count >= width ? s : s + String(repeating: " ", count: width - s.count)
     }
@@ -295,9 +295,7 @@ public enum DeviceConfigReadProbe {
 /// The running result of one device-config read probe: the plan it walks, the per-verb verdict it
 /// reaches, the values it manages to read, and the copyable transcript. Pure and order-dependent
 /// (`nextStep` → `note…` → `nextStep` → …), so `swift test` covers the whole probe — plan, verdicts,
-/// rendering — without a strap. Kotlin twin: `DeviceConfigReadProbeReport` in
-/// `android/…/protocol/DeviceConfigReadProbe.kt`; the rendered text is byte-identical across platforms so
-/// a shared strap log reads the same either side.
+/// rendering — without a strap.
 public struct DeviceConfigReadProbeReport: Equatable, Sendable {
 
     /// Which part of the plan a step belongs to. Drives both the ordering and the report's sections.

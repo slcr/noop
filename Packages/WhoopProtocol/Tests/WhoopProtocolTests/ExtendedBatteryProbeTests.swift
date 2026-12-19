@@ -1,8 +1,7 @@
 import XCTest
 @testable import WhoopProtocol
 
-/// #592: the pure formatter for the GET_EXTENDED_BATTERY_INFO probe result. Byte-parity twin of the Kotlin
-/// `ExtendedBatteryProbeFormatTest` (same fixtures, same expectations) — including the REAL WHOOP 4.0
+/// #592: the pure formatter for the GET_EXTENDED_BATTERY_INFO probe result. Includes the REAL WHOOP 4.0
 /// capture that resolved the issue (opcode 98 accepted, 29-byte payload, mV=3970 → 3.97 V).
 final class ExtendedBatteryProbeTests: XCTestCase {
 

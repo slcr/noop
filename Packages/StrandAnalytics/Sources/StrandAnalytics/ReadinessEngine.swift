@@ -92,12 +92,12 @@ public enum ReadinessEngine {
     /// treated as "today" unless `today` (a YYYY-MM-DD string) is given.
     public static func evaluate(days: [DailyMetric], today: String? = nil) -> Readiness {
         // v7.0.2 perf (#707): `evaluate` SORTS the entire daily history and walks trailing windows every
-        // call, and it is read from a SwiftUI computed property — so a `body` re-evaluation (the iOS twin of
-        // a Compose recompose) re-runs the full-history sort on each ~1 Hz live-HR tick. The Today view also
-        // memoizes this at the View layer (its `todayInputKey`); this engine-level cache additionally shields
-        // every OTHER caller and the first/uncached read. Key = `today` + a fingerprint over ONLY the row
-        // fields the synthesis reads (day + avgHrv/restingHr/respRateBpm/strain), so a new sync re-keys but a
-        // cosmetic reorder does not. Result is a small `Readiness`; no row arrays are retained.
+        // call, and it is read from a SwiftUI computed property — so a `body` re-evaluation re-runs the
+        // full-history sort on each ~1 Hz live-HR tick. The Today view also memoizes this at the View layer
+        // (its `todayInputKey`); this engine-level cache additionally shields every OTHER caller and the
+        // first/uncached read. Key = `today` + a fingerprint over ONLY the row fields the synthesis reads
+        // (day + avgHrv/restingHr/respRateBpm/strain), so a new sync re-keys but a cosmetic reorder does not.
+        // Result is a small `Readiness`; no row arrays are retained.
         let key = ReadinessKey(today: today, rows: Self.rowsFingerprint(days))
         return evaluateCache.value(key) { evaluateUncached(days: days, today: today) }
     }
@@ -180,7 +180,7 @@ public enum ReadinessEngine {
         // respRateBpm may be a clean cloud value OR a higher-variance on-device RSA estimate, so gate
         // BOTH the latest value and the baseline mean to the plausible sleeping-RR band (8–25 bpm) and
         // use wider resp-only z thresholds (WATCH 1.5 / BAD 2.0) than HRV/RHR so a single noisy night
-        // can't flip RUNDOWN. Mirrors the Kotlin reference (#78) for cross-platform parity.
+        // can't flip RUNDOWN.
         if let rr = latest.respRateBpm, SleepStager.respPlausibleRangeBpm.contains(rr) {
             let base = history.suffix(baselineWindow).compactMap { $0.respRateBpm }
             if base.count >= minBaseline, let m = mean(base),

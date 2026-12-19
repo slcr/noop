@@ -29,7 +29,6 @@ public struct WhoopExportImporter {
     ///
     /// This is applied at the WRITE boundary (WhoopImporter → store) — NOT at parse time — so the
     /// verbatim parsed value (`WhoopCycleRow.dayStrain`) and the CSV round-trip contract are preserved.
-    /// Keep this factor byte-identical to the Android importer (WhoopCsvImporter.kt).
     public static let dayStrainToEffortScale = 100.0 / 21.0
 
     /// Rescale an imported WHOOP Day Strain (0–21) onto NOOP's 0–100 Effort axis. `nil` passes through.
@@ -50,7 +49,7 @@ public struct WhoopExportImporter {
     /// 0–1 fraction the native pipeline writes (`AnalyticsEngine`: actual-sleep ÷ in-bed). Convert at
     /// the WRITE boundary (WhoopImporter → store), NOT at parse time, so the verbatim parsed value
     /// (`sleepEfficiencyPct`) and the CSV round-trip contract are preserved — the same shape as the
-    /// Day Strain ⇄ Effort pair above. Keep byte-identical to the Android importer (WhoopCsvImporter.kt).
+    /// Day Strain ⇄ Effort pair above.
     public static func fractionFromImportedEfficiencyPct(_ pct: Double?) -> Double? {
         guard let pct else { return nil }
         return pct / 100.0

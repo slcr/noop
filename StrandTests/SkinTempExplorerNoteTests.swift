@@ -2,8 +2,7 @@ import XCTest
 import StrandAnalytics
 @testable import Strand
 
-/// #1848: the skin-temp explorer's two explanatory notes (#1847), pure-function twins of Android's
-/// `shouldExplainSkinTempFallback` and `shouldExplainShortenedSkinTempSeries`.
+/// #1848: the skin-temp explorer's two explanatory notes (#1847).
 ///
 /// Both notes are gated so they fire ONLY when the sentence they carry is true — a note that says the
 /// opposite of what happened is worse than silence. The fallback note fires when the user asked for

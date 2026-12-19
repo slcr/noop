@@ -20,7 +20,7 @@ import Foundation
 /// "the frame never reached the air". Naming the gap is what makes that answerable next.
 ///
 /// `status` is passed pre-rendered so each platform supplies its own, leaving the line shape identical.
-/// Pure. Kotlin twin: `com.noop.ble.clientHelloOutcomeLine`.
+/// Pure.
 enum ClientHelloOutcome {
     static func line(isHelloChar: Bool, charUuid: String?, elapsedMs: Int, status: String?) -> String {
         guard let charUuid else {
@@ -58,8 +58,7 @@ enum ClientHelloOutcome {
     /// asks whether this is the strap the recorded bond came from. See `Whoop4BondAck` for why that window
     /// exists and why a different strap's own ack is routed to `firstBond` rather than refused.
     ///
-    /// Pure, so the rule is tested without a radio. Android tears this link down at the radio-off edge
-    /// (#314) and so has no state to re-prove from; there is no Kotlin counterpart to pair with.
+    /// Pure, so the rule is tested without a radio.
     enum HelloAck: Equatable {
         /// The hello's own completion on an unbonded link: record the bond and run the post-bond work.
         case firstBond
@@ -103,7 +102,7 @@ enum ClientHelloOutcome {
     /// Declining does not claim the strap refused anything — it says only that THIS completion is not
     /// evidence of a bond. A real ack still arrives on its own callback and still bonds.
     ///
-    /// Pure, so the rule is tested without a radio. Kotlin twin: `completionIsClientHelloAck`.
+    /// Pure, so the rule is tested without a radio.
     static func isAck(
         isHelloChar: Bool,
         helloOutstanding: Bool,
@@ -128,7 +127,7 @@ enum ClientHelloOutcome {
     /// Names the characteristic because the whole point is that fd4b0002 carries traffic other than the
     /// hello, and the reader needs to see WHICH command completed.
     ///
-    /// Pure. Kotlin twin: `clientHelloDeclinedLine`.
+    /// Pure.
     static func declinedLine(charUuid: String?, status: String?) -> String {
         let uuid = charUuid?.trimmingCharacters(in: .whitespaces) ?? ""
         let whereFrom = uuid.isEmpty ? "unknown" : uuid
@@ -145,27 +144,23 @@ enum ClientHelloOutcome {
     /// the log points the reader at the timing. It earns its place from the field distribution, which is
     /// starkly bimodal: across 41 captures every hello either "completed" in 0, 4, 5 or 7ms, or produced
     /// no callback at all about 3150ms later. Nothing in between, and 0ms cannot be a round trip at all.
-    ///
-    /// Byte-identical to the Android twin `MIN_PLAUSIBLE_ATT_ROUND_TRIP_MS`.
     static let minPlausibleAttRoundTripMs = 8
 
     /// #1883: a timing tell for Apple, where CoreBluetooth exposes no link-encryption state.
     ///
-    /// On Android, `helloCompletionProvesEncryptedBond(osBonded) = osBonded` — only the OS bond state
-    /// attests encryption. CoreBluetooth exposes no bond state at all, so Apple has nothing to supply
-    /// for that check. The gap is real: a completion that is faster than one connection interval did
-    /// NOT come from the strap, and that is exactly the signature of #1635's false bond — a
-    /// `DISABLE_ALARM` completion misread as a hello ack because it arrived in 5ms.
+    /// CoreBluetooth exposes no bond state at all, so Apple has nothing to supply for that check. The
+    /// gap is real: a completion that is faster than one connection interval did NOT come from the
+    /// strap, and that is exactly the signature of #1635's false bond — a `DISABLE_ALARM` completion
+    /// misread as a hello ack because it arrived in 5ms.
     ///
     /// This line does NOT change any behavior. The bond still proceeds, the handshake still runs, and
     /// `encryptedBond` is still set — because on Apple there is no alternative source of truth, and
     /// refusing to bond would break every strap that genuinely bonds. The line only says what is
     /// UNKNOWN: that the completion was suspiciously fast and the link's encryption state cannot be
     /// verified on this platform. It is the diagnostic the issue's direction 2 asks for, and it is the
-    /// one that would have made #1635 visible on Apple instead of only on Android.
+    /// one that makes #1635 visible.
     ///
-    /// Pure. No Kotlin twin — this is Apple-only by design (Android has `helloAckedWithoutEncryptionLine`
-    /// for the case where the OS bond state IS available and disagrees).
+    /// Pure.
     static func unverifiedBondTimingLine(elapsedMs: Int) -> String? {
         guard elapsedMs < minPlausibleAttRoundTripMs else { return nil }
         return "CLIENT_HELLO outcome: acked after \(elapsedMs)ms — under one BLE connection interval,"

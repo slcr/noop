@@ -160,7 +160,7 @@ final class HRVAnalyzerTests: XCTestCase {
     /// nightly `analyze` already excludes it via the gap-aware pair. The rolling trace must too. The
     /// 2400 ms beat is out of range and removed, joining a 1000 ms run to a 1150 ms run that were never
     /// adjacent; counting that 150 ms jump yields 50.0 ms of "variability" invented entirely by the
-    /// filter. Kotlin twin: `excludesDifferencesStraddlingADroppedBeat`.
+    /// filter.
     func testRollingRmssdExcludesDifferencesStraddlingADroppedBeat() {
         let raw = [1000, 1000, 1000, 1000, 1000, 2400, 1150, 1150, 1150, 1150, 1150]
         let rr = raw.enumerated().map { RRInterval(ts: $0.offset, rrMs: $0.element) }
@@ -173,7 +173,6 @@ final class HRVAnalyzerTests: XCTestCase {
     /// #1448 control: a window with NO dropped beat must be byte-identical to the old behaviour, so this
     /// is not a numbers-move for clean data. Same two runs without the out-of-range beat between them —
     /// the 1000 → 1150 step is now a REAL adjacent difference and is counted, giving sqrt(150²/9) = 50.
-    /// Kotlin twin: `gaplessWindowIsUnchanged`.
     func testRollingRmssdGaplessWindowIsUnchanged() {
         let raw = [1000, 1000, 1000, 1000, 1000, 1150, 1150, 1150, 1150, 1150]
         let rr = raw.enumerated().map { RRInterval(ts: $0.offset, rrMs: $0.element) }
@@ -247,7 +246,7 @@ final class HRVAnalyzerTests: XCTestCase {
         XCTAssertEqual(result.rmssd!, 0.0, accuracy: 1e-9)  // all 800 → no successive diffs
     }
 
-    // MARK: - #257 R-R integrity diagnostics (byte-parity twin of Kotlin HrvRrCoverageTest)
+    // MARK: - #257 R-R integrity diagnostics
 
     func testCoverageCleanStreamIsNearOne() {
         // 5 beats of 1000 ms spanning ts 100..104 (4 s wall clock). sum=5000, span=4000 → 1.25.
@@ -353,7 +352,7 @@ final class HRVAnalyzerTests: XCTestCase {
     }
 
     // #1008 — densestSecondWindowSample: the raw-row sample that makes an over-count's MECHANISM readable
-    // from the always-on log. Exact-string assertions pin byte-parity with the Kotlin twin.
+    // from the always-on log. Exact-string assertions pin the line shape.
 
     /// Near-equal copies clustered in one second (the "same beat stored twice" shape): the sample shows
     /// `[1199,1200,1201]` — values a de-dup would collapse. This is the signature of a duplication bug.
@@ -397,8 +396,7 @@ final class HRVAnalyzerTests: XCTestCase {
         XCTAssertEqual(HRVAnalyzer.densestSecondWindowSample(tsSec: [100], rrMs: [1000], srcCodes: [nil]), "")
     }
 
-    // Parity edge cases — the SAME literal strings are asserted in the Kotlin twin, so ties, truncation,
-    // short srcCodes, and half-value rounding are pinned byte-for-byte across platforms.
+    // Parity edge cases.
 
     /// Densest-second TIE (100 & 101 both hold 2) resolves to the EARLIEST ts; equal rrMs order by index.
     func testDensestSampleTieResolvesToEarliestSecond() {

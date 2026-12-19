@@ -269,7 +269,7 @@ final class ReadTests: XCTestCase {
     }
 
     /// The parity half of #836: no row limit. Reducing `hrSamples(limit: 8000)` reported the mean of a
-    /// long session's FIRST 8000 samples; Kotlin aggregated the whole window. Now both do.
+    /// long session's FIRST 8000 samples. Now both do.
     func testHrWindowStatsHasNoEightThousandRowCap() async throws {
         let store = try await WhoopStore.inMemory()
         try await store.upsertDevice(id: "dev1", mac: nil, name: nil)
@@ -434,16 +434,13 @@ final class ReadTests: XCTestCase {
     /// to omit — `ppgHr`, `sleepState`, `ppgWaveform`, `v18Aux`. Those are the ones a row-count model
     /// misprices worst (`ppgWaveformSample` is the only blob table), so leaving them out made the
     /// footprint unable to attribute the bytes it was collected to explain.
-    ///
-    /// Pinned against the Android key set verbatim: a maintainer comparing meta.json across platforms is
-    /// comparing the same map, and a table added to one side without the other shows up here.
     func testStorageRowCountsNamesEveryAccumulatingTable() async throws {
         let store = try await WhoopStore.inMemory()
         let counts = try await store.storageRowCounts()
         let expected = ["hr", "rr", "events", "battery", "spo2", "skinTemp", "resp", "gravity",
                         "steps", "ppgHr", "sleepState", "ppgWaveform", "ecgWaveform", "v18Aux"]
         XCTAssertEqual(Set(counts.keys), Set(expected),
-                       "key set must match Android's WhoopRepository.storageRowCounts exactly")
+                       "the key set is part of the diagnostics contract")
         for k in expected {
             XCTAssertEqual(counts[k], 0, "\(k) starts empty in a fresh store")
         }

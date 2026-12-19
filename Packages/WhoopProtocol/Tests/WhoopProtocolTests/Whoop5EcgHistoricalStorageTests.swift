@@ -10,8 +10,7 @@ import XCTest
 /// the trim ack either way, so the order of the two halves is the whole argument.
 ///
 /// Fixtures are SYNTHETIC, built from the documented layout exactly as the R16 suite's are. Nothing here
-/// establishes volts per count, a sample rate, or anything clinical. Kotlin twin:
-/// `Whoop5EcgHistoricalStorageTest`.
+/// establishes volts per count, a sample rate, or anything clinical.
 final class Whoop5EcgHistoricalStorageTests: XCTestCase {
 
     /// A complete, CRC-valid R16 frame with a full waveform.

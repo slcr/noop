@@ -68,7 +68,7 @@ final class Whoop5HistoricalTests: XCTestCase {
         // skin temperature: raw u16 register, °C = raw / 100. This very fixture is the proof: worn 3057 /
         // off-wrist 2247 are 30.6 °C skin and 22.5 °C room ambient under /100 (physically right on both
         // ends) but an impossible 23.9 °C "skin" under the /128 once assumed here. Raw kept in the record;
-        // consumers divide by 100 (matches Android). The /100 derivation also passes the [5,45] gate.
+        // consumers divide by 100. The /100 derivation also passes the [5,45] gate.
         XCTAssertEqual(p["skin_temp_raw"]?.intValue, 3057)
         XCTAssertEqual(Double(p["skin_temp_raw"]?.intValue ?? 0) / 100.0, 30.57, accuracy: 0.01)
         // Two auxiliary thermal channels (@69/@71), each value/10 = °C, tracking skin_temp.

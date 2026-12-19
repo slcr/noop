@@ -2,8 +2,7 @@ import XCTest
 @testable import StrandAnalytics
 
 /// Locks the hydration goal formula: `roundToNearest(sexBaseline + effortBump, 50)` with
-/// effortBump = clamp(round(effort/100 · 700), 0…700). BYTE-PARITY with the Android twin
-/// (com.noop.analytics.HydrationGoal) — same Int constants, same round-then-clamp, same integer rounding.
+/// effortBump = clamp(round(effort/100 · 700), 0…700).
 final class HydrationGoalTests: XCTestCase {
 
     // MARK: - Sex baseline
@@ -18,7 +17,7 @@ final class HydrationGoalTests: XCTestCase {
     }
 
     func testSexBaselineNormalisation() {
-        // Case- and whitespace-insensitive, plus the m/f shorthands (matches the Kotlin twin).
+        // Case- and whitespace-insensitive, plus the m/f shorthands.
         XCTAssertEqual(HydrationGoal.baselineForSex("MALE"), 3700)
         XCTAssertEqual(HydrationGoal.baselineForSex(" Female "), 2700)
         XCTAssertEqual(HydrationGoal.baselineForSex("m"), 3700)

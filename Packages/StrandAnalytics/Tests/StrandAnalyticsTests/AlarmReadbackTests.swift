@@ -3,7 +3,6 @@ import XCTest
 
 /// #1706. The values here are the ones from the field log that produced the issue: an arm sent
 /// 2026-08-26 06:30 against a readback claiming 2045-06-10, on a phone with a 4.0 and a 5.0 registered.
-/// Twin of Kotlin `AlarmReadbackTest`.
 final class AlarmReadbackTests: XCTestCase {
 
     private let sent = 1_787_682_600      // 2026-08-26 06:30 +12:00

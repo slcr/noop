@@ -12,8 +12,6 @@ import XCTest
 /// 872.07. That single pair cannot decide anything: 21 ms is also an ordinary difference between
 /// consecutive beats. These pin that the measurement reports the distribution honestly in both directions,
 /// so a night's worth of pairs can answer what one pair cannot.
-///
-/// Twin of Kotlin `DuplicatePairRatioTest`.
 final class HRVAnalyzerDuplicatePairTests: XCTestCase {
 
     private let t0 = 1_780_000_000
@@ -93,8 +91,7 @@ final class HRVAnalyzerDuplicatePairTests: XCTestCase {
         XCTAssertLessThanOrEqual(field(out, "tick") ?? 99, 2, out)
     }
 
-    /// Parity: the Kotlin twin must produce the SAME string for the same input, so a capture read on either
-    /// platform is comparable. Pinned by value here and in `DuplicatePairRatioTest`.
+    /// Pinned by value here and in `DuplicatePairRatioTest`.
     func testOutputStringIsPinnedForParity() {
         XCTAssertEqual(run([(t0, 872.0, 0), (t0, 893.0, 0)]),
                        "rr dupPairs n=1 same=0 tick=1 other=0 medPPT=1024 spread=1024-1024")

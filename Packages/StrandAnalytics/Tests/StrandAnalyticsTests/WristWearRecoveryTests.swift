@@ -82,8 +82,8 @@ final class WristWearRecoveryTests: XCTestCase {
         XCTAssertEqual(SleepStager.offWristFraction(period, hr: samples, wristOff: off), 1)
     }
 
-    // Swift oracle output is pinned verbatim in the Kotlin twin. Offsets and input cadence vary;
-    // neither fixtures nor expected values contain a wearer's recorded samples or timestamps.
+    // Offsets and input cadence vary; neither fixtures nor expected values contain a wearer's
+    // recorded samples or timestamps.
     func testParityOracle() {
         var values: [String] = []
         for offset in [0, 86400, 1700000000] {

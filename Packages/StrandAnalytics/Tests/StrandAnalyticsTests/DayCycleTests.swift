@@ -27,8 +27,8 @@ final class DayCycleTests: XCTestCase {
     /// `fallbackMidnight` returns the first midnight at least `minSyntheticMidnightAgeSeconds` after onset.
     /// Because the candidate is `floor(minimum / day) * day`, it is at or BELOW `minimum` always — so the
     /// direct branch is reachable only on exact equality, when onset sits precisely 18 h before a midnight.
-    /// Every existing case here and on Kotlin used an onset that rolls, so a `>=` quietly weakened to `>`
-    /// would have moved that boundary a full day and nothing would have failed.
+    /// Every existing case here used an onset that rolls, so a `>=` quietly weakened to `>` would have
+    /// moved that boundary a full day and nothing would have failed.
     func testFallbackTakesTheMidnightExactlyEighteenHoursAfterOnset() {
         // 06:00 + 18 h lands exactly on the next midnight: taken directly, not rolled past.
         XCTAssertEqual(DayCycleResolver.fallbackMidnight(after: 6 * 3_600, offsetSec: 0), 86_400)
@@ -41,7 +41,7 @@ final class DayCycleTests: XCTestCase {
     }
 
     /// The boundary is LOCAL midnight, not UTC midnight — and until now nothing said so. Every
-    /// day-cycle case on both platforms passed a zero offset, so the whole offset arithmetic, which is
+    /// day-cycle case passed a zero offset, so the whole offset arithmetic, which is
     /// the part that decides which local day a boundary lands on, was unpinned. This repo has already
     /// had days re-bucket on travel once, so it is worth a case rather than an argument.
     ///

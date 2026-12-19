@@ -288,11 +288,11 @@ enum MetricDetailSteps {
     }
 }
 
-/// Pure #943 chip-coercion rule, extracted so it can be pinned by a test (the Swift twin of Android's
-/// `coercedVitalRange` in HealthScreen.kt). Resolves a stored selection NON-DESTRUCTIVELY: an unlocked
-/// selection is kept verbatim; a LOCKED one renders as the largest unlocked range with a real finite
-/// window (`days != nil`, so never ALL) whose rawValue is <= the selection, else `.week`. Coercing a
-/// locked default to ALL would jump a calibrating user to the everything view, so it is excluded.
+/// Pure #943 chip-coercion rule, extracted so it can be pinned by a test. Resolves a stored selection
+/// NON-DESTRUCTIVELY: an unlocked selection is kept verbatim; a LOCKED one renders as the largest
+/// unlocked range with a real finite window (`days != nil`, so never ALL) whose rawValue is <= the
+/// selection, else `.week`. Coercing a locked default to ALL would jump a calibrating user to the
+/// everything view, so it is excluded.
 enum ExploreRangeGating {
     static func coerced(selection: ExploreRange, isUnlocked: (ExploreRange) -> Bool) -> ExploreRange {
         if isUnlocked(selection) { return selection }
@@ -304,10 +304,10 @@ enum ExploreRangeGating {
 // MARK: - Readings table projection (task #8)
 
 /// One windowed reading behind a vital's detail chart: its day ("YYYY-MM-DD"), the value, and the RAW
-/// source id it came from (a strap id, the "-noop" computed sibling, "apple-health", or "health-connect").
-/// The readings TABLE and the "N readings" caption both derive from this ONE windowed list, so they can
-/// never disagree; the raw source maps to a human label via `TodayView.provenanceDisplayLabel` — the SAME
-/// resolver Today uses, so no source vocabulary is invented. Swift twin of Android's `VitalReading`.
+/// source id it came from (a strap id, the "-noop" computed sibling, "apple-health"). The readings TABLE
+/// and the "N readings" caption both derive from this ONE windowed list, so they can never disagree; the
+/// raw source maps to a human label via `TodayView.provenanceDisplayLabel` — the SAME resolver Today uses,
+/// so no source vocabulary is invented.
 struct VitalReading: Equatable {
     let day: String
     let value: Double
@@ -371,7 +371,6 @@ func vo2MaxAttributionSource(_ estimator: Vo2MaxEstimator?) -> String {
 /// correctly gets no caption: a break means the readings were not produced alike, not that the data
 /// paused. Named for the BREAK: an untagged legacy reading resolves to "...estimator:unknown", so an
 /// unknown -> Nes transition splits the line while the method itself may never have changed.
-/// Kotlin twin `vo2MaxTrendHasBreak`.
 func vo2MaxTrendHasBreak(days: [String], sourceByDay: [String: String]) -> Bool {
     Set(vo2MaxTrendSegmentIds(days: days, sourceByDay: sourceByDay)).count > 1
 }
@@ -398,7 +397,7 @@ func vo2MaxEstimatorDisplayName(_ estimator: Vo2MaxEstimator?) -> String {
 
 /// One row of a vital detail's readings table: the reading's day (localized), its formatted value with
 /// unit, and a human source label. Plain strings so the view is a thin renderer and the projection stays
-/// unit-testable. Swift twin of Android's `VitalReadingRow`.
+/// unit-testable.
 struct VitalReadingRow: Equatable {
     let time: String
     let value: String
@@ -410,9 +409,8 @@ struct VitalReadingRow: Equatable {
 /// (these vital series carry one aggregated reading per night, so a row's "time" is its localized calendar
 /// date; the date always shows since a charted window spans 2+ days) with the model's own `format`ted
 /// value + `unit` and the source label from `TodayView.provenanceDisplayLabel` (a strap id → "Whoop", its
-/// "-noop" sibling → "On-device", "apple-health" → "Apple Health", "health-connect" → "Health Connect").
-/// `strapDeviceId` is the active strap id the resolver needs. Byte-identical projection to Android's
-/// `vitalReadingRows`.
+/// "-noop" sibling → "On-device", "apple-health" → "Apple Health"). `strapDeviceId` is the active strap id
+/// the resolver needs.
 func vitalReadingRows(readings: [VitalReading], unit: String, strapDeviceId: String,
                       now: Date = Date(), format: (Double) -> String) -> [VitalReadingRow] {
     readings.reversed().map { reading in
@@ -426,7 +424,7 @@ func vitalReadingRows(readings: [VitalReading], unit: String, strapDeviceId: Str
 }
 
 /// Include the weekday so recovery readings can be matched to training days. UTC-fixed and localized;
-/// Today/Yesterday remain visible beside the date. Swift twin of Android's `vitalReadingDateLabel`.
+/// Today/Yesterday remain visible beside the date.
 func vitalReadingDateLabel(_ day: String, now: Date = Date(), locale: Locale = AppLanguage.activeLocale) -> String {
     guard let date = parseDay(day) else { return day }
     var cal = Calendar(identifier: .gregorian)
@@ -447,7 +445,7 @@ func vitalReadingDateLabel(_ day: String, now: Date = Date(), locale: Locale = A
 // MARK: - Skin-temp explorer notes (#1847 / #1848)
 
 /// Whether the skin-temp explorer must explain that it fell back to deviations despite the
-/// user's Settings choice asking for temperatures. Twin of Android's `shouldExplainSkinTempFallback`.
+/// user's Settings choice asking for temperatures.
 ///
 /// True only when the user asked for absolute, the screen is NOT leading with absolutes, and NO
 /// night in the window carries one — so the fallback is total, not partial. A window with one
@@ -459,7 +457,7 @@ func shouldExplainSkinTempFallback(prefer: SkinTempDisplay.Kind, leadsAbsolute: 
 }
 
 /// Whether the skin-temp explorer must explain that deviation-only nights were dropped from the
-/// series when leading with absolutes. Twin of Android's `shouldExplainShortenedSkinTempSeries`.
+/// series when leading with absolutes.
 ///
 /// True ONLY when leading with the absolute — the deviation-led branch also drops rows (calibrating
 /// nights that have only an absolute, and the #622 bimodal partition), but those are the OPPOSITE
@@ -787,7 +785,7 @@ struct MetricDetailView: View {
     /// alongside the series, from the same `repo.days` scan that decides which kind to lead with.
     /// Two notes, mutually exclusive: (1) the user asked for temperatures but the window has none,
     /// so deviations are shown instead; (2) leading with absolutes dropped deviation-only nights
-    /// from the series. Both are real on Apple — the same two cases the Android twin carries.
+    /// from the series. Both are real on Apple.
     @State private var skinTempNote: String? = nil
 
     /// Cached correlation scan, keyed by its inputs (selected range + the metric id),
@@ -829,12 +827,12 @@ struct MetricDetailView: View {
     /// point, otherwise the smallest LARGER range that does. So switching ranges is
     /// always visibly distinct when data allows, and only sparse windows widen.
     /// The range the chips + caption ACTUALLY describe, resolved NON-DESTRUCTIVELY from the stored
-    /// `range` (#943, true cross-platform lockstep with Android's effectiveVitalRange). We never
-    /// overwrite the @State selection - a locked default (`range == .month` with under a week of
-    /// history) simply RENDERS as the largest unlocked range with a real finite window that is <= the
-    /// selection, else `.week`. NOT `.all`: coercing a locked default to ALL would jump a calibrating
-    /// user to the everything view. When the stored range is itself unlocked it is used verbatim, so
-    /// once history grows the selection un-coerces on its own with no snap-back.
+    /// `range` (#943). We never overwrite the @State selection - a locked default (`range ==.month`
+    /// with under a week of history) simply RENDERS as the largest unlocked range with a real finite
+    /// window that is <= the selection, else `.week`. NOT `.all`: coercing a locked default to ALL
+    /// would jump a calibrating user to the everything view. When the stored range is itself unlocked
+    /// it is used verbatim, so once history grows the selection un-coerces on its own with no
+    /// snap-back.
     private var coercedSelection: ExploreRange {
         ExploreRangeGating.coerced(selection: range, isUnlocked: isUnlocked)
     }
@@ -926,7 +924,7 @@ struct MetricDetailView: View {
     /// not stale: a rule folded from four would be a guess wearing the authority of a reference line.
     ///
     /// Same fold `VitalBands` bands against, so a reading the grid calls out of range cannot sit on the
-    /// comfortable side of the rule. Twin of Kotlin `vitalBaseline`.
+    /// comfortable side of the rule.
     private var personalBaseline: Double? {
         let cfg: MetricCfg?
         switch metric.key {
@@ -975,9 +973,9 @@ struct MetricDetailView: View {
                         // Fitness Age is COMPUTED on-device from resting HR + activity — not imported — so
                         // the generic "import your history" copy was wrong (and a dead end) here. Lead with
                         // the same "N more nights of wear" countdown the Health hub shows, from the shared
-                        // engine + `fitnessReadyLeadCopy` (parity with Android's VitalDetailScreen fix).
-                        // `what` is a LocalizedStringKey; the lead is an already-resolved String, so wrap
-                        // it in an interpolation (renders verbatim) rather than passing it as a lookup key.
+                        // engine + `fitnessReadyLeadCopy`. `what` is a LocalizedStringKey; the lead is an
+                        // already-resolved String, so wrap it in an interpolation (renders verbatim) rather
+                        // than passing it as a lookup key.
                         VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                             ComingSoon(what: "\(fitnessReadyLeadCopy(rhrDays: repo.days.suffix(7).compactMap { $0.restingHr }.count, hasAge: profile.age > 0, hasSex: !profile.sex.isEmpty))", symbol: "figure.run")
                             // Force the weekly recompute NOW from stored data (works offline), then re-read.
@@ -1114,7 +1112,7 @@ struct MetricDetailView: View {
         guard !Task.isCancelled, !isStepsDetail || requestedRange == range else { return }
         series = loadedSeries
         // Per-day provenance for the readings table (task #8). resolvedSeries names the source that
-        // actually supplied each day (imported strap / on-device / Apple Health / Health Connect).
+        // actually supplied each day.
         if metric.key == "vo2max_est" {
             var attributed: [String: String] = [:]
             for point in resolution.points {
@@ -1147,9 +1145,7 @@ struct MetricDetailView: View {
                 // `uniqueKeysWithValues`, which TRAPS on a duplicate day. `exploreSeries` collapses by day
                 // on the `my-whoop` path it takes here, but `series(key:source:)` — the path every other
                 // source falls through to — ends `pts.map { … }` with no collapsing at all, so the
-                // guarantee is the caller's, not the type's. The Kotlin twin uses `.toMap()`, which keeps
-                // the last value silently; a trap here would mean the same input crashes one platform and
-                // not the other.
+                // guarantee is the caller's, not the type's.
                 var byDay = Dictionary(series.map { ($0.day, $0.value) },
                                        uniquingKeysWith: { first, _ in first })
                 for point in candidateSeries where byDay[point.day] == nil {
@@ -1159,8 +1155,8 @@ struct MetricDetailView: View {
                 series = byDay.sorted { $0.key < $1.key }.map { (day: $0.key, value: $0.value) }
             }
         }
-        // #1848: skin-temp explorer — give it a skin-temp-specific branch mirroring the Android
-        // `buildVitalDetail` "skin" case, rather than the shared `dailyColumn` → `skinTempDevC` path.
+        // #1848: skin-temp explorer — a skin-temp-specific branch, rather than the shared
+        // `dailyColumn` → `skinTempDevC` path.
         //
         // The shared mapper returns `skinTempDevC` only, so the explorer never leads with the measured
         // absolute (`skinTempC`) and ignores the Settings choice (#1846). Repointing `dailyColumn`'s
@@ -1613,10 +1609,9 @@ struct MetricDetailView: View {
     // MARK: Readings table (task #8)
 
     /// The per-reading breakdown below the stats, so the provenance behind the trend is visible — whether
-    /// each reading came from the WHOOP strap, a Health Connect / Apple Health import, or the on-device
-    /// pipeline — not just the "N readings" caption. Rows derive from the SAME `windowed` slice the caption
-    /// counts (so the two never disagree), NEWEST FIRST, and reuse `TodayView.provenanceDisplayLabel` for
-    /// the source words. Swift twin of Android's `VitalReadingsTable`.
+    /// each reading came from the WHOOP strap, an Apple Health import, or the on-device pipeline — not just
+    /// the "N readings" caption. Rows derive from the SAME `windowed` slice the caption counts (so the two
+    /// never disagree), NEWEST FIRST, and reuse `TodayView.provenanceDisplayLabel` for the source words.
     @ViewBuilder
     private func readingsTable(windowed: [(day: String, value: Double)]) -> some View {
         let readings = windowed.map {
@@ -1628,9 +1623,8 @@ struct MetricDetailView: View {
         // the formatter returns, and every `MetricDescriptor.format` overload already ends in the unit —
         // the CONVERTED one, at that. Passing `metric.unit` here rendered "33 % %", and worse than a
         // repeat for the three convertible families, whose stored label contradicts the displayed one:
-        // "182.0 lb kg", "Δ0.5 °F °C", "12.5 /21 /100". The Android twin appends the same way and is
-        // correct because every one of its call sites passes a UNIT-LESS closure; iOS has no unit-less
-        // formatter that also converts, so the unit comes from `fmt` and the parameter stays empty.
+        // "182.0 lb kg", "Δ0.5 °F °C", "12.5 /21 /100". There is no unit-less formatter that also
+        // converts, so the unit comes from `fmt` and the parameter stays empty.
         let rows = vitalReadingRows(readings: readings, unit: "",
                                     strapDeviceId: repo.deviceId, format: fmt)
         if !rows.isEmpty {
@@ -1638,7 +1632,7 @@ struct MetricDetailView: View {
                 VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                     Text("Readings").strandOverline()
                     // Slim column header naming the three columns — SAME frames as the data rows below so
-                    // each label sits over its column. Android twin (VitalReadingsTable) mirrors this.
+                    // each label sits over its column.
                     HStack(spacing: 12) {
                         Text("Date")
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -1676,14 +1670,12 @@ struct MetricDetailView: View {
         }
     }
 
-    /// The tint for a resolved provenance label — gold for Whoop, cyan for Apple Health, purple for Health
-    /// Connect, the positive status hue for on-device (and anything else). Mirrors Android's
-    /// `provenanceLabelTint` so the same source reads the same colour across the twins.
+    /// The tint for a resolved provenance label — gold for Whoop, cyan for Apple Health, the positive
+    /// status hue for on-device (and anything else).
     private func readingSourceTint(_ label: String) -> Color {
         switch label {
         case "Whoop":         return StrandPalette.accent
         case "Apple Health":  return StrandPalette.metricCyan
-        case "Health Connect": return StrandPalette.metricPurple
         default:              return StrandPalette.statusPositive
         }
     }

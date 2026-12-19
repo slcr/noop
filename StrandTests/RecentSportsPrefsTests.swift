@@ -4,11 +4,10 @@ import XCTest
 /// Pins the #297 "recently selected activities" persistence. The behaviour that must never regress: the
 /// sport pickers surface up to three distinct recents, most-recent-first, deduplicated case-insensitively,
 /// updated only on a confirmed selection. These exercise the pure encode/decode/recording model the
-/// UserDefaults-backed sheets read and write through, and lock it in lockstep with the Android
-/// `RecentSportsPrefs` twin (same key, same comma-joined encoding, same cap/dedup/no-op rules).
+/// UserDefaults-backed sheets read and write through.
 final class RecentSportsPrefsTests: XCTestCase {
 
-    func testKeyAndCapMatchAndroid() {
+    func testKeyAndCapArePinned() {
         // Both platforms persist "workout.recentSports", capped at three entries.
         XCTAssertEqual(RecentSportsPrefs.key, "workout.recentSports")
         XCTAssertEqual(RecentSportsPrefs.maxCount, 5)

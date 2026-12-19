@@ -3,8 +3,7 @@ import XCTest
 
 /// GET_BATTERY_PACK_INFO (151) has two answers and the Devices card must behave oppositely on each: a
 /// reply naming a pack fills the row, a reply naming none must CLEAR it. Both frames below came off one
-/// WHOOP 5 strap — pack attached, then physically removed — so the decode is pinned to real bytes. The
-/// Kotlin `BatteryPackInfoTest` asserts the same values, keeping the two decoders byte-identical.
+/// WHOOP 5 strap — pack attached, then physically removed — so the decode is pinned to real bytes.
 final class BatteryPackInfoTests: XCTestCase {
 
     private func bytes(_ s: String) -> [UInt8] {
@@ -45,9 +44,8 @@ final class BatteryPackInfoTests: XCTestCase {
         XCTAssertNil(BatteryPackInfo.decode(frame: f))
     }
 
-    /// Edge vectors mutated off the attached golden. The Kotlin twin asserts the SAME results, byte for
-    /// byte — including the non-ASCII-serial case, where both must return a nil serial (not a garbage one).
-    func testEdgeVectorsDecodeIdenticallyToKotlin() {
+    /// Edge vectors mutated off the attached golden.
+    func testEdgeVectorsDecode() {
         let base = bytes(attachedHex)
         func mut(_ kv: [Int: UInt8]) -> [UInt8] { var f = base; for (i, v) in kv { f[i] = v }; return f }
         XCTAssertEqual(BatteryPackInfo.decode(frame: mut([37: 0, 38: 0]))?.socPct ?? -1, 0.0, accuracy: 1e-9)
@@ -61,7 +59,7 @@ final class BatteryPackInfoTests: XCTestCase {
     }
 
     /// WHOOP 4.0 path: the pack is read via GET_EXTENDED_BATTERY_INFO (98), reporting VOLTAGE not a %.
-    /// The frame is the #592 WHOOP4 capture (pay[7..8] = 0x0f82 = 3970 mV). The Kotlin twin asserts the same.
+    /// The frame is the #592 WHOOP4 capture (pay[7..8] = 0x0f82 = 3970 mV).
     func testWhoop4PackReportsVoltageNotPercent() {
         let realFrame = "aa2400fa24c6620d010165006bff820f0c0128000f05e90321120200010100001a0000004675fe58"
         let info = BatteryPackInfo.decodeExtended(frame: bytes(realFrame))
@@ -116,7 +114,7 @@ final class BatteryPackInfoTests: XCTestCase {
     /// REAL HARDWARE vectors: the pack record as the strap actually delivers it — the payload of the
     /// uncatalogued pushed event 109, captured from a WHOOP MG on fw 50.39.1.0 (2026-09-01). Command 151
     /// answers FAILURE(0) on that firmware whatever you send it, so the event is the transport the feature
-    /// runs on. The Kotlin twin asserts the same values.
+    /// runs on.
     private let packEvent569 = "f5481c000100005e005301574242354150303030303030310000003902010c00"
     private let packEvent567 = "1e451c000100005e005301574242354150303030303030310000003702010c00"
 

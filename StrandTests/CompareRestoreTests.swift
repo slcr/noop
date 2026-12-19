@@ -1,13 +1,12 @@
 import XCTest
 @testable import Strand
 
-/// #358 parity: `CompareView.restoreSelection` is the twin of the Android `ComparePrefs.parseCompareSelection`
-/// (`ComparePrefsTest.kt`) — restore a deliberate sub-minimum selection when every saved id still resolves,
-/// but fall back to the defaults only when a catalog change dropped the saved ids below the minimum.
+/// #358: `CompareView.restoreSelection` restores a deliberate sub-minimum selection when every saved id still
+/// resolves, but falls back to the defaults only when a catalog change dropped the saved ids below the
+/// minimum.
 ///
 /// NOTE: `StrandTests` runs only under `xcodebuild test` on macOS (no CI leg — `app-build` is compile-only
-/// of the app targets). The identical algorithm is exercised in CI on the Android side; this is the local
-/// regression twin. Ids are the real `MetricDescriptor.id` form ("source:key").
+/// of the app targets). Ids are the real `MetricDescriptor.id` form ("source:key").
 final class CompareRestoreTests: XCTestCase {
     private let recovery = "my-whoop:recovery"
     private let hrv = "my-whoop:hrv"

@@ -1,17 +1,16 @@
 import Foundation
 
 // AnalyticsMemo.swift — a tiny, bounded, thread-safe compute cache for the array-heavy analytics
-// entry points (v7.0.2 perf hardening, iOS/macOS twin of the Android A1 pass).
+// entry points (v7.0.2 perf hardening).
 //
-// WHY THIS EXISTS (#707 — a real OOM on Android, mirrored defensively here): the heavy engines
-// (sleep staging, per-day scoring, the history-walking readiness/stress reads) are PURE functions
-// that the app calls REPEATEDLY with byte-identical inputs — the post-sync scoring loop re-runs
-// them across passes, and a SwiftUI `body` re-evaluation (the iOS equivalent of a Compose
-// recompose) re-reads any computed property that calls them. Each call re-allocates large transient
-// per-second dictionaries before collapsing to a SMALL result. Recomputing the same night again and
-// again is what exhausts the heap, even before any scroll.
+// WHY THIS EXISTS (#707): the heavy engines (sleep staging, per-day scoring, the history-walking
+// readiness/stress reads) are PURE functions that the app calls REPEATEDLY with byte-identical
+// inputs — the post-sync scoring loop re-runs them across passes, and a SwiftUI `body`
+// re-evaluation re-reads any computed property that calls them. Each call re-allocates large
+// transient per-second dictionaries before collapsing to a SMALL result. Recomputing the same night
+// again and again is what exhausts the heap, even before any scroll.
 //
-// The fix mirrors the Android A1 rules EXACTLY:
+// The rules:
 //   • compute-once-cache: a result is computed at most once per (engine, input-fingerprint);
 //   • FULL key: the fingerprint covers every input that can change the output, so distinct inputs
 //     never collide onto a stale result (correctness over a marginally smaller key);
@@ -70,13 +69,12 @@ final class AnalyticsMemoCache<Key: Hashable, Value>: @unchecked Sendable {
 }
 
 /// A cheap, allocation-light fingerprint of a sample stream: its count, the first/last timestamps, and a
-/// checksum folded over EVERY sample's ts + quantised value. Folding every element is deliberate (#707
-/// audit + Android parity): we already walk the stream once to count it, so the full fold is the SAME O(n)
-/// — and a strided subset could miss a changed interior sample (two different nights that share count +
-/// edge timestamps but differ in the middle would collide onto a STALE cached result). Walking every
-/// element costs nothing the count didn't already, and the win we're protecting (not re-running the heavy
-/// staging/scoring engines) dwarfs this fold, so correctness wins outright. The Android twin folds every
-/// sample identically.
+/// checksum folded over EVERY sample's ts + quantised value. Folding every element is deliberate (#707):
+/// we already walk the stream once to count it, so the full fold is the SAME O(n) — and a strided subset
+/// could miss a changed interior sample (two different nights that share count + edge timestamps but
+/// differ in the middle would collide onto a STALE cached result). Walking every element costs nothing the
+/// count didn't already, and the win we're protecting (not re-running the heavy staging/scoring engines)
+/// dwarfs this fold, so correctness wins outright.
 struct StreamFingerprint: Hashable {
     let count: Int
     let firstTs: Int
@@ -103,9 +101,7 @@ struct StreamFingerprint: Hashable {
     /// 64-bit one — the project's constant is a digit short of it, and `of` and
     /// `ReadinessEngine.rowsFingerprint` have always used it. Consistency beats correcting it: the value
     /// only ever keys an in-process `AnalyticsMemoCache`, never persists, and never crosses the
-    /// `.noopbak` boundary, so no external spec depends on the seed. For the same reason it need NOT
-    /// equal the Kotlin twin, which mixes multiply-add — a fingerprint that differs across platforms can
-    /// only cost one of them a recompute, never change a value.
+    /// `.noopbak` boundary, so no external spec depends on the seed.
     static func gravityQuant(x: Double, y: Double, z: Double) -> Int {
         var bits = (fnvBasis ^ x.bitPattern) &* fnvPrime
         bits = (bits ^ y.bitPattern) &* fnvPrime

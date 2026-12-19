@@ -2,7 +2,7 @@ import XCTest
 import WhoopProtocol
 @testable import Strand
 
-/// The #1635 CLIENT_HELLO suppression, ported from Android.
+/// The #1635 CLIENT_HELLO suppression.
 ///
 /// The rules are pure so they can be pinned without a radio — which matters more here than usual, because
 /// nothing else validates this path: BLE behaviour is not CI-testable, and the app target has no default
@@ -105,7 +105,7 @@ final class HelloSuppressionTests: XCTestCase {
         XCTAssertFalse(HelloSuppressionStore.suppressed(nil))
     }
 
-    // MARK: - the hints (byte-identical to the Kotlin twin)
+    // MARK: - the hints
 
     /// The suppression branch pauses NOTHING, so its hint must not say auto-reconnect stopped — that was
     /// the confidently-wrong diagnostic #1635 produced twice. It names what was lost and the one action
@@ -171,8 +171,8 @@ final class HelloSuppressionTests: XCTestCase {
         XCTAssertFalse(keepAliveMayRun(connected: true, didBond: false, bonded: false, family: .whoop5))
     }
 
-    /// Narrower than the Android twin on purpose: only a 5/MG is admitted unbonded. A 4.0 reaching here
-    /// without a bond would be a real fault, not a suppressed link, and must not be kept alive.
+    /// Narrow on purpose: only a 5/MG is admitted unbonded. A 4.0 reaching here without a bond would be
+    /// a real fault, not a suppressed link, and must not be kept alive.
     func testOnlyAFiveMGIsAdmittedWithoutABond() {
         for family in DeviceFamily.allCases where family != .whoop5 {
             XCTAssertFalse(keepAliveMayRun(connected: true, didBond: false, bonded: true, family: family),
@@ -189,8 +189,7 @@ final class HelloSuppressionTests: XCTestCase {
 
     // MARK: - giveUpThresholdFor
 
-    /// The Kotlin twin is `HelloSuppressionTest."an unanswered handshake gives up sooner than an auth
-    /// refusal"`. Both numbers matter: 5 keeps the auth branch's patience, 3 is the unanswered branch.
+    /// Both numbers matter: 5 keeps the auth branch's patience, 3 is the unanswered branch.
     func testUnansweredHandshakeGivesUpSoonerThanAuthRefusal() {
         XCTAssertEqual(5, giveUpThresholdFor(authRefusal: true, pauseThreshold: 5))
         XCTAssertEqual(3, giveUpThresholdFor(authRefusal: false, pauseThreshold: 5))
@@ -199,8 +198,7 @@ final class HelloSuppressionTests: XCTestCase {
     }
 
     /// Patience and treatment read the SAME refusal. Keyed apart they could disagree — pausing on a branch
-    /// that waited the suppression count, or vice versa. Kotlin twin: "the threshold and the treatment
-    /// read the same refusal".
+    /// that waited the suppression count, or vice versa.
     func testThresholdAndTreatmentReadTheSameRefusal() {
         for auth in [true, false] {
             let suppresses = giveUpSuppressesHello(authRefusal: auth)
@@ -210,10 +208,10 @@ final class HelloSuppressionTests: XCTestCase {
     }
 
 
-    /// #2332: the band that decides whether a link RSSI reading reaches the epitaph. Twin of the Kotlin
-    /// `RssiReadingBandTest`. The value this guards against is 127, the BLE spec's "RSSI is not
-    /// available": recording it would put an extremely strong reading on a link that died, which argues
-    /// the radio was fine and sends the next reader of that log looking anywhere but at range.
+    /// #2332: the band that decides whether a link RSSI reading reaches the epitaph. The value this
+    /// guards against is 127, the BLE spec's "RSSI is not available": recording it would put an
+    /// extremely strong reading on a link that died, which argues the radio was fine and sends the next
+    /// reader of that log looking anywhere but at range.
     func testRssiReadingBand() {
         // The field report behind #2332: median -92, min -96, best -48.
         for rssi in [-96, -93, -92, -87, -76, -63, -48] {

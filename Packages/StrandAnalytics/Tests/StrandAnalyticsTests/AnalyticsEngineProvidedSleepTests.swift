@@ -92,7 +92,6 @@ final class AnalyticsEngineProvidedSleepTests: XCTestCase {
         XCTAssertEqual(res.daily.avgHrv ?? 0, 65, accuracy: 0.001)
     }
 
-    /// Keep the public analyzeDay seam fully named and mirrored by the Kotlin twin.
     private func analyzeProvided(day: String, provided: [SleepSession]) -> AnalyticsEngine.DayResult {
         AnalyticsEngine.analyzeDay(
             day: day,

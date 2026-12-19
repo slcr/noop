@@ -887,8 +887,8 @@ struct WorkoutsView: View {
     //
     // A GitHub-contribution-style grid of daily active calories: columns = weeks (Monday-first), rows =
     // weekdays, cell shade = that day's burn vs the window max. The bucketing is the pure cross-platform
-    // `ActivityHeatmap` (parity with the Kotlin twin); this is just the SwiftUI renderer. Hidden entirely
-    // when there's no daily-calorie data yet.
+    // `ActivityHeatmap`; this is just the SwiftUI renderer. Hidden entirely when there's no daily-calorie
+    // data yet.
     @ViewBuilder
     private func heatmapSection() -> some View {
         let grid = ActivityHeatmap.build(values: dailyKcal, today: todayDayString())
@@ -1219,9 +1219,9 @@ struct WorkoutsView: View {
             NoopCard(padding: 0) {
                 if usesCompactSessions {
                     // #64: full-width native rows, no horizontal scroll — the iPhone list reads like the
-                    // rest of the app (Apple-Fitness x WHOOP), and the Android weight-column list. The
-                    // ••• menu is visible per row + the tap-to-detail is natural, so the old hint caption
-                    // (that taught the horizontal-scroll table) is gone here.
+                    // rest of the app (Apple-Fitness x WHOOP). The ••• menu is visible per row + the
+                    // tap-to-detail is natural, so the old hint caption (that taught the
+                    // horizontal-scroll table) is gone here.
                     compactSessionsList(rows: rows)
                 } else {
                     // macOS / iPad regular: the fixed-width columns total well over an iPhone's width, but
@@ -2061,7 +2061,6 @@ private func previewWorkoutRows() -> [WorkoutRow] {
         WorkoutRow(startTs: now - day * 4 - 3300, endTs: now - day * 4,
                    sport: "Cycling", source: "whoop", durationS: 3300, energyKcal: 540,
                    avgHr: 134, maxHr: 162, strain: 11.8, distanceM: 24_600,
-                   // Android key shape on purpose — exercises the cross-platform parser.
                    zonesJSON: #"{"zone1":20.0,"zone2":35.0,"zone3":30.0,"zone4":10.0}"#, notes: nil, steps: nil),
         WorkoutRow(startTs: now - day * 6 - 2400, endTs: now - day * 6,
                    sport: "Yoga", source: "whoop", durationS: 2400, energyKcal: 165,

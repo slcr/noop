@@ -115,7 +115,7 @@ final class Whoop5PpgWaveformTests: XCTestCase {
     /// The reconstruction, on the real captured window. Every absolute sample must land inside the
     /// 20-bit ADC domain, which is the check that says the base and the deltas belong together: read as
     /// absolute values the stored deltas are all NEGATIVE, and no optical reading can be. The excursion
-    /// is 4.2% of the base, an ordinary PPG perfusion index. Mirrored in Kotlin.
+    /// is 4.2% of the base, an ordinary PPG perfusion index.
     func testTheWindowReconstructsIntoTheOpticalDomain() {
         let f = parseFrame(bytes(v26Hex), family: .whoop5)
         let streams = extractHistoricalStreams([f], deviceClockRef: 1_780_917_232,
@@ -172,8 +172,7 @@ final class Whoop5PpgWaveformTests: XCTestCase {
     }
 }
 
-/// #2019: the per-session optical census. Mirrored by the Kotlin `PpgWaveformCensusTest` against the
-/// SAME literals, so the two platforms cannot report the same offload differently.
+/// #2019: the per-session optical census.
 final class PpgWaveformCensusTests: XCTestCase {
 
     /// A session with no v26 windows says nothing at all: a 4.0, or a 5/MG that banked none, must not
@@ -226,8 +225,7 @@ final class PpgWaveformCensusTests: XCTestCase {
     }
 }
 
-/// #2019 follow-up: the per-burst counter is a u16, not a u8. Mirrored by the Kotlin
-/// `Whoop5BurstIndexWidthTest` against the same synthetic frames.
+/// #2019 follow-up: the per-burst counter is a u16, not a u8.
 final class Whoop5BurstIndexWidthTests: XCTestCase {
 
     /// A counter past 255 is the whole reason for the width. Read as a u8 this frame reports 0, which is

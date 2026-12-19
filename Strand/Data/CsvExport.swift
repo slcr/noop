@@ -11,15 +11,15 @@ import StrandImport
 /// Settings → Backup & restore → "Export CSV…": serialize the merged WHOOP history (imported wins
 /// per day — exactly what the dashboards show; Apple Health rows are deliberately EXCLUDED so a
 /// re-import can't mis-attribute them as WHOOP data) into WHOOP's 4-CSV zip via
-/// StrandImport.WhoopCsvExporter. The zip re-imports into NOOP on Mac (Data Sources → WHOOP Export)
-/// and on Android. On-device computed rows are marked "noop (APPROXIMATE)" in the Source column both
-/// importers ignore; the .sqlite backup remains the lossless restore path.
+/// StrandImport.WhoopCsvExporter. The zip re-imports into NOOP (Data Sources → WHOOP Export).
+/// On-device computed rows are marked "noop (APPROXIMATE)" in the Source column both importers
+/// ignore; the.sqlite backup remains the lossless restore path.
 ///
-/// #458 (the Android twin's bug, mirror-image here): every read goes through the repository's
-/// active∪canonical union ids (`importedReadIds`/`computedReadIds`, #814) — reading the ACTIVE id
-/// alone dropped the canonical "my-whoop" rows (a prior CSV import + the canonical engine history)
-/// after a strap remove+re-add moved the active id to "whoop-<uuid>". Per-row dedup keeps the
-/// active-first copy; a single-canonical install collapses to one id per side, byte-identical.
+/// #458: every read goes through the repository's active∪canonical union ids
+/// (`importedReadIds`/`computedReadIds`, #814) — reading the ACTIVE id alone dropped the canonical
+/// "my-whoop" rows (a prior CSV import + the canonical engine history) after a strap remove+re-add
+/// moved the active id to "whoop-<uuid>". Per-row dedup keeps the active-first copy; a
+/// single-canonical install collapses to one id per side, byte-identical.
 ///
 /// Self-contained: it reads through the store handle and reconstructs Repository's merge precedence
 /// inline rather than depending on Repository's private merge helpers, so the export is decoupled
@@ -70,7 +70,7 @@ enum CsvExport {
                 seriesRaw[key] = byDay.values.sorted { $0.day < $1.day }
             }
             // Sleeps / workouts: per side, exact-duplicate rows dropped on the natural key,
-            // active-first (mirrors the Kotlin dedupSleepBlocks / dedupWorkoutsByKey unions).
+            // active-first.
             var seenSleep = Set<String>(), seenComp = Set<String>()
             var impSleep: [CachedSleepSession] = [], compSleep: [CachedSleepSession] = []
             for id in importedIds {

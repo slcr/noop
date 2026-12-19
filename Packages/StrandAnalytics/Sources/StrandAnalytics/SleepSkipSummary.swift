@@ -14,8 +14,7 @@ import Foundation
 /// each day's own HR count - while removing the repetition, so days are grouped by their sample count
 /// and listed rather than summarised into a range that could hide a gap.
 ///
-/// Returns `nil` when nothing was skipped, so a healthy pass stays silent. Kotlin twin:
-/// `com.noop.analytics.skippedSleepDaysLine`.
+/// Returns `nil` when nothing was skipped, so a healthy pass stays silent.
 public func skippedSleepDaysLine(_ skipped: [(day: String, hrSamples: Int)], minHrSamples: Int) -> String? {
     if skipped.isEmpty { return nil }
     var byCount: [Int: [String]] = [:]

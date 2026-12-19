@@ -65,9 +65,8 @@ final class ChunkClockDiagTests: XCTestCase {
     }
 
     /// PARITY REGRESSION. `pack` of 9/8 is an exact binary tie (1.125). `printf("%.2f")` rounds
-    /// half-to-EVEN and would render `1.12`, while Kotlin's `String.format` rounds half-UP and renders
-    /// `1.13` — the two strap logs would silently disagree. Both platforms now round half-UP by integer
-    /// math, so this asserts `1.13` and its Kotlin twin asserts the identical string.
+    /// half-to-EVEN and would render `1.12`. Rounding is half-UP by integer math, so this asserts
+    /// `1.13`.
     func testExactTieRoundsHalfUpNotHalfEven() {
         // 9 intervals over 8 stamped seconds: one second carries 2, the rest 1.
         var ts = Array(1_700_000_000 ..< 1_700_000_008)

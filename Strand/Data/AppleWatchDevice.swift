@@ -12,7 +12,7 @@ import WhoopStore
 // a "Skin temp" claim, and a newest US unit (SpO2 dropped) reads without "Blood oxygen". We never
 // advertise a sensor the user's watch hasn't produced a single sample from.
 //
-// Apple-only by design (no Android twin). The file lives in shared `Strand/Data/` so the pure
+// Apple-only by design. The file lives in shared `Strand/Data/` so the pure
 // capability-derivation logic is testable on macOS too, but the live HealthKit read that decides
 // `authorized` is supplied by the iOS bridge (`HealthKitBridge`), kept out of here so this stays
 // platform-neutral and unit-testable without HealthKit.

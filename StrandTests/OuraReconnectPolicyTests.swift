@@ -15,7 +15,7 @@ import XCTest
 final class OuraReconnectPolicyTests: XCTestCase {
 
     /// The app is awake when the first callbacks land, so the short backoff still gets its chance to fix a
-    /// transient blip — unchanged from #912/#414 and the Android twin.
+    /// transient blip — unchanged from #912/#414.
     func testEarlyAttemptsStillUseTheShortTimedBackoff() {
         XCTAssertEqual(OuraLiveSource.reconnectStep(attempt: 1, secondsSinceStandingConnect: nil),
                        .timedRetry(delay: 3))
@@ -90,8 +90,8 @@ final class OuraReconnectPolicyTests: XCTestCase {
         }
     }
 
-    /// Sanity on the timed half: still the capped-exponential BLEManager/Android curve, so a ring genuinely
-    /// out of range never hammers BLE if the hand-off threshold is ever raised.
+    /// Sanity on the timed half: still the capped-exponential BLEManager curve, so a ring genuinely out of
+    /// range never hammers BLE if the hand-off threshold is ever raised.
     func testTimedBackoffIsStillCappedExponential() {
         for (attempt, expected) in [(1, 3.0), (2, 6.0), (3, 12.0), (5, 48.0), (6, 60.0), (99, 60.0)] {
             // Read the curve directly by pretending the hand-off threshold is higher than the attempt.

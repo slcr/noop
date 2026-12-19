@@ -14,8 +14,6 @@ import WhoopStore
 /// dozen call sites is exactly the kind of change that compiles perfectly while quietly dropping the
 /// value somewhere in the middle, and the symptom would be invisible — a score that is merely *wrong*,
 /// not missing.
-///
-/// Byte-parity twin of Kotlin `EffortMethodThreadingTest`.
 final class EffortMethodThreadingTests: XCTestCase {
 
     private let day = "2026-08-23"

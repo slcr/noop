@@ -1,8 +1,7 @@
 import XCTest
 @testable import Strand
 
-/// Lab Book value formatting. The expected lists are the same literals pinned in the Android twin's
-/// `LabValueFormatTest`, so both platforms print the same string for every value.
+/// Lab Book value formatting.
 final class LabBookFormatTests: XCTestCase {
     private let inputs: [Double] = [
         0.27, 1.020, 1.02, 140, 0, -0.0, -0.0001, 0.0004, 0.0005, 1.0005, 0.0625, 2.675, 12.5, 0.125,

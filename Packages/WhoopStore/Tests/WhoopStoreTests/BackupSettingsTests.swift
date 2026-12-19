@@ -26,7 +26,7 @@ final class BackupSettingsTests: XCTestCase {
             // #today-hosted-cards: the one layout pref carried, a JSON [String] stored under the String kind.
             "today.hostedCards": "[\"sleep.sleepMarks\"]",
             // #1361: custom journal behaviours, a newline-joined name list — the embedded newline must
-            // survive the JSON round-trip (and stay byte-identical to Android's pref value).
+            // survive the JSON round-trip.
             "journal.customBehaviors": "Cold plunge\nMagnesium",
         ]
         let data = try XCTUnwrap(BackupSettings.encode(values))
@@ -93,7 +93,6 @@ final class BackupSettingsTests: XCTestCase {
     }
 
     func testIntegralDoubleDecodesToIntForIntKeys() {
-        // Android writes JSON numbers; 34.0 for an int-kind key must land as Int 34.
         let crafted = Data(#"{"profile.age": 34.0}"#.utf8)
         XCTAssertEqual(BackupSettings.decode(crafted)["profile.age"] as? Int, 34)
     }

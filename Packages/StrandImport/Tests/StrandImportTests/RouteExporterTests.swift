@@ -4,7 +4,7 @@ import XCTest
 /// RouteExporter (GPX/FIT) is validated by ROUND-TRIP through ``ActivityFileImporter``: a route + metadata
 /// is exported, then re-parsed, and the decoded track/summary must match. This pins the encoders against
 /// the app's own decoders (the same ones that read real Strava/Garmin files), so a byte-layout regression
-/// in either format is caught in `swift-packages` CI. The Kotlin twin (`RouteExportTest`) asserts the same.
+/// in either format is caught in `swift-packages` CI.
 final class RouteExporterTests: XCTestCase {
 
     private let route = [
@@ -105,8 +105,7 @@ final class RouteExporterTests: XCTestCase {
         XCTAssertEqual(RouteExporter.interpolatedTimes(1, 500, 900), [500])
     }
 
-    func testIsoMatchesTheKotlinInstantFormat() {
-        // Kotlin's Instant.ofEpochSecond(1_723_000_000).toString() == "2024-08-07T03:06:40Z".
+    func testIsoInstantFormat() {
         XCTAssertEqual(RouteExporter.iso(1_723_000_000), "2024-08-07T03:06:40Z")
         XCTAssertEqual(RouteExporter.iso(0), "1970-01-01T00:00:00Z")
     }

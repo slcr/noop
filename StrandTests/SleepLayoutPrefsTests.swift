@@ -3,8 +3,7 @@ import XCTest
 
 /// Pure-logic coverage for the Sleep card-order persistence (#sleep-layout): default order, encode/decode
 /// round-trip, reorder, and the never-hide "insert missing card at its default position" invariant. These
-/// are the pure functions the Arrange editor + Sleep render rely on. Mirrors the Android
-/// `SleepLayoutPrefsTest` and the sibling `TodayLayoutPrefsTests`.
+/// are the pure functions the Arrange editor + Sleep render rely on.
 final class SleepLayoutPrefsTests: XCTestCase {
 
     func testEmptyOrUnsetYieldsDefaultOrder() {
@@ -70,7 +69,7 @@ final class SleepLayoutPrefsTests: XCTestCase {
     }
 
     /// defaultOrder must cover EVERY case: the never-hide merge sorts by default index, so a case missing
-    /// from the default order could otherwise be dropped or mis-sorted. Twin of the Kotlin test.
+    /// from the default order could otherwise be dropped or mis-sorted.
     func testDefaultOrderCoversEveryCase() {
         XCTAssertEqual(Set(SleepSection.defaultOrder), Set(SleepSection.allCases))
         XCTAssertEqual(SleepSection.defaultOrder.count, SleepSection.allCases.count)
@@ -79,7 +78,7 @@ final class SleepLayoutPrefsTests: XCTestCase {
     func testSectionRawKeysAreStableAndUnique() {
         let raws = SleepSection.allCases.map(\.rawValue)
         XCTAssertEqual(raws.count, Set(raws).count)
-        // Pin the exact wire strings — they cross the .noopbak boundary and must match Android byte-for-byte.
+        // Pin the exact wire strings — they cross the.noopbak boundary.
         XCTAssertEqual(raws, [
             "sleepMarks", "stages", "bodyClock", "nightDetail", "sleepDebt", "stagesVsTypical",
             "asleepDuration",

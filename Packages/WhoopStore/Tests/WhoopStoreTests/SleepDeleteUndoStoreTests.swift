@@ -92,13 +92,13 @@ final class SleepDeleteUndoStoreTests: XCTestCase {
         XCTAssertEqual(rows[0].stagesJSON, edited.stagesJSON)
     }
 
-    // MARK: - motion + band-state survive undo (Deep Timeline tracks; Android parity)
+    // MARK: - motion + band-state survive undo (Deep Timeline tracks)
 
     /// A `userEdited` night is never re-detected, so `analyzeRecent` won't re-persist its Deep Timeline
     /// motion + Band Sleep State tracks after an undo. The Repository snapshot therefore captures
     /// `motionJSON`/`sleepStateJSON` at delete time and re-persists them after the restore-upsert. This
     /// pins the store half of that path: the two per-epoch series must round-trip through
-    /// delete → upsert → re-persist intact (the bug was they came back NULL, diverging from Android).
+    /// delete → upsert → re-persist intact (the bug was they came back NULL).
     func testUndoRestoresUserEditedNightMotionAndBandStateTracks() async throws {
         let store = try await WhoopStore.inMemory()
         let edited = session(start: 4000, end: 10_000, edited: true)

@@ -299,7 +299,7 @@ public struct TrendChip: View {
         HStack(spacing: 3) {
             if let symbol { Image(icon: symbol).font(.system(size: 8, weight: .bold)) }
             // One line, always: a long chip (e.g. a workout's kcal) truncates rather than wraps, so
-            // the pill never grows a tile past its floor. Matches Android's unconditional ellipsize (#934).
+            // the pill never grows a tile past its floor.
             Text(text).font(StrandFont.captionNumber).lineLimit(1)
         }
         .foregroundStyle(color)
@@ -512,9 +512,8 @@ public struct SourceBadge: View {
     let text: LocalizedStringKey; var tint: Color = StrandPalette.accent
     public init(_ text: LocalizedStringKey, tint: Color = StrandPalette.accent) { self.text = text; self.tint = tint }
     public var body: some View {
-        // `.frame(height:)` centres its content by default, so the label sits mid-capsule for free. Noted
-        // because the Android twin pinned the same 18 with `heightIn` applied to the label itself, which
-        // top-aligns — same number, different render. That one is matched to this, not the reverse.
+        // `.frame(height:)` centres its content by default, so the label sits mid-capsule for free. That
+        // one is matched to this, not the reverse.
         Text(text).textCase(.uppercase).font(.system(size: 10, weight: .semibold, design: .rounded)).tracking(0.5)
             .lineLimit(1).minimumScaleFactor(0.75)
             .padding(.horizontal, 9).frame(height: NoopMetrics.sourceBadgeHeight)
@@ -563,7 +562,7 @@ public extension View {
 //
 // Three house button styles for primary actions, secondary chrome and ghost/gold
 // CTAs. Drop in via `.buttonStyle(.noopPrimary)` etc. on any `Button`. All read off
-// the new gold tokens so they match Apple ⇄ Android. Pressed = subtle dim + scale.
+// the new gold tokens. Pressed = subtle dim + scale.
 
 /// Primary call-to-action: gold-gradient fill, dark gold-deep ink (700), rounded 13.
 public struct NoopPrimaryButtonStyle: ButtonStyle {

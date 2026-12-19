@@ -114,7 +114,7 @@ final class PpgHrTests: XCTestCase {
         // here sits BETWEEN integer autocorrelation lags at 24 Hz (period = 1440/bpm samples), so the nearest
         // integer lag is > 2 bpm off and the default integer-lag estimator quantizes AWAY from the truth,
         // while the opt-in parabolic sub-lag interpolation (Variant A) refines the ACF peak and recovers it
-        // within +-2 bpm. Twin of the Kotlin PpgHrTest case. (Exact-integer-lag rates 120/160/180 are avoided.)
+        // within +-2 bpm. (Exact-integer-lag rates 120/160/180 are avoided.)
         for trueBpm in [137.0, 150.0, 163.0, 170.0] {
             var sig = [Int]()
             for s in 0..<16 { sig.append(contentsOf: sineSecond(bpm: trueBpm, startSample: s * fs)) }

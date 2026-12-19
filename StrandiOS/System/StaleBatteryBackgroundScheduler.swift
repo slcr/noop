@@ -23,8 +23,8 @@ enum StaleBatteryBackgroundScheduler {
     static let taskIdentifier = (Bundle.main.bundleIdentifier ?? "com.noopapp.noop") + ".stalebattery"
 
     /// Roughly how often to ask. `BGAppRefreshTaskRequest` is an EARLIEST-begin request, never a promise,
-    /// so the real cadence is the system's to choose. Half an hour matches the Android worker's period;
-    /// both are far finer than the hours of silence the warning is about, so drift costs nothing.
+    /// so the real cadence is the system's to choose. Half an hour is far finer than the hours of silence
+    /// the warning is about, so drift costs nothing.
     static let interval: TimeInterval = 30 * 60
 
     /// Register at launch, before the first scene connects.

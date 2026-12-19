@@ -103,9 +103,9 @@ final class DailyMetricLastVitalsDayTests: XCTestCase {
     // predicate does NOT check. The on-device engine writes spo2Pct = nil (only raw spo2Red/spo2Ir), so
     // every computed "-noop" row lacks a percentage; only imported rows carry one. A whole-row carry lands
     // on a row with null spo2Pct/skinTempDevC and the Blood Oxygen / Skin Temp cards read "No Data" even
-    // though an imported row holds a real reading. Byte-twins of the Android lastSpo2Row / lastSkinTempRow.
+    // though an imported row holds a real reading.
 
-    /// A day row carrying only the fields these per-field selectors read — mirrors the Android `fieldDay`.
+    /// A day row carrying only the fields these per-field selectors read.
     private func fieldDay(_ key: String, hrv: Double? = nil,
                           spo2: Double? = nil, skinTemp: Double? = nil) -> DailyMetric {
         DailyMetric(day: key, totalSleepMin: nil, efficiency: nil, deepMin: nil, remMin: nil,

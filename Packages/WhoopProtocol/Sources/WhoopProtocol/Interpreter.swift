@@ -698,7 +698,7 @@ private func decodeWhoop5Historical(_ frame: [UInt8], fb: FieldBuilder, payloadE
     // EMPIRICAL / not-pinned (status words, aux bytes, unknown_f32_113). This decoder never truncates
     // `frame`; the unmapped trailing bytes are preserved verbatim upstream (RawHistoryArchive for
     // undecodable records, the raw-capture batch when that toggle is on), so a future re-decode is
-    // lossless. Kept in lockstep with the Android decodeWhoop5Historical provenance note.
+    // lossless.
     if let payloadEnd = payloadEnd, 82 < payloadEnd, payloadEnd <= frame.count {
         fb.region(82, payloadEnd, "optical/tail (mostly zero padding; see @106/@107/@108/@109/@113)", "unknown")
     }
@@ -744,7 +744,7 @@ private func decodeWhoop5Historical(_ frame: [UInt8], fb: FieldBuilder, payloadE
 /// Nothing here is named `heart_rate` or `gravity_*`, and that is not an oversight. `averageHR` is the
 /// strap's own session average over an ECG reading, not a per-second wrist rate, so publishing it under
 /// the scoring funnel's name would feed a recovery input from a signal nobody has validated for it.
-/// Under `ecg_avg_hr` it is readable and inert. Kotlin twin: `decodeWhoop5HistoricalV16`.
+/// Under `ecg_avg_hr` it is readable and inert.
 private func decodeWhoop5HistoricalV16(_ frame: [UInt8], fb: FieldBuilder, limit: Int) {
     if let unix = readDType(frame, 15, "u32", limit) {
         fb.add(15, 4, "unix", "time", value: .int(unix), note: "real unix seconds (strapSeconds)")
@@ -1001,9 +1001,8 @@ private func decodeWhoop5CommandResponse(_ frame: [UInt8], fb: FieldBuilder, sch
     let name = schema.enumName("CommandNumber", respCmd)   // e.g. "GET_BATTERY_LEVEL(26)"
     let pay = Array(frame[11..<payloadEnd])
     fb.region(11, payloadEnd, "response payload", "cmd")
-    // Origin-seq echo + result code, the 4.0 offsets shifted by the usual +4 (#894). The Kotlin twin has
-    // always published both here; this decoder published neither. Bounded by `pay` so a short reply
-    // decodes nothing rather than reading the CRC32 trailer as a result.
+    // Origin-seq echo + result code, the 4.0 offsets shifted by the usual +4 (#894). Bounded by `pay` so
+    // a short reply decodes nothing rather than reading the CRC32 trailer as a result.
     //
     // WHICH COUNTER IS WHICH, measured, and the opposite of what #891 first recorded. Byte 11 is the
     // ECHO of the seq THIS HOST sent: @meta1971's paired TX/RX capture matched it in 53 of 53 replies,
@@ -1016,7 +1015,7 @@ private func decodeWhoop5CommandResponse(_ frame: [UInt8], fb: FieldBuilder, sch
     //
     // So `resp_seq` names the host's number coming back, not a strap sequence, and a duplicated value in
     // a log is OUR write queue repeating a send (#791) rather than the strap repeating itself. The KEY
-    // keeps the name: it is published in strap logs and pinned by fixtures and tests on both platforms
+    // keeps the name: it is published in strap logs and pinned by fixtures and tests
     // and on the 4.0 path, so renaming it is a contract change and belongs in its own commit rather than
     // riding along with a comment correction.
     if pay.count >= 1 { fb.add(11, 1, "resp_seq", "cmd", value: .int(Int(pay[0]))) }
@@ -1112,8 +1111,7 @@ private func decodeWhoop5Event(_ frame: [UInt8], fb: FieldBuilder, schema: Schem
 /// record kinds have their own sequence semantics. Never sort these chunks by a global index or
 /// join across an unexplained gap. See docs/WHOOP5_DEEP_DATA.md for the evidence boundary.
 /// The text key is "log" — matching the Python
-/// reference decoder that `golden.json` is generated from, which `ParityTests` pins. Kotlin used
-/// "console" for the same field, and the mismatch is why a reader ported from that side got nil.
+/// reference decoder that `golden.json` is generated from, which `ParityTests` pins.
 private func decodeWhoop5ConsoleLogs(_ frame: [UInt8], fb: FieldBuilder, payloadEnd: Int?,
                                      limit: Int) {
     if let sequence = readDType(frame, 9, "u8", limit) {

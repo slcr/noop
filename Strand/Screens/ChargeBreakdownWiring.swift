@@ -10,8 +10,7 @@ import WhoopStore
 // which are inputs, so one function serves both.
 //
 // Extracted so it can be TESTED. Living inside a `View` struct as a private method meant the only way to
-// exercise it was to render the view, so the iOS side of this path had no test at all while the Android
-// twin did. Kotlin twin: `TodayScoring.recoveryChargeDrivers`.
+// exercise it was to render the view, so this path had no test at all.
 //
 // Pure: no SwiftUI state, no I/O, no store access. Nothing here invents a number. The drivers come from
 // `RecoveryScorer.chargeDrivers` and the tier is SURFACED from `ScoreConfidence.charge` against the same

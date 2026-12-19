@@ -4,7 +4,7 @@ import WhoopProtocol
 @testable import WhoopStore
 
 /// v18 migration + read/write round-trip: per-epoch `motionJSON` (H8) and `sleepStateJSON` (H2) banked
-/// on the existing sleepSession row beside `stagesJSON`. Twin of Android's MigrationRoundTripTest cases.
+/// on the existing sleepSession row beside `stagesJSON`.
 final class SleepMotionStateTests: XCTestCase {
     private let dev = "my-whoop"
     private let start = 1_780_000_000

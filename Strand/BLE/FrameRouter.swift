@@ -173,8 +173,8 @@ public final class FrameRouter {
                 // bhelm/noop#4: read the result at the FAMILY's offset (4.0 @8, 5/MG @12) and judge it with
                 // the family's own polarity. 5/MG's CommandResult table is 1=SUCCESS / 0=FAILURE (BodyLocation
                 // Probe, MG vectors), so a raw byte at the fixed 4.0 offset read the inner *type* byte on 5/MG
-                // and printed REJECTED on a successful reboot — the Kotlin twin already judged the decoded
-                // result name and was correct. 4.0's result-code meaning stays the probe's (unverified) 0=accepted.
+                // and printed REJECTED on a successful reboot. 4.0's result-code meaning stays the probe's
+                // (unverified) 0=accepted.
                 let r = Self.commandResultByte(in: frame, family: family)
                 let rhex = r.map { String(format: "0x%02x", UInt8(truncatingIfNeeded: $0)) } ?? "none"
                 let accepted = (family == .whoop5) ? (r == 1) : (r == 0)
@@ -403,7 +403,7 @@ public final class FrameRouter {
             // a zeroed [seq][result] prefix, so a battery read that returned a good percentage logs as
             // "FAILURE(0)"; a failure line next to a gauge reading 42% is the artefact that gets quoted as a
             // fault that isn't there — that is how #900 started. The line still prints (hiding it would hide the
-            // anomaly), it just no longer reads as a failure. Twin of the Kotlin WhoopBleClient annotation (#923).
+            // anomaly), it just no longer reads as a failure.
             if let result = parsed.parsed["result"]?.stringValue, !result.hasPrefix("SUCCESS") {
                 let cmdName = parsed.cmdName ?? "?"
                 let note: String
@@ -429,7 +429,7 @@ public final class FrameRouter {
                 // cmd 35 immune to the same artefact on another firmware. One command whose body is a secret
                 // is the one #900 can spare — it needs the PREFIX provenance, which every other command
                 // reaching here supplies. Cmd 35's content stays covered, structurally and with the key
-                // withheld, by the HelloIdentityProbe line above. Twin of the Android skip.
+                // withheld, by the HelloIdentityProbe line above.
                 if !rawDumpedRespCmds.contains(cmdName), !cmdName.hasPrefix("GET_HELLO_HARVARD") {
                     rawDumpedRespCmds.insert(cmdName)
                     state.append(log: "  raw frame (#900 — [seq][result] provenance): \(Self.fullFrameHex(frame))")
@@ -438,16 +438,16 @@ public final class FrameRouter {
 
         case "CONSOLE_LOGS":
             // The 5/MG strap narrates its own sync engine here — "BLE: PullStats: Data: N, Events: N…",
-            // "History burst success. Trim: 0x…", "Historical Dump Complete". Android has mirrored this
-            // into the strap log since #78 and calls it gold for protocol research; this side decoded the
-            // text and then dropped it on the floor, so an Apple strap log has never carried a word of it.
+            // "History burst success. Trim: 0x…", "Historical Dump Complete". Useful for protocol
+            // research; this side used to decode the text and then drop it, so a strap log never carried a
+            // word of it (#78).
             //
             // It is worth more than curiosity. `PullStats: Data: 0` is the STRAP stating it sent no
             // records, which is a far stronger answer to a "synced but no data" report (#1683) than NOOP
             // inferring emptiness from its own decode — the difference between the strap saying nothing
             // was there and us saying we found nothing.
             //
-            // Capped at 300 characters to match the Kotlin twin exactly; the ring buffer holds 2k lines.
+            // Capped at 300 characters; the ring buffer holds 2k lines.
             appendStrapConsole(parsed)
 
         case "EVENT":
@@ -499,7 +499,7 @@ public final class FrameRouter {
                 // The strap raises CHARGING_ON(7)/CHARGING_OFF(8) the instant a pack goes on or comes off —
                 // flip the pill directly instead of waiting on the ~8-min BATTERY_LEVEL cadence above. Live-
                 // only like those blocks (backfill skips this router), so no replay guard is needed. Ported
-                // from tanarchytan/noop @72ac14d9. Twin of the Kotlin WhoopBleClient handler.
+                // from tanarchytan/noop @72ac14d9.
                 if ev.hasPrefix("CHARGING_ON") {
                     state.charging = true
                 } else if ev.hasPrefix("CHARGING_OFF") {
@@ -510,12 +510,10 @@ public final class FrameRouter {
                 // fire on every attach and detach and LEAD the 7/8 edges above, so the pill responds when
                 // a pack goes on instead of waiting to catch a later edge. A WHOOP 4.0 never sends them.
                 //
-                // NO replay guard here, unlike the Kotlin twin. That is deliberate and not an omission:
-                // this router is live-only — the Backfiller holds no reference to it, so a replayed
-                // offload event never reaches this code, which is the same reason the CHARGING_ON/OFF
-                // branch above carries none. Android's EVENT routing does see replays, and its capture
-                // showed the strap re-sending these edges with byte-identical payloads, so the gate is
-                // load-bearing THERE. Copying it here would guard against something that cannot happen.
+                // NO replay guard here. That is deliberate and not an omission: this router is
+                // live-only — the Backfiller holds no reference to it, so a replayed offload event
+                // never reaches this code, which is the same reason the CHARGING_ON/OFF branch above
+                // carries none. Copying it here would guard against something that cannot happen.
                 if ev.hasPrefix("BATTERY_PACK_CONNECTED") {
                     state.charging = true
                 } else if ev.hasPrefix("BATTERY_PACK_REMOVED") {
@@ -530,8 +528,8 @@ public final class FrameRouter {
                 //
                 // `BatteryPackInfo.displayable` is the one shared safety gate for both transports:
                 // present, carrying a charge, and inside 0...100. A moved offset therefore yields no
-                // reading rather than a confident wrong one. Unlike Android's history path, this router is
-                // live-only, so a replayed offload event cannot move live state.
+                // reading rather than a confident wrong one. This router is live-only, so a replayed
+                // offload event cannot move live state.
                 if family == .whoop5, frame.count > 10,
                    Int(frame[10]) == BatteryPackInfo.packInfoEvent,
                    let info = BatteryPackInfo.decodeEventFrame(frame) {
@@ -549,12 +547,11 @@ public final class FrameRouter {
                 } else if ev.hasPrefix("WRIST_OFF") {
                     handleWrist(on: false, duringSync: false)
                 } else if ev.hasPrefix("STRAP_DRIVEN_ALARM_EXECUTED") {
-                    // Fire observability (#401 close-out): Android has always logged this line
-                    // (WhoopBleClient.handleFrame); iOS/macOS silently ran the callback, which is why a
-                    // "did it actually buzz?" report could never be settled from a strap log ("log
-                    // successes" forensics rule). With the armed line (armStrapAlarm) and the readback
-                    // line (GET_ALARM_TIME) this makes every future report one-log decidable. The re-arm
-                    // below writes a fresh "armed" line, so the two read as one sequence, not a bug.
+                    // Fire observability (#401 close-out): without this line a "did it actually buzz?"
+                    // report could never be settled from a strap log ("log successes" forensics rule).
+                    // With the armed line (armStrapAlarm) and the readback line (GET_ALARM_TIME) this
+                    // makes every future report one-log decidable. The re-arm below writes a fresh
+                    // "armed" line, so the two read as one sequence, not a bug.
                     state.append(log: "Alarm: strap-driven wake fired (event 57), re-arming the next day's instant")
                     UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: "alarm.lastFiredAt")  // #34 debug export
                     // The strap fired its firmware smart alarm → re-arm the next day's instant (the
@@ -635,7 +632,7 @@ public final class FrameRouter {
     /// #900: the entire frame (0xAA SOF through the crc32 trailer) as contiguous lowercase hex — the
     /// provenance format #900's fixtures are quoted in (e.g. "aa0f00c324141a0000…"). Unlike
     /// `commandResponsePayloadHex`, this keeps the [type,seq,cmd,origin_seq,result] prefix, which is the
-    /// exact region #900 needs to inspect. Mirrors the Android `frame.joinToString("") { "%02x" }` dump.
+    /// exact region #900 needs to inspect.
     nonisolated static func fullFrameHex(_ frame: [UInt8]) -> String {
         frame.map { String(format: "%02x", $0) }.joined()
     }
@@ -842,8 +839,7 @@ public final class FrameRouter {
     private var strapConsoleSuppressed = 0
 
     /// The one place the strap's own narration reaches the log, so the live and offload paths cannot
-    /// drift in what they emit. Capped at 300 characters. The Kotlin twin (`WhoopBleClient`) still
-    /// mirrors every line during a drain, so the two platforms no longer match exactly here.
+    /// drift in what they emit. Capped at 300 characters.
     private func appendStrapConsole(_ parsed: ParsedFrame) {
         guard parsed.typeName == "CONSOLE_LOGS",
               let txt = parsed.parsed["log"]?.stringValue, !txt.isEmpty else { return }

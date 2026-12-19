@@ -19,8 +19,7 @@ import Foundation
 //     = 8.0 by default; the caller passes any personal override). Computation here
 //     stays a pure function of (series, need, window).
 //
-// Constant-explicit + dependency-free so the Kotlin mirror (android … SleepDebt.kt)
-// is byte-identical.
+// Constant-explicit + dependency-free.
 
 /// One night's contribution to the ledger: its day key, minutes slept, and the
 /// signed delta against need (positive = surplus, negative = deficit).
@@ -83,7 +82,7 @@ public enum SleepDebt {
     ///
     /// This is deliberately arithmetic rather than a physiological model: callers
     /// classify the day's main-night group and pass only asleep minutes from blocks
-    /// outside that group. Mirrored value-for-value in Kotlin `SleepDebt`.
+    /// outside that group.
     public static func creditedSleepMin(mainSleepMin: Double?, napSleepMin: Double = 0) -> Double? {
         guard let mainSleepMin, mainSleepMin > 0 else { return nil }
         return mainSleepMin + max(napSleepMin, 0)
@@ -165,6 +164,6 @@ public enum SleepDebt {
     }
 
     /// Round to 1 decimal place (the ledger is reported in whole/near-whole minutes;
-    /// 1 dp keeps Σ stable without trailing float noise). Mirrors the Kotlin rounding.
+    /// 1 dp keeps Σ stable without trailing float noise).
     static func round1(_ v: Double) -> Double { (v * 10.0).rounded() / 10.0 }
 }

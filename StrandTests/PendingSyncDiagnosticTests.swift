@@ -6,7 +6,7 @@ import XCTest
 /// inferring from what else was happening at that timestamp, which settles nothing.
 ///
 /// These pin that the line names the DECIDING input, because the four things that can decide it mean four
-/// different bugs. Mirrors Android `PendingSyncDiagnosticTest` case-for-case.
+/// different bugs.
 final class PendingSyncDiagnosticTests: XCTestCase {
     private let threshold = 300
 
@@ -52,9 +52,8 @@ final class PendingSyncDiagnosticTests: XCTestCase {
     }
 
     func testAMissingRangeStillProducesALineRatherThanASilentFlip() {
-        // The Android twin flips the flag to false when either input is missing, and an unanswered
-        // GET_DATA_RANGE is a real way to get there. Guarding the log on non-nil inputs would have left
-        // exactly that transition silent, which is the hole this closes.
+        // Guarding the log on non-nil inputs would have left exactly that transition silent, which is
+        // the hole this closes.
         let s = PendingSyncDiagnostic.line(
             pending: false, site: PendingSyncDiagnostic.sitePostOffload,
             newestUnix: nil, frontierUnix: 1_788_861_800,

@@ -34,7 +34,7 @@ extension WhoopStore {
     ///
     /// `now` and `todayLocalDayKey` are injected (default to the live wall clock / today's yyyy-MM-dd in
     /// the local zone) so the heal is deterministically unit-testable. Bounds come straight from
-    /// WhoopProtocol so Swift and the Android Room cleanup reject the identical set.
+    /// WhoopProtocol.
     @discardableResult
     public func healImplausibleTimestamps(
         now: Int = Int(Date().timeIntervalSince1970),

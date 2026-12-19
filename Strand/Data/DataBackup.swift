@@ -194,14 +194,12 @@ enum DataBackup {
     /// makes this catch truncation rather than merely mis-content.
     ///
     /// Extracted from `writeVerifiedBackupZip` so it can be driven against hand-built archives: this
-    /// guard has protected every export since #1014 and, until now, had no test of its own. The Android
-    /// twin is `DataBackup.hasEndOfCentralDirectory` plus `backupStreamIsIntact`, which has to find the
-    /// end record itself because `ZipInputStream` never looks for one.
-    /// What a post-write check concluded about the file just produced.
+    /// guard has protected every export since #1014 and, until now, had no test of its own. What a
+    /// post-write check concluded about the file just produced.
     ///
     /// `unverifiable` exists so that failing to READ a backup is never mistaken for evidence against it.
     /// The caller DELETES a `torn` file, and deleting on "we could not look" would let a transient read
-    /// failure destroy a backup that was perfectly good. Twin of the Android `BackupWriteVerdict`.
+    /// failure destroy a backup that was perfectly good.
     enum BackupWriteVerdict: Equatable { case intact, torn, unverifiable }
 
     /// Re-read the `.noopbak` just written to `url` and say what it looks like.
@@ -250,11 +248,10 @@ enum DataBackup {
     /// Write the live SQLite at `dbURL` into a fresh deflate ZIP at `dest`: the DB under the canonical
     /// entry name `noop-backup.sqlite`, plus (#1000) an optional second entry `settings.json` carrying
     /// the whitelisted profile/display settings, so a restore brings back weight/height/units and not
-    /// just the rows. Entry names, entry ORDER (DB first — older importers stop at the first `.sqlite`
-    /// entry) and deflate compression match the Android exporter byte-for-byte at the container level,
-    /// so a `.noopbak` produced on either platform imports on the other. `settingsJSON == nil` writes
-    /// the legacy single-entry ZIP. Mirrors the `Archive` idiom in `WhoopCsvExporter`.
-    /// #1410: this build's provenance manifest (Bundle version/build + GRDB schema + export time) as JSON.
+    /// just the rows. Entry ORDER matters: DB first — older importers stop at the first `.sqlite` entry.
+    /// `settingsJSON == nil` writes the legacy single-entry ZIP. Mirrors the `Archive` idiom in
+    /// `WhoopCsvExporter`. #1410: this build's provenance manifest (Bundle version/build + GRDB schema +
+    /// export time) as JSON.
     private static func currentManifestJSON() -> Data {
         let info = Bundle.main.infoDictionary
         let version = info?["CFBundleShortVersionString"] as? String ?? "?"
@@ -292,10 +289,9 @@ enum DataBackup {
     private static func currentSettingsJSON() -> Data? {
         var values = BackupSettings.snapshot(from: .standard)
         // #1361: bridge the user's custom journal BEHAVIOURS into the whitelisted `journal.customBehaviors`
-        // as a newline-joined name list (byte-identical to Android's `noop.journalCustomQuestions`). The
-        // journal EFFECTS ride the DB backup, but the DEFINITIONS live only here. `JournalCatalogStore`
-        // is @MainActor and this may run off it, so decode the items blob directly and take the custom
-        // canonicals. Skipped when there are none.
+        // as a newline-joined name list. The journal EFFECTS ride the DB backup, but the DEFINITIONS live
+        // only here. `JournalCatalogStore` is @MainActor and this may run off it, so decode the items blob
+        // directly and take the custom canonicals. Skipped when there are none.
         if let blob = UserDefaults.standard.data(forKey: JournalCatalogBackupKeys.items),
            let items = try? JSONDecoder().decode([JournalCatalogItem].self, from: blob) {
             let customs = items.filter(\.custom).map(\.canonical)
@@ -457,15 +453,15 @@ enum DataBackup {
         }
 
         // Reject any backup that isn't a clean GRDB (this-app) backup. The magic check passes for ANY
-        // SQLite file, so an Android (Room) backup — or any other SQLite file that happens to carry our
-        // table names without our `grdb_migrations` bookkeeping — would otherwise replace the live DB
-        // and leave the migrator re-running v1 forever (`table "device" already exists`, #222). A valid
-        // NOOP-Mac/iOS backup always carries `grdb_migrations`; reject everything else that holds data.
+        // SQLite file, so a foreign file that happens to carry our table names without our
+        // `grdb_migrations` bookkeeping would otherwise replace the live DB and leave the migrator
+        // re-running v1 forever (`table "device" already exists`, #222). A valid NOOP-Mac/iOS backup
+        // always carries `grdb_migrations`; reject everything else that holds data.
         let backupTables = sqliteTableNames(at: source)
         let origin = backupOrigin(of: backupTables)
         let holdsData = backupTables.contains("device") || backupTables.contains("hrSample")
-        if origin == .android || (origin == .unknown && holdsData) {
-            return .failure(String(localized: "This isn't a NOOP backup from this app. It's missing the migration bookkeeping a NOOP backup carries (it looks like an Android backup or another app's database), and restoring it would strand your store. To move your history across platforms, export the WHOOP-format CSV on the other device (Settings → Export data) and import that here, or import your original WHOOP / Apple Health export."))
+        if origin == .foreign || (origin == .unknown && holdsData) {
+            return .failure(String(localized: "This isn't a NOOP backup from this app. It's missing the migration bookkeeping a NOOP backup carries (it looks like another app's database), and restoring it would strand your store. To move your history across platforms, export the WHOOP-format CSV on the other device (Settings → Export data) and import that here, or import your original WHOOP / Apple Health export."))
         }
 
         // #1014 defence-in-depth: both gates above read only the FIRST pages of the file — the
@@ -518,9 +514,8 @@ enum DataBackup {
             } catch {
                 // The live DB was just removed and the replacement didn't land. Roll back to the
                 // snapshot so a failed import leaves the user's data exactly as it was, instead of a
-                // fresh-empty DB on relaunch (mirrors the Android rollback). Clear any partial-copy
-                // leftover first — copyItem fails if the destination exists, which would otherwise
-                // block the restore.
+                // fresh-empty DB on relaunch. Clear any partial-copy leftover first — copyItem fails
+                // if the destination exists, which would otherwise block the restore.
                 if sidecar != dbURL, fm.fileExists(atPath: sidecar.path) {
                     removeIfPresent(dbURL)
                     try? fm.copyItem(at: sidecar, to: dbURL)
@@ -592,8 +587,7 @@ enum DataBackup {
 
     // MARK: - Helpers
 
-    /// Canonical entry name for the SQLite inside a `.noopbak` ZIP. Matches the Android exporter so
-    /// a backup produced on either platform restores on the other.
+    /// Canonical entry name for the SQLite inside a `.noopbak` ZIP.
     private static let backupEntryName = "noop-backup.sqlite"
 
     private enum BackupArchiveError: LocalizedError {
@@ -634,22 +628,22 @@ enum DataBackup {
         return types
     }
 
-    /// Which platform produced a NOOP backup, judged by its migrator's bookkeeping table.
-    enum BackupOrigin: Equatable { case mac, android, unknown }
+    /// Whether this app produced a NOOP backup, judged by its migrator's bookkeeping table.
+    enum BackupOrigin: Equatable { case mac, foreign, unknown }
 
     /// Pure classification over a backup's `sqlite_master` table names: GRDB (this app) writes
-    /// `grdb_migrations`, Room (the Android app) writes `room_master_table`. `.unknown` (neither —
-    /// an empty or pre-migration file) falls through to the normal import path, where the
-    /// open-time migrator decides. Mirrors the Android `DataBackup.backupOriginOf`.
+    /// `grdb_migrations`, a foreign app's file carries `room_master_table`. `.unknown` (neither — an empty or
+    /// pre-migration file) falls through to the normal import path, where the open-time migrator
+    /// decides.
     static func backupOrigin(of tableNames: Set<String>) -> BackupOrigin {
         // This platform's marker wins on the (degenerate) both-present case: restoring here is the
         // less destructive read.
         if tableNames.contains("grdb_migrations") { return .mac }
-        if tableNames.contains("room_master_table") { return .android }
-        // Older Room layouts didn't carry `room_master_table`; treat the Room/AndroidX duo of
-        // `android_metadata` + an internal `sqlite_sequence` as an Android backup too.
+        if tableNames.contains("room_master_table") { return .foreign }
+        // Older foreign layouts didn't carry `room_master_table`, so the metadata table + an
+        // internal `sqlite_sequence` counts as foreign too.
         if tableNames.contains("android_metadata") && tableNames.contains("sqlite_sequence") {
-            return .android
+            return .foreign
         }
         return .unknown
     }

@@ -6,7 +6,6 @@ import XCTest
 ///
 /// The arithmetic is cross-checked against `LocalDayWindows`, which derives the same length from the
 /// zone rules instead of from two offsets, so the cheap path and the correct one are held to one answer.
-/// Kotlin twin: `AnalyticsEngineDayWindowSkewTest`.
 final class AnalyticsEngineDayWindowSkewTests: XCTestCase {
 
     /// 363 days a year this says nothing, and saying nothing is what makes it affordable always-on.

@@ -2,8 +2,8 @@ import XCTest
 @testable import StrandAnalytics
 
 /// The HRV & Autonomic test mode's pure cleaning trace. Pins the lines a fixture beat series produces AND
-/// proves the emitter never changes the HRVResult `analyze(...)` returns (Test Centre Group G). Twin of
-/// the Android HrvAnalyzerTraceTest. No em-dashes.
+/// proves the emitter never changes the HRVResult `analyze(...)` returns (Test Centre Group G). No
+/// em-dashes.
 final class HRVAnalyzerTraceTests: XCTestCase {
 
     func testTraceResultIsByteIdenticalToAnalyze() {

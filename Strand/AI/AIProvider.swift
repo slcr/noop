@@ -173,7 +173,7 @@ enum AIProvider: String, CaseIterable, Identifiable {
     static let customBaseURLKey = "ai.customBaseURL"
     static let customAuthHeaderKey = "ai.customAuthHeader"
 
-    /// The user-set Custom base URL, normalised. Byte-parity with Android `AiCoach.normalizeCustomBaseUrl`.
+    /// The user-set Custom base URL, normalised.
     static var customBaseURL: String {
         normalizeCustomBaseURL(UserDefaults.standard.string(forKey: customBaseURLKey) ?? "")
     }
@@ -182,7 +182,7 @@ enum AIProvider: String, CaseIterable, Identifiable {
     /// are always well-formed. The user may paste the base (`http://…:11434/v1`) OR the whole chat URL
     /// (`…/v1/chat/completions`) — the latter otherwise made the model scan hit `…/chat/completions/models`
     /// and silently return nothing. Trim, drop trailing slashes, strip one trailing OpenAI-style chat
-    /// path, drop trailing slashes again. Pure — unit-tested. Byte-identical to Android normalizeCustomBaseUrl.
+    /// path, drop trailing slashes again. Pure — unit-tested.
     static func normalizeCustomBaseURL(_ url: String) -> String {
         var base = url.trimmingCharacters(in: .whitespacesAndNewlines)
         while base.hasSuffix("/") { base.removeLast() }
@@ -220,12 +220,11 @@ enum AIProvider: String, CaseIterable, Identifiable {
         return URL(string: base + path) ?? URL(string: "http://localhost" + path)!
     }
 
-    /// #321 gatekeeper for the Custom (local LLM) provider — the byte-parity twin of Android
-    /// `AiCoach.guardCustomUrl` (#187), which Swift was previously missing. `https://` is always fine;
-    /// plain `http://` is allowed ONLY to a private-network host (loopback / RFC-1918 / link-local /
-    /// `*.local`), so a public cleartext endpoint can never egress. Throws `AICoachError.badCustomURL`
-    /// with an actionable message on rejection. Called by `CustomClient.send` + `fetchModels`, i.e. on
-    /// BOTH Custom network paths (mirrors Kotlin `customChatUrl` / `customModelsUrl`).
+    /// #321 gatekeeper for the Custom (local LLM) provider. `https://` is always fine; plain `http://`
+    /// is allowed ONLY to a private-network host (loopback / RFC-1918 / link-local / `*.local`), so a
+    /// public cleartext endpoint can never egress. Throws `AICoachError.badCustomURL` with an
+    /// actionable message on rejection. Called by `CustomClient.send` + `fetchModels`, i.e. on BOTH
+    /// Custom network paths.
     static func guardCustomBaseURL() throws {
         let base = customBaseURL   // already trimmed / trailing-slash-stripped by the accessor
         guard let comps = URLComponents(string: base),
@@ -247,11 +246,10 @@ enum AIProvider: String, CaseIterable, Identifiable {
     }
 
     /// True when `host` is on the device's own machine or its private LAN, so plain `http://` to it never
-    /// crosses the public internet: loopback (localhost / 127.0.0.0/8 / ::1), RFC-1918 (10/8, 172.16/12,
+    /// crosses the public internet: loopback (localhost / 127.0.0.0/8 /::1), RFC-1918 (10/8, 172.16/12,
     /// 192.168/16), link-local (169.254/16 / fe80::/10), fc00::/7 ULA, and any `*.local` mDNS name.
-    /// Byte-identical decisions to Android `AiCoach.isPrivateLanOrLoopback`.
     static func isPrivateLANOrLoopback(_ host: String) -> Bool {
-        let raw = host.trimmingCharacters(in: .whitespacesAndNewlines)   // match Kotlin String.trim()
+        let raw = host.trimmingCharacters(in: .whitespacesAndNewlines)
         let h = raw.trimmingCharacters(in: CharacterSet(charactersIn: "[]")).lowercased()
         if h.isEmpty { return false }
         // Only apply the fc/fd/fe80 classification to a real IPv6 LITERAL (bracketed, or contains a colon),
@@ -414,8 +412,7 @@ func providerErrorMessage(from data: Data) -> String {
 
 /// #1074: the error to throw when a 200 response has no assistant content. Some OpenAI-compatible
 /// servers (e.g. a hand-set model they don't offer) return the real error INSIDE the 200 body rather
-/// than a 4xx; surface it instead of a blank decode error, so the cause is visible. Byte-parity with
-/// Android `AiCoach.emptyReplyMessage`.
+/// than a 4xx; surface it instead of a blank decode error, so the cause is visible.
 func emptyReplyError(_ json: [String: Any]) -> AICoachError {
     if let err = json["error"] as? [String: Any], let msg = err["message"] as? String, !msg.isEmpty {
         return .emptyReply("The provider returned an error: \(msg)")

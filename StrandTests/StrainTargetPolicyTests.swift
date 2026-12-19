@@ -2,9 +2,9 @@ import XCTest
 @testable import Strand
 
 /// `StrainTargetNotifier.StrainTargetPolicy` — the pure once-per-day crossing gate + copy behind the
-/// #593 optimal-strain-reached nudge. Mirrors the Android `StrainTargetPolicyTest` byte-for-byte (same
-/// fixtures, same expectations). No notification/UserDefaults runtime needed here. Contract: fire at
-/// most once per day, only when strain has genuinely reached a KNOWN target, never on a guessed one.
+/// #593 optimal-strain-reached nudge. No notification/UserDefaults runtime needed here. Contract: fire
+/// at most once per day, only when strain has genuinely reached a KNOWN target, never on a guessed
+/// one.
 final class StrainTargetPolicyTests: XCTestCase {
     private typealias Policy = StrainTargetNotifier.StrainTargetPolicy
 

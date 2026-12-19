@@ -112,7 +112,7 @@ enum AICoachError: LocalizedError {
     /// Named rather than left as two literals in two switches because it is the hinge the key-repair
     /// affordance hangs on, and it decides what the wearer is told to go and do. Widen it and a rate
     /// limit starts demanding a new key; narrow it and the trap this exists to remove comes straight
-    /// back. Byte-identical twin of the Kotlin `AiCoach.isKeyRejection`.
+    /// back.
     static func isKeyRejection(_ status: Int) -> Bool { status == 401 || status == 403 }
 
     case noKey
@@ -122,7 +122,7 @@ enum AICoachError: LocalizedError {
     case server(Int, String)
     case network(String)
     case decode
-    case emptyReply(String)   // #1074: verbatim provider-error / empty-reply text (byte-parity with Android emptyReplyMessage)
+    case emptyReply(String)   // #1074: verbatim provider-error / empty-reply text
     case keySaveFailed
     case badCustomURL(String)
 
@@ -166,7 +166,7 @@ final class AICoachEngine: ObservableObject {
     @Published var messages: [ChatMessage] = []
 
     /// Local day the current transcript was last written on; nil while it is empty. Drives the day
-    /// boundary in `send` — see `isStaleConversation`. Kotlin twin: `CoachViewModel.conversationDay`.
+    /// boundary in `send` — see `isStaleConversation`.
     private var conversationDay: Int?
     @Published var sending = false
     @Published var errorText: String?
@@ -181,8 +181,7 @@ final class AICoachEngine: ObservableObject {
     ///
     /// It QUALIFIES `errorText` rather than standing on its own, and the view reads it only inside the
     /// branch that renders one, so it cannot leave a key editor open under no error. Assigned on every
-    /// failure, so a rejection followed by a rate limit stops claiming to be a rejection. Twin of the
-    /// Kotlin `CoachViewModel.keyRejected`.
+    /// failure, so a rejection followed by a rate limit stops claiming to be a rejection.
     @Published var keyRejected = false
 
     /// #1862: a question handed over by the Today Coach launcher sheet, for `CoachView` to send on appear.
@@ -203,7 +202,7 @@ final class AICoachEngine: ObservableObject {
             // The message names a provider ("That API key was rejected", after a request only THIS
             // provider saw), so it cannot survive switching to a different one. Harmless while only the
             // chat rendered it; wrong now that the setup card does too, which is where switching
-            // happens. Twin of the Kotlin `selectProvider`.
+            // happens.
             errorText = nil
             keyRejected = false
         }
@@ -354,13 +353,12 @@ final class AICoachEngine: ObservableObject {
     }
 
     /// Contextual suggestion chips for the composer, derived from today's bands via `CoachSuggestions`.
-    /// Reads only on-device `repo.days`; pure, byte-identical to the Android twin. Returns the stable
-    /// generic fallback when there is no usable data for today.
+    /// Reads only on-device `repo.days`; pure. Returns the stable generic fallback when there is no
+    /// usable data for today.
     var suggestions: [String] { CoachSuggestions.suggestions(for: repo.days.last, recent: repo.days) }
 
     /// K7: Follow-up suggestion chips shown after each assistant reply. These are generic
     /// conversational follow-ups (not data-derived) so the user can dig deeper without typing.
-    /// Byte-identical to the Android twin's `followUpSuggestions`.
     static let followUpSuggestions: [String] = [
         "Tell me more about that",
         "What should I do next?",
@@ -475,17 +473,15 @@ final class AICoachEngine: ObservableObject {
     func disconnect() {
         AIKeyStore.clear()
         customConnected = false
-        // Retire the transcript with the connection. Kotlin has done this since the method existed
-        // (CoachViewModel.disconnect) and this side never did, so returning to the setup screen on Apple
-        // left the whole conversation sitting behind it — including whatever the user had told a coach
-        // they were in the middle of disconnecting from.
+        // Retire the transcript with the connection. This side used not to, so returning to the setup
+        // screen left the whole conversation sitting behind it — including whatever the user had told a
+        // coach they were in the middle of disconnecting from.
         messages = []
         conversationDay = nil
-        // The error belongs to the connection being retired, so it goes with it. Kotlin has cleared it
-        // here since the method existed and this side never did: harmless while only the chat rendered
-        // an error, and a visible defect the moment the setup card does too, because the card this
-        // returns to would open carrying "That API key was rejected" above an empty key field, reading
-        // as a verdict on the key about to be typed.
+        // The error belongs to the connection being retired, so it goes with it. Harmless while only
+        // the chat rendered an error, and a visible defect the moment the setup card does too, because
+        // the card this returns to would open carrying "That API key was rejected" above an empty key
+        // field, reading as a verdict on the key about to be typed.
         errorText = nil
         keyRejected = false
         objectWillChange.send()
@@ -502,7 +498,7 @@ final class AICoachEngine: ObservableObject {
         errorText = nil
         // A stored key is no longer the rejected one. Deliberately leaves the transcript alone:
         // correcting a mistyped key is not a reason to lose the conversation, which is what routing
-        // this through `disconnect` used to cost. Twin of the Kotlin `saveKey`.
+        // this through `disconnect` used to cost.
         keyRejected = false
         objectWillChange.send() // `hasKey` is computed; nudge SwiftUI to re-read it.
         // #288: do NOT auto-fetch the provider's model list on key-save. For a cloud provider that GET
@@ -515,16 +511,14 @@ final class AICoachEngine: ObservableObject {
     /// Forget the stored key.
     func clearKey() {
         AIKeyStore.clear()
-        // Same reasoning as `disconnect`: clearing the key returns the user to the setup screen, and
-        // Kotlin empties the transcript when it does. Leaving it meant a "clear my key" on Apple removed
-        // the credential and kept the conversation.
+        // Same reasoning as `disconnect`: clearing the key returns the user to the setup screen. Leaving
+        // it meant a "clear my key" on Apple removed the credential and kept the conversation.
         messages = []
         conversationDay = nil
-        // The error belongs to the connection being retired, so it goes with it. Kotlin has cleared it
-        // here since the method existed and this side never did: harmless while only the chat rendered
-        // an error, and a visible defect the moment the setup card does too, because the card this
-        // returns to would open carrying "That API key was rejected" above an empty key field, reading
-        // as a verdict on the key about to be typed.
+        // The error belongs to the connection being retired, so it goes with it. Harmless while only
+        // the chat rendered an error, and a visible defect the moment the setup card does too, because
+        // the card this returns to would open carrying "That API key was rejected" above an empty key
+        // field, reading as a verdict on the key about to be typed.
         errorText = nil
         keyRejected = false
         objectWillChange.send()
@@ -558,13 +552,12 @@ final class AICoachEngine: ObservableObject {
     /// returned ids into `availableModels`. Never crashes; failures land in `errorText` and leave
     /// the existing list intact. Requires a saved key.
     /// When the live catalogue was last pulled for `provider`, keyed per provider so switching does
-    /// not hide one provider's stale list behind another's refresh. Kotlin twin:
-    /// `NoopPrefs.coachModelsRefreshedAt`.
+    /// not hide one provider's stale list behind another's refresh.
     static func modelsRefreshedKey(_ provider: AIProvider) -> String {
         "ai.modelsRefreshed.\(provider.rawValue)"
     }
 
-    /// How long a pulled catalogue is trusted. Kotlin twin: `MODEL_REFRESH_INTERVAL_MS`.
+    /// How long a pulled catalogue is trusted.
     static let modelRefreshInterval: TimeInterval = 7 * 24 * 60 * 60
 
     /// Whether a catalogue last pulled at `last` is due another pull at `now`.
@@ -572,8 +565,7 @@ final class AICoachEngine: ObservableObject {
     /// Split out and `static` so the rule can be pinned without an engine: it decides how often the app
     /// talks to a provider unasked. A never-pulled catalogue (0) is stale, so the first visit fetches. A
     /// clock moved BACKWARDS gives a negative age and reads as fresh, keeping the cached list rather
-    /// than refetching every visit until the clock catches up. Kotlin twin:
-    /// `CoachViewModel.isCatalogueStale`.
+    /// than refetching every visit until the clock catches up.
     static func isCatalogueStale(last: TimeInterval, now: TimeInterval) -> Bool {
         now - last >= modelRefreshInterval
     }
@@ -590,8 +582,7 @@ final class AICoachEngine: ObservableObject {
     /// authenticate with. Custom is excluded: `connectCustom()` already pulls its list, and its server
     /// is the user's own machine rather than a vendor catalogue.
     ///
-    /// Only the LIST moves. The selected model is never changed underneath the user. Kotlin twin:
-    /// `CoachViewModel.refreshModelsIfStale`.
+    /// Only the LIST moves. The selected model is never changed underneath the user.
     func refreshModelsIfStale() async {
         guard provider != .custom, hasKey else { return }
         let last = UserDefaults.standard.double(forKey: Self.modelsRefreshedKey(provider))
@@ -600,8 +591,7 @@ final class AICoachEngine: ObservableObject {
     }
 
     /// `silent` leaves the error surface entirely alone, in both directions: an automatic refresh must
-    /// neither wipe a message the user is still reading nor raise one they never asked for. Kotlin twin:
-    /// the `silent` parameter on `CoachViewModel.refreshModels`.
+    /// neither wipe a message the user is still reading nor raise one they never asked for.
     func refreshModels(silent: Bool = false) async {
         guard let key = resolvedKey else {
             if !silent { errorText = AICoachError.noKey.errorDescription }
@@ -673,7 +663,7 @@ final class AICoachEngine: ObservableObject {
     /// SwiftUI transcript rendered from it — so a long-lived session can't grow it without bound. `coach`
     /// is a single app-lifetime instance on `AppModel`, so before this an active chat grew `messages`
     /// until the process was killed: the "gets laggy the longer the app runs, reopening fixes it, feels
-    /// like RAM" report. Cap >> the wire window, so it never changes what's sent. (parity with Android)
+    /// like RAM" report. Cap >> the wire window, so it never changes what's sent.
     private static let maxStoredMessages = 40
     private func appendMessage(_ message: ChatMessage) {
         messages.append(message)
@@ -796,13 +786,12 @@ final class AICoachEngine: ObservableObject {
         guard CoachBriefScheduler.coachMasterEnabled else { return }
         guard let key = resolvedKey else { errorText = AICoachError.noKey.errorDescription; return }
 
-        // A transcript from an earlier local day is retired before the new turn is appended (#1542,
-        // Kotlin twin merged first). `messages` outlives a night — the engine is held for the app's
-        // lifetime — so without this the coach answers TODAY's question inside YESTERDAY's
-        // conversation. The DATA was never stale: buildFullContext() re-reads on every send. It is the
-        // assistant's own earlier turns stating yesterday's figures, and the model staying consistent
-        // with them, which reads as "the coach only talks about my imported data" after a night of
-        // fresh strap data.
+        // A transcript from an earlier local day is retired before the new turn is appended (#1542).
+        // `messages` outlives a night — the engine is held for the app's lifetime — so without this
+        // the coach answers TODAY's question inside YESTERDAY's conversation. The DATA was never
+        // stale: buildFullContext() re-reads on every send. It is the assistant's own earlier turns
+        // stating yesterday's figures, and the model staying consistent with them, which reads as "the
+        // coach only talks about my imported data" after a night of fresh strap data.
         //
         // Placed AFTER the guards on purpose: a send that never happens must not wipe a transcript.
         retireStaleConversationIfNeeded()
@@ -1115,14 +1104,14 @@ final class AICoachEngine: ObservableObject {
     /// Sliding window over the chat: the FIRST user turn (it carries the metrics context) plus the most
     /// recent `maxHistoryMessages`, dropping the middle. Sending the whole growing history crowds out the
     /// reply on small-context local servers (Ollama defaults to a 2048-token window, the Custom
-    /// provider's main use case) and balloons token cost/latency on cloud providers. (parity with Android)
-    /// True when a transcript last written on `lastEpochDay` should be retired before a question asked
-    /// on `todayEpochDay` — i.e. the conversation crossed into a new local day.
+    /// provider's main use case) and balloons token cost/latency on cloud providers. True when a
+    /// transcript last written on `lastEpochDay` should be retired before a question asked on
+    /// `todayEpochDay` — i.e. the conversation crossed into a new local day.
     ///
     /// STRICTLY forward (`>`, never `!=`): a clock that moves BACKWARDS — the user flying west, a
     /// timezone change, an NTP correction — must not wipe a conversation they are in the middle of.
     /// Only real elapsed days retire a transcript. A nil `lastEpochDay` (nothing sent yet) is never
-    /// stale. Kotlin twin: `CoachViewModel.isStaleConversation`.
+    /// stale.
     ///
     /// `nonisolated` because it is a pure function of its arguments. AICoachEngine is @MainActor, so
     /// without this the rule inherits that isolation and cannot be called from a synchronous test —
@@ -1133,8 +1122,7 @@ final class AICoachEngine: ObservableObject {
         return todayEpochDay > lastEpochDay
     }
 
-    /// Days since the epoch in the LOCAL calendar. Kotlin computes the same value with
-    /// `LocalDate.now().toEpochDay()`.
+    /// Days since the epoch in the LOCAL calendar.
     ///
     /// Counted with calendar day arithmetic from `startOfDay`, not by dividing an interval by 86,400:
     /// a day is not always 86,400 seconds (DST), and the rule only needs a value that increments
@@ -1297,9 +1285,7 @@ final class AICoachEngine: ObservableObject {
     // MARK: Formatting helpers
 
     /// `internal`, not private, so `AICoachSleepContextTests` can assert the emitted line directly.
-    /// Swift's `buildContext()` takes no arguments (it reads the repo), unlike the Kotlin twin which is
-    /// handed the day list — so without this the formatter has no seam and the Swift half of a change
-    /// with fifteen Kotlin tests would ship untested.
+    /// Swift's `buildContext()` takes no arguments (it reads the repo).
     func dayLine(_ d: DailyMetric) -> String {
         var parts: [String] = [d.day + ":"]
         parts.append("charge " + (d.recovery.map { "\(Int($0.rounded()))" } ?? "—"))
@@ -1338,8 +1324,7 @@ final class AICoachEngine: ObservableObject {
     /// nonsense number reasons about it confidently rather than ignoring it.
     ///
     /// 1.5 rather than 1.0 because a genuine fraction can exceed 1.0 only by floating-point noise, while
-    /// a genuine percentage is 30–100 and nowhere near the threshold. Android's two copies of this guard
-    /// split at 1.0 instead, which is a pre-existing divergence and not this change's to settle.
+    /// a genuine percentage is 30–100 and nowhere near the threshold.
     func efficiencyPercentOrDash(_ raw: Double?) -> String {
         guard var e = raw, e > 0 else { return "—" }
         if e > 1.5 { e /= 100 }

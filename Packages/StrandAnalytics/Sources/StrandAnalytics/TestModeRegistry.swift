@@ -31,7 +31,7 @@ public struct TestMode: Sendable, Identifiable {
     public let domain: TestDomain
     public let title: String
     public let blurb: String
-    public let icon: String                 // SF Symbol on Apple; mapped to a drawable id on Android
+    public let icon: String                 // SF Symbol
     public let priority: TestPriority
     public let captures: [String]           // LogVariable ids, declarative
     public let questionnaire: [Question]
@@ -51,8 +51,7 @@ public struct TestMode: Sendable, Identifiable {
     }
 }
 
-/// The single source the Test Centre IA iterates. Order is priority order on screen. The Kotlin twin is
-/// TestModeRegistry.kt, byte-aligned (same ids, titles, captures), verified by a parity test.
+/// The single source the Test Centre IA iterates. Order is priority order on screen.
 public enum TestModeRegistry {
 
     /// Phase 1 shipped sleep + battery; Phase 2 appends the 🔴 high-pain domains plus the scoring chain
@@ -81,7 +80,7 @@ public enum TestModeRegistry {
             Question(id: "naps", prompt: "Any naps?", kind: .text),
             Question(id: "shiftWork", prompt: "Shift work or an unusual schedule?", kind: .yesNo),
             Question(id: "chargeTiming", prompt: "When did you charge the strap?", kind: .text),
-            Question(id: "healthSleep", prompt: "Is Apple Health / Health Connect also feeding sleep?", kind: .yesNo),
+            Question(id: "healthSleep", prompt: "Is Apple Health also feeding sleep?", kind: .yesNo),
         ],
         liveReadout: ["hrDensityNow", "gravityCoverageNow", "lastNightGateFired"],
         capture: .guided(unit: .nights, defaultCount: 3),
@@ -179,7 +178,7 @@ public enum TestModeRegistry {
         // Dropped forecastInputs: the recovery trace emits baseline/term/nilTerm/renorm/score, no forecast line.
         captures: ["chargeTermBreakdown", "baselinesPerNight", "termZScores", "nilTerm"],
         questionnaire: [
-            Question(id: "recalHealthHrv", prompt: "Recent recalibration? Is Apple Health / Health Connect feeding HRV?", kind: .text),
+            Question(id: "recalHealthHrv", prompt: "Recent recalibration? Is Apple Health feeding HRV?", kind: .text),
         ],
         liveReadout: ["lastChargeBreakdown"],
         capture: .toggle,
@@ -195,7 +194,7 @@ public enum TestModeRegistry {
         // spotVsContinuous (the sole call site hardcodes path="spot", so it never emits "continuous").
         captures: ["nInputCleanRejected", "rmssdSdnn", "minBeatsCleared"],
         questionnaire: [
-            Question(id: "otherAppHrv", prompt: "Is another app feeding HRV to Apple Health / Health Connect?", kind: .yesNo),
+            Question(id: "otherAppHrv", prompt: "Is another app feeding HRV to Apple Health?", kind: .yesNo),
         ],
         liveReadout: ["lastHrvComputation"],
         capture: .toggle,

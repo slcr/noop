@@ -351,12 +351,10 @@ public enum LabMarkerCsvImport {
     /// other punctuation gave both `custom_lymph`, so the second row of the day overwrote the
     /// first. The token is joined to a letter/digit neighbour by one "_" (a non-alphanumeric
     /// neighbour already maps to "_"), so "LYMPH %", "LYMPH%" and "Lymph (%)" all give
-    /// `custom_lymph_pct`. Names without "%" keep the keys they always had. Twin: `customKey`
-    /// in android/app/src/main/java/com/noop/ingest/LabMarkerCsvImport.kt.
+    /// `custom_lymph_pct`. Names without "%" keep the keys they always had.
     public static func customKey(_ name: String) -> String {
         let lowered = Array(name.precomposedStringWithCanonicalMapping
             .trimmingCharacters(in: .whitespaces).lowercased())
-        // Kotlin twin: `LabMarkerCsvImport.isWordChar`.
         func isWordChar(_ ch: Character) -> Bool { ch.isLetter || ch.isNumber }
         var mapped = ""
         for (i, ch) in lowered.enumerated() {
@@ -456,9 +454,9 @@ public enum LabMarkerCsvImport {
     /// space or `T` is tolerated and ignored):
     ///   • ISO-first: "2026-06-15", "2026/6/1", "2026-06-15 08:30".
     ///   • Day/month-first with a 4-digit year: "15/01/2026" (day-first when the first
-    ///     number can only be a day), otherwise month-first ("01/15/2026" — the US
-    ///     spreadsheet default, same rule as the Android nutrition importer).
-    /// Anything else is nil, so the row is skipped and counted.
+    ///     number can only be a day), otherwise month-first ("01/15/2026", the US
+    ///     spreadsheet default). Anything else is nil, so the row is skipped and
+    ///     counted.
     static func canonicalDay(_ raw: String) -> String? {
         let t = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !t.isEmpty else { return nil }
@@ -489,8 +487,8 @@ public enum LabMarkerCsvImport {
     }
 
     /// "yyyy-MM-dd" when the components form a real calendar date, else nil.
-    /// Pure math (leap-aware), no Foundation calendar — byte-identical to the Kotlin twin.
-    /// `internal` so the WHOOP biomarker parser can build a date from an M/D/YY (2-digit-year) cell.
+    /// Pure math (leap-aware), no Foundation calendar. `internal` so the WHOOP biomarker parser can
+    /// build a date from an M/D/YY (2-digit-year) cell.
     static func validDay(year: Int, month: Int, day: Int) -> String? {
         guard (1...12).contains(month), day >= 1, day <= daysInMonth(year, month) else { return nil }
         return String(format: "%04d-%02d-%02d", year, month, day)

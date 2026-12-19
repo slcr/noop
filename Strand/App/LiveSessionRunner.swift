@@ -221,8 +221,7 @@ final class LiveSessionRunner: ObservableObject {
         var offsetMs = 0
         // #haptics (#1115): Live Session coach cues are opt-in (default-off, migrated-on for existing
         // installs). Gate ONLY the wrist output — the cue still counts toward the session's push/ease stats
-        // and saved row (below), so turning the buzzes off doesn't erase the coaching record. Matches
-        // Android, where the gate lives in the buzz closure, downstream of the count.
+        // and saved row (below), so turning the buzzes off doesn't erase the coaching record.
         if HapticPrefs.enabled(HapticPrefs.liveSession) {
             for pulse in pulses {
                 let loops = pulse.isLong ? 2 : 1

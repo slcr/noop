@@ -14,9 +14,9 @@ import WhoopProtocol
 /// bucketing straight from the rule, verified line by line against the pre-change source, then hands each
 /// bucket to the SAME cleaning and RMSSD the production path uses.
 ///
-/// Twin of Kotlin `HrvWindowSweepOracleTest`, same spread and same reference. This side matters more: Swift
-/// is the reference implementation, and the GRDB link requirements mean this package cannot be run on a
-/// plain Linux host, so without this the Swift half would rest on a throwaway check that ran once.
+/// This side matters more: Swift is the reference implementation, and the GRDB link requirements mean this
+/// package cannot be run on a plain Linux host, so without this the Swift half would rest on a throwaway
+/// check that ran once.
 final class HrvWindowSweepOracleTests: XCTestCase {
 
     /// The bucketing exactly as it was before the sweep.

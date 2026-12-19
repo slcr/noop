@@ -29,7 +29,7 @@ import Foundation
 /// - **Coverage**: returns `nil` unless the primary session has at least `minValidSamples` valid samples.
 /// - The result is an APPROXIMATION, not a clinically validated measurement.
 ///
-/// Twin of Kotlin `PrimarySessionRestingHR`. Keep byte-identical.
+/// Keep byte-identical.
 public enum PrimarySessionRestingHR {
 
     /// One sleep session for a wake day: its duration and its raw (possibly-invalid) HR samples in bpm.
@@ -55,7 +55,7 @@ public enum PrimarySessionRestingHR {
                               validBpm: ClosedRange<Int> = defaultValidBpm,
                               minValidSamples: Int = defaultMinValidSamples) -> Double? {
         // Primary = longest by duration. `max(by:)` keeps the FIRST of equal-duration sessions (only a
-        // strictly-longer one replaces it); Kotlin `maxByOrNull` resolves ties the same way, so parity holds.
+        // strictly-longer one replaces it).
         guard let primary = sessions.max(by: { $0.durationSec < $1.durationSec }) else { return nil }
         let valid = primary.bpm.filter { validBpm.contains($0) }
         guard valid.count >= minValidSamples else { return nil }
@@ -68,7 +68,7 @@ public enum PrimarySessionRestingHR {
     /// inputs, NOT a derived coverage fraction, so the later multi-participant holdout can pick its own
     /// coverage definition rather than inheriting one. Same longest-session selection + gate as `meanHR`
     /// (returns `nil` in lockstep with it), so the mean and its coverage are always emitted together. Still
-    /// pure + unwired — shadow instrumentation only. Twin of Kotlin `PrimarySessionRestingHR.coverage`.
+    /// pure + unwired — shadow instrumentation only.
     public struct Coverage: Sendable, Equatable, Codable {
         /// Valid HR samples in the primary session (the count the `minValidSamples` gate saw).
         public let validSamples: Int

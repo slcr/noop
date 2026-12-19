@@ -14,8 +14,7 @@ import CoreBluetooth
 /// Gated on the same Settings toggle as the frame recorder (`PuffinFrameRecorder.enabledKey`) —
 /// capture is passive/read-only with respect to the strap, and this adds no new setting. One JSONL
 /// line per frame (`{"ts_ms":…,"char":…,"hex":"…"}` — the same key names as `PuffinCaptureRecord`,
-/// so existing tooling reads it). Rotates at a soft cap keeping one previous generation, the same
-/// idiom as the Android twin (`WhoopBleClient.writeWhoop5EventLog`, `whoop5-events.jsonl`).
+/// so existing tooling reads it). Rotates at a soft cap keeping one previous generation.
 @MainActor
 final class PuffinEventLog {
 
@@ -32,7 +31,6 @@ final class PuffinEventLog {
     /// Pure predicate: is `frame` a WHOOP 5/MG EVENT (type 48 / 0x30) frame? A reassembled frame's
     /// inner-record type byte sits at offset 8, so this needs `count > 8` before indexing. Extracted so
     /// the offset-8 magic number is unit-testable without a strap (BLE paths otherwise have no test).
-    /// Byte-identical to the Kotlin twin `WhoopBleClient.isWhoop5EventFrame`.
     nonisolated static func isEventFrame(_ frame: [UInt8]) -> Bool {
         frame.count > innerRecordOffset && frame[innerRecordOffset] == eventTypeByte
     }
@@ -70,9 +68,8 @@ final class PuffinEventLog {
             var h = try openHandle()
             // Rotate a LIVE handle too, not just at open: a long single session (or a first-ever sync
             // that replays weeks of history in one connection) would otherwise grow the file past the
-            // cap unchecked, since `openHandle` only tests size when it opens. The Android twin tests
-            // `File.length()` on every append — match that so neither platform overshoots. `close()`
-            // drops the handle; the re-open sees the oversize file and rotates it to `.1`, fresh.
+            // cap unchecked, since `openHandle` only tests size when it opens. `close()` drops the
+            // handle; the re-open sees the oversize file and rotates it to `.1`, fresh.
             if try h.offset() > UInt64(Self.softCapBytes) {
                 close()
                 h = try openHandle()
@@ -94,7 +91,7 @@ final class PuffinEventLog {
         if let handle = handle { return handle }
         let url = try Self.logURL()
         let fm = FileManager.default
-        // Rotate at the cap: keep one previous generation, then start fresh (Android twin's idiom).
+        // Rotate at the cap: keep one previous generation, then start fresh.
         if let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize,
            size > Self.softCapBytes {
             let old = url.deletingPathExtension().appendingPathExtension("jsonl.1")

@@ -125,16 +125,15 @@ final class ChargeBreakdownFormatTests: XCTestCase {
             "+0.0 °C vs your normal")
     }
 
-    /// Anything that rounds to zero prints "+0.0", as on Android. A negative zero once printed "+-0.0" (a
-    /// hand-built sign) and Foundation's locale formatter prints "-+0.0" for it.
+    /// Anything that rounds to zero prints "+0.0". A negative zero once printed "+-0.0" (a hand-built
+    /// sign) and Foundation's locale formatter prints "-+0.0" for it.
     func testSkinTempDeviationFigureZeroes() {
         XCTAssertEqual(ChargeBreakdownFormat.skinTempDeviationFigure(-0.0, unit: .celsius), "+0.0 °C")
         XCTAssertEqual(ChargeBreakdownFormat.skinTempDeviationFigure(0.0, unit: .celsius), "+0.0 °C")
         XCTAssertEqual(ChargeBreakdownFormat.skinTempDeviationFigure(-0.04, unit: .celsius), "+0.0 °C")
     }
 
-    /// Ties round half away from zero on both platforms (Foundation alone printed 0.25 as "+0.2"; Java as
-    /// "+0.3"). The same inputs and outputs are pinned in Kotlin's `ChargeDriverTempDeviationTest`.
+    /// Ties round half away from zero (Foundation alone printed 0.25 as "+0.2").
     func testSkinTempDeviationFigureRoundsTiesAwayFromZero() {
         let cases: [(Double, TemperatureUnit, String)] = [
             (0.25, .celsius, "+0.3 °C"), (-0.25, .celsius, "-0.3 °C"), (0.05, .celsius, "+0.1 °C"),

@@ -69,7 +69,7 @@ final class HypnogramCoverageTests: XCTestCase {
     // MARK: - what must NOT be judged
 
     /// The imported minute-dict shape carries no timestamps, so coverage is unanswerable. It must come
-    /// back nil (not 0), which is what keeps every WHOOP/Apple/Health-Connect import out of this gate.
+    /// back nil (not 0), which is what keeps every WHOOP/Apple import out of this gate.
     func testImportedMinuteDictIsUnmeasurable() {
         let dict = "{\"light\":300,\"deep\":100,\"rem\":80,\"awake\":40}"
         XCTAssertNil(HypnogramCoverage.fraction(stagesJSON: dict, spanSeconds: 3600))
@@ -101,11 +101,8 @@ final class HypnogramCoverageTests: XCTestCase {
 
     // MARK: - shapes the two readers must agree on
 
-    /// The four payloads on which Swift and Kotlin originally DISAGREED, found by compiling both and
-    /// running them rather than by reading them side by side. Swift's whole-array cast makes one
-    /// non-object element poison the payload; the Kotlin twin used to skip that element and measure the
-    /// remainder, reading 0.1 and HOLED where this side read nil and not-holed. It now bails the same
-    /// way. Kept here so the agreement is asserted from BOTH sides, not only in the Kotlin oracle.
+    /// Four awkward payloads, found by running the code rather than by reading it. Swift's whole-array
+    /// cast makes one non-object element poison the payload. It now bails the same way.
     func testNonObjectElementMakesThePayloadUnmeasurable() {
         for json in [#"[{"start":0,"end":100,"stage":"deep"},5]"#,
                      #"[{"start":0,"end":100,"stage":"deep"},null]"#,
@@ -116,8 +113,7 @@ final class HypnogramCoverageTests: XCTestCase {
         }
     }
 
-    /// A string-valued bound is SKIPPED, not parsed: `NSString` is not an `NSNumber`. The Kotlin twin
-    /// reached the same answer only after dropping `optDouble`, which parses `"0"` happily.
+    /// A string-valued bound is SKIPPED, not parsed: `NSString` is not an `NSNumber`.
     func testStringBoundsAreNotCounted() {
         let json = #"[{"start":"0","end":"100","stage":"deep"}]"#
         XCTAssertNil(HypnogramCoverage.fraction(stagesJSON: json, spanSeconds: 1000))
@@ -158,13 +154,13 @@ final class HypnogramCoverageTests: XCTestCase {
         XCTAssertLessThan(0.8, HypnogramCoverage.minCoverage)
     }
 
-    /// Health Connect's REAL payload shape. The `minute-dict` case above is the throwing
+    /// A timestamp-free `{stage,min}` array payload. The `minute-dict` case above is the throwing
     /// `{light,deep,rem,awake}` object; HC emits an ARRAY of `{stage,min}` objects, which parses
     /// cleanly and reaches the segment loop. It is the live producer shape this gate claims to be
     /// exempt from, so it is pinned rather than argued: every element is an object (no whole-cast
     /// failure), none carries bounds (every segment skipped), cover stays 0, and zero cover is
     /// unmeasurable rather than bad.
-    func testHealthConnectStageMinArrayIsUnmeasurable() {
+    func testStageMinArrayIsUnmeasurable() {
         let json = #"[{"stage":"light","min":300},{"stage":"deep","min":100}]"#
         XCTAssertNil(HypnogramCoverage.fraction(stagesJSON: json, spanSeconds: 3600))
         XCTAssertFalse(HypnogramCoverage.isHoled(stagesJSON: json, spanSeconds: 3600))
@@ -216,7 +212,7 @@ final class HypnogramCoverageTests: XCTestCase {
     }
 
     /// All-timestamp-free: zero cover over a real span is UNKNOWN, not bad. This is what keeps the gate
-    /// off the WHOOP CSV / Apple / Health Connect imports at the group level too.
+    /// off the WHOOP CSV / Apple imports at the group level too.
     func testGroupFractionAllTimestampFreeIsUnmeasurable() {
         let a = sess(0, 4 * 3600, #"{"light":60,"deep":30,"rem":20,"awake":10}"#)
         let b = sess(4 * 3600, 8 * 3600, nil)

@@ -10,11 +10,7 @@ import WhoopStore
 /// rejects per chunk, many chunks, many sessions per connection, 8 long hex lines each time, flooding a
 /// 2000-line rolling log and evicting its own earlier dumps.
 ///
-/// Kotlin twin: `RejectHexDumpBudgetTest`, which mirrors the six arithmetic cases. The scope test at
-/// the end has NO Kotlin counterpart on purpose: constructing an Android `Backfiller` in a plain JVM
-/// test needs a repository over a 152-method DAO with no fake in the tree, whereas Swift's store is a
-/// protocol with existing test fakes. The invariant is identical on both sides; only one platform can
-/// currently assert it.
+/// The invariant is identical on both sides; only one platform can currently assert it.
 final class BackfillerHexDumpBudgetTests: XCTestCase {
 
     private let cap = 8

@@ -5,7 +5,6 @@ import WhoopStore
 /// Pins the pure workout-editing logic: source classification (the macOS read model has no
 /// deviceId, so origin is recovered from `source`), the durable dismissed-span filter that keeps a
 /// re-detected bout hidden (#107), manual-row validation, and field preservation on edit.
-/// Mirrors the Android WorkoutEditingTest case-for-case.
 final class WorkoutSourceTests: XCTestCase {
 
     private func row(start: Int, end: Int, sport: String, source: String,
@@ -86,7 +85,7 @@ final class WorkoutSourceTests: XCTestCase {
                    strain: 14.0, distanceM: 10_000, zonesJSON: #"{"z1":10}"#, notes: nil, steps: nil)
     }
     private func thinImport(start: Int, end: Int, sport: String, source: String) -> WorkoutRow {
-        // A thin Health Connect / Apple import: only duration + calories.
+        // A thin Apple import: only duration + calories.
         WorkoutRow(startTs: start, endTs: end, sport: sport, source: source,
                    durationS: Double(end - start), energyKcal: 590, avgHr: nil, maxHr: nil,
                    strain: nil, distanceM: nil, zonesJSON: nil, notes: nil, steps: nil)
@@ -101,10 +100,10 @@ final class WorkoutSourceTests: XCTestCase {
 
     func testSameActivityRequiresSportAndMajorityOverlap() {
         let live = richRow(start: 1000, end: 4600, sport: "Running", source: "whoop")        // 60 min
-        let importDrift = thinImport(start: 1040, end: 4570, sport: "Running", source: "health-connect")
+        let importDrift = thinImport(start: 1040, end: 4570, sport: "Running", source: "apple-health")
         XCTAssertTrue(WorkoutSource.sameActivity(live, importDrift))      // same sport, near-full overlap
         // Different sport in the same window is NOT the same activity.
-        let otherSport = thinImport(start: 1040, end: 4570, sport: "Cycling", source: "health-connect")
+        let otherSport = thinImport(start: 1040, end: 4570, sport: "Cycling", source: "apple-health")
         XCTAssertFalse(WorkoutSource.sameActivity(live, otherSport))
         // Back-to-back same-sport sessions that only touch at the edge stay distinct (<50% overlap).
         let nextRun = richRow(start: 4500, end: 8100, sport: "Running", source: "whoop")
@@ -113,10 +112,10 @@ final class WorkoutSourceTests: XCTestCase {
 
     func testDedupCollapsesLiveAndImportKeepingRicher() {
         let live = richRow(start: 1000, end: 4600, sport: "Running", source: "whoop")
-        let hc = thinImport(start: 1030, end: 4580, sport: "Running", source: "health-connect")
+        let imported = thinImport(start: 1030, end: 4580, sport: "Running", source: "apple-health")
         // Order shouldn't matter — the richer (live) row always survives.
-        let a = WorkoutSource.dedupCrossSource([live, hc])
-        let b = WorkoutSource.dedupCrossSource([hc, live])
+        let a = WorkoutSource.dedupCrossSource([live, imported])
+        let b = WorkoutSource.dedupCrossSource([imported, live])
         XCTAssertEqual(a.count, 1)
         XCTAssertEqual(b.count, 1)
         XCTAssertEqual(a.first?.source, "whoop")
@@ -128,13 +127,13 @@ final class WorkoutSourceTests: XCTestCase {
         // The Workouts test-mode dedup twin must return the SAME kept list dedupCrossSource does, plus a
         // decision line naming the kept vs dropped source. (Trace cannot diverge from the screen's list.)
         let live = richRow(start: 1000, end: 4600, sport: "Running", source: "whoop")
-        let hc = thinImport(start: 1030, end: 4580, sport: "Running", source: "health-connect")
-        let plain = WorkoutSource.dedupCrossSource([live, hc])
-        let (kept, trace) = WorkoutSource.dedupCrossSourceTrace([live, hc])
+        let imported = thinImport(start: 1030, end: 4580, sport: "Running", source: "apple-health")
+        let plain = WorkoutSource.dedupCrossSource([live, imported])
+        let (kept, trace) = WorkoutSource.dedupCrossSourceTrace([live, imported])
         XCTAssertEqual(kept.map { $0.source }, plain.map { $0.source })
         XCTAssertEqual(kept.count, 1)
         XCTAssertEqual(kept.first?.source, "whoop")
-        // One dedup line, naming the strap row as kept and the apple/HC import as dropped.
+        // One dedup line, naming the strap row as kept and the Apple Health import as dropped.
         XCTAssertEqual(trace.count, 1)
         XCTAssertTrue(trace[0].contains("dedup sport=running"))
         XCTAssertTrue(trace[0].contains("kept=strap"))
@@ -152,10 +151,10 @@ final class WorkoutSourceTests: XCTestCase {
     }
 
     func testDedupKeepsNonImportOnRichnessTie() {
-        // Two equally-thin rows: a strap "manual" live row and a Health Connect import. Keep the strap one.
+        // Two equally-thin rows: a strap "manual" live row and an import. Keep the strap one.
         let manual = thinImport(start: 1000, end: 4600, sport: "Walking", source: "manual")
-        let hc = thinImport(start: 1010, end: 4590, sport: "Walking", source: "health-connect")
-        let out = WorkoutSource.dedupCrossSource([hc, manual])
+        let imported = thinImport(start: 1010, end: 4590, sport: "Walking", source: "apple-health")
+        let out = WorkoutSource.dedupCrossSource([imported, manual])
         XCTAssertEqual(out.count, 1)
         XCTAssertEqual(out.first?.source, "manual")
     }
@@ -163,8 +162,8 @@ final class WorkoutSourceTests: XCTestCase {
     func testDedupLeavesDistinctSessionsAndIsStable() {
         let run = richRow(start: 1000, end: 4600, sport: "Running", source: "whoop")
         let lift = richRow(start: 5000, end: 8600, sport: "Strength Training", source: "whoop")
-        let hcRun = thinImport(start: 1020, end: 4580, sport: "Running", source: "health-connect")
-        let out = WorkoutSource.dedupCrossSource([run, lift, hcRun])
+        let importedRun = thinImport(start: 1020, end: 4580, sport: "Running", source: "apple-health")
+        let out = WorkoutSource.dedupCrossSource([run, lift, importedRun])
         // The run pair collapses to one; the lift is untouched. Two sessions, original order preserved.
         XCTAssertEqual(out.count, 2)
         XCTAssertEqual(out[0].sport, "Running")
@@ -325,8 +324,7 @@ final class WorkoutSourceTests: XCTestCase {
 
     /// #1444: per-session steps (#1058) has NO sheet field, so an edit rebuilds the row without it and
     /// the merged row used to come back with `steps` nil — silently wiping a value the user never saw
-    /// and never touched, just by renaming the sport. Kotlin twin:
-    /// `preservingCaptured_carriesStepsFromOld`.
+    /// and never touched, just by renaming the sport.
     func testPreservingCapturedCarriesStepsFromOld() {
         let old = fullRow(start: 100, end: 3700, sport: "Running", source: "manual", steps: 4_200)
         let edited = fullRow(start: 100, end: 3700, sport: "Trail Running", source: "manual")
@@ -433,8 +431,7 @@ final class WorkoutSourceTests: XCTestCase {
     }
 
     /// #1444: steps is cumulative per session, exactly like distance, so a merge must SUM it rather
-    /// than drop it. It was dropped until making the field explicit forced the question. Kotlin twin:
-    /// `merge_sumsStepsLikeDistance`.
+    /// than drop it. It was dropped until making the field explicit forced the question.
     func testMergeSumsStepsLikeDistance() {
         let a = fullRow(start: 1000, end: 4600, sport: "Running", source: "manual",
                         dist: 10_000, steps: 6_200)
@@ -491,11 +488,9 @@ final class WorkoutSourceTests: XCTestCase {
     /// #2034: entering a manual workout by its start and END, not only by a duration.
     ///
     /// The row has always been stored as `startTs`/`endTs`, so the span is the shape the storage already
-    /// speaks and the duration was the lossy intermediate. Mirrors Android `ManualWorkoutSpanTest` except
-    /// for its overflow case, which has no safe twin here: Kotlin guards a Long addition, while the
-    /// equivalent Swift input has to be built as a Date, and `Int(Double)` TRAPS on a value that large
-    /// rather than returning nil. The whole-minute bounds either side of it are already pinned by
-    /// `testBuildManualRowRejectsBadInput`.
+    /// speaks and the duration was the lossy intermediate. An overflow case is not safe to test here:
+    /// `Int(Double)` TRAPS on a value that large rather than returning nil. The whole-minute bounds
+    /// either side of it are already pinned by `testBuildManualRowRejectsBadInput`.
     func testSpanBuilderKeepsTheExactEndItIsGiven() {
         let now = Date(timeIntervalSince1970: 1_700_000_000)
         let start = now.addingTimeInterval(-7_200)

@@ -22,9 +22,8 @@ final class ClockFormatTests: XCTestCase {
         XCTAssertEqual(ClockFormatPreference.from(stored: "twentyFourHour"), .twentyFourHour)
     }
 
-    /// The stored vocabulary is shared with Android, which writes these exact strings. Pinning the
-    /// literals here means renaming a case cannot silently make the two platforms disagree about what a
-    /// user's saved preference means.
+    /// Pinning the literals here means renaming a case cannot silently make the two platforms disagree
+    /// about what a user's saved preference means.
     func testStoredVocabularyIsPinned() {
         XCTAssertEqual(ClockFormatPreference.system.rawValue, "system")
         XCTAssertEqual(ClockFormatPreference.twelveHour.rawValue, "twelveHour")

@@ -5,7 +5,7 @@ import WhoopProtocol
 /// Unit tests for the shared windowed step kernel `StepsCounter.stepsInWindow` (#398). The same
 /// wrap-aware positive-delta math the daily total uses (see StepsDailyTests), but exercised directly and
 /// order-independently so a manual-workout window can reuse it. Returns the RAW motion-tick total (before
-/// the caller's `stepTicksPerStep` calibration). Mirrors the Android StepsCounterTest vectors value-for-value.
+/// the caller's `stepTicksPerStep` calibration).
 final class StepsCounterTests: XCTestCase {
 
     private func step(_ ts: Int, _ counter: Int, _ activityClass: Int? = nil) -> StepSample {

@@ -42,7 +42,7 @@ import Foundation
 // .building on a tie, then sport name ascending — a fully deterministic, stable order.
 //
 // All day arithmetic goes through CorrelationEngine.shiftDay (fixed UTC calendar) and
-// all the means are self-contained so the Kotlin mirror is line-for-line.
+// all the means are self-contained.
 
 // MARK: - Result
 
@@ -228,15 +228,14 @@ public enum ActivityCostEngine {
         }
     }
 
-    // MARK: - Stats (self-contained so the Kotlin mirror is line-for-line)
+    // MARK: - Stats
 
     static func mean(_ values: [Double]) -> Double {
         guard !values.isEmpty else { return 0 }
         return values.reduce(0, +) / Double(values.count)
     }
 
-    /// Round half away from zero to an Int — matches Kotlin's roundToInt for the
-    /// non-negative magnitudes used in `sentence()`.
+    /// Round half away from zero to an Int.
     static func roundToInt(_ x: Double) -> Int {
         Int(x.rounded())
     }

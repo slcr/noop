@@ -62,8 +62,8 @@ struct RootTabView: View {
     /// Which More-tab groups are expanded (S2). Insights + Body stay open at rest; Data + App collapse to
     /// just their header until tapped. Persisted (#860 item 2): the user's open/closed choice must SURVIVE
     /// leaving and re-entering the More tab (and relaunch), not reset to the seed every visit. Backed by an
-    /// `@AppStorage` CSV string (keyed identically to the Android `MoreSectionPrefs`), bridged to a
-    /// `Set<String>` through `MoreSectionPrefs` so the section logic below is unchanged.
+    /// `@AppStorage` CSV string, bridged to a `Set<String>` through `MoreSectionPrefs` so the section logic
+    /// below is unchanged.
     @AppStorage(MoreSectionPrefs.storageKey) private var expandedMoreSectionsCSV = MoreSectionPrefs.defaultCSV
     private var expandedMoreSections: Set<String> { MoreSectionPrefs.decode(expandedMoreSectionsCSV) }
 
@@ -176,9 +176,9 @@ struct RootTabView: View {
         .onChangeCompat(of: repo.refreshSeq) { _ in
             exportToHomeAssistantIfEnabled()
         }
-        // #1841: the same "Hide bar when scrolling" preference Android drives its own bar with. Here the
-        // system owns the behaviour — iOS 26's tab bar MINIMISES to a pill on scroll down rather than
-        // sliding away entirely, so this is the platform's read of the same intent, not a copy of ours.
+        // #1841: the "Hide bar when scrolling" preference. Here the system owns the behaviour — iOS 26's
+        // tab bar MINIMISES to a pill on scroll down rather than sliding away entirely, so this is the
+        // platform's read of the same intent, not a copy of ours.
         .noopTabBarAutoHide(bottomBarAutoHide)
             // Tab crossfade — README §Motion: ~240ms opacity swap between tab roots, global calm
             // easing cubic-bezier(0.22,1,0.36,1).

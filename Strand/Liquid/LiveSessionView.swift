@@ -23,11 +23,10 @@ struct LiveSessionView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Low Power Mode / the in-app quiet-motion toggle. The guardian breath is a `repeatForever`
     /// animation that never settles, so it belongs behind the same gate as the liquid surfaces.
-    /// The Android twin gated `LiveSessionScreen`'s breath under battery saver in #911.
     @ObservedObject private var motion = NoopMotionState.shared
 
     /// "Card transparency" (0–100, default 100): fades the live-session cards in lockstep with the frosted
-    /// cards; content stays readable. Mirrors Kotlin `NoopPrefs.cardOpacityPercent`.
+    /// cards; content stays readable.
     @AppStorage(CardAppearancePrefs.opacityKey) private var cardOpacityPercent = CardAppearancePrefs.defaultPercent
     private var cardOpacity: Double { max(0, min(1, Double(cardOpacityPercent) / 100)) }
 

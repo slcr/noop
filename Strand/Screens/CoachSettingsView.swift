@@ -6,8 +6,7 @@ import StrandDesign
 /// two further opt-ins that depend on it, the editable coach instructions, and the morning brief.
 ///
 /// Connection management (the provider pill, Update key, Clear conversation, Disconnect) stays on
-/// `CoachView`, where both the conversation and the key editor are visible. The Kotlin twin
-/// `CoachSettingsScreen` splits on the same line.
+/// `CoachView`, where both the conversation and the key editor are visible.
 ///
 /// Presented as a sheet rather than pushed. CoachView appears in three places between the two
 /// platforms (a macOS route, an iPhone tab root whose navigation bar is hidden, and an iPhone pillar
@@ -78,7 +77,7 @@ struct CoachSettingsView: View {
     ///
     /// The PROVIDER deliberately stays on the setup card. A stored key records which provider it
     /// belongs to and is never sent anywhere else, so switching provider here would leave a key that
-    /// cannot be used and a screen that cannot fix it. Kotlin twin: `CoachModelCard`.
+    /// cannot be used and a screen that cannot fix it.
     private var modelBar: some View {
         NoopCard(padding: 14, tint: StrandPalette.chargeColor) {
             VStack(alignment: .leading, spacing: 8) {
@@ -167,7 +166,6 @@ struct CoachSettingsView: View {
                     // The ON line NAMES what a session carries rather than saying "workouts" and
                     // leaving the reader to guess how much that is: the sport, how long, how far and how
                     // hard, per session. This toggle is the only place someone is asked to agree to it.
-                    // Android says the same sentence (#2033).
                     Text(coach.dataConsent
                          ? "On: your charge, rest, HRV and workouts are sent to the provider, each workout with its sport, duration, distance and heart rate."
                          : "Off: the coach answers generally and sends none of your metrics.")

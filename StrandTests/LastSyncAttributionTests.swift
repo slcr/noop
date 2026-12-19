@@ -1,7 +1,7 @@
 import XCTest
 @testable import Strand
 
-/// Pins last-sync attribution. Kotlin twin: `LastSyncAttributionTest`.
+/// Pins last-sync attribution.
 ///
 /// Reported three times before it was believed, which is the part worth keeping: the number was
 /// plausible, so the reading was treated as mistaken rather than the label. The capture had

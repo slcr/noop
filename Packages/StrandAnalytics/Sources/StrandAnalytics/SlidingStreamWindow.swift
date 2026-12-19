@@ -5,7 +5,7 @@ import Foundation
 /// `WindowedStreamPlan` decides WHETHER a day's window can reuse what the previous day read; this holds
 /// the rows and does the splice. Kept out of the engine because the splice is the part that can silently
 /// be wrong — a row dropped here is a scoring input that vanishes — so it gets its own tests rather than
-/// living inline in a very long loop. Twin of Kotlin `SlidingStreamWindow`.
+/// living inline in a very long loop.
 ///
 /// The buffer always ends up covering EXACTLY the window just served, never more: the walk runs backwards
 /// so the tail above `to` is never asked for again, and holding it would grow the footprint across the
@@ -15,9 +15,7 @@ public final class SlidingStreamWindow<T> {
 
     private let tsOf: (T) -> Int
     private let limit: Int
-    /// The store call for `(owner, from, to)`. Bound at CONSTRUCTION to match the Kotlin twin, where the
-    /// two call sites sit inside a method already at its JVM bytecode budget and a per-call lambda put it
-    /// over. It must return `ts ASC` and honour the same `limit`.
+    /// The store call for `(owner, from, to)`. It must return `ts ASC` and honour the same `limit`.
     ///
     /// `nil` means the read FAILED, which is not the same as returning no rows and must never be cached as
     /// if it were. An empty successful read is a true statement about a range — the buffer can serve it,
@@ -35,11 +33,9 @@ public final class SlidingStreamWindow<T> {
 
     /// Rows this window served from the buffer rather than reading. Diagnostic only.
     ///
-    /// `Int` here, `Long` on the Kotlin twin, and that is deliberate rather than drift: each side follows
-    /// its own platform's convention for a count, and the value cannot reach either limit — a pass is
-    /// bounded by `maxDays` windows of at most `limit` rows, so about 4 M on a 21-day pass, which fits
-    /// even the 32-bit `Int` of `arm64_32` that this package also builds for. Stated because a width left
-    /// to be inferred is how the 32-bit `pct` over-count got in (#1685).
+    /// A pass is bounded by `maxDays` windows of at most `limit` rows, so about 4 M on a 21-day pass,
+    /// which fits even the 32-bit `Int` of `arm64_32` that this package also builds for. Stated because a
+    /// width left to be inferred is how the 32-bit `pct` over-count got in (#1685).
     public private(set) var rowsServed = 0
     /// How many reads were forced by the OWNER changing since the last one (#2073). Diagnostic only.
     ///

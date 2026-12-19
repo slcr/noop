@@ -10,8 +10,7 @@ import Foundation
 /// recording), so there are no hand-tuned usage multipliers. The discharge curve IS the personalisation.
 ///
 /// Honest about the limits: battery drain is non-linear (faster near full and near empty) and the strap
-/// reports SoC sparsely, so this is an estimate, not a guarantee. Pure value type with no I/O. The Kotlin
-/// twin is BatteryEstimator.kt, kept behaviour-identical (same fixtures, same numbers).
+/// reports SoC sparsely, so this is an estimate, not a guarantee. Pure value type with no I/O.
 public enum BatteryEstimator {
 
     // MARK: - Rated full-charge life (the cold-start fallback)
@@ -117,7 +116,6 @@ public enum BatteryEstimator {
     ///      is the longer pre-top-up discharge segment, never the short, slope-flattening post-top-up tail.
     /// `current` (the latest SoC the estimate is anchored to) is taken by the caller from the series end, not
     /// from this window, so trimming the tail changes only the slope, never the SoC the runtime divides into.
-    /// Pure; the Kotlin twin is `dischargeFitWindow`.
     static func dischargeFitWindow(_ sorted: [(ts: Int, soc: Double)]) -> [(ts: Int, soc: Double)] {
         guard sorted.count >= 2 else { return sorted }
 
@@ -134,15 +132,14 @@ public enum BatteryEstimator {
         //     discharge) rather than the oldest reading, which can sit below a later charge and net to a
         //     NON-discharge window (drop < 0 -> stuck on `rated`). The max is >= every later reading, so the
         //     window can only discharge; the >=minDropPct gate still rejects a flat run. Preserves #8: its
-        //     buffer starts at the max, so this stays index 0 there. Last occurrence of the max (>=), for
-        //     parity with the Kotlin twin.
-        //     #99: that max search used to scan the WHOLE buffer, so a strap that tops up short of full
-        //     every day (never tripping rule 1) could anchor on a peak several CYCLES back, netting the fit
-        //     across multiple undetected intermediate top-ups and flattening the slope into something that
-        //     no longer reflects how the strap is actually draining "today" - e.g. reporting days left off
-        //     a week-old segment while it's actually burning through a charge in hours. Bounding the search
-        //     to at most the last two charge-step cycles keeps it anchored to the CURRENT usage pattern; a
-        //     buffer with 0 or 1 charge-steps searches from the start exactly as before (#8, #919 unaffected).
+        //     buffer starts at the max, so this stays index 0 there. Last occurrence of the max (>=). #99:
+        //     that max search used to scan the WHOLE buffer, so a strap that tops up short of full every day
+        //     (never tripping rule 1) could anchor on a peak several CYCLES back, netting the fit across
+        //     multiple undetected intermediate top-ups and flattening the slope into something that no longer
+        //     reflects how the strap is actually draining "today" - e.g. reporting days left off a week-old
+        //     segment while it's actually burning through a charge in hours. Bounding the search to at most
+        //     the last two charge-step cycles keeps it anchored to the CURRENT usage pattern; a buffer with 0
+        //     or 1 charge-steps searches from the start exactly as before (#8, #919 unaffected).
         if startIdx == 0 {
             var chargeStepIdxs: [Int] = []
             for i in 1..<sorted.count where sorted[i].soc > sorted[i - 1].soc + chargeStepPct {
@@ -173,7 +170,7 @@ public enum BatteryEstimator {
     /// start/span/drop, the fitted slope, and which gate (minSpanHours / minDropPct) decided source =
     /// measured vs rated. The Battery test mode gates this behind TestCentre.active(.battery) and feeds the
     /// lines to append(log:domain:.battery); when the mode is off it is never called, so there is zero
-    /// cost. Pure: no clock, no I/O, so fixtures stay exact. The Kotlin twin is BatteryEstimator.estimateTrace.
+    /// cost. Pure: no clock, no I/O, so fixtures stay exact.
     public static func estimateTrace(samples: [(ts: Int, soc: Double)], ratedHours: Double)
         -> (estimate: Estimate?, trace: [String]) {
         let sorted = samples.sorted { $0.ts < $1.ts }
@@ -288,9 +285,8 @@ public enum BatteryEstimator {
     /// that user. Any consumer asking "will the strap survive the next N hours" must ask
     /// `usableRemainingHours(…)`, never `Estimate.remainingHours`.
     ///
-    /// Deliberately NOT folded into `estimate` itself: `remainingHours` feeds the Today "~X left" badge
-    /// and the Kotlin twin's shared fixtures, so re-anchoring it there would change a displayed number
-    /// and break documented Swift/Kotlin parity in the same commit. Kept additive instead.
+    /// Deliberately NOT folded into `estimate` itself: `remainingHours` feeds the Today "~X left"
+    /// badge, so re-anchoring it there would change a displayed number. Kept additive instead.
     public static let cutoffSocPct: Double = 10.0
 
     /// Runtime left before the strap goes dark at `cutoffSocPct`, derived from an estimate's
@@ -467,8 +463,7 @@ public enum BatteryEstimator {
 
     /// Half the typical night in whole seconds: the distance from learned midsleep to bedtime, and from
     /// midsleep to wake. The ONE place that rounding lives, so every reader of the learned night
-    /// (`bedtimeSec`, `NightStandDown.band`) derives the same edges. Callers guard `sleepHours > 0`;
-    /// the Kotlin twin is `BatteryEstimator.halfNightSec`.
+    /// (`bedtimeSec`, `NightStandDown.band`) derives the same edges. Callers guard `sleepHours > 0`.
     public static func halfNightSec(sleepHours: Double) -> Int {
         Int((sleepHours * 1800).rounded())
     }
@@ -476,8 +471,7 @@ public enum BatteryEstimator {
     /// Learned bedtime as local seconds-of-day: midsleep minus half the typical night, CIRCULAR so a
     /// 03:30 midsleep on an 8 h night is a 23:30 bedtime rather than a negative one. Shared by
     /// `bedtimeAlert` and `NightStandDown.band` so the battery night guard and the Oura live-HR night
-    /// stand-down cannot disagree about when the user's night starts. The Kotlin twin is
-    /// `BatteryEstimator.bedtimeSec`.
+    /// stand-down cannot disagree about when the user's night starts.
     public static func bedtimeSec(midsleepSec: Int, sleepHours: Double) -> Int {
         floorMod(midsleepSec - halfNightSec(sleepHours: sleepHours), secondsPerDay)
     }

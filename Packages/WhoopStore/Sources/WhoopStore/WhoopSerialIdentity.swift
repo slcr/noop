@@ -10,8 +10,6 @@ import Foundation
 /// Pure and store-free so both platforms can pin the composition and, more importantly, the REFUSALS: a
 /// blank or implausible serial must yield nil and leave the existing id alone. Adopting onto a junk id
 /// would be worse than not adopting at all, because the migration moves every row onto it.
-///
-/// Kotlin twin: `WhoopSerialIdentity`.
 public enum WhoopSerialIdentity {
 
     /// The one place the WHOOP id namespace is spelled. `AddDeviceWizard` mints `whoop-<CB-UUID>` and
@@ -42,10 +40,9 @@ public enum WhoopSerialIdentity {
     ///
     /// ONLY a provisional `whoop-<CB-UUID>` id qualifies. The legacy `my-whoop` seed is deliberately
     /// EXCLUDED, and that exclusion is what makes this safe to ship before #1304: every existing
-    /// single-WHOOP install is still on that seed, ~47 code paths still read the literal `"my-whoop"`
-    /// directly, and `WhoopBleClient.deviceId` documents that the single-WHOOP path never reassigns it.
-    /// Adopting it would migrate the whole history onto `whoop-<serial>` while new samples kept being
-    /// written under `my-whoop` — a split history that reads as data loss.
+    /// single-WHOOP install is still on that seed, and ~47 code paths still read the literal
+    /// `"my-whoop"` directly. Adopting it would migrate the whole history onto `whoop-<serial>` while
+    /// new samples kept being written under `my-whoop` — a split history that reads as data loss.
     ///
     /// The legacy seed joins this path as part of #1304, once the literals no longer assume it.
     public static func mayAdopt(currentId: String) -> Bool {

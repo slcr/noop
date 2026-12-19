@@ -1,12 +1,10 @@
 import XCTest
 @testable import WhoopProtocol
 
-/// #520: `dynamic_acceleration@41` has been decoded on both platforms since the v18 layout was mapped,
+/// #520: `dynamic_acceleration@41` has been decoded since the v18 layout was mapped,
 /// and nothing has ever consumed it — so there is no evidence on whether it is a usable stillness signal
 /// or redundant against the gravity deltas `SleepStager` already derives. These pin the diagnostic that
 /// collects that evidence: a summary, not a stream, logged once per offload session.
-///
-/// The Kotlin twin is `DynAccelDiagTest.kt`; both must fold in the same order and format the same bytes.
 final class DynAccelDiagTests: XCTestCase {
 
     private let thr = dynAccelStillThresholdG   // 0.01 g, mirroring SleepStager.gravityStillThresholdG
@@ -99,8 +97,8 @@ final class DynAccelDiagTests: XCTestCase {
         XCTAssertEqual(a, b)
     }
 
-    /// The log line is the deliverable — the byte-identical contract with Kotlin. Pinned exactly so a
-    /// format drift on either platform fails rather than silently producing two different corpora.
+    /// The log line is the deliverable. Pinned exactly so a format drift on either platform fails
+    /// rather than silently producing two different corpora.
     func testLogLineFormat() {
         var d = Streams.DynAccelDiag()
         d.add(0.004, threshold: thr)
@@ -113,9 +111,9 @@ final class DynAccelDiagTests: XCTestCase {
     }
 
     /// The line renders integers rather than `%.3f` because the two platforms round ties differently: C
-    /// (Swift) is half-to-EVEN, Java (Kotlin) is HALF_UP, so `%.3f` of 0.0625 g is 0.062 on one and 0.063
-    /// on the other — and 0.0625 is exactly representable in the f32 the strap sends, so it is reachable.
-    /// These are the tie values; `mg`/`pct` must round them half-AWAY-from-zero, which is the one rule both
+    /// (Swift) is half-to-EVEN, Java is HALF_UP, so `%.3f` of 0.0625 g is 0.062 on one and 0.063 on the
+    /// other — and 0.0625 is exactly representable in the f32 the strap sends, so it is reachable. These
+    /// are the tie values; `mg`/`pct` must round them half-AWAY-from-zero, which is the one rule both
     /// languages' rounding functions agree on for non-negative input.
     func testTiesRoundAwayFromZeroNotPrintfStyle() {
         XCTAssertEqual(Streams.DynAccelDiag.mg(0.0625), 63, "62.5 mg must round up, not to even")

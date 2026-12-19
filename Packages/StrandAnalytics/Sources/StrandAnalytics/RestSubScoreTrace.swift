@@ -41,12 +41,9 @@ extension AnalyticsEngine {
 
     /// #1567: the pass-level warning that this scoring run has no device registry behind it.
     ///
-    /// Twin of Kotlin `IntelligenceEngine.ownerSourceAbsentLine` — same grammar, deliberately different
-    /// cause token, because the two platforms reach this state by genuinely different routes. Kotlin's
-    /// `analyzeRecent` takes an OPTIONAL owner source and a caller could omit it (`ownerSource=absent`);
-    /// Swift's reads the registry itself, so the only way in is that read FAILING (`registry=unavailable`).
-    /// Forcing one identical string would hide which of the two actually happened, which is the one thing a
-    /// reader of this line needs to know.
+    /// The owner source is read from the registry itself, so the only way in is that read FAILING
+    /// (`registry=unavailable`). Forcing one identical string would hide which of the two actually
+    /// happened, which is the one thing a reader of this line needs to know.
     ///
     /// Worth having on both because the underlying flaw is shared: an unresolvable device family does not
     /// error, it silently becomes WHOOP5 — and on a WHOOP 4.0 that reads a raw skin-temp ADC as
@@ -62,7 +59,7 @@ extension AnalyticsEngine {
     /// number, so a high score on a poor night can be explained straight from an export. `grav`/`hr` are the
     /// night-window sample counts; `sparse` is the gravity-sparse gate (WHOOP 4.0 banks motion coarsely, so
     /// most epochs default to sleep → over-counted duration → high Rest); `stager` says which engine ran;
-    /// `family` the day's owner. PURE; byte-identical to Android `AnalyticsEngine.sleepMotionLine`.
+    /// `family` the day's owner.
     public static func sleepMotionLine(day: String, grav: Int, hr: Int, sparse: Bool,
                                        useSleepStagerV2: Bool, family: DeviceFamily) -> String {
         "sleep-motion day=\(day) grav=\(grav) hr=\(hr) sparse=\(sparse) "
@@ -75,8 +72,8 @@ extension AnalyticsEngine {
     public static let onsetTraceWindowSec: Int = 600
 
     /// Median of a bpm list — the deterministic "sorted, element at count/2" rule (upper-middle on an even
-    /// count) so Swift and Kotlin agree byte-for-byte. nil on an empty list. Used to build the #271 onset
-    /// trace's baseline + at-onset HR from the SAME rule on both platforms.
+    /// count). nil on an empty list. Used to build the #271 onset trace's baseline + at-onset HR from the
+    /// SAME rule.
     public static func medianBpm(_ bpms: [Int]) -> Int? {
         if bpms.isEmpty { return nil }
         let s = bpms.sorted()
@@ -88,7 +85,7 @@ extension AnalyticsEngine {
     /// `onsetTraceWindowSec` of it; `baselineHrBpm` is the day's median HR. `hrRatio` = atOnset / baseline:
     /// near 1.0 means HR had NOT dipped when the window opened — the pre-onset-awake over-staging this issue
     /// tracks (sparse 4.0 motion classifies "lying still, awake" as sleep); a real onset dips well below
-    /// baseline (cf. the wake-side `morningReonsetRestingHRMult` = 0.90). PURE; byte-identical to Android.
+    /// baseline (cf. the wake-side `morningReonsetRestingHRMult` = 0.90).
     public static func sleepOnsetLine(onsetTs: Int, hrAtOnsetBpm: Int, baselineHrBpm: Int) -> String {
         let ratio = baselineHrBpm > 0 ? Double(hrAtOnsetBpm) / Double(baselineHrBpm) : 0.0
         let r2 = (ratio * 100.0).rounded() / 100.0

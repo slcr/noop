@@ -1,4 +1,4 @@
-"""Execute both production gravity witnesses and guard their bounded query improvement."""
+"""Execute the production gravity witness and guard its bounded query improvement."""
 
 import re
 import sqlite3
@@ -17,20 +17,17 @@ def production_queries():
     swift = (ROOT / "Packages/WhoopStore/Sources/WhoopStore/Reads.swift").read_text()
     method = swift.split("public func gravityFingerprint(", 1)[1]
     sql = method.split('sql: """', 1)[1].split('"""', 1)[0]
-    # The Swift twin binds the same three values twice, once for each subquery. Actual binding is also
+    # The query binds the same three values twice, once for each subquery. Actual binding is also
     # exercised by GravityWitnessTests through GRDB; this adapter only runs the SQL on Python's SQLite.
     names = iter([":deviceId", ":from", ":to", ":deviceId", ":from", ":to"])
     swift_sql = re.sub(r"\?", lambda _: next(names), sql)
-    kotlin = (ROOT / "android/app/src/main/java/com/noop/data/WhoopDao.kt").read_text()
-    query = kotlin.split("suspend fun gravityWitnessInWindow(", 1)[0].rsplit("@Query(", 1)[1]
-    kotlin_sql = "".join(re.findall(r'"([^"\n]*)"', query))
-    return {"Swift": swift_sql, "Kotlin": kotlin_sql}
+    return {"Swift": swift_sql}
 
 
 class GravityWitnessQueryTests(unittest.TestCase):
     def setUp(self):
         self.db = sqlite3.connect(":memory:")
-        # Same covering primary-key index as Room/GRDB, with real vectors kept outside that index.
+        # Same covering primary-key index as the store, with real vectors kept outside that index.
         self.db.execute(
             "CREATE TABLE gravitySample(deviceId TEXT NOT NULL, ts INTEGER NOT NULL, "
             "x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL, PRIMARY KEY(deviceId, ts))"

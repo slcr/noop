@@ -58,7 +58,7 @@ public struct Hypnogram: View {
     public var highlightedStage: SleepStage?
     /// When true, each stage band extends from its lane DOWN to the baseline (the FILLED stepped-area
     /// look) instead of the slim ribbon band. The stage → lane mapping, risers and axis are identical;
-    /// only the band height changes. Mirrors the Android `FilledHypnogram(filled:)`.
+    /// only the band height changes.
     public var filled: Bool
     /// The stage-colour ramp: NOOP tokens (default, and every non-sleep caller), Oura's (Ribbon), or
     /// Garmin's (Garmin Fill). Only the Sleep-tab stepped chart passes a non-default ramp.
@@ -186,10 +186,9 @@ public struct Hypnogram: View {
     private var origin: TimeInterval { intervals.first?.start ?? 0 }
 
     /// ONE spoken summary of the whole night for VoiceOver: total time in each stage. Replaces the old
-    /// per-band accessibility layer (which emitted one element PER interval — O(intervals), a heavy
-    /// semantics subtree the Compose/AppKit accessibility walk re-copied on every scroll, a contributor
-    /// to the #707 OOM). Collapsing to one node keeps a clear screen-reader read-out at O(1) node cost.
-    /// e.g. "Sleep stages, 2 hours deep, 1 hour 30 minutes REM, 3 hours light, 20 minutes awake".
+    /// per-band accessibility layer (which emitted one element PER interval, O(intervals)). Collapsing
+    /// to one node keeps a clear screen-reader read-out at O(1) node cost. e.g. "Sleep stages, 2 hours
+    /// deep, 1 hour 30 minutes REM, 3 hours light, 20 minutes awake".
     private var axSummary: String {
         guard !intervals.isEmpty else { return String(localized: "Sleep stages, no data", bundle: .module) }
         // Sum duration per stage in the natural read order (deep · REM · light · awake), naming only the

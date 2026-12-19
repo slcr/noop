@@ -7,8 +7,6 @@ import WhoopStore
 /// `LiveState` is one object every live source writes into, so a bonded WHOOP sitting beside a streaming
 /// Oura ring leaves every WHOOP-only field truthful-looking while the console is naming the ring. The
 /// report was a ring on 93% displaying the strap's 72% under "Oura Ring 5", with a WHOOP pairing pill.
-///
-/// Mirrors Android `LiveConsoleReadoutTest` case-for-case.
 final class LiveConsoleReadoutTests: XCTestCase {
 
     private func device(_ id: String, _ brand: String) -> PairedDevice {
@@ -81,7 +79,7 @@ final class LiveConsoleReadoutTests: XCTestCase {
     func testTheChargeIsRoundedNotTruncated() {
         XCTAssertEqual(LiveConsoleReadout.batteryPercent(activeIsWhoop: true, whoopPct: 72.6, ringPct: nil), 73)
         XCTAssertEqual(LiveConsoleReadout.batteryPercent(activeIsWhoop: true, whoopPct: 72.4, ringPct: nil), 72)
-        // The exact half goes up, matching Kotlin's Math.round over a positive percentage.
+        // The exact half goes up.
         XCTAssertEqual(LiveConsoleReadout.batteryPercent(activeIsWhoop: true, whoopPct: 72.5, ringPct: nil), 73)
         XCTAssertEqual(LiveConsoleReadout.batteryPercent(activeIsWhoop: true, whoopPct: 99.7, ringPct: nil), 100)
     }

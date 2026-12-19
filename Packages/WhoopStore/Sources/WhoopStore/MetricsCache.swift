@@ -37,9 +37,9 @@ public struct CachedSleepSession: Equatable, Codable {
     public let stagingSparse: Bool?
     /// Which device's row this is, when the read that produced it knew.
     ///
-    /// The Kotlin `SleepSession` entity has carried `deviceId` all along; this type never did, so a caller
-    /// holding a block had no way to say where it came from and had to ask the store which device owned it,
-    /// once per block. That probe is the expensive half of the Sleep screen's load.
+    /// This type used to omit `deviceId`, so a caller holding a block had no way to say where it came from
+    /// and had to ask the store which device owned it, once per block. That probe is the expensive half of
+    /// the Sleep screen's load.
     ///
     /// Optional, and defaulted, for two reasons. Seventy-six construction sites build these by hand, and a
     /// required field would churn every one of them to state something most of them do not know. And the
@@ -127,7 +127,7 @@ public struct DailyMetric: Equatable, Codable {
     /// that column and `SkinTempDisplay.isAbsoluteSkinTemp` separates them by magnitude. This column is
     /// unambiguous: it is always an absolute, and only the strap pipeline writes it.
     public let skinTempC: Double?
-    /// Kotlin twin: `DailyMetric.sleepHrOnly`. Every session that night staged from heart rate alone.
+    /// Every session that night staged from heart rate alone.
     public let sleepHrOnly: Bool?
     public init(day: String, totalSleepMin: Double?, efficiency: Double?, deepMin: Double?,
                 remMin: Double?, lightMin: Double?, disturbances: Int?, restingHr: Int?,
@@ -168,13 +168,12 @@ public struct DailyMetric: Equatable, Codable {
     /// `spo2Pct` is nil (the on-device engine writes `spo2Pct = nil` — it banks only raw `spo2Red`/`spo2Ir`;
     /// only imported rows carry a percentage) while an OLDER imported row holds a real reading. Resolving
     /// SpO₂ per field keeps the Blood Oxygen card honest instead of "No Data". Same `$0.day < todayKey`
-    /// future-clock guard as `lastVitalsDay`; `days` is oldest→newest. Byte-twin of the Android `lastSpo2Row`.
+    /// future-clock guard as `lastVitalsDay`; `days` is oldest→newest.
     public nonisolated static func lastSpo2Day(days: [DailyMetric], todayKey: String) -> DailyMetric? {
         days.last(where: { $0.spo2Pct != nil && $0.day < todayKey })
     }
 
-    /// PER-FIELD twin of `lastVitalsDay` for skin-temperature deviation. See `lastSpo2Day`. Byte-twin of the
-    /// Android `lastSkinTempRow`.
+    /// PER-FIELD twin of `lastVitalsDay` for skin-temperature deviation. See `lastSpo2Day`.
     public nonisolated static func lastSkinTempDay(days: [DailyMetric], todayKey: String) -> DailyMetric? {
         days.last(where: { $0.skinTempDevC != nil && $0.day < todayKey })
     }
@@ -187,7 +186,7 @@ public struct DailyMetric: Equatable, Codable {
     /// the two this night has", and the caller reads both fields off THAT row and lets
     /// `SkinTempDisplay.leadReading` pick — so the chosen row always supplies the number shown, and an
     /// absolute is never paired with another night's deviation. `lastSkinTempDay` stays as-is for the
-    /// deviation-only surfaces. Byte-twin of the Android `lastSkinTempReadingRow`.
+    /// deviation-only surfaces.
     public nonisolated static func lastSkinTempReadingDay(days: [DailyMetric], todayKey: String) -> DailyMetric? {
         days.last(where: { ($0.skinTempC != nil || $0.skinTempDevC != nil) && $0.day < todayKey })
     }
@@ -203,13 +202,13 @@ public struct DailyMetric: Equatable, Codable {
     /// disclosed rather than suppressed — the call sites stamp the row's own date and `carriedCaption`
     /// relabels a weeks-old one to "Latest sleep" (#779). Respiratory took a hard bound instead because a
     /// single CSV import's value was reading as today's for a fortnight (#1331). Same `$0.day < todayKey`
-    /// future-clock guard; `days` is oldest→newest. Byte-twin of the Android `lastHrvRow`.
+    /// future-clock guard; `days` is oldest→newest.
     public nonisolated static func lastHrvDay(days: [DailyMetric], todayKey: String) -> DailyMetric? {
         days.last(where: { $0.avgHrv != nil && $0.day < todayKey })
     }
 
     /// PER-FIELD resting-HR carry — twin of `lastHrvDay`, same OR-predicate cause and same unbounded-by-
-    /// design carry (#1842). Byte-twin of the Android `lastRestingHrRow`.
+    /// design carry (#1842).
     public nonisolated static func lastRestingHrDay(days: [DailyMetric], todayKey: String) -> DailyMetric? {
         days.last(where: { $0.restingHr != nil && $0.day < todayKey })
     }
@@ -238,7 +237,6 @@ extension WhoopStore {
     }
 
     /// Shared SQL for ordinary upserts and the atomic selected-day scoring transaction.
-    /// Kotlin twin: `WhoopRepository.writeSleepSessions`.
     static func writeSleepSessions(_ sessions: [CachedSleepSession], deviceId: String, in db: Database,
                                    rejectIncompleteReplacement: Bool = false) throws -> Int {
         var n = 0
@@ -319,10 +317,9 @@ extension WhoopStore {
     /// Delete ONE sleep session entirely — the delete half of `applySleepEdit` with no re-insert.
     /// (deviceId, startTs) is the primary key, so it uniquely identifies the row, letting the user clear a
     /// misread or spurious night so the day recomputes without it (#68/#281). Returns rows deleted (0 when
-    /// no such session). Mirrors Android `dao.deleteSleepSession(deviceId, startTs)`. The durable
-    /// "user deleted this night" tombstone that stops the recompute regenerating it lives in the
-    /// Repository layer (`dismissedSleepSpans`), exactly as the dismissed-WORKOUT span list does — this
-    /// store call only removes the row.
+    /// no such session). The durable "user deleted this night" tombstone that stops the recompute
+    /// regenerating it lives in the Repository layer (`dismissedSleepSpans`), exactly as the
+    /// dismissed-WORKOUT span list does — this store call only removes the row.
     @discardableResult
     public func deleteSleepSession(deviceId: String, startTs: Int) async throws -> Int {
         try syncWrite { db in
@@ -343,7 +340,7 @@ extension WhoopStore {
     ///
     /// Uses `ON CONFLICT(deviceId, startTs) DO NOTHING` so it is purely ADDITIVE: it can never clobber an
     /// existing detected/edited session that happens to share the exact onset second. Returns rows inserted
-    /// (0 when a session already exists at that onset). Mirrors Android `insertManualSleepSession`.
+    /// (0 when a session already exists at that onset).
     @discardableResult
     public func insertManualSleepSession(deviceId: String, startTs: Int, endTs: Int,
                                          efficiency: Double?, stagesJSON: String?) async throws -> Int {
@@ -390,7 +387,7 @@ extension WhoopStore {
     /// Persist the SleepStager's per-epoch motion magnitudes for one session, as a compact JSON array on
     /// the same 30 s epoch grid as `stagesJSON`. Keyed by the immutable detected key (deviceId, startTs).
     /// Passing an EMPTY array clears the column to NULL (no series), never an empty `[]` masquerading as
-    /// data. Returns rows changed (0 when no such session). Twin of Android `dao.updateSessionMotion`.
+    /// data. Returns rows changed (0 when no such session).
     @discardableResult
     public func persistSessionMotion(deviceId: String, sessionStart: Int, motionEpochs: [Double]) async throws -> Int {
         let json = motionEpochs.isEmpty ? nil : Self.encodeDoubleArray(motionEpochs)
@@ -523,7 +520,7 @@ extension WhoopStore {
     static let inClauseChunk = 900
 
     /// Compact JSON encoders/decoders for the per-epoch series — a bare `[Double]`/`[Int]` array (no
-    /// pretty-printing) so the column stays small and round-trips byte-for-byte with the Android port.
+    /// pretty-printing) so the column stays small and round-trips byte-for-byte.
     static func encodeDoubleArray(_ xs: [Double]) -> String? {
         (try? JSONEncoder().encode(xs)).flatMap { String(data: $0, encoding: .utf8) }
     }
@@ -594,8 +591,7 @@ extension WhoopStore {
     /// lexicographic = chronological). The #277 local-day re-bucketing migration uses this to drop
     /// the computed ("-noop") UTC-keyed rows across the recompute window before re-upserting the
     /// LOCAL-keyed rows, so a UTC/local duplicate day can't linger. Source-scoped, so imported
-    /// "my-whoop" rows are never touched. Returns rows deleted. Mirrors Android
-    /// WhoopDao.deleteComputedDailyInRange.
+    /// "my-whoop" rows are never touched. Returns rows deleted.
     @discardableResult
     public func deleteDailyMetrics(deviceId: String, from: String, to: String) async throws -> Int {
         try syncWrite { db in
@@ -633,7 +629,7 @@ extension WhoopStore {
         }
     }
 
-    /// Shared selected-transaction read; Kotlin twin: `WhoopDao.sleepSessions`.
+    /// Shared selected-transaction read.
     static func readSleepSessions(deviceId: String, from: Int, to: Int, limit: Int, in db: Database) throws -> [CachedSleepSession] {
         try Row.fetchAll(db, sql: """
             SELECT startTs, endTs, efficiency, restingHr, avgHrv, stagesJSON, userEdited,

@@ -37,7 +37,7 @@ public struct HRBucket: Sendable, Equatable {
 }
 
 /// Aggregate HR over a time window: sample count + mean/peak bpm. Result of [WhoopStore.hrWindowStats],
-/// not a table. `avg`/`max` are nil when `n == 0`. Twin of the Kotlin `HrWindowStats` data class.
+/// not a table. `avg`/`max` are nil when `n == 0`.
 public struct HRWindowStats: Sendable, Equatable {
     public let n: Int
     public let avg: Double?
@@ -111,7 +111,7 @@ extension WhoopStore {
 
     /// `hrFingerprint(deviceId:from:to:)` answered from `witnessMemo` while no HR row reached the window
     /// since it was last counted: the `analyzeRecent` per-day key and the day-cycle load key. The value is
-    /// the same `(count, maxTs)`. Kotlin twin: `WhoopRepository.dayHrFingerprint`.
+    /// the same `(count, maxTs)`.
     public func dayHrFingerprint(deviceId: String, from: Int, to: Int) async throws -> (count: Int, maxTs: Int) {
         let n = try memoizedWitness(.hr, deviceId: deviceId, from: from, to: to) { db in
             let fp = try Self.hrWindowCount(db, deviceId: deviceId, from: from, to: to)
@@ -136,8 +136,7 @@ extension WhoopStore {
 
     /// One witness through `witnessMemo`. The journal mark is taken here, before the read transaction, so
     /// an edit committed after the snapshot carries a later stamp than the memo it stales. The memo is
-    /// moved out for the read rather than copied, so updating it does not duplicate its tables. Kotlin twin:
-    /// `WhoopRepository.memoizedWitness`.
+    /// moved out for the read rather than copied, so updating it does not duplicate its tables.
     private func memoizedWitness(_ kind: StreamWitnessMemo.Kind, deviceId: String, from: Int, to: Int,
                                  count: (Database) throws -> [Int]) throws -> [Int] {
         let mark = StreamEditJournal.shared.mark()
@@ -162,12 +161,9 @@ extension WhoopStore {
     /// themselves. The union's `NOT EXISTS` de-dupe does not affect PRESENCE: a ppgHr row suppressed
     /// because an hrSample shares its ts implies hrSample is non-empty, so "union non-empty" is exactly
     /// "hrSample non-empty OR ppgHrSample non-empty". OR short-circuits, so the common case is one probe.
-    /// Twin of Kotlin's `WhoopDao.hasHrInWindow`.
     public nonisolated func hasHrInWindow(deviceId: String, from: Int, to: Int) async throws -> Bool {
-        // Counted HERE rather than at the call site, mirroring the Kotlin repository: the resolver this
-        // serves is `nonisolated static`, so it has nowhere to accumulate, and the steps loop that drives
-        // most of these runs inside a detached task. One call site each makes the count unambiguous.
-        // See `StoreProbeTally` (StrandAnalytics). Instrumentation only.
+        // Counted HERE rather than at the call site. One call site each makes the count unambiguous. See
+        // `StoreProbeTally` (StrandAnalytics). Instrumentation only.
         let probeStarted = DispatchTime.now().uptimeNanoseconds
         defer { StoreProbeRecorder.record(.ownerHr, nanos: DispatchTime.now().uptimeNanoseconds &- probeStarted) }
         return try syncRead { db in
@@ -213,8 +209,7 @@ extension WhoopStore {
     /// fresh `whoop-<uuid>` — not only the literal "my-whoop" the engine is constructed with. The per-device
     /// `hrFingerprint(deviceId:from:to:)` above stayed pinned to that literal (there is no setter to
     /// re-point it when the active strap changes), so on a non-WHOOP install the fingerprint read 0 rows,
-    /// the watermark never advanced, and the idle-tick / post-offload gates always skipped. This mirrors the
-    /// Kotlin twin `WhoopRepository.hrFingerprint()`, which already has no device filter.
+    /// the watermark never advanced, and the idle-tick / post-offload gates always skipped.
     public nonisolated func hrFingerprint() async throws -> (count: Int, maxTs: Int) {
         try syncRead { db in
             guard let row = try Row.fetchOne(db, sql: """
@@ -320,8 +315,7 @@ extension WhoopStore {
     /// fresh count would give.
     ///
     /// Returned as an opaque string, compared across launches (#1538) by the on-disk day-scan cache: it must
-    /// remain a pure function of the store's contents, never of process state. The Kotlin twin is
-    /// `WhoopDao.dayStreamFingerprint`.
+    /// remain a pure function of the store's contents, never of process state.
     public func dayStreamFingerprint(deviceId: String, from: Int, to: Int) async throws -> String {
         let n = try memoizedWitness(.dayStreams, deviceId: deviceId, from: from, to: to) { db in
             try Self.dayStreamCounts(db, deviceId: deviceId, from: from, to: to)
@@ -386,11 +380,10 @@ extension WhoopStore {
     /// #836 follow-through. The workout Avg HR reconcile used to read `hrSamples(limit: 8000)` and reduce
     /// it in Swift, so any workout longer than ~2 h 13 m at 1 Hz reported the mean of its FIRST 8000
     /// samples as the whole-session average — on a 3 h session with drifting HR, 131 bpm against a true
-    /// 135. That is wrong on its own terms, and it diverged from Kotlin, whose `WhoopDao.hrWindowStats`
-    /// aggregates the entire window. This is that query's twin, byte-for-byte.
+    /// 135. That is wrong on its own terms. This is that query's twin, byte-for-byte.
     ///
     /// Same anti-join as [hrSamples]: a measured second is never double-counted by its PPG estimate.
-    /// `avg`/`max` are nil when `n == 0`. Kotlin twin: `WhoopDao.hrWindowStats`.
+    /// `avg`/`max` are nil when `n == 0`.
     ///
     /// #856: aggregates across up to TWO device ids, `primaryId` winning per second. A naive
     /// `deviceId IN (…)` is wrong here — a second banked under both ids after a strap re-add would be
@@ -473,8 +466,7 @@ extension WhoopStore {
     /// The Oura beat channels `rrIntervals` chooses between, as a SQL list: `greenQuality` (0x80) on one
     /// side, and the amplitude family on the other, `ibiAmplitude` (0x60) + `ibiBare` (0x44). Those two
     /// share one decoder and were split for labelling only, so they are scored together, never against
-    /// each other. `spo2Ibi` (0x6E) is not listed because `rrIntervals` excludes it outright. Twin of
-    /// Kotlin `SCORABLE_OURA_CHANNELS`, so the channel set cannot drift between the two scoring reads.
+    /// each other. `spo2Ibi` (0x6E) is not listed because `rrIntervals` excludes it outright.
     static let scorableOuraChannels = "(1, 3, 4)"
 
     /// R-R intervals in EMISSION order (#823). `ord` leads the sort: ordering by `rrMs` returned a
@@ -482,7 +474,6 @@ extension WhoopStore {
     /// RMSSD — all successive differences — downward. Pre-v30 rows have `ord` NULL and SQLite sorts NULL
     /// first in ASC, so an all-NULL second ties and falls through to the old (rrMs, seq) order unchanged.
     /// WHOOP 5 reads one verified transport; its unlabelled legacy rows remain stored but unscored.
-    /// Kotlin's repository routes to equivalent SQLite queries, including the same NULL ordering.
     ///
     /// ONE optical channel (#1071). An Oura ring measures the same heartbeats on more than one tag, and
     /// every one of them is stored, so an unfiltered read returned roughly TWO complete copies of a night
@@ -651,7 +642,7 @@ extension WhoopStore {
     /// The diagnostic read: every beat channel except the `spo2Ibi` (0x6E) duplicate, with NO scoring
     /// selection, so a strap-log count or an export still carries both Oura beat channels as each other's
     /// cross-check. This is what `rrIntervals` returned before the one-Oura-channel selection. Quarantined
-    /// (`tsSuspect`) beats stay excluded. Twin of Kotlin `WhoopDao.rawRrIntervals` (`RAW_RR_INTERVALS_SQL`).
+    /// (`tsSuspect`) beats stay excluded.
     ///
     /// BANKED, on every device, which is not the same as "unchanged" everywhere. For a ring this restores
     /// what `rr=` counted in every log filed before #2423. For a WHOOP 5 it CHANGES that number, because
@@ -706,8 +697,6 @@ extension WhoopStore {
     /// the table has carried since the column was added and every insert writes. A stale-battery warning
     /// has to know whether the strap was last seen ON the charger, so it needs the column the existing read
     /// leaves behind rather than a new one.
-    ///
-    /// Twin of Kotlin `WhoopDao.latestBattery`.
     public nonisolated func latestBattery(deviceId: String) async throws -> (ts: Int, soc: Double?, charging: Bool?)? {
         try syncRead { db in
             try Row.fetchOne(db, sql: """
@@ -778,7 +767,6 @@ extension WhoopStore {
         }
     }
 
-    /// Kotlin twin: `WhoopDao.stepSamplesPage`.
     public nonisolated func stepSamplesPage(deviceId: String, afterExclusive: Int, endExclusive: Int,
                                 limit: Int) async throws -> [StepSample] {
         try syncRead { db in
@@ -793,7 +781,6 @@ extension WhoopStore {
     }
 
     /// Last counter sample before a cycle boundary, used to attribute the first in-cycle delta correctly.
-    /// Kotlin twin: `WhoopDao.stepSampleBefore`.
     public nonisolated func stepSampleBefore(deviceId: String, before: Int) async throws -> StepSample? {
         try syncRead { db in
             try Row.fetchOne(db, sql: """
@@ -805,7 +792,6 @@ extension WhoopStore {
         }
     }
 
-    /// Kotlin twin: `WhoopDao.hasStepActivityClasses`.
     public nonisolated func hasStepActivityClasses(deviceId: String, from: Int, to: Int) async throws -> Bool {
         try syncRead { db in
             try Int.fetchOne(db, sql: """
@@ -815,7 +801,6 @@ extension WhoopStore {
         }
     }
 
-    /// Kotlin twin: `WhoopRepository.stepTimestampCoverage`.
     public nonisolated func stepTimestampCoverage(deviceId: String, from: Int, to: Int) async throws
         -> (first: Int?, last: Int?) {
         try syncRead { db in
@@ -829,7 +814,6 @@ extension WhoopStore {
 
     /// Bounded process-local invalidator over the UTC days touched by this window. The instance token
     /// prevents a static cycle cache surviving a store reopen from reusing revisions from the old DB.
-    /// Kotlin twin: `WhoopRepository.stepDataRevisionSignature`.
     public func stepDataRevisionSignature(deviceId: String, from: Int, to: Int) async -> String {
         "\(revisionInstanceToken):\(deviceId):\(stepDataRevision.signature(deviceId: deviceId, from: from, to: to))"
     }
@@ -885,8 +869,7 @@ extension WhoopStore {
     ///
     /// Answers what no existing line could: a strap streaming live HR with no motion cannot produce a
     /// staged night or an auto-detected workout, and until now a reader had to infer that from the absence
-    /// of other lines. Diagnostics-export only, like `rawSampleCountsByDevice`. Kotlin twin:
-    /// `WhoopDao.streamPresence`.
+    /// of other lines. Diagnostics-export only, like `rawSampleCountsByDevice`.
     public struct StreamPresence: Sendable, Equatable {
         public let hr: Bool, rr: Bool, gravity: Bool, steps: Bool
         public init(hr: Bool, rr: Bool, gravity: Bool, steps: Bool) {
@@ -974,16 +957,14 @@ extension WhoopStore {
         }
     }
 
-    /// Per-table row counts for every accumulating decoded stream, keyed identically to Android's
-    /// `WhoopRepository.storageRowCounts` so a maintainer reads the SAME map from either platform.
+    /// Per-table row counts for every accumulating decoded stream.
     ///
-    /// #1911 wants to know WHICH table holds a multi-gigabyte database, and the answer was unavailable on
-    /// Apple: the Test Centre probe emitted nine keys and left out `ppgHr`, `sleepState`, `ppgWaveform`
-    /// and `v18Aux` — the four Android's own comment singles out as "can each be large", and the ones a
-    /// row-count model misprices worst, since `ppgWaveformSample` was the only blob table here. A
-    /// footprint that omits the blob table cannot attribute the bytes it was collected to explain.
-    /// `ecgWaveformSample` (#2847) is the second, and the one where a row count misleads by the widest
-    /// margin: 1,572 bytes a row against roughly 30 for a scalar stream.
+    /// #1911 wants to know WHICH table holds a multi-gigabyte database, and the answer was unavailable:
+    /// the Test Centre probe emitted nine keys and left out `ppgHr`, `sleepState`, `ppgWaveform` and
+    /// `v18Aux` — the ones a row-count model misprices worst, since `ppgWaveformSample` was the only blob
+    /// table here. A footprint that omits the blob table cannot attribute the bytes it was collected to
+    /// explain. `ecgWaveformSample` (#2847) is the second, and the one where a row count misleads by the
+    /// widest margin: 1,572 bytes a row against roughly 30 for a scalar stream.
     ///
     /// Shares `rawTableKeys` with `storageStats()` and `TimestampHeal` so a table added to one is seen by
     /// all three — counted in the total, named in the breakdown, and healed. Best-effort
@@ -1033,8 +1014,7 @@ extension WhoopStore {
                 // them is safe here in the same way the COUNT above is.
                 // `typeof()` at runtime, not the DECLARED type, and byte length via CAST rather than
                 // LENGTH: SQLite is dynamically typed, so a column declared INTEGER can hold text, and
-                // LENGTH on text counts CHARACTERS while the store spends bytes. Mirrors the expression
-                // Kotlin already uses in `PushSnapshotPreflight.rowEstimateExpression`.
+                // LENGTH on text counts CHARACTERS while the store spends bytes.
                 let terms = cols.compactMap { c -> String? in
                     guard let name = c["name"] as String? else { return nil }
                     let q = "\"\(name)\""
@@ -1055,7 +1035,7 @@ extension WhoopStore {
         }
     }
 
-    /// The decoded stream tables and the key each reports under. The keys are Android's, verbatim.
+    /// The decoded stream tables and the key each reports under.
     static let rawTableKeys: [(String, String)] = [
         ("hr", "hrSample"), ("rr", "rrInterval"), ("events", "event"), ("battery", "battery"),
         ("spo2", "spo2Sample"), ("skinTemp", "skinTempSample"), ("resp", "respSample"),
@@ -1089,8 +1069,7 @@ extension WhoopStore {
         try syncRead { db in
             // The COMPLETE set of accumulating decoded raw streams, from `rawTableKeys` — no longer a
             // "keep in sync with TimestampHeal" instruction, because that copy is gone and the heal now
-            // reads the same list. Android's `WhoopRepository.storageRowCounts` is the one that still has
-            // to be kept in step by hand; the note there says so.
+            // reads the same list.
             //
             // Summed by iterating the list rather than a hand-written expression, because the old fixed
             // sum silently under-reported: it omitted stepSample, ppgHrSample, sleepStateSample,

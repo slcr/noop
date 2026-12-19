@@ -7,8 +7,6 @@ import XCTest
 /// block was re-attributed to every day-window and a future row surfaced as the Today "last night"
 /// carry-over. `extractHistoricalStreams` now drops any record whose resolved ts is implausible
 /// (< MIN_PLAUSIBLE_UNIX or > now + FUTURE_MARGIN) and tallies the drop in `Streams.droppedImplausible`.
-///
-/// These mirror the Android `HistoricalStreamsTimestampGateTest` 1:1 — SAME bounds, SAME behavior.
 final class HistoricalTimestampGateTests: XCTestCase {
 
     // A plausible recent capture instant used as both the strap ts and the wall ref. The gate anchors its
@@ -39,7 +37,7 @@ final class HistoricalTimestampGateTests: XCTestCase {
 
     // MARK: - bounds parity
 
-    func testBoundsMatchAndroid() {
+    func testBoundsArePinned() {
         XCTAssertEqual(MIN_PLAUSIBLE_UNIX, 1_700_000_000)   // 2023-11 floor (== BLEManager strap-bounds floor)
         XCTAssertEqual(FUTURE_MARGIN, 86_400)               // 1 day
     }
@@ -108,7 +106,7 @@ final class HistoricalTimestampGateTests: XCTestCase {
     // MARK: - #547 SESSION-RELATIVE gate (re-pollution by a wandering clock)
 
     func testSessionRelativeBoundsParity() {
-        XCTAssertEqual(SESSION_RANGE_MARGIN, 7 * 86_400)   // 7-day slack, == Android SESSION_RANGE_MARGIN
+        XCTAssertEqual(SESSION_RANGE_MARGIN, 7 * 86_400)   // 7-day slack
     }
 
     func testSessionRelativeDropsInWindowFloorClearingGarbage() {

@@ -315,9 +315,7 @@ struct IntelligenceView: View {
             // one: "CHARGE" and "EFFORT" are the two longest and collide first, while REST / HRV / RHR
             // still look spaced. Reported from a device screenshot reading "CHARGEEFFORT".
             //
-            // The VALUE below has carried this protection all along; only the label went without. The
-            // Android twin's label already sets `maxLines = 1` with `TextOverflow.Ellipsis`, so this was
-            // an iOS-only gap rather than a shared one.
+            // The VALUE below has carried this protection all along; only the label went without.
             //
             // Scaled rather than truncated, matching how the value directly beneath is treated: "CHARG…"
             // reads worse than a slightly smaller "CHARGE". Larger Dynamic Type is where this bites, so

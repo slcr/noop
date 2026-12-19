@@ -1,9 +1,7 @@
 import XCTest
 @testable import StrandAnalytics
 
-/// #1020 — the ` after <n>s` suffix on a `connect down` trace line. Twin of the Kotlin
-/// `ConnectionDownReasonTest`'s duration cases; the same inputs, because a log pasted into an issue must
-/// read the same whichever platform wrote it.
+/// #1020 — the ` after <n>s` suffix on a `connect down` trace line.
 ///
 /// The reason this exists: a report of thousands of reconnects arrived with a log whose every drop read
 /// `connect down (uptime ends)`. Nothing in that line said whether the sessions lasted seconds or
@@ -18,7 +16,7 @@ final class SessionHeldSuffixTests: XCTestCase {
         XCTAssertEqual(ConnectionTrace.sessionHeldSuffix(millis: 432), " after 0.4s")
     }
 
-    /// Exact half-ties round up to the next tenth on both platforms. This is an integer-millisecond
+    /// Exact half-ties round up to the next tenth. This is an integer-millisecond
     /// trace contract, so its result must not depend on the host runtime's floating-point formatter.
     func testHalfTiesRoundUpToTheNextTenth() {
         XCTAssertEqual(ConnectionTrace.sessionHeldSuffix(millis: 50), " after 0.1s")

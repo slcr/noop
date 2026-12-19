@@ -8,8 +8,7 @@ import Foundation
 /// per-record HR from the banked IBI unblocks that (issue #728).
 ///
 /// Pure + fixture-tested. Called ONLY from the banked/history path (`OuraLiveSource.ingestHistory`); the
-/// live-HR push already emits its own `.hr`, so live HR is never double-counted here. Twin of the Kotlin
-/// `OuraIbiHr`.
+/// live-HR push already emits its own `.hr`, so live HR is never double-counted here.
 public enum OuraIbiHr {
 
     /// One median HR per IBI-RECORD. Every IBI decoded from a single record carries that record's ring-time,

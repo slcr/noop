@@ -162,7 +162,7 @@ public enum LiftingImporter {
             // Weight: prefer kg; fall back to a lb column (convert). Bodyweight sets have no weight.
             // Non-finite is rejected here for the same reason reps are bounded: `Double("1e9999")` is
             // infinity, and an infinite top set would ride all the way out to the session note while
-            // poisoning the volume total. Kotlin's twin already dropped it at this point.
+            // poisoning the volume total.
             let weightKg: Double? = (row.double("weight_kg", "weight", "weight_kgs")
                 ?? row.double("weight_lb", "weight_lbs", "weight_lbf").map { $0 * lbToKg })
                 .flatMap { $0.isFinite ? $0 : nil }
@@ -415,7 +415,7 @@ public enum LiftingImporter {
         else { raw = nil }
         // Reject a non-finite result rather than carrying it into the volume load: `Double("1e9999")`
         // is `+infinity`, and an infinite volume would print as "0 kg" via the safeInt fallback while
-        // poisoning the session total. Kotlin's twin rejects at the same point.
+        // poisoning the session total.
         guard let raw, raw.isFinite else { return nil }
         return raw
     }

@@ -56,8 +56,6 @@ public struct AdaptiveExpenditureEstimate: Equatable, Sendable {
 /// calorie estimate: those come from measured heart rate through Keytel, and quietly overwriting a
 /// measurement with an inference from a food diary would be a strictly worse number wearing the same
 /// label. This answers a question the user asks explicitly, and returns nil rather than guess.
-///
-/// Kotlin twin: `AdaptiveExpenditureEngine`.
 public enum AdaptiveExpenditureEngine {
     /// Energy density of body-mass change. The textbook 7,700 kcal/kg (≈3,500 kcal/lb) figure, which
     /// assumes the change is adipose; it over-states early loss, when a real share of it is glycogen and

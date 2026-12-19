@@ -35,8 +35,6 @@ enum BatteryNotifier {
     ///
     /// Deliberately silent while connected: the live crossings own that case, and two readouts of one fact
     /// must not be able to disagree.
-    ///
-    /// Twin of Kotlin `StaleBatteryAlertPolicy`.
     enum StaleBatteryAlertPolicy {
         /// How long out of contact before a low last reading is worth raising.
         static let staleAfterSeconds = 2 * 60 * 60
@@ -50,8 +48,7 @@ enum BatteryNotifier {
         ///
         /// Deliberately plural-free. "6 hours ago" needs a plural rule in every locale to avoid printing
         /// "1 hours", and the age here is never below the two-hour window anyway, so the compact form
-        /// carries the same meaning for none of the cost. Shared with the Kotlin twin so the two
-        /// notifications cannot word the same fact differently.
+        /// carries the same meaning for none of the cost.
         static func ageLabel(_ seconds: Int) -> String {
             let hours = seconds / 3600
             return hours >= 48 ? "\(hours / 24)d" : "\(hours)h"
@@ -83,10 +80,10 @@ enum BatteryNotifier {
         }
     }
 
-    /// Pure crossing-with-hysteresis policy, identical on macOS/iOS and Android (#368). The two
-    /// `*Alerted` flags are PERSISTED, so they survive process death — and the 25% re-arm band means
-    /// a 14↔15% jitter fires the low alert exactly once per discharge cycle (no in-memory prevPct
-    /// crossing that re-fires on every bounce and resets on restart). Full re-arms only below 100.
+    /// Pure crossing-with-hysteresis policy. The two `*Alerted` flags are PERSISTED, so they survive
+    /// process death — and the 25% re-arm band means a 14↔15% jitter fires the low alert exactly
+    /// once per discharge cycle (no in-memory prevPct crossing that re-fires on every bounce and
+    /// resets on restart). Full re-arms only below 100.
     enum BatteryAlertPolicy {
         static let lowThreshold = 15
         static let lowRearmAbove = 25
@@ -196,8 +193,7 @@ enum BatteryNotifier {
     /// a night of biometrics. This gate is independent of both: `criticalAlertedKey` is its own key, so
     /// a latched low/runtime alert cannot suppress it. Same discipline as #368 otherwise — self-gates
     /// on the setting, advances the persisted flag even when delivery is deferred, once per cycle.
-    /// Warn that a strap last seen LOW has not been heard from since (#2556). Twin of Kotlin
-    /// `BatteryAlertNotifier.onStrapNotSeen`.
+    /// Warn that a strap last seen LOW has not been heard from since (#2556).
     ///
     /// The live crossings need a connection, so a strap that drains out of range is never judged at all.
     /// This reads the last BANKED reading instead, which is why the copy says "when NOOP last heard from

@@ -2,7 +2,7 @@ import SwiftUI
 import StrandDesign
 import WhoopStore
 
-/// iOS/macOS parity twin of Android's 5/MG Raw Data Collector screen.
+/// The 5/MG Raw Data Collector screen.
 struct RawDataCollectorView: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var live: LiveState

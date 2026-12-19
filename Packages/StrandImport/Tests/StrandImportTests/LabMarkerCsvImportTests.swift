@@ -270,7 +270,7 @@ final class LabMarkerCsvImportTests: XCTestCase {
         XCTAssertEqual(garbage.skippedRows, 1)          // the one data line, reported
     }
 
-    // MARK: - Helper grammar pins (byte-identical to the Kotlin twin)
+    // MARK: - Helper grammar pins
 
     func testParseValueGrammar() {
         XCTAssertEqual(LabMarkerCsvImport.parseValue("3.1"), 3.1)
@@ -326,8 +326,7 @@ final class LabMarkerCsvImportTests: XCTestCase {
         XCTAssertEqual(result.rows.first { $0.markerKey == "custom_lymph_pct" }?.value, 31.2)
     }
 
-    /// Pinned by oracle: the same literals are asserted by the Android twin
-    /// (LabMarkerCsvImportTest.customKeyIsPinned). The Unicode numeric cases pin #2351 parity.
+    /// Pinned by oracle. The Unicode numeric cases pin #2351 parity.
     func testCustomKeyIsPinned() {
         let names = [
             "LYMPH", "LYMPH %", "LYMPH%", "Lymph (%)", "BASO", "BASO %", "% Neutrophils", "NEUT  %", "a%%b", "%", "Apo B", "Magnesium", "  ???  ", "A - B", "Vitamin D (25-OH)", "Caf\u{e9} Marker", "Cafe\u{301} Marker", "MCHC g/dL", "HbA1c (IFCC)", "eGFR mL/min/1.73m²", "Factor Ⅻ", "Vitamin B₁₂", "①%", "½ dose", "³", "2", "𐄇",

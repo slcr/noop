@@ -1,8 +1,7 @@
 import XCTest
 @testable import WhoopStore
 
-/// Which device a live link's samples belong to (#1881) — the twin of the Kotlin `SourceIdentityTest`,
-/// asserting the same inputs and the same answers so the two platforms cannot drift.
+/// Which device a live link's samples belong to (#1881).
 ///
 /// The reported failure is the first case here: with an Oura ring active and a WHOOP merely paired, a
 /// WHOOP connection filed 770 `stepSample` and 770 `gravitySample` rows under the ring's id. A ring has no
@@ -64,7 +63,7 @@ final class SourceIdentityTests: XCTestCase {
         let blank = row("whoop-blank", "WHOOP", "")
         XCTAssertNil(SourceIdentity.resolve(address: "", rows: [blank], currentId: "oura-abc"))
         XCTAssertNil(SourceIdentity.resolve(address: nil, rows: [blank], currentId: "oura-abc"))
-        // Whitespace is blank on both platforms — Kotlin's `isNullOrBlank` set the contract.
+        // Whitespace is blank.
         let spaces = row("whoop-spaces", "WHOOP", "   ")
         XCTAssertNil(SourceIdentity.resolve(address: "   ", rows: [spaces], currentId: "oura-abc"))
     }

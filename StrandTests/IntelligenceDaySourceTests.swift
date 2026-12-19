@@ -5,8 +5,7 @@ import XCTest
 /// the By-Day card used to hard-code a "NOOP-computed" badge even on days an IMPORT won the dashboard
 /// merge, so a user couldn't tell a strap-scored night from an imported one. `DaySource.classify`
 /// resolves the REAL provenance from the imported day-key sets; the badge + log token derive from it.
-/// Pure (no store) — the SAME `classify` the engine ships per day. Mirrors the Android
-/// `IntelligenceDaySourceTest` / `IntelligenceScreenSourceBadge` cases.
+/// Pure (no store) — the SAME `classify` the engine ships per day.
 final class IntelligenceDaySourceTests: XCTestCase {
 
     private typealias DaySource = IntelligenceEngine.DaySource

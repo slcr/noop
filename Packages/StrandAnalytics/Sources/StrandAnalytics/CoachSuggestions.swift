@@ -3,16 +3,13 @@ import WhoopStore
 
 // CoachSuggestions.swift — contextual coaching prompt chips derived from the user's own bands.
 //
-// Pure + deterministic so it is unit-testable without a strap, network, or app target, and so the
-// output can be byte-identical to the Android twin `com.noop.analytics.CoachSuggestions` (the
-// cross-platform parity contract: the same inputs produce the same chip strings on both platforms).
-// Reads only DailyMetric fields that already live on-device; no new egress, no telemetry.
+// Pure + deterministic so it is unit-testable without a strap, network, or app target. Reads only
+// DailyMetric fields that already live on-device; no new egress, no telemetry.
 
 /// Contextual suggestion chips for the Coach composer, derived from today's bands.
 public enum CoachSuggestions {
 
-    /// The stable generic set used when there is no usable data for today. Byte-identical to the
-    /// Android `FALLBACK` list.
+    /// The stable generic set used when there is no usable data for today.
     public static let fallback: [String] = [
         "How's my recovery trending this week?",
         "What should today's training look like?",
@@ -28,7 +25,7 @@ public enum CoachSuggestions {
     private static let chargeRedCutoff: Double = 34
     private static let chargeGreenCutoff: Double = 67
     /// HRV "trending down" threshold: today's HRV below 85% of the trailing-30-day baseline (excluding
-    /// today) flags a downward nudge. Matches the Android twin.
+    /// today) flags a downward nudge.
     private static let hrvDownRatio: Double = 0.85
     /// Sleep "poor night" cutoff: under 6h (360 min).
     private static let poorSleepMin: Double = 360
@@ -95,7 +92,7 @@ public enum CoachSuggestions {
     }
 
     /// Mean of `avgHrv` over the trailing 30 days of `recent`, excluding the day `excludingDay`.
-    /// Returns nil when no qualifying night has an HRV value. Pure; byte-twin of the Android helper.
+    /// Returns nil when no qualifying night has an HRV value.
     private static func hrvBaseline(_ recent: [DailyMetric], excluding day: String) -> Double? {
         let values = recent.suffix(30).filter { $0.day != day }.compactMap { $0.avgHrv }
         guard !values.isEmpty else { return nil }

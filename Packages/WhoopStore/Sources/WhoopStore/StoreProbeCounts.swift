@@ -1,17 +1,16 @@
 import Foundation
 
 /// Per-pass call/time counters for the per-day lookups `analyzeRecent` makes, rendered by
-/// `StrandAnalytics.StoreProbeTally`. Twin of the Kotlin `StoreProbeTally` counters.
+/// `StrandAnalytics.StoreProbeTally`.
 ///
 /// Counted one level down from the call sites, which is what makes the counts attribute themselves:
 /// counting at the call sites would mean threading an accumulator through a `nonisolated static` resolver
-/// and a detached task, and on Android through a method with no ratchet margin to spend.
+/// and a detached task.
 ///
 /// Drained per pass, which is exact for `gravityFingerprint` (the steps loop is its only caller) but NOT
 /// quite for the other two: `IntelligenceEngine.resolveDayOwner` has a second Swift caller in
 /// `SkinTempBackfillWalker`, a manual Test Centre action. Run it while a scoring pass is in flight and its
-/// lookups and presence probes land in that pass's line. The Kotlin twin's resolver is private to the
-/// engine, so this is one-sided as well as imprecise.
+/// lookups and presence probes land in that pass's line.
 ///
 /// Left as-is deliberately: suppressing it would have to reach through the resolver into the store's own
 /// probe, and a global "stop counting" switch would UNDERCOUNT a genuine concurrent pass, which is the
@@ -27,7 +26,6 @@ public struct StoreProbeCounts: Sendable, Equatable {
 
         /// Accumulated INTEGER nanoseconds, divided to seconds once when read rather than per call.
         ///
-        /// The Kotlin twin sums `System.nanoTime()` deltas into an `AtomicLong` and divides once at render.
         /// Converting each call to `Double` seconds instead would spend sixty to eighty roundings where the
         /// twin spends none, and the two would then disagree in the last bits — which survives into the
         /// rendered line whenever the true total sits near a half-millisecond boundary, the exact boundary
@@ -43,8 +41,7 @@ public struct StoreProbeCounts: Sendable, Equatable {
         /// the type. These counters exist to decide whether the per-day round trips are worth batching, so
         /// a number that a clock correction can move is worse than no number: `Date()` steps in BOTH
         /// directions, and while a backwards step is clamped away, a forward NTP jump mid-probe would
-        /// silently add itself to that probe's time and inflate the very total the decision reads. The
-        /// Kotlin twin counts `System.nanoTime()` for the same reason, so the two measure the same thing.
+        /// silently add itself to that probe's time and inflate the very total the decision reads.
         mutating func record(nanos elapsed: UInt64) {
             calls += 1
             nanos &+= elapsed
@@ -72,8 +69,7 @@ public struct StoreProbeCounts: Sendable, Equatable {
 /// lookup runs inside `IntelligenceEngine.resolveDayOwner`, which is `nonisolated static` precisely so the
 /// day loop does not hop back to the main actor on every iteration. A recorder only the actor could reach
 /// would have measured two of the three and left the third invisible, which is the exact gap this round of
-/// instrumentation exists to close. It also makes the shape identical to the Kotlin twin's `object` of
-/// atomics rather than merely equivalent.
+/// instrumentation exists to close.
 public enum StoreProbeRecorder {
     private static let lock = NSLock()
     nonisolated(unsafe) private static var counts = StoreProbeCounts()

@@ -1,9 +1,6 @@
 import XCTest
 @testable import WhoopProtocol
 
-/// Byte-parity twin of the Kotlin `DataRangeScanTest`: `DataRange.newestUnix` offset/future-date
-/// correctness (#451/#928/#1012). Same real WHOOP 4.0 GET_DATA_RANGE fixtures, so a Swift-side edit that
-/// drifts from Kotlin fails here (the app-target copies were Kotlin-tested only before this extraction).
 final class DataRangeTests: XCTestCase {
 
     private let skew48h = 48 * 3600         // AUTO_CONTINUE_FUTURE_SKEW_SECONDS twin
@@ -78,7 +75,7 @@ final class DataRangeTests: XCTestCase {
         XCTAssertEqual(DataRange.oldestUnix(from: frame), 1_750_000_000)
     }
 
-    // MARK: - #689/#815 pagesBehind (ring backlog). Byte-parity twin of the Kotlin DataRangeScanTest cases.
+    // MARK: - #689/#815 pagesBehind (ring backlog).
 
     /// Frame (zero-filled) with W/U/T u32 LE at the pagesBehind offsets (cmdOff+12/16/24).
     private func pagesFrame(cmdOff: Int, w: Int, u: Int, t: Int, size: Int = 40) -> [UInt8] {
@@ -127,7 +124,7 @@ final class DataRangeTests: XCTestCase {
         }
     }
 
-    // MARK: - #689 PENDING ack. Byte-parity twin of the Kotlin DataRangeScanTest cases.
+    // MARK: - #689 PENDING ack.
     //
     // GET_DATA_RANGE answers twice and only the second carries the ring pointers. Both frames below are
     // real, captured on a WHOOP MG (WS50_r00, fw 50.39.1.0) on 2026-08-28, and they are one request's

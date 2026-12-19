@@ -16,7 +16,7 @@ import Foundation
 // outcome is a capability label, never a fabricated number. NO user-facing SpO2 value comes from this.
 //
 // Pure formatter: no I/O, no state, no em-dashes, no PII (a record is sensor payload; the serial never
-// rides in it). The Kotlin twin is Spo2ReTrace.kt; the emitted line is byte-identical on both platforms.
+// rides in it).
 public enum Spo2ReTrace {
 
     /// Max records dumped per offload session, across all layout versions. A handful is enough for an
@@ -42,10 +42,10 @@ public enum Spo2ReTrace {
     /// the dump count sticks below `maxSamples` forever, and every later chunk keeps re-examining every
     /// frame to rediscover a version already at cap.
     ///
-    /// Costs Apple far less than Android, which re-decodes each frame here while this side reads the
-    /// already-parsed record. It is applied on BOTH so the two platforms examine the same frames and so
-    /// dump the same records: a budget on one side only would silently diverge the two logs on a long
-    /// offload, which is the one thing this line's byte-identical promise cannot survive.
+    /// Cheap: this reads the already-parsed record. It is applied on BOTH so the two platforms examine
+    /// the same frames and so dump the same records: a budget on one side only would silently diverge
+    /// the two logs on a long offload, which is the one thing this line's byte-identical promise cannot
+    /// survive.
     public static let maxExamined = 512
 
     /// One record's RE line: the mapped SpO2 channels + timestamp + layout version, then the FULL frame

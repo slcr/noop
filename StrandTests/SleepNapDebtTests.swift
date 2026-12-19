@@ -4,7 +4,7 @@ import WhoopStore
 
 /// Nap debt-credit wiring: the Sleep tab must credit only actual asleep minutes from blocks outside
 /// the canonical main-night group. The scalar debt arithmetic is pinned in StrandAnalytics tests;
-/// these app-target tests pin the session classification/decoding seam. Android mirrors both cases.
+/// these app-target tests pin the session classification/decoding seam.
 final class SleepNapDebtTests: XCTestCase {
 
     private let midnight = 1_749_513_600

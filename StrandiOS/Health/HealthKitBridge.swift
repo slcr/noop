@@ -55,8 +55,7 @@ final class HealthKitBridge: ObservableObject {
     /// wake's days has ingested its samples. The anchor exists only to name the window (see
     /// `fetchTouchedDayWindow`), which is why it is still advanced on a skip.
     ///
-    /// The Android side has had this shape all along — `syncHealthConnectIfStale` gates its Health Connect
-    /// import on a staleness interval. This brings iOS in line.
+    /// This brings iOS in line.
     private static let observerCoalesceWindow: TimeInterval = 15 * 60
     /// The most recent failure surfaced by `sync` / `writeBack`. Cleared on a successful run. UI binds
     /// here so an Apple Health auth revoke, quota hit, or invalid sample is visible instead of silent.
@@ -133,9 +132,7 @@ final class HealthKitBridge: ObservableObject {
         .dietaryWater,
         // Caffeine — READ-ONLY (#949). Feeds the caffeine window's decay estimate, which already stores
         // time + optional mg per intake, so a Health sample maps onto it directly. Apple exposes this as
-        // its own narrow type; Health Connect has no caffeine-only scope (caffeine is a field on
-        // NutritionRecord, behind READ_NUTRITION — the whole food log), which is why Android is not
-        // matched here. Never written back.
+        // its own narrow type. Never written back.
         .dietaryCaffeine
     ]
     private static let quantityWriteIds: [HKQuantityTypeIdentifier] = [
@@ -670,9 +667,9 @@ final class HealthKitBridge: ObservableObject {
             .map { MetricPoint(day: $0.day, key: $0.key, value: $0.value) }
 
         // Workouts the user logged in Apple Health (Apple Watch rings, gym apps, etc.). macOS already
-        // imports these from a static Health export and Android reads them from Health Connect; iOS now
-        // reads them live on-device too, so the platforms reach parity. ON-DEVICE ONLY: this is a plain
-        // HealthKit read of workouts NOOP did NOT author, never any cloud/3rd-party API. (#835)
+        // imports these from a static Health export; iOS reads them live on-device too. ON-DEVICE ONLY:
+        // this is a plain HealthKit read of workouts NOOP did NOT author, never any cloud/3rd-party
+        // API. (#835)
         let workoutRows = await collectWorkouts(start: start, end: end)
 
         // Persist all the apple-health rows AND write back, advancing lastSync only when the WHOLE
@@ -769,8 +766,7 @@ final class HealthKitBridge: ObservableObject {
     /// also fires for a backfill that completes while the app is backgrounded.
     ///
     /// Deliberately not `sync()`: that would re-read 30 days out of Health and re-run the hydration /
-    /// caffeine imports on every offload, to write the same rows. The Android twin is the same shape -
-    /// `WhoopBleClient` calls `HealthConnectWriter.write` after the backfill, not a full re-sync.
+    /// caffeine imports on every offload, to write the same rows.
     ///
     /// `lastSync` is left alone: it marks the last full two-way pass, and a write-only run advancing it
     /// would misreport when NOOP last READ from Health.
@@ -993,7 +989,7 @@ final class HealthKitBridge: ObservableObject {
             // #1503: the key carries NO device-id segment. The previous scheme embedded the active
             // strap id, which is not durable — a re-pair changed it and stranded every prior record
             // in Apple Health as unreachable duplicates. The natural key (`noop:<metric>:<day>`)
-            // matches the Android twin and is stable across strap lifecycle changes.
+            // is stable across strap lifecycle changes.
             let key = HealthWriteback.appleHealthVitalKey(metricId: id.rawValue, day: day)
             let sample = HKQuantitySample(
                 type: type,
@@ -1297,9 +1293,8 @@ final class HealthKitBridge: ObservableObject {
     /// Dedup: `HKMetadataKeyExternalUUID = noop:workout:<startTs>` in the workout
     /// metadata; delete-then-write scoped to our own source, like sleep and the vitals. The key
     /// carries NO device-id segment (#1503): the active strap id is not durable, and embedding it
-    /// stranded every prior workout as unreachable duplicates after a re-pair. Matches the Android
-    /// twin's `noop-workout-<startTs>` `clientRecordId`.
-    /// How many workout rows each write-back read asks the store for, per source.
+    /// stranded every prior workout as unreachable duplicates after a re-pair. How many workout
+    /// rows each write-back read asks the store for, per source.
     ///
     /// Named rather than inline because [deleteOrphanedWorkouts] has to compare against it: a read that
     /// comes back holding exactly this many rows may have been truncated, and a truncated read cannot be
@@ -1652,11 +1647,9 @@ final class HealthKitBridge: ObservableObject {
     /// Read the workouts the user logged in Apple Health over `[start, end)` and map each to a
     /// `WorkoutRow` under the apple-health source. ON-DEVICE ONLY: a straight HealthKit `HKWorkout` query,
     /// no cloud or third-party API. NOOP-authored workouts are excluded (the same `notNoopAuthored`
-    /// predicate the metric reads use) so our own write-back never re-imports as "Apple Health". Mirrors
-    /// the macOS export importer and the Android Health Connect importer, which already ingest workouts,
-    /// closing the iOS gap. The upsert is idempotent on (deviceId, startTs), so re-running a sync window
-    /// refreshes rather than duplicates.
-    /// Individual caffeine samples in the window, newest first (#949).
+    /// predicate the metric reads use) so our own write-back never re-imports as "Apple Health". The
+    /// upsert is idempotent on (deviceId, startTs), so re-running a sync window refreshes rather than
+    /// duplicates. Individual caffeine samples in the window, newest first (#949).
     ///
     /// A SAMPLE query, not the day-bucketed `collect`: the caffeine card estimates what is still active
     /// from a half-life decay, so it needs each intake's own timestamp. A day total would collapse a 7am

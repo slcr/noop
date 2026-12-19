@@ -29,7 +29,7 @@ struct CoupledView: View {
     @EnvironmentObject var repo: Repository
 
     /// "Card transparency" (0–100, default 100): fades the coupled glance cards in lockstep with the
-    /// frosted cards; content stays readable. Mirrors Kotlin `NoopPrefs.cardOpacityPercent`.
+    /// frosted cards; content stays readable.
     @AppStorage(CardAppearancePrefs.opacityKey) private var cardOpacityPercent = CardAppearancePrefs.defaultPercent
     private var cardOpacity: Double { max(0, min(1, Double(cardOpacityPercent) / 100)) }
 
@@ -71,8 +71,7 @@ struct CoupledView: View {
     /// `repo.days.last(where: { $0.recovery != nil && $0.day < todayKey })`, which has no `todayScored`
     /// guard — so on a day that HAS a score it still returned a prior day, and the hero's Charge sheet
     /// opened that older night while the card beside it showed today's number. It also skipped the
-    /// calibrating gate, so a cold-start install could carry a value Today refuses. Reported on Android,
-    /// but the defect was identical here: the twins agreed with each other and were both wrong.
+    /// calibrating gate, so a cold-start install could carry a value Today refuses.
     private var carriedRecoveryDay: DailyMetric? {
         TodayView.lastScoredRecoveryDay(
             days: repo.days, selectedDayKey: todayKey,
@@ -496,8 +495,7 @@ struct CoupledView: View {
 
     // The brief quotes the footer with the brand word, but the hard legal / anonymity rule ("the word
     // never appears in a shipped UI string") wins over the illustrative copy: this keeps the exact intent
-    // (a coupled read of NOOP's OWN scores, same data, different lens) without the branding word. The
-    // matching Android caption is byte-identical.
+    // (a coupled read of NOOP's OWN scores, same data, different lens) without the branding word.
     private var footerCaption: some View {
         Text("A classic one-glance read of NOOP's own scores. Same data, different lens.")
             .font(StrandFont.footnote)
@@ -684,7 +682,7 @@ struct CoupledView: View {
     /// let`, which would have frozen the reader's choice at first use until the app relaunched.
     private static var clockFmt: DateFormatter { AppClock.hourMinuteFormatter() }
 
-    /// "6h 42m" from a minutes count, for the slept-vs-needed read. Mirror EXACTLY in Kotlin.
+    /// "6h 42m" from a minutes count, for the slept-vs-needed read.
     static func hoursMinutes(_ minutes: Double) -> String {
         let total = Swift.max(0, Int(minutes.rounded()))
         return "\(total / 60)h \(total % 60)m"
@@ -695,7 +693,7 @@ struct CoupledView: View {
     // The classic coupled read suggests a Day-Strain target BAND from today's recovery: a green day earns a
     // higher optimal band, a red day a lower one. This is PRESENTATION ONLY, it is never fed back into any
     // score or engine; it just tells the user where a "matched" strain would sit on the 0–21 axis. The bands
-    // are the APPROVED mapping and MUST stay byte-identical to the Android `optimalStrainRange`:
+    // are the APPROVED mapping:
     //
     //   recovery ≥ 67 (green)       → 14–18 of 21
     //   34 ≤ recovery ≤ 66 (yellow) → 10–14
@@ -713,7 +711,7 @@ struct CoupledView: View {
         }
     }
 
-    /// The optimal band as display text ("14 to 18" / "—"). Byte-identical formatting to Android.
+    /// The optimal band as display text ("14 to 18" / "—").
     static func optimalStrainRangeText(recovery: Double?) -> String {
         guard let band = optimalStrainRange(recovery: recovery) else { return "—" }
         return String(localized: "\(band.lowerBound) to \(band.upperBound)")

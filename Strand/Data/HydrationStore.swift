@@ -10,22 +10,20 @@ import StrandAnalytics
 // table holds one row per (deviceId, day, key), a tap reads the day's running total and re-upserts
 // total + amount, so the stored value IS "the sum of today's hydration logged for this local day".
 //
-// This is the BYTE-PARITY twin of the Android `com.noop.analytics.HydrationStore`: identical source id
-// ("hydration"), identical key ("hydration"), identical additive-accumulation logic, identical 7-day
-// history projection (one row per local calendar day, 0 for empty days, oldest first). Per-tap timestamps
-// are intentionally NOT persisted on either platform — the day total is the source of truth and the MVP
-// detail shows the honest day figure. Everything stays on-device; nothing is synced.
+// Source id "hydration", key "hydration", additive accumulation, and a 7-day history projection (one row
+// per local calendar day, 0 for empty days, oldest first). Per-tap timestamps are intentionally NOT
+// persisted on either platform — the day total is the source of truth and the MVP detail shows the honest
+// day figure. Everything stays on-device; nothing is synced.
 
 enum HydrationStore {
     /// Source/device id the hydration total is written under — its own local-only source so it is never
-    /// confused with strap-imported or computed metrics. MUST match the Android `SOURCE_ID`.
+    /// confused with strap-imported or computed metrics.
     static let sourceId = "hydration"
 
-    /// metricSeries key for the daily total (ml). MUST match the Android `KEY`.
+    /// metricSeries key for the daily total (ml).
     static let key = "hydration"
 
     /// Settings opt-in key (default OFF). The dashboard card + detail are hidden while this is false.
-    /// MUST match the Android `NoopPrefs.KEY_HYDRATION_TRACKING` so the toggle reads the same on both.
     static let enabledKey = "noop.hydrationTracking"
 
     /// UserDefaults prefix for the per-day entry list (#798). One JSON array per local day, keyed
@@ -38,16 +36,15 @@ enum HydrationStore {
     /// AppStorage key for the user's custom container size (ml) (#798). Default `cupML` until set.
     static let customSizeKey = "noop.hydrationCustomSizeML"
 
-    /// metricSeries key for water IMPORTED from the platform health store — Apple Health on iOS,
-    /// Health Connect on Android (#949). MUST match the Android `KEY_IMPORTED`.
+    /// metricSeries key for water IMPORTED from Apple Health (#949).
     ///
     /// Kept in its own row rather than folded into `key` so the two can never be confused, because they
     /// behave differently on write: `key` ACCUMULATES (each tap adds), while this one is REPLACED with
     /// the platform's recomputed day sum on every sync. That replacement is what makes re-importing
-    /// idempotent without tracking a single sample id — HealthKit's `HKStatisticsCollectionQuery` and
-    /// Health Connect's day bucket both hand back the whole day's total, so writing it wholesale means a
-    /// second sync of the same day stores the same number, and a drink deleted in the source app makes
-    /// the figure go DOWN on the next sync instead of being stranded forever.
+    /// idempotent without tracking a single sample id — HealthKit's `HKStatisticsCollectionQuery` hands
+    /// back the whole day's total, so writing it wholesale means a second sync of the same day stores
+    /// the same number, and a drink deleted in the source app makes the figure go DOWN on the next sync
+    /// instead of being stranded forever.
     ///
     /// The user's own taps are never touched by a sync, and imported water is never editable here — it
     /// is owned by the app that logged it.
@@ -107,8 +104,7 @@ enum HydrationEntries {
 extension Repository {
 
     /// The total fluid (ml) for a local day (yyyy-MM-dd) as the user should SEE it: what they logged by
-    /// hand plus whatever was imported from Apple Health / Health Connect (#949). 0 when neither exists.
-    /// Mirrors Android `HydrationStore.total`.
+    /// hand plus whatever was imported from Apple Health (#949). 0 when neither exists.
     ///
     /// Everything that DISPLAYS a day figure (Today card, ring, detail) wants this. Everything that
     /// WRITES a hand-logged drink must use `hydrationManualTotal` instead — see there.
@@ -140,7 +136,7 @@ extension Repository {
     }
 
     /// Replace the imported-water total for each given local day with the platform's recomputed day sum
-    /// (#949). Called by the Apple Health sync; the Android twin is `HydrationStore.setImported`.
+    /// (#949). Called by the Apple Health sync.
     ///
     /// REPLACES rather than adds, which is the whole reason this is idempotent — see `importedKey`. Days
     /// the health store has no water for resolve to 0, so water deleted in the source app disappears here
@@ -197,7 +193,6 @@ extension Repository {
     /// Log `amountMl` of fluid for `day` (defaults to today's local day). Reads the day's current total
     /// and upserts total + amount, so repeated taps accumulate. A non-positive amount is a no-op. Returns
     /// the new day total (ml). Additive by design — each tap is a quick-add, like the WHOOP buttons.
-    /// Mirrors Android `HydrationStore.log`.
     @discardableResult
     func logHydration(amountMl: Int, day: String? = nil) async -> Double {
         let dayKey = day ?? Repository.localDayKey(Date())
@@ -284,8 +279,7 @@ extension Repository {
 
     /// The last `days` local-day totals up to and including today, OLDEST first, as (day, ml) pairs — one
     /// entry per calendar day with 0 for days that have no log. Backs the 7-day mini bar history. `days`
-    /// is clamped ≥ 1. Mirrors Android `HydrationStore.history` (a single ranged read projected onto the
-    /// full day grid so empty days read as 0 rather than vanishing).
+    /// is clamped ≥ 1.
     func hydrationHistory(days: Int = 7, now: Date = Date()) async -> [(day: String, value: Double)] {
         let n = max(1, days)
         let from = now.addingTimeInterval(-Double(n - 1) * 86_400)

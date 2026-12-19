@@ -4,9 +4,7 @@ import WhoopProtocol
 
 /// The gravity read behind the Steps calibration screen (#1643).
 ///
-/// Swift twin of Android's `GravityReadUnionTest` (@kavemang, #1644). The bug was the same shape on both
-/// platforms and opposite in detail: Android hardcoded the canonical id and missed a re-added strap's live
-/// motion; this side read the ACTIVE id alone and missed the canonical history. Either way the screen
+/// The bug: this read the ACTIVE id alone and missed the canonical history. Either way the screen
 /// disagreed with the estimator it exists to reconstruct.
 final class GravityReadUnionTests: XCTestCase {
 
@@ -26,8 +24,7 @@ final class GravityReadUnionTests: XCTestCase {
         XCTAssertEqual(merged.first { $0.ts == 101 }?.x, 9.0)   // active, not canonical
     }
 
-    /// A re-added strap with no canonical history must still populate: this is the reported failure on
-    /// the Android side, and the union has to cover it here too.
+    /// A re-added strap with no canonical history must still populate, and the union has to cover it.
     func testActiveOnlyMotionSurfacesWhenCanonicalIsEmpty() {
         let active = [sample(100, 0.1), sample(101, 0.2)]
         XCTAssertEqual(Repository.mergeGravityByTs([active, []]).map(\.ts), [100, 101])

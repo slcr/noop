@@ -8,10 +8,6 @@ import XCTest
 /// two causes indistinguishable from outside: a reader could not tell a readback that predates the
 /// capture from one whose write failed, and an absent line reads as "checked, nothing wrong". A
 /// 2026-09-28 capture carrying a 2045 readback cost a trip through git history for that reason.
-///
-/// Twin of the Kotlin `AlarmReadbackFrameLineTest`, and the expected strings are the Kotlin ones: these
-/// lines exist so an Android and an Apple report compare directly, so asserting each side against only
-/// itself would prove nothing about the pair.
 final class AlarmReadbackFrameLineTests: XCTestCase {
 
     private static let keys = [
@@ -56,7 +52,6 @@ final class AlarmReadbackFrameLineTests: XCTestCase {
         let line = lines[0]
         XCTAssertTrue(line.contains("predates the frame capture"), line)
         XCTAssertTrue(line.contains("write failed"), line)
-        // The Kotlin text, verbatim, so the two reports stay comparable line for line.
         XCTAssertEqual(line, "Readback frame: not stored (this readback predates the frame capture, or "
                        + "the write failed), so a genuinely-stored stale alarm cannot be told from a "
                        + "misdecode of a fixed response field here")
@@ -64,8 +59,7 @@ final class AlarmReadbackFrameLineTests: XCTestCase {
 
     /// A blank frame is as uninformative as an absent one, so it takes the same branch.
     ///
-    /// This is the half that diverged: Kotlin used `isNotBlank` while this side used `!isEmpty`, so a
-    /// whitespace-only value printed a frame line carrying no bytes here and counted as absent there.
+    /// This is the half that diverged.
     func testABlankStoredFrameIsTreatedAsNotStored() {
         seedReadback(raw: "   ")
         let line = frameLines()[0]

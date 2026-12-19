@@ -1,9 +1,7 @@
 import XCTest
 @testable import StrandAnalytics
 
-/// Pins `VitalBands` — the Health Monitor's personal-baseline banding. Mirrors the Android
-/// `VitalBandsTest` case-for-case with identical numbers, so the two platforms can never
-/// band the same vital differently.
+/// Pins `VitalBands` — the Health Monitor's personal-baseline banding.
 final class VitalBandsTests: XCTestCase {
 
     private let hrvCfg = Baselines.hrvCfg

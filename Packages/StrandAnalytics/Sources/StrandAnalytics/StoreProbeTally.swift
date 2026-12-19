@@ -34,7 +34,7 @@ public enum StoreProbeTally {
     /// this is where the pass went, and the count says whether the loop issued the number of round trips it
     /// was believed to (sixty per steps pass, one per day). A count that is right with a time that is large
     /// is a slow query; a count that is wrong is a different bug entirely, and one line should not be able
-    /// to hide either. Byte-identical to the Kotlin `StoreProbeTally.logLine`.
+    /// to hide either.
     public static func logLine(_ probes: [(name: String, calls: Int, seconds: Double)]) -> String {
         let parts = probes.map { "\($0.name)=\($0.calls)/\(millis($0.seconds))ms" }
         let total = probes.reduce(0.0) { $0 + $1.seconds }
@@ -42,11 +42,10 @@ public enum StoreProbeTally {
             + (parts.isEmpty ? "(no probes)" : parts.joined(separator: " "))
     }
 
-    /// Seconds to whole milliseconds, floored at zero. The clamp is the parity contract, not defensive
-    /// habit: a negative or non-finite input is where Swift's round-half-away-from-zero and Kotlin's
-    /// round-half-up disagree, at exactly -0.5 ms, and both sides render into one shared strap log. The
-    /// callers here cannot produce one (they count monotonic nanoseconds), which makes this a guarantee
-    /// about the renderer rather than a repair of its inputs.
+    /// Seconds to whole milliseconds, floored at zero. The clamp keeps a negative or non-finite input
+    /// out of the rendered strap log. The callers here cannot produce one (they count monotonic
+    /// nanoseconds), which makes this a guarantee about the renderer rather than a repair of its
+    /// inputs.
     private static func millis(_ seconds: Double) -> Int {
         guard seconds.isFinite, seconds > 0 else { return 0 }
         return Int((seconds * 1000).rounded())

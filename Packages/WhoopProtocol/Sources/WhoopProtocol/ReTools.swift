@@ -5,9 +5,7 @@ import Foundation
 // These are DEV TOOLING, not shipped on-device logic: every function here takes already-decoded
 // `ParsedFrame`s (the output of `parseFrame`) plus the raw bytes and reports *about* the decode —
 // which bytes are still unknown, what changed between two captures, what a strap actually banked, and
-// how a candidate field tracks a ground-truth value. They define no new wire semantics, so unlike the
-// decoders themselves they need no Kotlin twin, and because they read captured records they run
-// entirely offline (no device, no BLE, no battery/perf cost, no new capture mode).
+// how a candidate field tracks a ground-truth value. They define no new wire semantics.
 //
 // The four tools:
 //   • coverage(_:)    — per (type, version) byte-coverage map + per-unknown-offset variance. The

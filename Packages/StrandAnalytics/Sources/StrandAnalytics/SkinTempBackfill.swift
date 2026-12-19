@@ -13,8 +13,7 @@ import WhoopProtocol
 /// This file holds the PURE, database-free half of the backfill: the session-attribution rule and the
 /// per-night plan. The walker that reads from / writes to `WhoopStore` lives in `Strand/Data`.
 ///
-/// Three correctness rules (all re-review findings from the Android twin, #1852 — reproduced verbatim
-/// or the Swift backfill will be wrong in the same ways):
+/// Three correctness rules (#1852):
 ///
 /// 1. **Attribute sessions by END.** The night window is 54 h wide (30 h before local midnight through
 ///    the next), so it contains the PREVIOUS night as well. The engine's rule is

@@ -98,12 +98,9 @@ final class ActivityFileImporterTests: XCTestCase {
         XCTAssertEqual(a.hrSamples.first?.ts, Int(a.start.timeIntervalSince1970))
     }
 
-    func testHrSampleTimestampFloorsFractionalSecondsForKotlinParity() {
-        // #137 byte-parity: `hrSample.ts` is the `(deviceId, ts)` store key, so Apple and Android must
-        // derive the SAME whole second from a fractional timestamp. Kotlin's `OffsetDateTime.toEpochSecond()`
-        // FLOORS the fraction; Swift keeps it in the `Date`, so `hrSamples` must truncate (`Int(secs)`),
-        // NOT round — else `…00.500Z` would store ts+1 on Apple while Android stored ts. Parse the same
-        // trackpoint time both as a whole second and as `.500`, and assert both land on the SAME ts.
+    func testHrSampleTimestampFloorsFractionalSeconds() {
+        // `hrSamples` must truncate (`Int(secs)`), NOT round — else `…00.500Z` would store ts+1. Parse the
+        // same trackpoint time both as a whole second and as `.500`, and assert both land on the SAME ts.
         func ts(forTime t: String) -> Int? {
             let gpx = """
             <gpx><trk><trkseg>
@@ -116,7 +113,7 @@ final class ActivityFileImporterTests: XCTestCase {
         }
         let whole = try! XCTUnwrap(ts(forTime: "2026-06-01T10:00:00Z"))
         let half = try! XCTUnwrap(ts(forTime: "2026-06-01T10:00:00.500Z"))
-        XCTAssertEqual(half, whole, "a .5-second fraction must FLOOR to the same whole second (Kotlin parity), not round up")
+        XCTAssertEqual(half, whole, "a .5-second fraction must FLOOR to the same whole second, not round up")
     }
 
     func testGpxRejectsNullIslandAndKeepsValidPoints() {
@@ -323,7 +320,7 @@ final class ActivityFileImporterTests: XCTestCase {
         XCTAssertEqual(ActivityFileImporter.workoutSport(from: "kayaking"), "Kayaking")   // title-cased
     }
 
-    func testDetectFormatTreatsTrailingDotAsEmptyExtensionWithKotlinParity() {
+    func testDetectFormatTreatsTrailingDotAsEmptyExtension() {
         let empty = Data()
         let unknownXML = Data("<unknown/>".utf8)
         let fitMagic = Data([0, 0, 0, 0, 0, 0, 0, 0, 46, 70, 73, 84])
@@ -361,7 +358,7 @@ final class ActivityFileImporterTests: XCTestCase {
         )
     }
 
-    func testSummaryTextIncludesOnlyPositiveStepsWithKotlinParity() {
+    func testSummaryTextIncludesOnlyPositiveSteps() {
         func activity(steps: Int?) -> ActivityFile {
             ActivityFile(
                 kind: .fit,
@@ -382,7 +379,7 @@ final class ActivityFileImporterTests: XCTestCase {
         )
     }
 
-    func testDistanceTextUsesExplicitHalfUpRoundingWithKotlinParity() {
+    func testDistanceTextUsesExplicitHalfUpRounding() {
         func activity(_ distanceM: Double) -> ActivityFile {
             ActivityFile(
                 kind: .gpx,

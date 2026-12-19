@@ -4,10 +4,8 @@ import WhoopStore
 // MARK: - Imported per-workout HR zones
 //
 // `zonesJSON` is the verbatim HR-zone-percentage object from the WHOOP CSV import
-// (WhoopImporter writes "z1"…"z5"; the Android importer writes "zone1"…"zone5" for the
-// same data — tolerate both so a cache moved between platforms still renders). Values
-// are 0–100 percent of the workout's duration and may sum to less than 100 (time below
-// zone 1 is not exported).
+// (WhoopImporter writes "z1"…"z5"). Values are 0–100 percent of the workout's duration
+// and may sum to less than 100 (time below zone 1 is not exported).
 enum WorkoutZones {
 
     /// Z1…Z5 percentages (0–100) for one workout, or nil when the row carries no usable zone data.

@@ -75,16 +75,14 @@ final class Whoop5CommandResponseTests: XCTestCase {
     /// Committed because they are the only real 5/MG COMMAND_RESPONSE frames in the tree whose payload is
     /// inert — `01 01 00 00` carries no device name, serial or session token — and because they exercise
     /// the generic response path for commands NOOP does not send, which the battery / data-range / hello
-    /// fixtures above do not. The Kotlin twin asserts the identical values in `CommandCatalogueTest`; that
-    /// pairing is the point, since Android labelled these from its sender enum and rendered them as bare
-    /// hex until #891.
+    /// fixtures above do not.
     ///
     /// Decode only. No claim is made here about what the strap did with the commands — all three answered
     /// SUCCESS and produced no ECG data, which is the open question in #891, not something a test settles.
     ///
-    /// Now asserts `resp_seq` and `result` alongside `resp_cmd`, matching the Kotlin twin field for field.
-    /// When these fixtures landed this decoder published neither, which is how that divergence was found;
-    /// #894 closed it, so the two suites finally agree on every field of the same bytes.
+    /// Now asserts `resp_seq` and `result` alongside `resp_cmd`. When these fixtures landed this decoder
+    /// published neither, which is how that divergence was found; #894 closed it, so the two suites
+    /// finally agree on every field of the same bytes.
     private let mgToggleReplies: [(hex: String, cmd: String, seq: Int)] = [
         ("aa010c000100271124148b2f01010000845a1705", "TOGGLE_LABRADOR_FILTERED(139)", 47),
         ("aa010c000100271124157d300101000067ab1b82", "TOGGLE_LABRADOR_RAW_SAVE(125)", 48),

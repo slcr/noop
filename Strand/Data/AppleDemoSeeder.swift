@@ -2,11 +2,11 @@
 import Foundation
 import WhoopStore
 
-// MARK: - DEBUG-only demo seed (Apple parity with Android's DemoSeeder)
+// MARK: - DEBUG-only demo seed
 // Seeds a comprehensive, self-contained synthetic dataset so a DEBUG build can walk every screen —
 // Today, Sleep, Trends, Workouts, Health, Stress, Insights, Explore — with no strap and no import.
-// This is the Apple twin of `android/.../data/DemoSeeder.kt` (same RNG seed, same physiology, same
-// 120-day window) and exists so we can render iOS + macOS for verification and marketing screenshots.
+// Seeds a fixed-RNG 120-day window so we can render iOS + macOS for verification and marketing
+// screenshots.
 //
 // Gating: the whole file is `#if DEBUG`, so it is stripped from every Release build (the shipped
 // app). At runtime it only seeds when launched with `--demo-seed` AND the store has no daily rows,
@@ -262,8 +262,8 @@ enum AppleDemoSeeder {
     }
 }
 
-/// Deterministic SplitMix64 PRNG — gives a fixed, reproducible demo dataset across runs (the Apple
-/// counterpart of Kotlin's `Random(0xC0FFEE)`). Not for any security use.
+/// Deterministic SplitMix64 PRNG — gives a fixed, reproducible demo dataset across runs. Not for
+/// any security use.
 struct SplitMix64 {
     private var state: UInt64
     init(seed: UInt64) { state = seed }

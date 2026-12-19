@@ -9,7 +9,7 @@ import Foundation
 /// Kept as its OWN type rather than a shared call into `WhoopSerialIdentity`: Oura's serial identity has
 /// its own home (`ExperimentalBrand.oura`'s `idPrefix`, `SourceCoordinator.adoptOuraSerial`) and does not
 /// share WHOOP's `adoptedId`/`mayAdopt`/`isAlreadyAdopted` machinery — only the LOG-SAFETY shape is
-/// common, not the identity model. Kotlin twin: `OuraSerialIdentity`.
+/// common, not the identity model.
 public enum OuraSerialIdentity {
     /// The one place the Oura id namespace is spelled, matching `ExperimentalBrand.oura.idPrefix` and
     /// `DeviceBrandCatalog`'s `"oura"` entry — kept here too so `LiveState.redactPii`'s Oura rule and this

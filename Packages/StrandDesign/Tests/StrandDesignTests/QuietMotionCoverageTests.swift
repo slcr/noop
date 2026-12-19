@@ -3,11 +3,11 @@ import XCTest
 
 /// A source census: every never-settling animation in the Apple UI must consult the quiet-motion gate.
 ///
-/// This is the Apple twin of Android's `PoseStillCoverageTest` (#911), and it exists for the reason
-/// that test gives: a survey done by eye misses surfaces. #909 gated the liquid layer and stopped
-/// there, so the day-cycle atmosphere drift, the guardian breath, the two connection-dot halos and
-/// the onboarding glows all kept looping in Low Power Mode — and `RecordingStatusLight` looped under
-/// system Reduce Motion too, which was already a bug. None of that was visible in review.
+/// It exists because a survey done by eye misses surfaces (#911). #909 gated the liquid layer and
+/// stopped there, so the day-cycle atmosphere drift, the guardian breath, the two connection-dot
+/// halos and the onboarding glows all kept looping in Low Power Mode — and `RecordingStatusLight`
+/// looped under system Reduce Motion too, which was already a bug. None of that was visible in
+/// review.
 ///
 /// It also pins that the gate keeps reading all three signals. Losing one half is invisible: the
 /// screen looks right in whichever mode still works.
@@ -16,7 +16,7 @@ import XCTest
 /// targets' `StrandTests` only runs under `xcodebuild` (and `app-build.yml` is disabled).
 final class QuietMotionCoverageTests: XCTestCase {
 
-    /// Directories that ship Apple UI. `android/` has its own census in `PoseStillCoverageTest`.
+    /// Directories that ship Apple UI.
     private static let uiRoots = [
         "Strand",
         "StrandiOS",
@@ -60,7 +60,7 @@ final class QuietMotionCoverageTests: XCTestCase {
             .deletingLastPathComponent()   // Packages
             .deletingLastPathComponent()   // repo root
         // FAIL rather than skip when the tree cannot be found: a census that silently passes because
-        // it censused nothing is worse than no census (the Android twin makes the same choice).
+        // it censused nothing is worse than no census.
         guard FileManager.default.fileExists(atPath: root.appendingPathComponent("project.yml").path) else {
             throw Failure("repo root not found from #filePath (looked at \(root.path))")
         }
@@ -281,12 +281,10 @@ final class QuietMotionCoverageTests: XCTestCase {
                       "Low Power Mode must stay live without a relaunch")
         XCTAssertTrue(src.contains("UserDefaults.didChangeNotification"),
                       "the in-app toggle must stay live — @AppStorage writes straight to UserDefaults")
-        // The key string is the cross-platform contract — it travels in .noopbak by key, not by symbol
-        // name — so it is pinned here even though Android has not adopted it yet (#941). Pinning it now is
-        // the point: whoever writes the Kotlin side must match this string exactly, and a later edit here
-        // would silently break a round-trip that by then has real users.
+        // The key string is the contract — it travels in.noopbak by key, not by symbol name — so it is
+        // pinned here (#941).
         XCTAssertEqual(QuietMotionPrefs.enabledKey, "noop.quietMotion",
-                       "the key Android must adopt verbatim when the third signal lands (#941)")
+                       "the persisted key is pinned (#941)")
     }
 
     /// Posing the picture still while the sensor keeps running saves nothing. `onDisappear` is not

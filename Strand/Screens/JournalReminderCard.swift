@@ -10,10 +10,9 @@ import StrandDesign
 // prompt is the once-a-morning sleep sheet — missed on any day you don't open Sleep. This surfaces it on
 // Today where it can't be missed, and doubles as the "direct link to Insights" the report (#627) asked for.
 //
-// Opt-out via `PuffinExperiment.journalReminderKey` (default ON — the same key also gates the Android
-// morning sleep sheet twin). Read-only: it never writes a journal entry. Twin of Android
-// `JournalReminderCard` (android/.../ui/JournalReminder.kt). Design-Reset compliant — a flat accent-tinted
-// NoopCard, NoopMetrics / StrandPalette / StrandFont tokens, matching the other Today cards.
+// Opt-out via `PuffinExperiment.journalReminderKey` (default ON). Read-only: it never writes a journal
+// entry. Design-Reset compliant — a flat accent-tinted NoopCard, NoopMetrics / StrandPalette / StrandFont
+// tokens, matching the other Today cards.
 
 struct JournalReminderCard: View {
 
@@ -137,8 +136,7 @@ struct JournalReminderCard: View {
         loggedDays = await repo.nativeJournalDays(from: keys.first ?? "", to: keys.last ?? "")
     }
 
-    /// The `stripDays` local-day keys (yyyy-MM-dd), oldest → today, matching Android's `journalDayKey`
-    /// (civil-day arithmetic via Calendar so a DST edge can't mislabel a day).
+    /// The `stripDays` local-day keys (yyyy-MM-dd), oldest → today.
     private static func dayKeys() -> [String] {
         let cal = Calendar.current
         let today = Date()

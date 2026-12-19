@@ -20,20 +20,13 @@ import AppKit
 /// A BONDED ring routinely stops advertising a local name, so the blank case is the NORMAL case for the
 /// ring a user most wants to reconnect to (#1776), not an error path — the scan's service filter is the
 /// only gate and the name is a label. Callers therefore never see an empty `DiscoveredRing.name`, which
-/// is why the wizard renders it unguarded on both platforms (#1783 reads that as a missing guard; the
+/// is why the wizard renders it unguarded (#1783 reads that as a missing guard; the
 /// guard is here, at the single construction site).
 ///
-/// BLANK, not empty. The Kotlin twin is `ouraAdvertisedLabel` in `ble/OuraLiveSource.kt`, built on
-/// `ifBlank`, which treats an all-whitespace name as absent. `isEmpty` does not, so a ring advertising
-/// `" "` would have listed blank here and as "Oura" there — the exact silent Swift/Kotlin divergence the
-/// parity contract calls out. Both sides now treat whitespace as absent and return the name UNTRIMMED
-/// when it is present. Pinned by the Kotlin `OuraNamelessRingDiscoveryTest` against this function's own
-/// output. The two agree over ASCII whitespace, ordinary names, and U+00A0. `ifBlank` does NOT test
-/// `Character.isWhitespace`, which would indeed exclude U+00A0; it tests Kotlin's `Char.isWhitespace`,
-/// defined as `Character.isWhitespace(c) || Character.isSpaceChar(c)`, and the second disjunct restores
-/// every non-breaking space the first drops. The pair parts only on U+0085 (blank here, not in Kotlin)
-/// and U+001C–U+001F (blank in Kotlin, not here), which no BLE local name carries — stated rather than
-/// silently overclaimed.
+/// BLANK, not empty. `isEmpty` does not, so a ring advertising `" "` would have listed blank here. Both
+/// sides now treat whitespace as absent and return the name UNTRIMMED when it is present. The two agree
+/// over ASCII whitespace, ordinary names, and U+00A0. The pair parts only on U+0085 (blank here) and
+/// U+001C–U+001F, which no BLE local name carries — stated rather than silently overclaimed.
 func ouraAdvertisedLabel(_ advertisedName: String, fallback: String) -> String {
     advertisedName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? fallback : advertisedName
 }
@@ -48,10 +41,10 @@ func ouraAdvertisedLabel(_ advertisedName: String, fallback: String) -> String {
 /// invariant), and when a signal can't be read it stays at "-", never a fabricated value (Huami precedent).
 ///
 /// WHOOP-FIRST ISOLATION (identical to `StandardHRSource` / `HuamiHRSource`): this class runs its OWN
-/// `CBCentralManager` and never imports, calls, or shares state with `BLEManager` / `WhoopBleClient`. The
-/// WHOOP path cannot regress. The only shared surfaces are `LiveState` and the injected closures
-/// (`persist`, `log`, `onBattery`). All BLE specifics live here; all protocol specifics live in the pure,
-/// headless-testable `OuraDriver` (no CoreBluetooth in that package).
+/// `CBCentralManager` and never imports, calls, or shares state with `BLEManager`. The WHOOP path cannot
+/// regress. The only shared surfaces are `LiveState` and the injected closures (`persist`, `log`,
+/// `onBattery`). All BLE specifics live here; all protocol specifics live in the pure, headless-testable
+/// `OuraDriver` (no CoreBluetooth in that package).
 ///
 /// Honest about the handshake, step by step:
 ///   1. Scan for the Oura GATT service and filter discoveries by `OuraRingGen.recognise`.
@@ -94,8 +87,7 @@ public final class OuraLiveSource: NSObject, ObservableObject {
     /// The coarse adopt outcome the wizard observes while it is in its "Taking over your ring" state, so it
     /// can drive Adopting -> success (on `.streaming`/connected) and Adopting -> an honest Failed (on
     /// `.failed`). It is ONLY meaningful for an adopt-intent connection; a read-only connect stays `.idle`
-    /// until it streams (or surfaces `needsPairing`). PARITY: the Android twin exposes the same coarse
-    /// adopt outcome the Compose wizard observes to leave its Adopting step.
+    /// until it streams (or surfaces `needsPairing`).
     public enum AdoptPhase: Equatable, Sendable {
         case idle            // no adopt in flight (the default; a read-only connect never leaves this until streaming)
         case installingKey   // the dangerous 0x24 install was written; awaiting the 0x25 ack (an install IS running)
@@ -244,7 +236,7 @@ public final class OuraLiveSource: NSObject, ObservableObject {
         return Self.cursorDateFormatter.string(from: Date(timeIntervalSince1970: TimeInterval(seconds)))
     }
 
-    // MARK: - Dependencies (injected - no BLEManager / WhoopBleClient reference)
+    // MARK: - Dependencies
 
     private let live: LiveState
     private let deviceId: String
@@ -404,7 +396,7 @@ public final class OuraLiveSource: NSObject, ObservableObject {
     /// drain, so an early partial drain can bank a short session that a later full burst then nests inside,
     /// minting a second row that the #899 heal only cleans up afterward. Comparing each new persist against
     /// this list surfaces the GENERATION in the strap log. Diagnostic only; nothing is skipped. Bounded;
-    /// reset per session with the 0x49 windows. Twin of Kotlin's recentPersistedSessionWindows.
+    /// reset per session with the 0x49 windows.
     private var recentPersistedSessionWindows: [(start: Int, end: Int)] = []
     private static let recentPersistedSessionsCap = 16
 
@@ -513,8 +505,7 @@ public final class OuraLiveSource: NSObject, ObservableObject {
     /// the auto-reconnect (mirrors BLEManager's `intentionalDisconnect`). Cleared on every `connect(_:)`.
     private var intentionalDisconnect = false
     /// Consecutive involuntary reconnect attempts, driving the capped-exponential backoff (3, 6, 12, 24,
-    /// 48, 60s). Reset to 0 on a successful connect and on an explicit `connect(_:)`. Matches BLEManager
-    /// (#414) and the Android `ReconnectBackoff` so a ring genuinely out of range doesn't hammer BLE.
+    /// 48, 60s). Reset to 0 on a successful connect and on an explicit `connect(_:)`.
     private var failedReconnectAttempts = 0
 
     /// After this many consecutive failures, stop scheduling timed retries and hand the reconnect to
@@ -998,7 +989,7 @@ public final class OuraLiveSource: NSObject, ObservableObject {
     /// or nil when none is in range. A drain can hold several windows (overnight + nap); each burst must
     /// pair with its OWN, so match by ring-time proximity — keeping a single latest slot mis-anchored the
     /// overnight burst to the nap's window when both finalized in one drain (2026-07-17 capture). Pure +
-    /// static so the pairing is unit-testable without a strap. Twin of Kotlin's closestSleepWindow049.
+    /// static so the pairing is unit-testable without a strap.
     nonisolated static func closestSleepWindow049(
         in windows: [(ringTimestamp: UInt32, startOffMin: Int, endOffMin: Int)],
         toRingTimestamp rt: UInt32,
@@ -1149,7 +1140,7 @@ public final class OuraLiveSource: NSObject, ObservableObject {
             // banked this connection (the duplicate GENERATION an early partial drain creates, which the #899
             // heal only cleans up afterward). `sleepStart != nil` = a 0x49 anchor was applied; a persist with
             // NO anchor is the prime suspect for the short nested row. Diagnostic only — nothing is skipped
-            // here; the fix is 0x49-window session keying (hardware-gated). Twin of Kotlin's.
+            // here; the fix is 0x49-window session keying (hardware-gated).
             if let prior = recentPersistedSessionWindows.first(where: { start < $0.end && end > $0.start }) {
                 let nested = start >= prior.start && end <= prior.end
                 let anchor = sleepStart != nil ? "0x49 onset=\(sleepStart!)" : "no 0x49 onset (start derived from burst end)"
@@ -2212,7 +2203,7 @@ public final class OuraLiveSource: NSObject, ObservableObject {
                 // could leap `maxStoredRingTime` to ~now during a force-stopped drain (300s/stall guard,
                 // bytes_left > 0) and permanently skip the un-drained backlog. The resume cursor is still
                 // driven correctly by the history-only siblings (hrv/temp/spo2/sleepPhase) that share the
-                // same night window; this also matches Kotlin, which notes no stream's ring-time.
+                // same night window.
                 if driver.unixSeconds(forRingTimestamp: ibi.ringTimestamp) == nil {
                     pendingAnchorEvents.append((e, ibi.ringTimestamp))
                 }
@@ -2812,8 +2803,7 @@ public final class OuraLiveSource: NSObject, ObservableObject {
         // ensuing disconnect must NOT auto-reconnect (that would loop the same auth failure and drain the
         // ring). Suppress it the same way a deliberate teardown does (#912): a later user reconnect re-arms.
         // Run this UNCONDITIONALLY, before the first-announce guard, so a SECOND announce in the same session
-        // (needsPairing already set) still cancels the lingering peripheral and re-suppresses the reconnect,
-        // mirroring the Android twin (OuraLiveSource.kt announceNeedsPairing).
+        // (needsPairing already set) still cancels the lingering peripheral and re-suppresses the reconnect.
         intentionalDisconnect = true
         reconnectID = nil
         failedReconnectAttempts = 0
@@ -2928,13 +2918,11 @@ extension OuraLiveSource: @preconcurrency CBCentralManagerDelegate {
                                rssi RSSI: NSNumber) {
         let advName = advertisementData[CBAdvertisementDataLocalNameKey] as? String
         let name = advName ?? peripheral.name ?? ""
-        // Best-effort generation guess from the advertised name — a LABEL only (the wizard falls back to
-        // .gen3 when it is nil). Nothing is dropped here: the scan's service filter is the only gate, so a
-        // ring is listed even when it advertises no local name at all. That is deliberate — a BONDED ring
-        // often stops advertising one, and treating the empty name as a miss is the bug the Android twin
-        // carried (`ExperimentalBrand.recognise(name) != OURA` in `ble/OuraLiveSource.kt`, where
-        // `recognise("")` is nil) until it was brought in line with this side. Do not "restore" a
-        // name-based drop on either platform.
+        // Best-effort generation guess from the advertised name — a LABEL only (the wizard falls back
+        // to.gen3 when it is nil). Nothing is dropped here: the scan's service filter is the only gate, so
+        // a ring is listed even when it advertises no local name at all. That is deliberate — a BONDED
+        // ring often stops advertising one, and treating the empty name as a miss is a bug. Do not
+        // "restore" a name-based drop on either platform.
         let detectedGen = OuraRingGen.recognise(advertisedName: name)
         let id = peripheral.identifier
         let firstSight = seenPeripherals[id] == nil

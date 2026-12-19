@@ -2,9 +2,8 @@ import XCTest
 @testable import Strand
 
 /// Pure retention logic behind the scheduled debug export's "Clear scheduled exports" / keep-count
-/// pruning (#650). Mirror of `LogExportRetentionTest` on Android — same shape (stamp extraction,
-/// keep-N, oldest-first) applied to the `noop-strap-log-<stamp>.txt` / `noop-raw-capture-<stamp>.json`
-/// pair NOOP drops into Documents instead of a `.noopbak` snapshot.
+/// pruning (#650). Stamp extraction, keep-N, oldest-first, applied to the `noop-strap-log-<stamp>.txt`
+/// / `noop-raw-capture-<stamp>.json` pair NOOP drops into Documents instead of a `.noopbak` snapshot.
 ///
 /// `ScheduledDebugExport` is @MainActor (mirrors `WindDownNudge`), so this test class is too.
 @MainActor

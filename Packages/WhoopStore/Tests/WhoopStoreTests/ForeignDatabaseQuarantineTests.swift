@@ -2,10 +2,10 @@ import XCTest
 import GRDB
 @testable import WhoopStore
 
-/// #222: a foreign (Android/Room) database dropped over ours by a bad cross-platform restore has our
-/// table names but NO `grdb_migrations` bookkeeping, so the migrator re-runs v1 and crashes forever
-/// with `table "device" already exists`. WhoopStore.init must quarantine such a file and open fresh,
-/// while leaving a valid GRDB backup untouched.
+/// #222: a foreign database dropped over ours by a bad cross-platform restore has our table names
+/// but NO `grdb_migrations` bookkeeping, so the migrator re-runs v1 and crashes forever with `table
+/// "device" already exists`. WhoopStore.init must quarantine such a file and open fresh, while
+/// leaving a valid GRDB backup untouched.
 final class ForeignDatabaseQuarantineTests: XCTestCase {
 
     private func tempPath() -> String {

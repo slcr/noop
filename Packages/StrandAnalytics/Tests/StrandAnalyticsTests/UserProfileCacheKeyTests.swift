@@ -2,7 +2,7 @@ import XCTest
 @testable import StrandAnalytics
 
 /// `UserProfile.cacheKey` must move with every stored field, or the per-cycle load cache serves stale Effort
-/// and calories after a profile edit. Twin of Kotlin `RescoreUnchangedInputsTest.everyProfileFieldMovesTheLoadKey`.
+/// and calories after a profile edit.
 final class UserProfileCacheKeyTests: XCTestCase {
     func testEveryFieldMovesTheKey() {
         let base = UserProfile()

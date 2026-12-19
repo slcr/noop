@@ -3,10 +3,10 @@ import ZIPFoundation
 import WhoopStore
 
 /// Serializes NOOP's own cached rows back into WHOOP's 4-CSV export shape so NOOP's OWN importer
-/// (WhoopExportImporter here, WhoopCsvImporter on Android) re-imports them losslessly. The
-/// round-trip is the whole point and is pinned by WhoopCsvExporterTests, which re-parses this
-/// output with the REAL importer and asserts field-level equality — so any header/format drift
-/// fails a test rather than silently producing an un-reimportable zip.
+/// (WhoopExportImporter here) re-imports them losslessly. The round-trip is the whole point and
+/// is pinned by WhoopCsvExporterTests, which re-parses this output with the REAL importer and
+/// asserts field-level equality — so any header/format drift fails a test rather than silently
+/// producing an un-reimportable zip.
 ///
 /// Header strings are byte-identical to a real WHOOP export (the importer normalises them down to
 /// `recovery_score_pct` etc., so they must match exactly). Everything is emitted in UTC with a
@@ -68,7 +68,7 @@ public enum WhoopCsvExporter {
 
     /// Stage minutes recovered from any persisted stagesJSON shape NOOP has ever written:
     ///   - {"light":min,…}            — macOS WHOOP import (WhoopImporter)
-    ///   - [{"stage","min"}]          — Android import / demo seeds
+    ///   - [{"stage","min"}].
     ///   - [{"start","end","stage"}]  — the on-device SleepStager ("wake" == awake)
     /// Unusable / empty input → all-nil, so the column exports blank rather than a bogus zero.
     struct StageMinutes {
@@ -118,8 +118,8 @@ public enum WhoopCsvExporter {
         return any ? StageMinutes(light: l, deep: d, rem: r, awake: a) : none
     }
 
-    /// Z1–Z5 percents from zonesJSON. macOS import writes "z1"…"z5"; Android writes "zone1"…"zone5".
-    /// nil when the row carries no usable zone data, so the columns export blank.
+    /// Z1–Z5 percents from zonesJSON. Stored keys are "z1"…"z5" or "zone1"…"zone5". nil when the row
+    /// carries no usable zone data, so the columns export blank.
     static func zonePercents(_ zonesJSON: String?) -> [Double]? {
         guard let zonesJSON, let data = zonesJSON.data(using: .utf8),
               let obj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]

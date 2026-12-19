@@ -5,11 +5,9 @@ import WhoopProtocol
 
 /// Whole HR-only sessions (#1801) and the physiology they report (#1884).
 ///
-/// The ORACLE twin of the Kotlin `SleepStagerHrOnlySessionsTest`: the same synthetic night and the same
-/// expectations, so a divergence in the null contract fails on one platform and not the other. The Apple
-/// side had no twin of this file until #1884, which is exactly how the two `restingHR`/`avgHRV` spellings
-/// could have drifted apart unnoticed — Swift structs have no `copy()`, so each rebuild respells the
-/// field list and a field is lost by omission rather than by an edit anyone reviews.
+/// The Apple side had no twin of this file until #1884, which is exactly how the two `restingHR`/`avgHRV`
+/// spellings could have drifted apart unnoticed — Swift structs have no `copy()`, so each rebuild
+/// respells the field list and a field is lost by omission rather than by an edit anyone reviews.
 ///
 /// The night is synthetic: a slow HR drift well under the window median, so the spine puts it in the
 /// sleep band. That exercises assembly and the reporting contract; it is NOT a claim that the staging is
@@ -17,7 +15,7 @@ import WhoopProtocol
 final class SleepStagerHrOnlySessionsTests: XCTestCase {
 
     /// A field-shaped window: `aH` hours awake around 74 +/- 11 bpm, then `nH` hours asleep around
-    /// 64 +/- 5 — the shape the #1801 report shows, and the same generator the Kotlin twin uses.
+    /// 64 +/- 5 — the shape the #1801 report shows.
     private func window(aH: Int = 16, nH: Int = 8) -> ([HRSample], [RRInterval]) {
         let t0 = 1_788_300_000
         var hr: [HRSample] = []

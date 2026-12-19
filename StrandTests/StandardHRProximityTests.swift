@@ -2,8 +2,7 @@ import XCTest
 @testable import Strand
 
 /// Proximity ordering + dedup of the standard-HR discovery list (`StandardHRSource.upsertByProximity`):
-/// strongest RSSI first, and the same peripheral updates in place. Pure — no CoreBluetooth. Twin of the
-/// Kotlin `StandardHrProximityTest`.
+/// strongest RSSI first, and the same peripheral updates in place. Pure — no CoreBluetooth.
 final class StandardHRProximityTests: XCTestCase {
 
     private func strap(_ id: UUID, _ rssi: Int) -> StandardHRSource.DiscoveredStrap {

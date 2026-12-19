@@ -26,8 +26,6 @@ import Foundation
 /// An export reads no file while a run is written: the open segment's lines are kept in memory and everything
 /// before them is rendered once, again only when a segment closes — the Test Centre asks for an export on
 /// every new line while a guided mode is on.
-///
-/// Twin of Android's `com.noop.ui.StrapLogArchive`: same file names, sizes and rendering.
 final class StrapLogArchive: @unchecked Sendable {
 
     /// How much of the log is kept, all runs together.

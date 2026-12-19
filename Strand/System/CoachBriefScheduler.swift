@@ -50,7 +50,7 @@ enum CoachBriefScheduler {
     static let notificationCategoryId = "coach-brief"
     private static let requestIdPrefix = "coach-brief-"
 
-    /// The Coach master switch, under the same `noop.` key Android writes and `RootTabView` binds.
+    /// The Coach master switch, under the same key `RootTabView` binds.
     ///
     /// Read through `object(forKey:)` rather than `bool(forKey:)` because this pref defaults to TRUE and
     /// `bool(forKey:)` answers FALSE for a key that was never written. Taking the shorter spelling here
@@ -65,14 +65,11 @@ enum CoachBriefScheduler {
     ///
     /// Gating `isEnabled` alone stops the NEXT brief being generated, which is the network half, but it
     /// leaves the LAST one on the wearer's home screen: the widget renders whatever was last published,
-    /// so AI output would go on being displayed after the AI was switched off. Mirrors what
-    /// `setEnabled(false)` already does for the brief's own flag, and what Android's `reschedule` does
-    /// when it sees the master switch is off.
+    /// so AI output would go on being displayed after the AI was switched off.
     ///
     /// Deliberately one-directional. Re-arming is not done here because this type is armed by
     /// `activateIfEnabled`, which `CoachView` calls when it appears -- a route that is reachable again the
-    /// moment the switch goes back on, since the tab returns with it. Android re-arms on the flip instead,
-    /// because there the brief is armed from app start rather than from the Coach screen.
+    /// moment the switch goes back on, since the tab returns with it.
     static func applyMasterSwitch(_ on: Bool) {
         guard !on else { return }
         cancel()

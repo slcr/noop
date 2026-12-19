@@ -1,6 +1,6 @@
 import Foundation
 
-/// #1821: which clock the UI shows times in. Twin of the Kotlin `ClockFormatPreference`.
+/// #1821: which clock the UI shows times in.
 ///
 /// NOOP had no such setting: every user-facing time came from the device REGION's convention. On Apple
 /// `AppLanguage.activeLocale` builds `language_REGION` deliberately, to keep regional date order and
@@ -14,8 +14,7 @@ public enum ClockFormatPreference: String, CaseIterable, Sendable {
     case twelveHour
     case twentyFourHour
 
-    /// Persistence key, shared by the Apple `@AppStorage` binding and the Android preference so the two
-    /// platforms cannot drift apart on the name of the thing they store.
+    /// Persistence key for the `@AppStorage` binding.
     public static let defaultsKey = "clockFormatPreference"
 
     /// Unknown/absent stored values fall back to `.system` rather than to a hardcoded clock: a value we
@@ -28,9 +27,8 @@ public enum ClockFormatPreference: String, CaseIterable, Sendable {
 
 public enum ClockFormat {
     /// Resolve the preference against what the device reports. `systemUses24Hour` is injected rather than
-    /// read here so this stays pure and identically testable on both platforms - Apple derives it from
-    /// `Locale.autoupdatingCurrent` (which DOES carry the 24-Hour Time switch), Android from
-    /// `DateFormat.is24HourFormat(context)`.
+    /// read here so this stays pure and identically testable - Apple derives it from
+    /// `Locale.autoupdatingCurrent` (which DOES carry the 24-Hour Time switch).
     public static func uses24Hour(preference: ClockFormatPreference, systemUses24Hour: Bool) -> Bool {
         switch preference {
         case .system:         return systemUses24Hour
@@ -40,7 +38,6 @@ public enum ClockFormat {
     }
 
     /// Literal wall-clock pattern at minute precision, for formatters driven by an explicit pattern.
-    /// Used by Android, whose existing time labels already build `SimpleDateFormat` from a literal.
     public static func hourMinutePattern(uses24Hour: Bool) -> String {
         uses24Hour ? "HH:mm" : "h:mm a"
     }

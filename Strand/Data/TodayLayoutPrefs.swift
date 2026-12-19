@@ -10,9 +10,8 @@ import SwiftUI
 // which already-built sections render and in what sequence.
 //
 // Stored as a single comma-joined string of section keys in @AppStorage("today.sectionOrder"), the same
-// mechanism KeyMetricPrefs uses. The Android side mirrors this byte-identically in TodayLayoutPrefs.kt
-// (SharedPreferences "today.sectionOrder"). Every known section stays in the ORDER registry: unknown tokens
-// are dropped, and any known section missing from the saved order is INSERTED at its default-order position
+// mechanism KeyMetricPrefs uses. Every known section stays in the ORDER registry: unknown tokens are
+// dropped, and any known section missing from the saved order is INSERTED at its default-order position
 // relative to the saved sections — so a section added in a later version surfaces where users expect it
 // rather than teleporting to the bottom of an existing saved order.
 //
@@ -20,8 +19,7 @@ import SwiftUI
 // intentional: hiding is reversible, a hidden section keeps its stable identity, and a section introduced by
 // a future version defaults to visible because it is absent from the explicit hidden set.
 
-/// One reorderable Today section. The rawValue is the stable persisted identifier — keep it byte-identical
-/// to the Android `TodaySection` enum so a backup/restore reads the same layout on either OS.
+/// One reorderable Today section. The rawValue is the stable persisted identifier.
 enum TodaySection: String, CaseIterable, Identifiable {
     case hero
     case liveSession
@@ -40,7 +38,7 @@ enum TodaySection: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    /// The section's display label in the Arrange sheet — matches the Android `TodaySection.title`.
+    /// The section's display label in the Arrange sheet.
     var title: String {
         switch self {
         case .hero:           return String(localized: "Charge / Effort / Rest")
@@ -65,7 +63,7 @@ enum TodaySection: String, CaseIterable, Identifiable {
 }
 
 /// Display-only persistence for the Today section order and visibility. The order registry always contains
-/// every known section; `hiddenKey` stores the explicit reversible hidden set. Mirrors Android byte-for-byte.
+/// every known section; `hiddenKey` stores the explicit reversible hidden set.
 enum TodayLayoutPrefs {
     /// UserDefaults key — a comma-joined list of `TodaySection` rawValues in display order.
     static let orderKey = "today.sectionOrder"
@@ -88,7 +86,7 @@ enum TodayLayoutPrefs {
     /// the saved order is INSERTED at its default-order position relative to the saved sections (before the
     /// first saved section that follows it in the default order; appended when none does) — so every
     /// section always renders, and one added in a later app version surfaces where users expect it instead
-    /// of teleporting to the bottom of an existing saved order. Twin of the Kotlin `decodeOrder`.
+    /// of teleporting to the bottom of an existing saved order.
     static func decodeOrder(_ raw: String) -> [TodaySection] {
         let trimmed = raw.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else { return TodaySection.defaultOrder }
@@ -100,9 +98,8 @@ enum TodayLayoutPrefs {
         }
         guard !saved.isEmpty else { return TodaySection.defaultOrder }
         // Iterate allCases (not defaultOrder) so a future case accidentally left out of defaultOrder can
-        // never be silently hidden; a section without a default index sorts after everything (no crash —
-        // the Kotlin twin's indexOf(-1) degrades the same way). defaultOrder covering allCases is pinned
-        // by TodayLayoutPrefsTests on both platforms.
+        // never be silently hidden; a section without a default index sorts after everything (no crash).
+        // defaultOrder covering allCases is pinned by TodayLayoutPrefsTests.
         func defIdx(_ s: TodaySection) -> Int {
             TodaySection.defaultOrder.firstIndex(of: s) ?? TodaySection.defaultOrder.count
         }

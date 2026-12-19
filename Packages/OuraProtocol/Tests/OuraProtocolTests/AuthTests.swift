@@ -4,7 +4,7 @@ import XCTest
 /// AES auth known-answer + command-framing tests. The proof vector below was computed independently
 /// (openssl aes-128-ecb, no-pad, over nonce(15) || 0x01 || 0x10 x16) so it is a true cross-check of
 /// our AES path, NOT a self-referential round-trip. The padding equivalence (explicit 0x10-block ==
-/// AES/ECB/PKCS5Padding) was also confirmed externally, which is what the Kotlin twin relies on.
+/// AES/ECB/PKCS5Padding) was also confirmed externally.
 final class AuthTests: XCTestCase {
     private func bytes(_ s: String) -> [UInt8] {
         var out = [UInt8](); out.reserveCapacity(s.count / 2)

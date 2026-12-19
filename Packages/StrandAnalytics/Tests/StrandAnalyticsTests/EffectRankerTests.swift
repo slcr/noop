@@ -1,8 +1,7 @@
 import XCTest
 @testable import StrandAnalytics
 
-/// EffectRanker — the lag-aware "what moves your Charge" ranker. The oracle for the Android
-/// EffectRankerTest; keep the two in lockstep (same fixtures, same numbers).
+/// EffectRanker — the lag-aware "what moves your Charge" ranker.
 final class EffectRankerTests: XCTestCase {
 
     private func ymd(_ y: Int, _ m: Int, _ d: Int) -> String { String(format: "%04d-%02d-%02d", y, m, d) }
@@ -13,7 +12,7 @@ final class EffectRankerTests: XCTestCase {
 
     /// Deterministic per-calendar-day jitter in {-2,-1,0,1,2} so the with/without groups carry
     /// real within-group spread (a perfectly-constant group yields a pooled SD of 0 and Cohen's d
-    /// of 0 by design). Trivially mirrored in Kotlin from the day-of-month.
+    /// of 0 by design).
     private func jitter(_ dayOfMonth: Int) -> Double { Double((dayOfMonth * 7) % 5 - 2) }
 
     // MARK: - Planted lag-1 effect is found at L=1 and beats L=0/L=2

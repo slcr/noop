@@ -15,8 +15,6 @@ import Foundation
 /// sets by default), service data can carry a serial, and manufacturer data is opaque. So this reports
 /// what is PRESENT and how big it is and never a byte of any of it — enough to tell two advertising
 /// modes apart, which is the whole question, and carrying nothing identifying.
-///
-/// Kotlin twin: `ScanAdvertisementSummary`.
 public enum ScanAdvertisementSummary {
 
     /// - Parameters:
@@ -48,14 +46,9 @@ public enum ScanAdvertisementSummary {
 
     /// Expand an assigned short Bluetooth UUID to its canonical 128-bit form; pass anything else through.
     ///
-    /// CoreBluetooth renders an assigned 16-bit UUID as "180d" and a 32-bit one as "0000180d", where
-    /// Android's `UUID.toString()` always expands to the full base UUID. Unnormalised, the same strap
-    /// advertising Heart Rate Service logs a different string on each platform, so an iOS capture cannot
-    /// be compared against an Android one — which is exactly what this line exists to allow. Normalising
-    /// inside `line` rather than at the call site means neither platform's scan path can forget to do it.
-    ///
-    /// A no-op on Android, whose input is already 128-bit; it lives in both twins so the two formatters
-    /// stay behaviourally identical rather than agreeing only by accident of their inputs.
+    /// CoreBluetooth renders an assigned 16-bit UUID as "180d" and a 32-bit one as "0000180d". Normalised
+    /// to the full base UUID, so logs compare directly. Normalising inside `line` rather than at the call
+    /// site means neither platform's scan path can forget to do it.
     static func canonicalUuid(_ s: String) -> String {
         switch s.count {
         case 4: return "0000\(s)-0000-1000-8000-00805f9b34fb"
@@ -66,11 +59,8 @@ public enum ScanAdvertisementSummary {
 
     /// The local name's size in UTF-8 BYTES — what the advertisement actually carries.
     ///
-    /// NOT `String.count`. Swift counts grapheme clusters and Java's `String.length` counts UTF-16 code
-    /// units, so a strap named "Whoop 🎉" reported 7 on iOS and 8 on Android — the same divergence, and
-    /// for the same reason, as the short-UUID spelling this file already canonicalises. Names carry
-    /// emoji and accents routinely (WHOOP seeds the name from the account holder), so this was not a
-    /// theoretical case.
+    /// NOT `String.count`. Names carry emoji and accents routinely (WHOOP seeds the name from the
+    /// account holder), so this was not a theoretical case.
     ///
     /// Bytes rather than either platform's string model because the AD local-name field IS a UTF-8 byte
     /// run: it is the physically meaningful number, and it is identical on both platforms by

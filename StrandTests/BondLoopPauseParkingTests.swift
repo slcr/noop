@@ -8,8 +8,7 @@ import XCTest
 /// `standingConnectWhilePausedIfDue(justTripped:)` read `state.connected` synchronously there, saw the dying
 /// link as up and parked nothing; the floored re-park in the paused branch then refused too, because the
 /// trip had just started the 10-minute floor. A pause tripped with the phone in a pocket stayed stranded
-/// until the app was next opened, which is the symptom #1539 was meant to fix. Android never had this: its
-/// twin posts the check to the handler, so it runs after the teardown.
+/// until the app was next opened, which is the symptom #1539 was meant to fix.
 @MainActor
 final class BondLoopPauseParkingTests: XCTestCase {
 

@@ -14,8 +14,8 @@ extension Repository {
     /// `days`, passed in so every outcome in one load is read against the same rows.
     ///
     /// Rest goes through `resolvedSeries`: the import wins, else the on-device composite, else the composite
-    /// derived from the day's banked totals. A night with no Rest is absent. This is the read Android's
-    /// Insights uses (`insightsRestByDay`), so both platforms rank the same Rest nights.
+    /// derived from the day's banked totals. A night with no Rest is absent. This is the read Insights uses,
+    /// so every surface ranks the same Rest nights.
     func insightsOutcomeDays(key: String, mergedDays: [DailyMetric]) async -> [String: Double] {
         if key == "sleep_performance" {
             let rest = await resolvedSeries(key: key, source: Self.whoopSource).values

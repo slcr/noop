@@ -1,9 +1,8 @@
 import XCTest
 @testable import StrandAnalytics
 
-/// Swift twin of `SleepHeroLogicTest`. The Kotlin side has had these since the logic was written; the
-/// Swift side had none, because the function lived private inside the view — which is why the defect
-/// below went uncaught on this platform until a report arrived.
+/// Swift twin of `SleepHeroLogicTest`. The function used to live private inside the view, which is
+/// why the defect below went uncaught until a report arrived.
 final class SleepNightLabelTests: XCTestCase {
 
     private var utc: Calendar = {
@@ -77,8 +76,8 @@ final class SleepNightLabelTests: XCTestCase {
                                                  today: day(2026, 9, 7), calendar: utc), 5)
     }
 
-    /// A carousel entry with no session falls back to the offset, exactly as the Kotlin twin does.
-    /// Mapping it to 0 would put the night in 1970 and print roughly twenty thousand nights ago.
+    /// A carousel entry with no session falls back to the offset. Mapping it to 0 would put the
+    /// night in 1970 and print roughly twenty thousand nights ago.
     ///
     /// The dates are chosen so the fallback is DISTINGUISHABLE: at offset 1 the answer is 1 only
     /// because the guard fired, since the real night sits fourteen nights back and an unguarded 1970

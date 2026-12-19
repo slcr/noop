@@ -12,8 +12,7 @@ import Foundation
 ///
 /// So the banner is pushed when what it shows has changed (still no more often than `minimumSpacing`), and an
 /// unchanged banner is re-pushed only often enough to keep its stale date ahead of it. What the banner shows,
-/// and how soon a new number reaches it, is unchanged. This is the rule Android's connection notification has
-/// followed since #216: re-post only when a rendered field changes.
+/// and how soon a new number reaches it, is unchanged. Re-post only when a rendered field changes (#216).
 ///
 /// Pure and platform-free so `StrandTests` covers it: `StrandTests` runs on macOS and cannot exercise
 /// ActivityKit, so the rule has to live outside the controller to be unit tested at all. (The controller

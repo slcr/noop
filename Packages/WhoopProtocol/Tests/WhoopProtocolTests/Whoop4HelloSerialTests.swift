@@ -2,7 +2,7 @@ import Foundation
 import XCTest
 @testable import WhoopProtocol
 
-/// The 4.0 serial decode (#1193) — twin of the Kotlin `Whoop4HelloSerialTest`, same cases, same values.
+/// The 4.0 serial decode (#1193).
 final class Whoop4HelloSerialTests: XCTestCase {
 
     /// A 131-byte cmd-35 response shaped like the captured one: a 9-char serial at 14, and the 54-char
@@ -51,7 +51,7 @@ final class Whoop4HelloSerialTests: XCTestCase {
     }
 }
 
-/// The two-sighting gate (#1193) — twin of the Kotlin `RepeatedSerialGateTest`.
+/// The two-sighting gate (#1193).
 final class RepeatedSerialGateTests: XCTestCase {
 
     /// The point of the gate: one sighting is never enough to act on.

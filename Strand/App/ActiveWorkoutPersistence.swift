@@ -5,13 +5,9 @@ import WhoopProtocol
 ///
 /// A manual workout used to live ONLY in `AppModel.activeWorkout` (in memory), so if iOS killed the app
 /// mid-session — a backgrounded phone under memory pressure — the whole session was lost and could never
-/// be ended + saved. (That parenthetical used to say Apple has no GPS-route session like Android's
-/// `GpsSession`, which stopped being true when `GpsWorkoutRecorder` arrived: a distance workout here
-/// records a route too, and its fixes are banked by `ActiveRouteStore` rather than by this snapshot,
-/// which stays the cheap per-sample write it was built as.) This is the Apple analogue of Android's
-/// `ActiveWorkoutStore`/`ActiveWorkoutPersistence`: a tiny `Codable` snapshot (start time, sport, the
-/// accumulated HR samples + running stats) is written to `UserDefaults` on start and on every captured
-/// sample, and read back on launch so an interrupted session can still be ended and saved.
+/// be ended + saved. A tiny `Codable` snapshot (start time, sport, the accumulated HR samples + running
+/// stats) is written to `UserDefaults` on start and on every captured sample, and read back on launch so
+/// an interrupted session can still be ended and saved.
 ///
 /// On-device only; mirrors the existing `moments` / `sleepMarks` `UserDefaults` persistence in `AppModel`.
 /// The encode/decode is pure (no `UserDefaults` dependency on the codec itself) so the persist/rehydrate
@@ -49,7 +45,7 @@ enum ActiveWorkoutPersistence {
               let raw = try? JSONDecoder().decode(Snapshot.self, from: data) else { return nil }
         guard raw.startSec > 0 else { return nil }
         // Drop any out-of-range persisted HR samples (a real bpm + a positive ts only) — never trust the
-        // blob to be clean. Parity with the Android decoder's 1...300 bpm / ts > 0 gate.
+        // blob to be clean.
         let samples = raw.samples.filter { $0.ts > 0 && (1...300).contains($0.bpm) }
         return Snapshot(
             startSec: raw.startSec,

@@ -7,12 +7,8 @@ import WhoopProtocol
 ///
 /// The flaw is shared across both platforms — an unresolvable device family does not error, it silently
 /// becomes WHOOP5, and on a WHOOP 4.0 that reads a raw skin-temp ADC as centidegrees, misses the 28–42 °C
-/// worn gate, and the night yields nothing. What differs is the ROUTE in: Kotlin's `analyzeRecent` takes an
-/// optional owner source that a caller could omit; Swift's reads the registry itself, so the only way in is
-/// that read failing.
-///
-/// Paired with Kotlin `OwnerSourceSkinTempScaleTest.anAbsentOwnerSourceNamesItselfAndTheFallbacksItIsUsing`
-/// — deliberately NOT byte-identical strings, and the test below pins exactly which part is shared.
+/// worn gate, and the night yields nothing. The registry is read by `analyzeRecent` itself, so the only way
+/// in is that read failing.
 final class RegistryUnavailableLineTests: XCTestCase {
 
     /// The exact bytes.
@@ -36,7 +32,7 @@ final class RegistryUnavailableLineTests: XCTestCase {
         XCTAssertTrue(line.contains("skinTempScale->whoop5"), "must say which scale it used: \(line)")
         // The cause token is what SEPARATES the twins — Swift can only get here via a failed read.
         XCTAssertTrue(line.contains("registry=unavailable"), line)
-        XCTAssertFalse(line.contains("ownerSource=absent"), "that is the Kotlin route, not this one: \(line)")
+        XCTAssertFalse(line.contains("ownerSource=absent"), "that is a different route, not this one: \(line)")
     }
 
     /// The id is not assumed to be the seeded default — a renamed or second strap has to read back honestly.
@@ -49,8 +45,7 @@ final class RegistryUnavailableLineTests: XCTestCase {
     /// The reason any of this matters, stated in the analytics rather than in prose: an unresolved family
     /// is not a cosmetic mislabel. Same samples, same night, and the fallback scale produces NO reading.
     ///
-    /// Synthetic WHOOP 4.0 @76 rows (`raw 330`, `src 76`, #2945), worn gate 28–42 °C. Twin of the Kotlin
-    /// assertion in `OwnerSourceSkinTempScaleTest`.
+    /// Synthetic WHOOP 4.0 @76 rows (`raw 330`, `src 76`, #2945), worn gate 28–42 °C.
     func testTheFallbackScaleDropsAWhoop4NightEntirely() throws {
         let start = 1_787_000_000
         let sess = [SleepSession(start: start, end: start + 600, efficiency: 0.9,

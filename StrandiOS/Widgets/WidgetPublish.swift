@@ -155,8 +155,6 @@ extension WidgetSnapshot {
         if renderedContentChanged(from: previous, to: snap) {
             snap.save(previousSeries: previous?.hrSeries ?? [])
             WidgetCenter.shared.reloadAllTimelines()
-            // Android skips the update entirely when no widget is placed; WidgetKit offers no
-            // synchronous way to know, so the reload still goes out and is instead recorded honestly.
             // Counting it as a reload would make a widget-removed export read exactly like a
             // widget-installed one, which is half the comparison the counters exist for.
             if WidgetTelemetry.widgetsInstalled {
@@ -178,8 +176,8 @@ extension WidgetSnapshot {
             WidgetTelemetry.noteDeclined()
         } else {
             // Nothing at all to do. Counted rather than left as a silent fall-through: an outcome that
-            // records nothing is exactly how the Android counters came to report publishes that never
-            // went anywhere as if they had.
+            // records nothing makes the counters report publishes that never went anywhere as if they
+            // had.
             WidgetTelemetry.noteDeclined()
         }
     }
@@ -210,9 +208,9 @@ extension WidgetSnapshot {
     /// seconds during activity, unlike battery (~8 min) or connection flips (rare). Left ungated, the
     /// `model.$bpm` hook rewrote the shared snapshot + called `reloadAllTimelines()` on every tick (and,
     /// before the live-only fast path, also re-read the full Rest series). This caps HR-DRIVEN publishes
-    /// to one per `interval`, mirroring Android's `PushGate` 60 s `HR_REFRESH_MS` cadence. Only the bpm
-    /// hook consults it; the low-frequency score/battery/connection/scenePhase publish sites stay ungated,
-    /// exactly as before. `@MainActor` (the hook already runs there), so the timestamp needs no locking.
+    /// to one per `interval`. Only the bpm hook consults it; the low-frequency
+    /// score/battery/connection/scenePhase publish sites stay ungated, exactly as before. `@MainActor`
+    /// (the hook already runs there), so the timestamp needs no locking.
     @MainActor
     enum HRPublishThrottle {
         static let interval: TimeInterval = 60

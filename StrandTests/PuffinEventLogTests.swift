@@ -5,7 +5,6 @@ import XCTest
 /// (#103/#346). A reassembled WHOOP 5/MG frame carries its inner-record type at offset 8, and EVENT is
 /// type 48 (0x30); the log keys on exactly that. BLE delivery can't be unit-tested, but this offset-8
 /// magic number CAN be, so a future frame-shape change can't silently stop the research log filling.
-/// Twin of the Android `Whoop5EventFramePredicateTest`.
 final class PuffinEventLogTests: XCTestCase {
 
     func testAcceptsEventTypeAtOffset8() {

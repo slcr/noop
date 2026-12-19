@@ -179,7 +179,6 @@ public extension OuraFraming {
     /// ending on the value's last byte — or nil when it does not. This is the strict counterpart of the
     /// lenient single-packet `parseRecord` above: it never clamps, never guesses, and a value that fails
     /// the tiling at any packet is rejected whole (the caller then falls back to the one lenient packet).
-    /// Byte-identical twin of Kotlin `OuraFraming.tiledRecords`.
     static func tiledRecords(_ bytes: [UInt8]) -> [OuraRecord]? {
         var out: [OuraRecord] = []
         var i = 0

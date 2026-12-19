@@ -1,7 +1,7 @@
 import XCTest
 @testable import Strand
 
-/// Pins firmware attribution. Kotlin twin: `FirmwareAttributionTest`.
+/// Pins firmware attribution.
 ///
 /// The reported bug: a WHOOP 5/MG showed 41.17.6.0 — the 4.0's firmware — because the persisted value
 /// lived under ONE global key, written on any WHOOP connect and read back for whichever strap was active.

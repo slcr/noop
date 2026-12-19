@@ -80,7 +80,7 @@ public enum Whoop5RawImu {
     /// The raw i16 columns exactly as they sit on the wire — [ax×100, ay×100, az×100, gx×100, gy×100,
     /// gz×100] — for faithful, compact storage (#423). Same length + sample-count gate and offsets as
     /// `decode`; nil if `f` isn't a valid IMU buffer. Scales stay documented constants applied at read
-    /// time, so nothing lossy is baked into the stored bytes. Twin of Kotlin `Whoop5RawImu.rawColumns`.
+    /// time, so nothing lossy is baked into the stored bytes.
     public static func rawColumns(_ f: [UInt8]) -> [Int16]? {
         guard f.count == bufferLength,
               u16(f, countAOff) == sampleCount, u16(f, countBOff) == sampleCount,

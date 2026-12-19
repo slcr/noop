@@ -28,8 +28,7 @@ public struct DeviceRegistryStore: Sendable {
     /// Shared rather than retyped because the answer is load-bearing beyond this accessor: the WHOOP 5
     /// R-R policy resolves a legacy `my-whoop` alias through it, so this decides whose unit rules a
     /// wearer's older history is judged by. Two copies of that could drift into disagreeing about which
-    /// strap a night belongs to, and the Android twin already keeps it in exactly one place
-    /// (`DeviceRegistryDao`).
+    /// strap a night belongs to.
     ///
     /// `LIMIT 1` with no `ORDER BY` is deliberate but only safe because single-active is an invariant
     /// the writers maintain (demote every active row, then promote one, in that order). If two rows were
@@ -124,7 +123,7 @@ public struct DeviceRegistryStore: Sendable {
 
     /// Suffix of the COMPUTED sibling every device id owns — the engine writes its derived days, detected
     /// workouts and metric series under `<deviceId>-noop`. Spelled here so the adoption can carry it with
-    /// the pairing; the Kotlin twin is `WhoopRepository.computedDeviceId`.
+    /// the pairing.
     public static let computedSuffix = "-noop"
 
     /// Every table whose rows are keyed by `deviceId` (the per-device sample/derived tables). This is
@@ -301,8 +300,7 @@ public struct DeviceRegistryStore: Sendable {
         //
         // Fixing it on READ rather than with another migration is deliberate. A migration repairs the rows
         // that exist when it runs, once; trimming here self-heals every row every time it is read, including
-        // any that arrive later from a restore. Kotlin never needed this — it keeps `capabilities` as a
-        // String and normalises it at the registry layer, so it has no typed decode to lose anything in.
+        // any that arrive later from a restore.
         var caps = Set(
             (row["capabilities"] as String)
                 .split(separator: ",")

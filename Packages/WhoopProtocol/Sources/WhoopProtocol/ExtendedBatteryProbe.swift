@@ -4,9 +4,8 @@ import Foundation
 /// a verdict, the full raw hex on one line, an offset-labelled payload hex grid, the decoded pack voltage,
 /// and a per-byte diff vs the previous capture. Pure + deterministic, so it's unit-tested without a strap.
 ///
-/// This is the Swift twin of the Android `WhoopBleClient.formatExtendedBatteryProbe`. It lives in the pure
-/// `WhoopProtocol` package (rather than app-side like the Kotlin version) so `swift test` covers it on
-/// every CI run; the behaviour — and the output text — is byte-identical to the Kotlin formatter.
+/// It lives in the pure `WhoopProtocol` package so `swift test` covers it on every CI run; the behaviour —
+/// and the output text.
 public enum ExtendedBatteryProbe {
 
     /// Returns the display text and the payload hex to persist for the next capture's diff (nil when there

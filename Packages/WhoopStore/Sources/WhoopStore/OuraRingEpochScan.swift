@@ -56,8 +56,6 @@ public enum OuraRingEpochScan {
     /// Deliberately states the gap in days rather than naming a cause. `0.9 x anchorTicks` for the #2239
     /// ring was 41.7 days, so a gap near that is the ticks×10 signature; a gap of a few days is more
     /// likely a genuine restart. Both look identical from here, and the reader has the registration date.
-    ///
-    /// The Kotlin twin is `OuraRingEpochScan.summaryLine`.
     public static func summaryLine(_ clusters: [Cluster]) -> String? {
         guard clusters.count > 1, let newest = clusters.first else { return nil }
         var line = "ouraRingEpoch clusters=\(clusters.count) newest=\(isoDay(newest.epochUnix)) rows=\(newest.rows)"
@@ -71,8 +69,6 @@ public enum OuraRingEpochScan {
     }
 
     /// UTC calendar day for a unix second, as the report prints dates elsewhere.
-    ///
-    /// The Kotlin twin is `OuraRingEpochScan.isoDay`.
     static func isoDay(_ unix: Int) -> String {
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")
@@ -82,8 +78,6 @@ public enum OuraRingEpochScan {
     }
 
     /// Cluster `rows` by implied ring epoch, newest epoch first.
-    ///
-    /// The Kotlin twin is `OuraRingEpochScan.cluster`.
     ///
     /// `rows` may arrive in any order and may mix sidecars; only `ringTs` and the stored `utc` matter.
     /// A row whose `ringTs` is 0 is dropped: an unanchored record has no time axis to imply an epoch
@@ -122,10 +116,10 @@ public enum OuraRingEpochScan {
                            firstStoredUtc: utcs.min() ?? 0,
                            lastStoredUtc: utcs.max() ?? 0)
         }
-        // Tie-broken, not just ordered by epoch: Swift's `sorted(by:)` is NOT stable while Kotlin's
-        // `sortedByDescending` is, so two clusters sharing a median epoch could come back in a different
-        // order on each platform and `summaryLine` would name a different one "newest". Ordering by row
-        // count and then by stored span makes the result a function of the values on both.
+        // Tie-broken, not just ordered by epoch: Swift's `sorted(by:)` is NOT stable, so two clusters
+        // sharing a median epoch could come back in a different order and `summaryLine` would name a
+        // different one "newest". Ordering by row count and then by stored span makes the result a
+        // function of the values on both.
         return clusters.sorted {
             if $0.epochUnix != $1.epochUnix { return $0.epochUnix > $1.epochUnix }
             if $0.rows != $1.rows { return $0.rows > $1.rows }

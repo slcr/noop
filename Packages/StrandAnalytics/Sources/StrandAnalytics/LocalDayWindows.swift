@@ -1,7 +1,6 @@
 import Foundation
 
-/// A local calendar date as a year/month/day triple, mirroring the components of the Kotlin twin's
-/// `java.time.LocalDate`.
+/// A local calendar date as a year/month/day triple.
 ///
 /// Swift has no calendar-date type that is free of a `Calendar`, and a `Calendar` is exactly what this
 /// helper must not lean on: the day-window rules in this file are stated explicitly so that a future
@@ -148,8 +147,6 @@ public struct LocalDayStart: Hashable, Sendable {
 /// transition, which `LocalDayWindowsTests` pins deliberately by asserting BOTH answers for
 /// America/New_York on 2025-10-19. Reach for the core unless you are writing that switch-over.
 ///
-/// Kotlin twin: `LocalDayWindows`.
-///
 /// Nothing here is inherited from a calendar: the ambiguous, skipped and non-existent cases are
 /// resolved by the rules stated on each operation, so that a future change in library behaviour is a
 /// change to this file rather than a silent change of a day boundary. The only thing asked of the
@@ -160,15 +157,13 @@ public struct LocalDayStart: Hashable, Sendable {
 public struct LocalDayWindows: Sendable {
 
     /// The zone used when none is given: the auto-updating current zone, which follows a change of
-    /// device zone during the process's life. The Kotlin twin's default is the system default zone id,
-    /// which means the same thing.
+    /// device zone during the process's life.
     ///
     /// The zone is bound when the helper is constructed; a caller that must follow a device-zone change
     /// during the process's life constructs a new helper.
     public static var defaultTimeZone: TimeZone { TimeZone.autoupdatingCurrent }
 
-    /// The reference instant used when none is given: the current `Date`. The Kotlin twin's default is
-    /// the current `Instant`.
+    /// The reference instant used when none is given: the current `Date`.
     public static var defaultReferenceInstant: Date { Date() }
 
     /// The zone whose rules every operation reads.

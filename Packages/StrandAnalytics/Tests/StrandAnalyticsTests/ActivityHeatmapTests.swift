@@ -1,9 +1,7 @@
 import XCTest
 @testable import StrandAnalytics
 
-/// Pins the ActivityHeatmap grid builder + its calendar arithmetic. The Kotlin twin
-/// (`ActivityHeatmapTest`) asserts the same shape, so the two platforms bucket days into identical
-/// week-columns / weekday-rows / intensity levels.
+/// Pins the ActivityHeatmap grid builder + its calendar arithmetic.
 final class ActivityHeatmapTests: XCTestCase {
 
     private let today = "2026-08-11" // a Tuesday (Monday-first weekday 1)

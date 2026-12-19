@@ -8,19 +8,18 @@ import Foundation
 //
 // Stored as a single comma-joined string of sport names in UserDefaults, most-recent-first, capped at
 // three, deduplicated case-insensitively — the same mechanism as the other display prefs
-// (KeyMetricPrefs / MoreSectionPrefs). The Android side mirrors this exactly in RecentSportsPrefs.kt
-// (SharedPreferences "workout.recentSports"). Display-only: no WorkoutRow, analytics value or
-// migration changes, so like the other layout prefs it stays OUT of the .noopbak settings whitelist.
+// (KeyMetricPrefs / MoreSectionPrefs). Display-only: no WorkoutRow, analytics value or migration
+// changes, so like the other layout prefs it stays OUT of the.noopbak settings whitelist.
 
 /// Persistence for the "Recent" section of the sport pickers. The stored value is an ordered,
 /// comma-joined list of sport-name strings exactly as selected — free-typed, off-catalogue sports
 /// included (each picker decides what it can display; see the callers).
 enum RecentSportsPrefs {
-    /// UserDefaults key. The Android twin persists the same "workout.recentSports" name.
+    /// UserDefaults key.
     static let key = "workout.recentSports"
 
     /// Most-recent-first cap. Bumped 3 → 5 now the catalogue is large (~78 sports): a wider rotation
-    /// surfaces without scrolling, still short enough to stay above the full list. Twin of Android.
+    /// surfaces without scrolling, still short enough to stay above the full list.
     static let maxCount = 5
 
     /// Encode an ordered list of names into the stored comma-joined string.

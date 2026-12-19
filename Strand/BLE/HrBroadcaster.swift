@@ -70,7 +70,7 @@ public final class HrBroadcaster: NSObject, ObservableObject {
     /// record of whether we advertised, who subscribed, and why the radio refused. Every line is prefixed
     /// "HR-out: " so it's distinguishable from the WHOOP and HR-strap lines. Privacy-safe: statuses and a
     /// subscriber COUNT only, never a central's address or any health value. Default no-op keeps the
-    /// existing call sites + tests silent / compiling unchanged. Mirrors the Android `HrBroadcaster(log:)`.
+    /// existing call sites + tests silent / compiling unchanged.
     private let log: (String) -> Void
 
     /// - Parameter log: optional broadcast-lifecycle diagnostics sink, wired at the composition root to the

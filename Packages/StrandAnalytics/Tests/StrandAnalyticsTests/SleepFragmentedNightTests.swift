@@ -130,7 +130,7 @@ final class SleepFragmentedNightTests: XCTestCase {
     ///
     /// The contiguous substring pins key ORDER and spacing, not just presence. Nothing in the tree
     /// compares the two languages' trace output automatically, so a format change on one side would
-    /// otherwise diverge in silence; the Kotlin twin asserts this identical fragment.
+    /// otherwise diverge in silence.
     func testTheTraceNamesBothGates() {
         let (hr, grav) = fragmentedDenseNight()
         var lines: [String] = []

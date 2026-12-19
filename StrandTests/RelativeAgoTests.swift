@@ -2,8 +2,7 @@ import XCTest
 @testable import Strand
 
 /// Unit tests for `relativeAgo`, the pure helper behind the "History synced N ago" sync-status
-/// line. Mirrors the Android RelativeAgoTest (ed6a31d) value-for-value so the two apps' labels
-/// stay identical. Buckets to just-now / minutes / hours / days; clamps future times.
+/// line. Buckets to just-now / minutes / hours / days; clamps future times.
 final class RelativeAgoTests: XCTestCase {
 
     private let now: TimeInterval = 1_781_000_000

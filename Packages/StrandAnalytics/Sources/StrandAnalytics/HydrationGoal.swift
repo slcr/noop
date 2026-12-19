@@ -5,9 +5,8 @@ import Foundation
 // LOCAL-ONLY, OPT-IN, MANUAL-FIRST: the user logs water with quick taps; this enum computes the day's
 // target in ml. It is a plain, transparent guide built from a sex baseline plus a small bump scaled by
 // the day's Effort (strain) — NEVER medical advice and never an invented measurement. The whole formula
-// lives here so it is headless and unit-tested, and is BYTE-IDENTICAL to the Android twin
-// (com.noop.analytics.HydrationGoal): same Int constants, same round-then-clamp, same integer rounding.
-// Do not change a constant or a rule on one platform without the other.
+// lives here so it is headless and unit-tested. Do not change a constant or a rule on one platform
+// without the other.
 //
 //   GOAL(ml) = roundToNearest( sexBaseline + effortBump, 50 )
 //     sexBaseline : male 3700, female 2700, unspecified/other 3200 ml
@@ -18,7 +17,7 @@ import Foundation
 // without ever turning the guide into a hard rule.
 public enum HydrationGoal {
 
-    // MARK: - Constants (mirror these EXACTLY in the Android twin — they are Int there)
+    // MARK: - Constants
 
     /// Baseline target by sex, in millilitres, before the Effort bump.
     public static let baselineMaleML = 3700
@@ -38,7 +37,7 @@ public enum HydrationGoal {
     public static let cupML = 237     // a US cup (8 fl oz)
     public static let bottleML = 500  // a standard small water bottle
 
-    // MARK: - Pieces (each pure + independently testable; mirror the Kotlin twin)
+    // MARK: - Pieces (each pure + independently testable)
 
     /// Baseline ml for a sex token. Case- and whitespace-insensitive; "male"/"m" and "female"/"f" map to
     /// their baselines, anything else ("nonbinary", "other", "", unknown) maps to the unspecified baseline
@@ -53,8 +52,8 @@ public enum HydrationGoal {
 
     /// The Effort bump (ml) for a day's Effort score on the 0…100 scale: `round(effort/100 · 700)` then
     /// clamped to 0…700. `effort == nil` (no Effort yet today) yields 0 — never a fabricated bump. Rounds
-    /// FIRST then clamps the OUTPUT (matching the Kotlin twin), so an out-of-range input can't blow past
-    /// the cap. A non-finite effort is treated as "no Effort" (0).
+    /// FIRST then clamps the OUTPUT, so an out-of-range input can't blow past the cap. A non-finite
+    /// effort is treated as "no Effort" (0).
     public static func effortBump(effort: Double?) -> Int {
         guard let effort, effort.isFinite else { return 0 }
         let raw = Int((effort / 100.0 * Double(maxEffortBumpML)).rounded())
@@ -62,7 +61,7 @@ public enum HydrationGoal {
     }
 
     /// Round `value` to the nearest multiple of `step` (step > 0). Half rounds up — `((value + step/2) /
-    /// step) * step` on non-negative ints — matching the Kotlin twin and Swift's away-from-zero rounding.
+    /// step) * step` on non-negative ints.
     public static func roundToNearest(_ value: Int, step: Int) -> Int {
         guard step > 0 else { return value }
         return ((value + step / 2) / step) * step
@@ -81,8 +80,8 @@ public enum HydrationGoal {
     /// Litres (ml / 1000) for the litre read-outs.
     public static func litres(fromML ml: Double) -> Double { ml / 1000.0 }
 
-    /// "<total> / <goal> L" in litres to 1 dp, e.g. "1.2 / 3.2 L" — the dashboard card value, fixed-locale
-    /// so the string is byte-identical to the Android twin (`String.format(Locale.US, "%.1f / %.1f L")`).
+    /// "<total> / <goal> L" in litres to 1 dp, e.g. "1.2 / 3.2 L" — the dashboard card value,
+    /// fixed-locale.
     public static func cardValueString(totalML: Double, goalML: Int) -> String {
         String(format: "%.1f / %.1f L", litres(fromML: totalML), litres(fromML: Double(goalML)))
     }

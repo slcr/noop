@@ -8,7 +8,7 @@ import WhoopProtocol
 /// still carried a value (the #923 behaviour, brought to Swift here for parity) AND dumps the FULL raw frame
 /// once per command per connection — full frame, because the disputed bytes are the `[seq][result]` prefix
 /// that the post-prefix payload dump hides. Rate-limited so a 4.0's per-poll battery reads don't flood the
-/// log, and re-armed each connection (when `family` is set). Twin of the Kotlin WhoopBleClient dump.
+/// log, and re-armed each connection (when `family` is set).
 @MainActor
 final class BatteryResultProvenanceDumpTests: XCTestCase {
 

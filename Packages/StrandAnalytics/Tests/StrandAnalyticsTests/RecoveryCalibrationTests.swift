@@ -5,8 +5,7 @@ import XCTest
 /// cold-start "Calibrating — N of 4 nights" affordance. Recovery is nil until the HRV baseline
 /// crosses the seed gate (Baselines.minNightsSeed valid nights); this surfaces honest progress
 /// instead of a bare empty state. N is the HRV baseline's real `nValid` from folding the SAME
-/// day-keyed, epoch-aware history the recovery engine folds. Mirrors the Android
-/// RecoveryCalibrationTest case-for-case.
+/// day-keyed, epoch-aware history the recovery engine folds.
 final class RecoveryCalibrationTests: XCTestCase {
 
     private let seed = Baselines.minNightsSeed // 4

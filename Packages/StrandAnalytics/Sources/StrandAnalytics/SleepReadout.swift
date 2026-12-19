@@ -60,7 +60,7 @@ public enum TestReadout {
     /// baseline history at the window's far edge). Scanning the tail in reverse therefore surfaced that
     /// stale edge day and read "no score (input missing)" even when today's Charge was a healthy green.
     /// Instead select by the newest `day=` (ISO dates compare lexicographically), order-independently, and
-    /// prefer the last pass for that day. Mirrors the Kotlin twin `TestReadout.lastChargeBreakdown`.
+    /// prefer the last pass for that day.
     public static func lastChargeBreakdown(taggedTail: [String]) -> String? {
         var bestDay = ""
         var outcome: String?
@@ -104,7 +104,6 @@ public enum TestReadout {
 /// Pure values for the Steps live-readout panel. Each parses the `.steps`-tagged log tail the Steps
 /// test-mode emitters write, so the panel reflects exactly the last step estimate and calibration state
 /// without the engine having to expose new published properties. No state, no side effects, no em-dashes.
-/// The Kotlin twin is the StepsReadout object in StepsEstimateEngineTrace.kt.
 public enum StepsReadout {
 
     /// Today's steps for the `stepsToday` id: the most recent scaled-steps figure in the tagged tail. The

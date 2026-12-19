@@ -1,17 +1,13 @@
 import XCTest
 @testable import StrandAnalytics
 
-/// Gap-aware RMSSD/pNN50 — the Swift twin of Android's `HrvGapAwareTest` (#204/#195).
+/// Gap-aware RMSSD/pNN50.
 ///
 /// When cleaning drops a beat (out-of-range or ectopic), its two neighbours become adjacent in the
 /// cleaned list. Plain successive-difference RMSSD counts the difference ACROSS that splice as a real
 /// beat-to-beat delta, and because RMSSD squares each delta one splice can dominate the window and bias
 /// RMSSD high. These prove: no-drop data is unchanged; a middle drop no longer splices; the contiguity
 /// flags mark exactly the splice; end-only drops leave every survivor contiguous; the boundary cases.
-///
-/// (Android's 7th case asserts the mismatched-length guard throws `IllegalArgumentException`; the Swift
-/// guard is a `precondition`, which traps rather than throws and can't be caught in XCTest, so it's
-/// intentionally not ported.)
 final class HrvGapAwareTests: XCTestCase {
 
     // 1. No drops -> gap-aware equals plain, byte for byte.

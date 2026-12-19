@@ -10,10 +10,7 @@ import WhoopStore
 /// nothing, against 96.4 °F on a 94.4 °F mean, which reads as a fever. Both numbers are needed and
 /// neither is sufficient.
 ///
-/// `BodyVitalReading.stateCaption` is pure, so the ordering is asserted directly. Twin of Kotlin
-/// `SkinTempAbsoluteDisplayTest`, which asserts the same two properties through its own pure seams
-/// (`latestSkinAbsoluteC` / `skinTempSecondaryNote`) because Android's builder resolves resources and
-/// cannot run in a JVM test.
+/// `BodyVitalReading.stateCaption` is pure, so the ordering is asserted directly.
 final class SkinTempAbsoluteDisplayTests: XCTestCase {
 
     private func reading(secondary: String?, caveat: String? = nil) -> BodyVitalReading {
@@ -126,8 +123,8 @@ final class SkinTempAbsoluteDisplayTests: XCTestCase {
         XCTAssertEqual(tile.secondary, "+0.5 Δ°C", "the note must not come from the previous night")
     }
 
-    /// The formatting the tile's secondary carries, pinned to the same helper Android formats with.
-    func testTheDeviationNoteMatchesTheKotlinTwin() {
+    /// The formatting the tile's secondary carries.
+    func testTheDeviationNoteRendering() {
         func note(_ c: Double, fahrenheit: Bool) -> String {
             let n = SkinTempDisplay.numberString(c, kind: .deviation, fahrenheit: fahrenheit, decimals: 1)
             return "\(n) \(SkinTempDisplay.unitSymbol(kind: .deviation, fahrenheit: fahrenheit))"

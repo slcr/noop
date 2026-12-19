@@ -12,13 +12,11 @@ enum AppleHealthImport {
     /// figure, and nothing constrains a source to whole counts.
     ///
     /// ROUNDS, for two reasons. It matches every other count/rate converted on the same rows — `avgHr`,
-    /// `maxHr`, `walkingHr`, `restingHr` all use `Int($0.rounded())` — and it matches the Kotlin twin's
-    /// `Math.round(it).toInt()`. Truncating made the same Apple export store a step total one LOWER on
-    /// Apple than on Android for any fractional day, which is stored-data divergence on an imported
-    /// column. (#1535 follow-up)
+    /// `maxHr`, `walkingHr`, `restingHr` all use `Int($0.rounded())`. Truncating made the same Apple
+    /// export store a step total one LOWER for any fractional day, which is stored-data divergence on
+    /// an imported column. (#1535 follow-up)
     ///
-    /// The two rules agree here because step counts are non-negative: Swift's `.rounded()` is
-    /// half-away-from-zero and Kotlin's `Math.round` is half-up, which differ only for negatives.
+    /// Step counts are non-negative, so `.rounded()` is half-up here.
     static func stepsInt(_ v: Double) -> Int { Int(v.rounded()) }
 
 

@@ -11,7 +11,7 @@ import SwiftUI
 ///
 /// The obvious alternative is clamping each band to 3:1 on its own, and it is a trap worth remembering:
 /// it drives Oura `rem` to #1E9EDD and `light` to #239FD5, **1.00:1 apart** — two adjacent stages rendered
-/// the same colour. A uniform per-ramp lightness scale is used instead. Twin: `BrandSleepRampTest` (Android).
+/// the same colour. A uniform per-ramp lightness scale is used instead. Twin: `BrandSleepRampTest`.
 final class BrandSleepRampTests: XCTestCase {
 
     /// `NoopVisualStyle.surface` — the card the stepped hypnogram is drawn on (ChartCard → NoopCard).
@@ -130,9 +130,8 @@ final class BrandSleepRampTests: XCTestCase {
                                       StrandPalette.BrandSleepRamp.ouraLight.light), 1.20)
     }
 
-    /// The eight light hexes, pinned literally. They are the byte-identical contract with the Kotlin twin,
-    /// and a silent edit on one platform is exactly the divergence the parity rule exists to stop.
-    func testLightHexesArePinnedForKotlinParity() {
+    /// The eight light hexes, pinned literally.
+    func testLightHexesArePinned() {
         XCTAssertEqual(StrandPalette.BrandSleepRamp.oura.map(\.light),
                        ["#AD9153", "#1A8AC2", "#176B8E", "#12374A"])
         XCTAssertEqual(StrandPalette.BrandSleepRamp.garmin.map(\.light),

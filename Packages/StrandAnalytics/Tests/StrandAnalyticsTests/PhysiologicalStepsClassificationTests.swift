@@ -2,7 +2,7 @@ import XCTest
 @testable import StrandAnalytics
 
 final class PhysiologicalStepsClassificationTests: XCTestCase {
-    // Expected output comes from the standalone optimized Swift oracle, also pinned on Kotlin.
+    // Expected output comes from a standalone optimized Swift oracle.
     func testClassificationOracle() {
         XCTAssertEqual(classificationOracle(), """
         -18000:NNNNNNNNNNNNNNNNNNNNNCNCNCNCNCNCNNNNNNNNNNNNNCCCCCNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN

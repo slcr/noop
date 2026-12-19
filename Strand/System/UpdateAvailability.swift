@@ -12,8 +12,6 @@ import WhoopProtocol
 /// So the most the app can honestly do is NOTICE and SAY SO. It posts into the Updates inbox the app
 /// already has, which means no new surface and no interruption: the bell picks up an unread row, the same
 /// way What's New does after an update.
-///
-/// Kotlin twin: `com.noop.update.UpdateAvailability`.
 enum UpdateAvailability {
 
     /// ON by default (maintainer's call, #1659).
@@ -103,8 +101,6 @@ enum UpdateAvailability {
 
 /// Drives the #1659 automatic check: decide, fetch, post, remember. Kept out of `UpdateAvailability` so
 /// that stays pure — every rule this obeys is tested there without a network or a clock.
-///
-/// Kotlin twin: `com.noop.update.UpdateWatch`.
 enum UpdateWatch {
 
     enum Keys {

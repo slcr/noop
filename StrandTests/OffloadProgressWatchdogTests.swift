@@ -7,7 +7,7 @@ import WhoopProtocol
 /// A WHOOP 4.0 that answered SEND_HISTORICAL_DATA with PENDING and then sent only its periodic EVENT
 /// frames kept the session open indefinitely, because every event re-armed the 60 s watchdog. These pin
 /// that events no longer count as progress on a 4.0 while every genuine offload type still does, and
-/// that 5/MG keeps its existing behaviour. Twin of the Android `OffloadProgressWatchdogTest`.
+/// that 5/MG keeps its existing behaviour.
 @MainActor
 final class OffloadProgressWatchdogTests: XCTestCase {
 

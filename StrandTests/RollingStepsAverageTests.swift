@@ -31,7 +31,7 @@ final class RollingStepsAverageTests: XCTestCase {
         XCTAssertEqual(result.observedDays, 1)
     }
 
-    func testAverageRequiresExplicitOptInAndUsesAndroidPreferenceKey() {
+    func testAverageRequiresExplicitOptInAndUsesPinnedPreferenceKey() {
         let initial = DashboardCardPrefs.decodeEnabled("")
         XCTAssertFalse(initial.contains(.stepsAverage30))
         let draft = EditableLayoutDraft(visible: initial, allItems: DashboardCard.canonicalOrder)

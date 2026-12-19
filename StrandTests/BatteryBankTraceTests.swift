@@ -3,8 +3,7 @@ import StrandAnalytics
 @testable import Strand
 
 /// The Battery test mode's gated per-sample emit: banking a SoC reading drops one tagged (t, soc) line
-/// when the mode is on, and NOTHING when it is off (the zero-cost-when-off contract). Twin of the Android
-/// BatterySocLineFormatTest's shape (#713, Test Centre). No em-dashes.
+/// when the mode is on, and NOTHING when it is off (the zero-cost-when-off contract). No em-dashes.
 @MainActor
 final class BatteryBankTraceTests: XCTestCase {
 

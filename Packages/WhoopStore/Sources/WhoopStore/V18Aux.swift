@@ -18,11 +18,10 @@ import WhoopProtocol
 ///
 /// Absence is a first-class state: a clear bit means "the strap did not report this field", never 0. Slots
 /// are unsigned integers of 1, 2, or 4 bytes — including `unknownF32At113`, which is banked as its raw
-/// 32-bit pattern. One uniform integer path is what lets the Swift and Kotlin codecs be checked
-/// byte-for-byte against each other; interpretation happens at the accessor, not on the wire.
+/// 32-bit pattern. Interpretation happens at the accessor, not on the wire.
 ///
-/// Byte-identical to the Kotlin `V18AuxCodec` (`android/.../data/V18AuxCodec.kt`). Both sides derive the
-/// slot order and widths from `V18AuxSlot`, so neither can drift without the other failing its own test.
+/// Both sides derive the slot order and widths from `V18AuxSlot`, so neither can drift without the other
+/// failing its own test.
 public enum V18AuxCodec {
     /// Bumped only for an INCOMPATIBLE layout change. A reader that meets a version it does not know
     /// returns an empty sample rather than mis-parsing bytes as a slot they are not.

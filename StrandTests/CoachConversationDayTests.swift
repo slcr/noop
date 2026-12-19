@@ -62,10 +62,10 @@ final class CoachConversationDayTests: XCTestCase {
                                                          todayEpochDay: day(2025, 12, 31)))
     }
 
-    /// Swift-only, because Swift-only needs it: Kotlin gets its epoch day from `LocalDate`, while this
-    /// side computes one. Counted with calendar day arithmetic rather than by dividing an interval by
-    /// 86,400 — a day is not always 86,400 seconds. Across a DST spring-forward the count must still
-    /// advance by exactly one, or a transcript would survive a night twice a year.
+    /// Swift-only, because Swift-only needs it. Counted with calendar day arithmetic rather than by
+    /// dividing an interval by 86,400 — a day is not always 86,400 seconds. Across a DST
+    /// spring-forward the count must still advance by exactly one, or a transcript would survive a
+    /// night twice a year.
     func testLocalEpochDayAdvancesByOneAcrossADSTBoundary() {
         var london = Calendar(identifier: .gregorian)
         london.timeZone = TimeZone(identifier: "Europe/London")!
@@ -125,8 +125,6 @@ final class CoachConversationDayTests: XCTestCase {
     /// conversation restored from any previous day was never retired, by `send` or by anything else,
     /// and the scheduled brief, which only surfaces onto an EMPTY transcript, could never appear again
     /// after the first day. The day has to come back from the stored rows' `createdAt`.
-    ///
-    /// Twin of the Kotlin `a transcript written last night is stale after local midnight`.
     func testATranscriptWrittenLastNightIsStaleAfterLocalMidnight() {
         // A row written at 23:00 UTC on the 10th, the way a late-evening turn is stored.
         var comps = DateComponents()

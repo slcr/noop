@@ -93,8 +93,8 @@ struct LiveWorkoutView: View {
         // starting a manual workout straight from Workouts (Live never opened) left `model.bpm == nil` —
         // captureWorkoutSample bailed on every sample and endWorkout silently discarded the empty
         // session. Ref-counted in AppModel, so when this sheet sits over an already-armed Live tab the
-        // two balance and neither disarms the other (mirrors Android LiveWorkoutScreen's DisposableEffect
-        // requestRealtimeHr/releaseRealtimeHr). Balanced: one start on appear, one stop on disappear.
+        // two balance and neither disarms the other. Balanced: one start on appear, one stop on
+        // disappear.
         .onAppear {
             model.startRealtimeHR()
             // Hold the display awake for the session only if the user opted in (#703).
@@ -440,9 +440,9 @@ struct LiveWorkoutView: View {
     // MARK: - Helpers
 
     /// Delegates to the shared clock. This carried its own `%d:%02d` with NO hour roll-over, so a
-    /// 90-minute session read "90:00" here while Android's live workout screen read "1:30:00" — and,
-    /// after the card fix, while the iOS card that opens THIS screen read "1:30:00" too. The math was
-    /// already pause-aware (`workout.elapsed()`); only the formatting was the odd one out.
+    /// 90-minute session read "90:00" here while the iOS card that opens THIS screen read "1:30:00".
+    /// The math was already pause-aware (`workout.elapsed()`); only the formatting was the odd one
+    /// out.
     private static func elapsed(seconds: TimeInterval) -> String {
         ActiveWorkoutClock.clock(Int(seconds))
     }
@@ -547,8 +547,7 @@ private struct SensorRowIfPresent: View {
 /// A standalone leaf that owns its OWN `@ObservedObject` on the recorder (the parent `LiveWorkoutView`
 /// does not observe it), so a GPS fix re-renders only this card — not the HR hero / effort gauge above,
 /// the same scroll-stutter isolation as `SensorRowIfPresent`. Self-gates to nothing until the first
-/// accepted fix, so a denied-permission or GPS-less (Mac) session shows no empty card. Mirrors Android's
-/// gated distance/pace row in `LiveWorkoutScreen`.
+/// accepted fix, so a denied-permission or GPS-less (Mac) session shows no empty card.
 private struct DistancePaceRowIfPresent: View {
     @ObservedObject var recorder: GpsWorkoutRecorder
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
@@ -564,7 +563,7 @@ private struct DistancePaceRowIfPresent: View {
         // object and `stop()` leaves `pointCount`/`distanceM` intact (only `start()` resets them, and it
         // runs solely for distance sports). Without the `isRecording` guard a non-GPS workout started
         // after a GPS one would show the previous session's stale distance. Together they mean "a GPS
-        // recording is live AND has at least one accepted fix" — the Android `gpsEnabled && track` twin.
+        // recording is live AND has at least one accepted fix".
         if recorder.isRecording, recorder.pointCount > 0 {
             NoopCard(padding: NoopMetrics.cardInnerPadding, tint: StrandPalette.effortColor) {
                 HStack(spacing: 0) {

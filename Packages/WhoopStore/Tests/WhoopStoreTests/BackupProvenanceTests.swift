@@ -1,17 +1,15 @@
 import XCTest
 @testable import WhoopStore
 
-/// Pins the #1410 build-provenance JSON. The expected strings are byte-identical to the Kotlin twin
-/// (`BackupProvenanceTest.kt`) for the same inputs — `.sortedKeys` compact JSON, numbers unquoted — so an
-/// analyst reads one shape across platforms.
+/// Pins the #1410 build-provenance JSON. The expected strings are `.sortedKeys` compact JSON, numbers
+/// unquoted, so an analyst reads one shape.
 final class BackupProvenanceTests: XCTestCase {
 
-    func test_manifest_json_is_sorted_and_parity_with_kotlin() {
-        // Same inputs the Kotlin test uses (platform "android") → must produce the identical string.
+    func test_manifest_json_is_sorted() {
         XCTAssertEqual(
-            BackupManifest.json(appVersion: "10.1.1", appBuild: "221", platform: "android",
+            BackupManifest.json(appVersion: "10.1.1", appBuild: "221", platform: "ios",
                                 schemaVersion: 30, exportedAtMs: 1_723_900_000_000),
-            #"{"appBuild":"221","appVersion":"10.1.1","exportedAt":1723900000000,"platform":"android","schemaVersion":30}"#
+            #"{"appBuild":"221","appVersion":"10.1.1","exportedAt":1723900000000,"platform":"ios","schemaVersion":30}"#
         )
     }
 
@@ -22,7 +20,7 @@ final class BackupProvenanceTests: XCTestCase {
         )
     }
 
-    func test_versionEvent_payload_escapes_named_controls_like_kotlin() throws {
+    func test_versionEvent_payload_escapes_named_controls() throws {
         let from = "10.1\n0"
         let to = "10.1\t1\u{1}"
         let json = AppVersionEvent.payloadJson(from: from, to: to, schemaVersion: 30)

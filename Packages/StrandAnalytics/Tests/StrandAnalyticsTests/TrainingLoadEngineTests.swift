@@ -157,7 +157,6 @@ final class TrainingLoadEngineTests: XCTestCase {
     /// Gregorian formatter onto the shared `LocalCalendarDate`. The literals are the verbatim stdout of
     /// the pre-move formatter compiled standalone (`swiftc -O`), so a label that shifts by a day around
     /// the leap day or the year boundary fails here instead of surfacing as two disagreeing platforms.
-    /// Kotlin twin: `TrainingLoadEngineTest.denseDayLabelsCrossLeapDayAndYearBoundary`.
     func testDenseDayLabelsCrossLeapDayAndYearBoundary() {
         let result = TrainingLoadEngine.evaluateDense(Array(repeating: 30, count: 367))
         XCTAssertEqual(result.startDay, "2000-01-01")

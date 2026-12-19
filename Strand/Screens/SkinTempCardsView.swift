@@ -902,7 +902,7 @@ struct HeadsUpCard: View {
     /// (and when a distance is present). nil otherwise. The already-unwell state is driven purely by the
     /// user's own log and can have a near-zero distance (0-1 present features), giving a misleading
     /// "Confidence: slight (distance 0.0)", so it's excluded. The raised path always has >= 2 present
-    /// features, so its distance is meaningful. The band mirrors Android exactly. (Augment-only, never gates.)
+    /// features, so its distance is meaningful. (Augment-only, never gates.)
     private var confidenceLine: String? {
         guard result.level == .raised,
               let d = distance else { return nil }
@@ -910,11 +910,11 @@ struct HeadsUpCard: View {
     }
 }
 
-// MARK: - Illness confidence band (shared wording, mirrored byte-for-byte on Android)
+// MARK: - Illness confidence band (shared wording)
 
 /// Maps the parallel Mahalanobis distance to a plain confidence word + a one-decimal display value.
 /// This is presentation-only: it NEVER decides whether the Heads-Up card shows (the engine's level
-/// already did). Bands: >= 3.5 strong, >= 2.5 moderate, else slight. Identical to the Kotlin twin.
+/// already did). Bands: >= 3.5 strong, >= 2.5 moderate, else slight.
 enum IllnessConfidence {
     static func band(_ distance: Double) -> String {
         if distance >= 3.5 { return String(localized: "strong") }
@@ -966,8 +966,8 @@ private func prettyDay(_ key: String) -> String {
     )
 }
 
-/// The analytics engines stay locale-free for Swift/Kotlin parity. Translate their finite presentation
-/// states at the UI boundary so none of that engine copy leaks onto Home in English.
+/// The analytics engines stay locale-free. Translate their finite presentation states at the UI
+/// boundary so none of that engine copy leaks onto Home in English.
 private func localizedCycleStatus(_ result: CyclePhaseEngine.Result) -> String {
     if result.note.contains("different time") {
         return String(localized: "Your temperature shift came at a different time than your logged date – the logged start may be off.")

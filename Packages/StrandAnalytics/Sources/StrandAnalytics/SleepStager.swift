@@ -61,8 +61,6 @@ public struct SleepSession: Equatable, Sendable, Codable {
     /// motion gone a quiet evening at rest can sit in the sleep band. It is allowed to describe itself
     /// — duration, stages, Rest — and must NOT reach anything it cannot be unwound from, which is why
     /// `restingHR` and `avgHRV` are left nil on one rather than filtered out downstream.
-    ///
-    /// Kotlin twin: `DetectedSleep.hrOnly` (the model names diverge, `DetectedSleep`/`SleepSession`).
     public let hrOnly: Bool
 
     public init(start: Int, end: Int, efficiency: Double, stages: [StageSegment],
@@ -439,8 +437,7 @@ public enum SleepStager {
         if n < 2 { return [Bool](repeating: false, count: n) }
         let half = windowSize(grav.map { $0.ts }) / 2
         // stillPrefix[i] = # still samples among deltas[0..<i]: O(1) window counts → an O(n) scan, not
-        // O(n×window). The old nested loop burned minutes of CPU per analysis tick (and on Android, on
-        // the main thread, froze the app into ANRs after a few nights of 1 Hz history). Identical output.
+        // O(n×window). The old nested loop burned minutes of CPU per analysis tick. Identical output.
         var stillPrefix = [Int](repeating: 0, count: n + 1)
         for i in 0..<n {
             stillPrefix[i + 1] = stillPrefix[i] + (deltas[i] < gravityStillThresholdG ? 1 : 0)
@@ -697,7 +694,7 @@ public enum SleepStager {
             // by the stage at its centre, so fuzzy bounds change WHICH windows are included, not whether
             // any one of them is valid. A field log showed this path computing a stable 22-25ms deepOnly
             // and discarding it, leaving Charge unscoreable. `hrOnly` still travels with the session, so
-            // it is a quality marker now rather than a delete. Kotlin twin: `SleepStager.hrOnlySessions`.
+            // it is a quality marker now rather than a delete.
             out.append(SleepSession(start: p.start, end: p.end,
                                     efficiency: efficiency(start: p.start, end: p.end, stages: stages),
                                     stages: stages,
@@ -810,7 +807,7 @@ public enum SleepStager {
     ///
     /// Two runs at minimum, because one fragment is not a fragmented night. The SUM must clear the floor
     /// so a handful of brief stirs does not become a night. Neither condition weakens what the bridge
-    /// itself checks. Kotlin twin: `isFragmentedToNothing`.
+    /// itself checks.
     static func isFragmentedToNothing(_ sleepRunSpansS: [Int], minSleepS: Int) -> Bool {
         sleepRunSpansS.count >= 2
             && !sleepRunSpansS.contains { $0 >= minSleepS }
@@ -836,7 +833,7 @@ public enum SleepStager {
     ///
     /// This USED to be a shadow copy of the loop kept only for tracing, which had to be edited in step
     /// with the real one — a trace that quietly disagrees with the behaviour it describes is worse than
-    /// no trace. Merge and trace are one pass now. Kotlin twin: `bridgeSparseSleepTraced`.
+    /// no trace. Merge and trace are one pass now.
     static func bridgeSparseSleepTraced(_ periods: [Period], sparse: Bool, hr: [HRSample],
                                         baseline: Double?) -> ([Period], [SparseBridgeAttempt]) {
         if !sparse || periods.isEmpty { return (periods, []) }
@@ -851,10 +848,9 @@ public enum SleepStager {
         /// The order of the checks fixes which reason a failing pair reports, and it is deliberate:
         /// overlap and gap are properties of the pair, activeTooLong is a property of what sits between
         /// them, and hrOutOfBand is last because it is the only one that needed the HR series to decide.
-        /// `activeMaxInBandS` is a PARAMETER rather than a capture, mirroring the Kotlin default of 0.
-        /// Captured, case 1 (adjacent sleep runs, no intervening active run) would report activeCapMin=60
-        /// on Apple and 0 on Android for the identical decision — same behaviour, divergent trace, which
-        /// is exactly the byte-for-byte comparison these lines exist to allow.
+        /// `activeMaxInBandS` is a PARAMETER rather than a capture. Captured, case 1 (adjacent sleep
+        /// runs, no intervening active run) would report activeCapMin=60 instead of 0 for the identical
+        /// decision.
         func consider(_ left: Period, _ right: Period, activeS: Int,
                       dropTrailing: Bool, activeMaxS: Int, activeMaxInBandS: Int = 0) -> Bool {
             let gap = right.start - left.end
@@ -943,7 +939,7 @@ public enum SleepStager {
     /// with the wearer's personalised overnight band (`adaptiveOvernightHRBaseline`) when the caller supplies
     /// one, so a supplement / fitness era self-calibrates instead of drifting against a fixed day-median.
     /// `grav` defaults to empty (motion unprovable → strict band, byte-identical to the pre-corroboration gate);
-    /// the detection call site passes the night's gravity. Mirrors Kotlin `confirmSleepWithHR`.
+    /// the detection call site passes the night's gravity.
     static func confirmSleepWithHR(_ p: Period, hr: [HRSample], baseline: Double?,
                                    grav: [GravitySample] = [], sleepHRBaseline: Double? = nil) -> Bool {
         let effBaseline = sleepHRBaseline ?? baseline
@@ -1014,7 +1010,7 @@ public enum SleepStager {
     /// Trace of the covariance of a minute's gravity vectors (Σ over x/y/z of the mean squared deviation from
     /// the minute's own mean vector). ~0 when the wrist orientation is fixed within the minute; spikes on a
     /// turn-over. nil below 2 samples (a single sample has zero variance by construction and would read as a
-    /// false "stable"). Shared shape with the stage-level posture check and the Kotlin twin.
+    /// false "stable"). Shared shape with the stage-level posture check.
     static func posturVarianceG2(_ samples: [GravitySample]) -> Double? {
         guard samples.count >= 2 else { return nil }
         let n = Double(samples.count)
@@ -1149,7 +1145,7 @@ public enum SleepStager {
     /// sessions whose `start >= cutoffTs` — nights already in history keep their raw efficiency, so flipping
     /// the default cannot silently re-score months of banked nights upward. `0` (the default) applies the
     /// veto to every banded night (the "just ship the one-time shift" path). Inert while the flag is off.
-    /// Set this to the flip date at the same time as the flag. Mirrors Kotlin `bandStateWakeVetoCutoffTs`.
+    /// Set this to the flip date at the same time as the flag.
     public static let bandStateWakeVetoCutoffTs: Int = 0
 
     /// The sleep stage a band-vetoed false-wake epoch is reclassified to. `bandStateAsleep` (band sleep_state == 2) means
@@ -1162,8 +1158,8 @@ public enum SleepStager {
     /// #1210: a TRACE-ONLY line reporting what the (dormant) band wake-veto WOULD recover on a banded night,
     /// so a validator gathers the recovered-minutes distribution across real nights without any output change
     /// (the persisted hypnogram stays the flag-gated, unchanged one). Namespaced `bandVeto(shadow):` and free
-    /// of a `day=` / `t=…s` token so `CaptureAccumulator` never counts it as a captured day. Mirrors Kotlin
-    /// `bandVetoShadowLine`. (band sleep_state veto)
+    /// of a `day=` / `t=…s` token so `CaptureAccumulator` never counts it as a captured day. (band
+    /// sleep_state veto)
     static func bandVetoShadowLine(startTs: Int, recoveredMin: Double, rawEff: Double, shadowEff: Double) -> String {
         "bandVeto(shadow): startTs=\(startTs) recoveredMin=\(Int(recoveredMin.rounded())) "
             + "eff \(Int((rawEff * 100).rounded()))%->\(Int((shadowEff * 100).rounded()))%"
@@ -1364,7 +1360,7 @@ public enum SleepStager {
         // that steers detection or staging — the four streams, the tz offset (daytime-guard + onset band),
         // the off-wrist intervals (#500 backstop), the persisted band state (#531 H8), and the V2 toggle (an
         // edit to any re-keys to a fresh compute). Result-only + bounded; the raw arrays are never retained.
-        // Match Android's raw-axis semantics: mix x/y/z IEEE-754 bits in order, never their lossy sum.
+        // Mix x/y/z IEEE-754 bits in order, never their lossy sum.
         let key = DetectKey(
             grav: StreamFingerprint.of(gravity, ts: { $0.ts }, quant: {
                 StreamFingerprint.gravityQuant(x: $0.x, y: $0.y, z: $0.z)
@@ -2035,8 +2031,8 @@ public enum SleepStager {
         }
         if distance <= 1 || candidates.isEmpty { return candidates }
         // Enforce minimum distance: greedily keep tallest, scipy-style. Tie-break on the lower
-        // index so equal-height peaks resolve deterministically and identically to the Android
-        // port's stable sort (Swift's sorted(by:) is not guaranteed stable).
+        // index so equal-height peaks resolve deterministically (Swift's sorted(by:) is not
+        // guaranteed stable).
         let byHeight = candidates.sorted { x[$0] != x[$1] ? x[$0] > x[$1] : $0 < $1 }
         var keep = [Bool](repeating: true, count: candidates.count)
         let indexOf = Dictionary(uniqueKeysWithValues: candidates.enumerated().map { ($1, $0) })
@@ -2076,7 +2072,7 @@ public enum SleepStager {
     /// THE canonical plausible sleeping-respiratory-rate band (bpm). The RSA peak-pick below can
     /// yield 6–8 bpm at its noise floor, but every consumer (illness/readiness gates) only acts on
     /// 8–25 — so respRateFromRR clamps its output to this band (NaN outside it) and the stored
-    /// value can never disagree with what's acted on. Mirrors Android SleepStager.
+    /// value can never disagree with what's acted on.
     public static let respPlausibleRangeBpm: ClosedRange<Double> = 8.0...25.0
 
     /// APPROXIMATE respiratory rate (breaths/min) from the R-R interval stream via
@@ -2113,7 +2109,7 @@ public enum SleepStager {
 
         // 1. In-bed RR rows in chronological order, range-filtered. STABLE sort: step 2 reconstructs
         // beat times by cumulative sum, so the order of a second's beats moves every subsequent beat
-        // time and with it the RSA estimate. Kotlin's twin uses sortedBy, stable by contract. (#823)
+        // time and with it the RSA estimate. (#823)
         //
         // #977: the ROWS are kept, not just their values, because `ts` is the only signal that a beat is
         // missing. Beats lost before storage never enter the array, so contiguity derived from rejection
@@ -2790,8 +2786,7 @@ public enum SleepStager {
     ///     comparable length — it biases toward the LIGHTER neighbour so a stray fleck can
     ///     never inflate deep/REM (the least-reliable, most-overcountable classes).
     ///
-    /// Single left-to-right pass over runs, mirroring mergePeriods' control flow so the
-    /// Swift and Kotlin ports stay byte-identical. A run already ≥ threshold is a real
+    /// Single left-to-right pass over runs. A run already ≥ threshold is a real
     /// transition and is always preserved.
     static func mergeFragments(_ labels: [String], thresholdEpochs: Int = fragmentMergeEpochs) -> [String] {
         let n = labels.count
@@ -2890,8 +2885,7 @@ public enum SleepStager {
     /// worth knowing; if it fires nightly, that is worth knowing sooner.
     ///
     /// The counts still ride along when the line does fire, since they are the context for the change.
-    /// Same posture as the over-count-only R-R dump. Counts and bpm only, no timestamps. Pure. Twin of
-    /// Kotlin `rhrBinGateLogLine`.
+    /// Same posture as the over-count-only R-R dump. Counts and bpm only, no timestamps. Pure.
     public static func rhrBinGateLogLine(day: String, sessions: [(Int, Int)], hr: [HRSample],
                                          shippedFloor: Int, minBinSamples: Int = rhrMinBinSamples,
                                          minPlausibleBpm: Double = rhrMinPlausibleBpm) -> String? {
@@ -2996,7 +2990,7 @@ public enum SleepStager {
     /// as `sessionAvgHRV` windows it, banks more beat-time than the wall clock allows. Pure. The ONE
     /// definition of "refused": `sessionAvgHRV` gates on it, and `AnalyticsEngine` asks it whether a main
     /// night's missing HRV was refused rather than never measured, so the two cannot disagree about which
-    /// nights were refused. Byte-parity twin of Kotlin `SleepStager.sessionHrvOverCounted`.
+    /// nights were refused.
     static func sessionHrvOverCounted(start: Int, end: Int, rr: [RRInterval]) -> Bool {
         let seg = rr.filter { $0.ts >= start && $0.ts <= end }
         let segTs = seg.map { $0.ts }

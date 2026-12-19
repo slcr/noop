@@ -6,13 +6,12 @@ import WhoopStore
 
 /// A whole day whose only sleep is HR-only, driven through `analyzeDay` (#1884).
 ///
-/// The ORACLE twin of the Kotlin `AnalyticsEngineHrOnlyDayTest`. The unit tests around this one check the
-/// pieces — `SleepStagerHrOnlySessionsTests` that a session reports what it measured,
-/// `HrOnlyPhysiologyIsolationTests` that the day's physiology set is chosen the way the design says.
-/// Neither runs the whole function, and the gap between them is where #1884's own regression hid:
-/// `sleepHrOnly` was derived from `physiologySessions.isEmpty`, which means "every session was HR-only"
-/// ONLY while that set was an exclusion. Making it a preference means it can never be empty when
-/// `matched` is not, so the flag would have been pinned to false forever.
+/// The unit tests around this one check the pieces — `SleepStagerHrOnlySessionsTests` that a session
+/// reports what it measured, `HrOnlyPhysiologyIsolationTests` that the day's physiology set is chosen the
+/// way the design says. Neither runs the whole function, and the gap between them is where #1884's own
+/// regression hid: `sleepHrOnly` was derived from `physiologySessions.isEmpty`, which means "every
+/// session was HR-only" ONLY while that set was an exclusion. Making it a preference means it can never
+/// be empty when `matched` is not, so the flag would have been pinned to false forever.
 ///
 /// Nothing pinned that derivation: every other `sleepHrOnly` test supplies the flag as an INPUT (the
 /// carry, the coalesce, the migration, the note gate). This drives it as an OUTPUT.

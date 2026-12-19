@@ -52,7 +52,6 @@ final class RestSubScoreTraceTests: XCTestCase {
         XCTAssertTrue(line.contains("composite=\(r2)"), line)
     }
 
-    // #319: byte-parity with Android SleepMotionLineTest — identical expected strings.
     func testSleepMotionLine() {
         XCTAssertEqual(
             AnalyticsEngine.sleepMotionLine(day: "2026-07-12", grav: 118, hr: 590, sparse: true,

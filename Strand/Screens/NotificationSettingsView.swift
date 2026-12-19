@@ -20,7 +20,7 @@ struct NotificationSettingsView: View {
                 // is now written as `loops - 1` by `MaverickHaptics.notificationBuzz`, which `send` builds
                 // the 5/MG body with, so all four patterns are distinct on that family too. Leaving the
                 // note would be worse than never having had it: a caption telling the user their setting
-                // does nothing, next to a control that now works. Kotlin twin carries the same note.
+                // does nothing, next to a control that now works.
                 if store.activeCategories.isEmpty {
                     emptyAppsCard
                         .staggeredAppear(index: 1)

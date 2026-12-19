@@ -7,8 +7,7 @@ import StrandAnalytics
 /// every other night trace (`rhr`/`rrsample`/`hrv diag`) emits only once a session exists. The engine now
 /// ships one counts-only reason line naming the raw inputs the stager was handed, so the next capture
 /// separates the causes (no motion vs coverage gap vs window). `sleepDetectNoNightLogLine` is the pure
-/// formatter the loop calls; tested directly (no store). Mirrors the Android `sleepDetectNoNightLogLine`
-/// so the two platforms log a byte-identical line.
+/// formatter the loop calls; tested directly (no store).
 @MainActor
 final class IntelligenceSleepDetectNoNightTests: XCTestCase {
 
@@ -133,10 +132,10 @@ final class IntelligenceSleepDetectNoNightTests: XCTestCase {
 
     /// The tie, which is why this is a named function rather than a `max(by:)` at the call site.
     ///
-    /// Swift's `max(by:)` and Kotlin's `maxByOrNull` do not agree on which of two equal elements they
-    /// keep, while the field actually printed is the END day. Two equal-length sessions ending on
-    /// different days would then render differently on the two platforms from identical input. Ordering
-    /// by (duration, end) makes the reported end the later one on both.
+    /// `max(by:)` does not say which of two equal elements it keeps, while the field actually printed
+    /// is the END day. Two equal-length sessions ending on different days would then render differently
+    /// on the two platforms from identical input. Ordering by (duration, end) makes the reported end
+    /// the later one on both.
     ///
     /// Not a corner case: the HR-only spine works in fixed epochs, so durations are quantised and repeat.
     func testEqualLengthSessionsReportTheLaterEndingOne() {

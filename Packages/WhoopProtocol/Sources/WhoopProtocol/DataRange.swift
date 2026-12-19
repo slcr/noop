@@ -1,11 +1,9 @@
 import Foundation
 
-/// GET_DATA_RANGE frame parsing. Pure + byte-identical to the Kotlin twin `com.noop.protocol.DataRange`.
+/// GET_DATA_RANGE frame parsing.
 ///
-/// Extracted from `BLEManager`/`WhoopBleClient` (#286 follow-up): the newest-record read gates automatic
-/// sync (`isFutureDatedNewest` → `BackfillPolicy`), so its value must stay byte-identical across platforms.
-/// Living here means both a WhoopProtocol `swift test` and the Kotlin JVM test pin the parity — the app-target
-/// copies were previously testable on the Kotlin side only.
+/// Extracted from `BLEManager` (#286 follow-up): the newest-record read gates automatic sync
+/// (`isFutureDatedNewest` → `BackfillPolicy`). Living here means a WhoopProtocol `swift test` pins it.
 public enum DataRange {
     /// The newest plausible unix time banked by the strap, from a GET_DATA_RANGE frame.
     ///

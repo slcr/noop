@@ -3,17 +3,15 @@ import Foundation
 @testable import Strand
 
 /// Pins the Apple GPS workout recorder's pure pieces (#524): distance accumulation, the precision-5
-/// polyline codec (which must round-trip AND match Android `RouteMath` byte-for-byte so a route is
-/// cross-platform), the untrusted-fix `TrackFilter` gate, and the on-device `RouteStore` round-trip.
-/// All pure / UserDefaults-backed — no CoreLocation — so they run headless, mirroring the Android
-/// `RouteMathTest` case for case.
+/// polyline codec, the untrusted-fix `TrackFilter` gate, and the on-device `RouteStore` round-trip.
+/// All pure / UserDefaults-backed — no CoreLocation — so they run headless.
 final class GpsRouteMathTests: XCTestCase {
 
-    // Two points ~451 m apart near the Thames (the SAME fixtures Android `RouteMathTest` uses).
+    // Two points ~451 m apart near the Thames.
     private let a = RouteMath.LatLng(51.5033, -0.1196)
     private let b = RouteMath.LatLng(51.5007, -0.1246)
 
-    // MARK: - Distance + pace (Android parity)
+    // MARK: - Distance + pace
 
     func testHaversineKnownDistance() {
         XCTAssertEqual(RouteMath.haversineMeters(a, b), 451.0, accuracy: 20.0)
@@ -76,8 +74,7 @@ final class GpsRouteMathTests: XCTestCase {
     }
 
     /// The canonical Google "Encoded Polyline Algorithm Format" reference example. Our encoder MUST
-    /// produce this EXACT string — it's the contract that the Android encoder (same algorithm) and any
-    /// external decoder agree on, so a route stored on one platform reads on the other.
+    /// produce this EXACT string — it's the contract that any external decoder agrees on.
     func testPolylineMatchesGoogleReferenceGolden() {
         let pts = [
             RouteMath.LatLng(38.5, -120.2),
@@ -106,7 +103,7 @@ final class GpsRouteMathTests: XCTestCase {
         _ = RouteMath.decode("\u{0}\u{1}\u{2}")
     }
 
-    // MARK: - TrackFilter (untrusted-fix gate; Android parity)
+    // MARK: - TrackFilter (untrusted-fix gate)
 
     private func fix(_ lat: Double, _ lon: Double, acc: Double, t: Int64) -> RawFix {
         RawFix(lat: lat, lon: lon, accuracyM: acc, tMs: t)
@@ -338,11 +335,11 @@ final class GpsRouteMathTests: XCTestCase {
 
     // MARK: - #1205: imported GPS route lands under the key WorkoutDetailView loads
 
-    /// #1205: a route imported from Apple Health (HKWorkoutRoute) or Health Connect
-    /// (ExerciseRouteResult.Data) is stored via `RouteStore.store` under the workout's natural
-    /// key (startTs, sport). `WorkoutDetailView.load()` reads from that same key, so the imported
-    /// route appears on the detail screen with no UI change. This test pins that contract: the
-    /// store/load round-trip must survive under the exact key pair an imported workout carries.
+    /// #1205: a route imported from Apple Health (HKWorkoutRoute) is stored via
+    /// `RouteStore.store` under the workout's natural key (startTs, sport).
+    /// `WorkoutDetailView.load()` reads from that same key, so the imported route appears on the
+    /// detail screen with no UI change. This test pins that contract: the store/load round-trip
+    /// must survive under the exact key pair an imported workout carries.
     func testImportedRouteRoundTripsUnderWorkoutNaturalKey() {
         let defaults = freshDefaults()
         let startTs = 1_700_000_000

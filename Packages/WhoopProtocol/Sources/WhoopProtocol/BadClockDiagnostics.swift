@@ -2,8 +2,8 @@ import Foundation
 
 /// #324 bad-clock strap diagnostics: pure formatters for the Backfiller's strap-log lines about a strap
 /// whose RTC reset to a wrong base (future- or far-past-dated banking). Kept here (not in the app target)
-/// so the formatting is `swift test`-able on Linux and mirrored byte-for-byte by the Kotlin twin. No state,
-/// no `Date()` inside — callers inject `now` so the output is deterministic and testable.
+/// so the formatting is `swift test`-able on Linux. No state, no `Date()` inside — callers inject `now` so
+/// the output is deterministic and testable.
 public enum BadClockDiagnostics {
 
     /// UTC `yyyy-MM-dd` for a unix-seconds timestamp — the human-readable day a dropped record CLAIMED,

@@ -6,15 +6,14 @@ import UIKit
 import UniformTypeIdentifiers
 #endif
 
-/// Backup & Sync (folder destination) - the Apple twin of the Android `BackupSync`. Writes the full
-/// `.noopbak` snapshot (the existing `DataBackup` format) into a user-chosen folder, on demand and as
-/// an on-launch daily catch-up. Point that folder at a Google Drive / iCloud / Dropbox client and you
-/// get automatic off-device backup with no in-app cloud account - NOOP only writes a local file; the
-/// sync client does the upload.
+/// Backup & Sync (folder destination). Writes the full `.noopbak` snapshot (the existing `DataBackup`
+/// format) into a user-chosen folder, on demand and as an on-launch daily catch-up. Point that folder
+/// at a Google Drive / iCloud / Dropbox client and you get automatic off-device backup with no in-app
+/// cloud account - NOOP only writes a local file; the sync client does the upload.
 ///
-/// `BackupSync` holds only the PURE, unit-tested filename / selection logic (no I/O, no state) so it is
-/// byte-for-byte equivalent to the Android twin: same `noop-backup-YYYYMMDD-HHMMSS.noopbak` scheme,
-/// same newest-first selection, same keep-N prune. The stateful folder I/O lives in `FolderBackup`.
+/// `BackupSync` holds only the PURE, unit-tested filename / selection logic (no I/O, no state): the
+/// `noop-backup-YYYYMMDD-HHMMSS.noopbak` scheme, newest-first selection, keep-N prune. The stateful
+/// folder I/O lives in `FolderBackup`.
 enum BackupSync {
 
     /// The destinations this is built to support. Phase 1 ships `.folder`; a future Drive backend slots
@@ -24,7 +23,7 @@ enum BackupSync {
     static let prefix = "noop-backup-"
     static let suffix = ".noopbak"
 
-    // MARK: - Pure helpers (unit-tested; mirror Android BackupSync)
+    // MARK: - Pure helpers (unit-tested)
 
     /// Default staleness threshold (3 days). Auto-backup runs a DAILY on-launch catch-up, so a
     /// *successful* backup older than this means the catch-up isn't landing — a stale/permission-lost
@@ -35,7 +34,6 @@ enum BackupSync {
     /// True when auto-backup should be flagged STALE: the last SUCCESSFUL backup is older than
     /// `thresholdMs`. `lastBackupMs == 0` (never backed up while auto is on) also counts as stale. Pure so
     /// it's unit-tested with literal ms; the caller supplies `nowMs` and gates on `autoEnabled`/folder.
-    /// Twin of Android `BackupSync.isBackupStale`.
     static func isBackupStale(lastBackupMs: Int, nowMs: Int, thresholdMs: Int = staleThresholdMs) -> Bool {
         nowMs - lastBackupMs >= thresholdMs
     }
@@ -123,8 +121,7 @@ enum BackupSync {
         names.filter(isBackupFile)
             .map { Restorable(name: $0, timeMs: snapshotTimeMs($0) ?? fileDateMs($0)) }
             // Newest-first, with a name tie-break so equal-time entries (two files sharing a date-only
-            // name, or a provider that reports the same modified date) order deterministically and
-            // identically to Kotlin's `compareByDescending { timeMs }.thenBy { name }`.
+            // name, or a provider that reports the same modified date) order deterministically.
             .sorted { $0.timeMs != $1.timeMs ? $0.timeMs > $1.timeMs : $0.name < $1.name }
     }
 }
@@ -143,11 +140,10 @@ enum FolderBackup {
     private static let keepKey = "backupSync.keepCount"
     private static let internalKey = "backupSync.useInternalFolder"   // #52 picker-free fallback
 
-    /// Default snapshots kept by prune: 7, i.e. a week of daily rollback points. (Mirrors the Android
-    /// DEFAULT_KEEP; the Android keep-count is likewise user-adjustable.)
+    /// Default snapshots kept by prune: 7, i.e. a week of daily rollback points.
     static let defaultKeep = 7
 
-    /// Retention choices offered by the Backup & Sync keep-count picker (mirrors Android KEEP_OPTIONS).
+    /// Retention choices offered by the Backup & Sync keep-count picker.
     static let keepOptions = [1, 3, 5, 7, 10, 14]
 
     /// How many latest snapshots to keep; older ones are pruned (oldest-first). User-adjustable via the
@@ -320,7 +316,6 @@ enum FolderBackup {
             // snapshots are still intact, with nobody watching to notice it was never confirmed. A
             // snapshot that was never read back is not one to offer the restore picker first; the next
             // run writes another. (A torn file already deleted itself; this covers the rest.)
-            // Twin of the Android FolderBackup delete.
             try? FileManager.default.removeItem(at: dest)
             return false
         }

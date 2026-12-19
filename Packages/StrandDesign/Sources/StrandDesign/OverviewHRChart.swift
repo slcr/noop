@@ -465,8 +465,8 @@ public struct OverviewHRChart: View {
         // unclipped — clip the plot so a spiky HR curve doesn't bleed past the chart (see TrendChart).
         .chartPlotStyle { plotArea in plotArea.clipped() }
         .chartXAxis {
-            // Manual ticks chosen by visible span (6h down to 1min), matching Android chartTimeTicks.
-            // Swift Charts' .automatic(desiredCount:) doesn't guarantee per-minute ticks at deep zoom.
+            // Manual ticks chosen by visible span (6h down to 1min). Swift
+            // Charts'.automatic(desiredCount:) doesn't guarantee per-minute ticks at deep zoom.
             AxisMarks(values: xTicks) { _ in
                 AxisGridLine().foregroundStyle(StrandPalette.hairline.opacity(0.4))
                 AxisValueLabel().foregroundStyle(StrandPalette.textTertiary)
@@ -560,8 +560,7 @@ public struct OverviewHRChart: View {
     }
 
     /// One-line VoiceOver summary: the day's HR (count, mean, range) plus the band/marker context the
-    /// chart shows visually, so the collapsed element still conveys the whole picture (cf. the Android
-    /// OverviewHRChart semantics).
+    /// chart shows visually, so the collapsed element still conveys the whole picture.
     private var accessibilitySummary: String {
         guard !points.isEmpty else { return String(localized: "No heart-rate data", bundle: .module) }
         let values = points.map(\.value)
@@ -601,9 +600,8 @@ public struct OverviewHRChart: View {
 /// their banked buckets, not a nominal window: a morning holding ten minutes of HR would otherwise
 /// draw ten 1-minute gridlines on a small card.
 ///
-/// Tick POSITIONS are the twin of Android `chartTimeTicks` (Charts.kt), thresholds included. The
-/// labels are not, and deliberately: Swift draws them with `AxisValueLabel()` in the viewer's locale,
-/// where the Kotlin side formats "HH:mm" itself. So this returns dates and never formats a string.
+/// The labels are drawn with `AxisValueLabel()` in the viewer's locale. So this returns dates and
+/// never formats a string.
 public func chartTimeTicks(start: Date, end: Date, calendar: Calendar = .current,
                            deepZoom: Bool = false) -> [Date] {
     guard end > start else { return [] }

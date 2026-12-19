@@ -15,8 +15,6 @@ import MachO
 ///
 /// Property lists rather than JSON because the binary form keeps every Double bit for bit (a NaN included, as
 /// the canonical quiet NaN), which is what lets a warm pass store the same rows as a cold one.
-///
-/// Kotlin keeps its in-memory cache; Android has no background CPU limit of this kind.
 struct DayScanCacheStore {
     static let formatVersion = 1
 

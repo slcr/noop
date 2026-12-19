@@ -21,7 +21,6 @@ import WhoopStore
 //   - The rule keeps no state. Every call decides from the nights it is given.
 //
 // Pure and database-free; the engine feeds it this pass's fresh values, the dashboard the stored rows.
-// Byte-identical twin of the Kotlin `ChargeBaselines`.
 public enum ChargeBaselines {
 
     /// Calendar days of nightly history a Charge baseline reads, counted back from the anchor day and
@@ -76,7 +75,7 @@ public enum ChargeBaselines {
     /// from nights it cannot place. While seeding, an imported value wins a day both sources cover; an own
     /// night fills a day the import does not cover or covers without a value (the precedence of the
     /// dashboard's `mergeDaily` and of the engine merge before #2525, so a blank imported row can never
-    /// shadow a night the strap measured). Kotlin twin: `ChargeBaselines.history`.
+    /// shadow a night the strap measured).
     public static func history(imported: [(day: String, value: Double?)],
                                own: [(day: String, value: Double?)],
                                anchorDay: String,
@@ -147,7 +146,7 @@ public enum ChargeBaselines {
     /// vendor rows, `own` the NOOP-computed ("-noop") rows. HRV folds on `hrvEpoch`, resting HR and
     /// respiration on `recoveryEpoch`, exactly as the engine does. The engine additionally cuts respiration
     /// at a device-era boundary (#459), which needs a per-night source the stored rows do not carry; the
-    /// two agree for every single-brand history. Kotlin twin: `ChargeBaselines.resolve`.
+    /// two agree for every single-brand history.
     public static func resolve(imported: [DailyMetric], own: [DailyMetric], anchorDay: String,
                                hrvEpoch: Double, recoveryEpoch: Double) -> Resolved {
         let hrvCfg = Baselines.hrvCfg, rhrCfg = Baselines.restingHRCfg, respCfg = Baselines.respCfg
@@ -173,7 +172,7 @@ public enum ChargeBaselines {
     /// The Recovery test-mode line naming what each Charge baseline was folded from this pass. Per metric,
     /// `own/N` means the own nights alone, N of them valid; `seed/N+M` means N valid own nights still seeded
     /// by M imported nights. It reports only the composition the engine decided, not why the wearer's values
-    /// moved. Kotlin twin: `ChargeBaselines.logLine`, byte-identical.
+    /// moved.
     public static func logLine(anchorDay: String, hrv: History, restingHR: History, resp: History,
                                skin: History, windowDays: Int = ChargeBaselines.windowDays) -> String {
         let part: (History) -> String = { h in

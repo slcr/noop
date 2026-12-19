@@ -124,7 +124,7 @@ final class SleepMergeTests: XCTestCase {
     }
 
     /// The imported minute-dict shape carries no timestamps, so it can never be judged holed — every
-    /// WHOOP/Apple/Health-Connect import keeps its existing precedence.
+    /// WHOOP/Apple import keeps its existing precedence.
     func testImportedMinuteDictIsNeverHoled() {
         let comp = session(start: 0, end: 8 * 3600, stages: tiling(0, 8 * 3600))
         let imp  = session(start: 3600, end: 8 * 3600 + 1800,

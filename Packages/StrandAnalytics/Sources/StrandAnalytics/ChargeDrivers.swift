@@ -2,11 +2,11 @@ import Foundation
 
 // ChargeDrivers.swift - the ordered "why is my Charge what it is" driver list.
 //
-// SHARED CONTRACT (engine <-> iOS UI <-> Android): the Charge (recovery) result gains an
-// ordered list of drivers, one row per real term that fed the score. Each row carries the
-// term's signed contribution to the score in POINTS, the measured value, the personal
-// baseline it was compared against, and a short plain-English verdict. The UI renders one
-// row per driver under the Charge ring; it never recomputes the score or invents a row.
+// SHARED CONTRACT: the Charge (recovery) result gains an ordered list of drivers, one row
+// per real term that fed the score. Each row carries the term's signed contribution to
+// the score in POINTS, the measured value, the personal baseline it was compared against,
+// and a short plain-English verdict. The UI renders one row per driver under the Charge
+// ring; it never recomputes the score or invents a row.
 //
 // HONESTY RULES (non-negotiable, mirror RecoveryScorer.recovery exactly):
 //   - A driver exists ONLY when its term actually fed the score. A missing / uncalibrated
@@ -21,8 +21,7 @@ import Foundation
 //   - The score is logistic, so per-term deltas do NOT sum to the headline; they are each an
 //     honest "what this term was worth" marginal, ordered by magnitude (biggest mover first).
 //
-// Pure and side-effect-free: no clock, no I/O. The Kotlin twin is RecoveryDrivers.chargeDrivers.
-// No em-dashes.
+// Pure and side-effect-free: no clock, no I/O. No em-dashes.
 
 /// One row of the Charge driver breakdown (SHARED CONTRACT shape).
 public struct ChargeDriver: Equatable, Sendable, Codable {
@@ -117,8 +116,6 @@ extension RecoveryScorer {
     /// usable), since there are no real contributions to attribute. Parameters mirror
     /// `recovery(...)`; `*ValueText` closures format each measured value for display so the
     /// engine stays unit-agnostic (the caller supplies "58 bpm" etc.).
-    ///
-    /// The Kotlin twin is `RecoveryDrivers.chargeDrivers`.
     public static func chargeDrivers(hrv: Double,
                                      rhr: Double,
                                      resp: Double?,
@@ -133,7 +130,7 @@ extension RecoveryScorer {
         // #1988: the ROW is built from this baseline directly (its z, its mean, its verdict), not only
         // through recovery(...), so gating the scorer alone would emit an RHR row scored against the
         // synthetic midpoint while the headline excluded it. Normalised once here so every use below,
-        // score and row alike, sees the same thing. Twin of the Kotlin `rhrB`.
+        // score and row alike, sees the same thing.
         let rhrB = rhrBaseline.flatMap { $0.usable ? $0 : nil }
         // Only eligible personal baselines may appear in respiration rows or diagnostic terms.
         let respB = respBaseline.flatMap { $0.usable ? $0 : nil }
@@ -156,7 +153,7 @@ extension RecoveryScorer {
         // full set, dropping one and renormalising returns the same score, collapsing the delta to
         // 0 even for a clearly good or bad term.
         func points(_ neutralised: Double?) -> Int {
-            // Shared Swift/Kotlin rule: nearest integer, with exact half-ties away from zero.
+            // Nearest integer, with exact half-ties away from zero.
             Int((full - (neutralised ?? full)).rounded(.toNearestOrAwayFromZero))
         }
 
@@ -260,7 +257,6 @@ extension RecoveryScorer {
     // When adding or rewording a verdict, add the identical key to Strand's Localizable.xcstrings;
     // Tools/test_home_i18n.py enforces that complete engine-to-catalog contract.
 
-    /// Kotlin twin: `RecoveryDrivers.hrvVerdict`.
     static func hrvVerdict(value: Double, baseline: Double, deltaPoints: Int,
                            saturationDetected: Bool = false) -> String {
         let verdict = baselineVerdict(value: value, baseline: baseline,
@@ -274,13 +270,11 @@ extension RecoveryScorer {
         return verdict
     }
 
-    /// Kotlin twin: `RecoveryDrivers.rhrVerdict`.
     static func rhrVerdict(value: Double, baseline: Double, deltaPoints: Int) -> String {
         baselineVerdict(value: value, baseline: baseline,
                         deltaPoints: deltaPoints, fractionDigits: 0)
     }
 
-    /// Kotlin twin: `RecoveryDrivers.respVerdict`.
     static func respVerdict(value: Double, baseline: Double, deltaPoints: Int) -> String {
         baselineVerdict(value: value, baseline: baseline,
                         deltaPoints: deltaPoints, fractionDigits: 1)
@@ -292,13 +286,12 @@ extension RecoveryScorer {
     /// from it cannot disagree. Rounding is explicit rather than left to `String(format:)`, because the
     /// three formatters involved round `%.1f` differently at a half (glibc and swift-corelibs disagree
     /// with each other, and both with Java's HALF_UP), so a verdict that matched one formatter would
-    /// contradict the row on another platform. Kotlin twin: `RecoveryDrivers.displayRounded`.
+    /// contradict the row on another platform.
     static func displayRounded(_ value: Double, fractionDigits: Int) -> Double {
         let scale = pow(10.0, Double(fractionDigits))
         return (value * scale).rounded(.toNearestOrAwayFromZero) / scale
     }
 
-    /// Kotlin twin: `RecoveryDrivers.baselineVerdict`.
     static func baselineVerdict(value: Double, baseline: Double, deltaPoints: Int,
                                 fractionDigits: Int) -> String {
         let displayedValue = displayRounded(value, fractionDigits: fractionDigits)
@@ -338,7 +331,6 @@ extension RecoveryScorer {
         return "a typical night"
     }
 
-    /// Kotlin twin: `RecoveryDrivers.skinTempVerdict`.
     static func skinTempVerdict(_ dev: Double, deltaPoints: Int) -> String {
         // Symmetric penalty: call a drift "near" only when it moved the displayed score by 0 points.
         if deltaPoints == 0 { return "near baseline" }
@@ -351,9 +343,9 @@ extension RecoveryScorer {
         // Negative zero needs its sign taken from the IEEE bit, never from a comparison: `-0.0 >= 0` is
         // TRUE, so the hand-built sign this replaced prepended "+" to a value that already formatted as
         // "-0.0", printing "+-0.0". `%+.1f` on its own gets BOTH zeroes right (checked against C printf
-        // and Java's Formatter, which the Kotlin twin uses); the explicit branch is redundant there and
-        // kept only to pin this edge, so the two zeroes cannot drift apart from the twin on a Foundation
-        // whose formatter we have not checked.
+        // and Java's Formatter); the explicit branch is redundant there and kept only to pin this edge,
+        // so the two zeroes cannot drift apart from the twin on a Foundation whose formatter we have not
+        // checked.
         if dev == 0 {
             return dev.sign == .minus ? "-0.0 C vs baseline" : "+0.0 C vs baseline"
         }

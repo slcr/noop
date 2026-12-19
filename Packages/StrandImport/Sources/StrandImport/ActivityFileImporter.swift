@@ -28,8 +28,8 @@ import Foundation
 // MARK: - Normalized model
 
 /// Shared display formatter for imported-activity distance. Distances are nonnegative, so explicit
-/// ties-away-from-zero is the same half-up policy as Kotlin's `roundToInt()` (10.5 km → 11 km).
-/// Keep the sub-10 km two-decimal path unchanged; this formats text only and never mutates `distanceM`.
+/// ties-away-from-zero is half-up (10.5 km → 11 km). Keep the sub-10 km two-decimal path unchanged;
+/// this formats text only and never mutates `distanceM`.
 private func activityDistanceText(_ distanceM: Double) -> String {
     let km = distanceM / 1000.0
     return km >= 10
@@ -68,8 +68,8 @@ public struct ActivityFile: Sendable, Equatable {
     public var gpsPointCount: Int
     /// Number of heart-rate samples seen, for an honest note. 0 = no HR in the file.
     public var hrSampleCount: Int
-    /// The route as (lat, lon) pairs in order, for the platforms that store a polyline (Android's
-    /// `routePolyline`). macOS's shared WorkoutRow has no route column, so it keeps only the summary.
+    /// The route as (lat, lon) pairs in order, for the platforms that store a polyline. macOS's
+    /// shared WorkoutRow has no route column, so it keeps only the summary.
     public var route: [RoutePoint]
     /// #137: the REAL per-sample HR time series — the (unix-second, bpm) pairs the file actually
     /// carried. Historically the importer folded these into `avgHr`/`maxHr`/`hrSampleCount` and then
@@ -147,8 +147,7 @@ public struct RoutePoint: Sendable, Equatable {
 
 /// #137: one persisted HR sample — unix-second timestamp + bpm. Deliberately a LOCAL type (not
 /// WhoopProtocol's `HRSample`) so the pure StrandImport package stays dependency-free; the app layer
-/// maps this 1:1 onto `HRSample` when writing to the HR store. Keep the (ts, bpm) shape in parity with
-/// the Kotlin `ActivityFileImporter.HrSample` twin.
+/// maps this 1:1 onto `HRSample` when writing to the HR store.
 public struct ActivityHRSample: Sendable, Equatable {
     /// Wall-clock unix seconds (the sample's own time, from the file).
     public var ts: Int
@@ -204,9 +203,9 @@ public enum ActivityFileImporter {
     /// Detect the format from the filename extension first, then content magic bytes. FIT has a
     /// definitive ".FIT" signature at offset 8; GPX/TCX are sniffed from their root XML element.
     public static func detectFormat(filename: String?, data: Data) -> Format {
-        // Match Kotlin substringAfterLast('.', "") exactly: only text after a literal final dot is
-        // an extension. A missing or trailing dot therefore has no usable extension and falls through
-        // to content detection instead of reusing an earlier non-empty token.
+        // Only text after a literal final dot is an extension. A missing or trailing dot therefore
+        // has no usable extension and falls through to content detection instead of reusing an
+        // earlier non-empty token.
         if let filename, let dot = filename.lastIndex(of: ".") {
             let ext = filename[filename.index(after: dot)...].lowercased()
             switch ext {
@@ -341,21 +340,20 @@ public enum ActivityFileImporter {
 
     /// #137: fold the parsed track samples into the persisted HR series. SHARED by every format path
     /// (GPX/TCX via `build`, FIT via `FitParser.buildResult`) so the three decode to a byte-identical
-    /// HR stream and stay in parity with the Kotlin twin. A sample is kept only when it carried BOTH a
-    /// timestamp and a valid HR: without a time it can't key into the (deviceId, ts) HR store, and
-    /// without HR there's nothing to store. The epoch is finite/range-checked BEFORE the `Int(Double)`
-    /// conversion (never a trapping cast — mirrors the importer's other numeric guards); the upper
-    /// bound is the same 2100-01-01 sanity ceiling `FitParser`/`fitDate` uses, so a crafted file with
-    /// an absurd timestamp is dropped, not stored.
+    /// HR stream. A sample is kept only when it carried BOTH a timestamp and a valid HR: without a
+    /// time it can't key into the (deviceId, ts) HR store, and without HR there's nothing to store.
+    /// The epoch is finite/range-checked BEFORE the `Int(Double)` conversion (never a trapping cast —
+    /// mirrors the importer's other numeric guards); the upper bound is the same 2100-01-01 sanity
+    /// ceiling `FitParser`/`fitDate` uses, so a crafted file with an absurd timestamp is dropped, not
+    /// stored.
     ///
     /// `ts` is `Int(secs)` — a TRUNCATION toward the whole second, not `.rounded()`. This is a
-    /// byte-parity requirement, not a stylistic choice: `ts` is the `(deviceId, ts)` store key, and the
-    /// Kotlin twin derives its timestamp from `OffsetDateTime.toEpochSecond()`, which floors a
-    /// fractional-second timestamp. A GPX/TCX trackpoint like `…T08:00:00.500Z` keeps its fraction in the
-    /// Swift `Date` (parsed via `WhoopTime`'s fractional formatter); rounding it here would store `ts+1`
-    /// on Apple while Android stored `ts` — a 1-second divergence in a stored key. The guard above
-    /// pins `secs > 0`, so truncation-toward-zero equals the floor Kotlin uses. (FIT epochs are already
-    /// whole seconds, so this is a no-op there and only the sub-second XML formats were ever at risk.)
+    /// byte-parity requirement, not a stylistic choice: `ts` is the `(deviceId, ts)` store key. A GPX/TCX
+    /// trackpoint like `…T08:00:00.500Z` keeps its fraction in the Swift `Date` (parsed via `WhoopTime`'s
+    /// fractional formatter); rounding it here would store `ts+1` — a 1-second divergence in a stored
+    /// key. The guard above pins `secs > 0`, so truncation-toward-zero equals the floor. (FIT epochs are
+    /// already whole seconds, so this is a no-op there and only the sub-second XML formats were ever at
+    /// risk.)
     static func hrSamples(from samples: [TrackSample]) -> [ActivityHRSample] {
         samples.compactMap { s in
             guard let time = s.time, let hr = s.hr else { return nil }
@@ -367,7 +365,7 @@ public enum ActivityFileImporter {
 
     // MARK: - Geo / summary math
 
-    /// Haversine total distance (metres) along an ordered route. Mirrors Android RouteMath.totalMeters.
+    /// Haversine total distance (metres) along an ordered route.
     static func routeDistanceM(_ points: [RoutePoint]) -> Double {
         guard points.count >= 2 else { return 0 }
         var sum = 0.0
@@ -420,11 +418,11 @@ public enum ActivityFileImporter {
         return Int(v.rounded())
     }
 
-    // MARK: - App-layer mapping helpers (shared so Swift + Kotlin agree)
+    // MARK: - App-layer mapping helpers
 
     /// The sport name the imported workout is filed under. A file's free-text/enum sport is mapped to a
     /// NOOP-style Title-Cased label; an unknown/absent sport becomes the neutral "Activity" (we never
-    /// claim a sport the file didn't state). Keep parity with the Kotlin `workoutSport`.
+    /// claim a sport the file didn't state).
     public static func workoutSport(from raw: String?) -> String {
         guard let raw = raw?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else {
             return "Activity"
@@ -449,7 +447,7 @@ public enum ActivityFileImporter {
 
     /// A one-line status string for the import UI, e.g.
     /// "Imported a 8.21 km Running activity · 412 GPS points · 1,840 HR samples · 2026-06-01". Only
-    /// states what the file actually carried. Keep parity with the Kotlin `summaryText`.
+    /// states what the file actually carried.
     public static func summaryText(_ a: ActivityFile) -> String {
         var head = "Imported"
         if let d = a.distanceM, d > 0 {

@@ -8,7 +8,7 @@ import WhoopProtocol
 /// `baseline * hrSleepBaselineMult`, so those spikes could pull the mean over the bar and reject the run
 /// (and, for the usual single main-sleep run, drop the WHOLE night -> "no sleep recorded"). Confirming on
 /// the run MEDIAN is spike-robust and, because median <= mean for right-skewed HR, only ever RELAXES the
-/// gate. These tests pin both halves of that contract. Apple twin of the Android `SleepStagerHrConfirmTest`.
+/// gate. These tests pin both halves of that contract.
 final class SleepStagerHrConfirmTests: XCTestCase {
 
     private let start = 1_000_000

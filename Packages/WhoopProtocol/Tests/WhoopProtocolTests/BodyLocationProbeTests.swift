@@ -1,10 +1,10 @@
 import XCTest
 @testable import WhoopProtocol
 
-/// #690: the pure formatter for the GET_BODY_LOCATION_AND_STATUS (0x54) probe result. Byte-parity twin of
-/// the Kotlin `BodyLocationProbeFormatTest` (same fixtures, same expectations). Fixtures are SYNTHETIC —
-/// the wire layout (4-byte revision/location/confidence/status) is RE'd but not yet hardware-captured, so
-/// these pin the decode/format contract; a real capture can be added when a strap answers 0x54.
+/// #690: the pure formatter for the GET_BODY_LOCATION_AND_STATUS (0x54) probe result. Fixtures are
+/// SYNTHETIC — the wire layout (4-byte revision/location/confidence/status) is RE'd but not yet
+/// hardware-captured, so these pin the decode/format contract; a real capture can be added when a strap
+/// answers 0x54.
 final class BodyLocationProbeTests: XCTestCase {
 
     private func hexToBytes(_ h: String) -> [UInt8] {
@@ -72,9 +72,8 @@ final class BodyLocationProbeTests: XCTestCase {
         XCTAssertTrue(text.contains("not the same as the firmware having none"), text)
     }
 
-    /// Golden FULL-output lock: pins the exact byte-for-byte report so the Swift and Kotlin twins can't
-    /// drift on whitespace/labels (the parity contract). The Kotlin `BodyLocationProbeFormatTest` asserts
-    /// this identical line-list against `formatBodyLocationProbe`.
+    /// Golden FULL-output lock: pins the exact byte-for-byte report so it can't drift on
+    /// whitespace/labels.
     func testFullOutput_goldenParityLock() {
         let (text, _) = BodyLocationProbe.format(frame: hexToBytes(wristFrame), cmdOff: 6, isWhoop5: false, prevPayloadHex: nil)
         let golden = [

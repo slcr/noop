@@ -311,9 +311,9 @@ struct StrandiOSApp: App {
                 // widget's HR froze at the last foreground snapshot for the rest of the session. UNLIKE
                 // battery/connection, HR is HIGH-frequency (the smoothed median moves every few seconds
                 // under activity), so — unlike the ungated hooks above — this one is throttled through
-                // `HRPublishThrottle` (60 s, mirroring Android's PushGate HR cadence). `publishLive` then
-                // updates the saved live fields without re-reading the full Rest series, while the throttle
-                // still bounds the App-Group writes + WidgetKit timeline reloads.
+                // `HRPublishThrottle` (60 s). `publishLive` then updates the saved live fields without
+                // re-reading the full Rest series, while the throttle still bounds the App-Group writes +
+                // WidgetKit timeline reloads.
                 .onReceive(model.$bpm.dropFirst()) { _ in
                     guard scenePhase == .active else { return }
                     guard WidgetSnapshot.HRPublishThrottle.admit() else { return }
@@ -558,10 +558,10 @@ private struct iOSRootView: View {
             // #1659: iOS cannot auto-update a sideloaded build - no API lets an app install or re-sign an
             // .ipa - so the most NOOP can do is NOTICE a release and say so.
             //
-            // Gated on the SAME condition as showWhatsNewIfDue above, and the Android hook. This matters
-            // now that the check is on by default: without it a brand-new install would reach the network
-            // during first run, before the Terms gate the user has not accepted yet. While the default was
-            // off, nothing made that visible.
+            // Gated on the SAME condition as showWhatsNewIfDue above. This matters now that the check is
+            // on by default: without it a brand-new install would reach the network during first run,
+            // before the Terms gate the user has not accepted yet. While the default was off, nothing made
+            // that visible.
             if onboarded && acceptedTerms == Terms.currentVersion {
                 UpdateWatch.runIfDue(currentVersion: UpdateWatch.installedVersion, sideloadHint: true)
             }

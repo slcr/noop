@@ -187,10 +187,9 @@ final class CircadianEngineTests: XCTestCase {
 
     // MARK: - chronotype lean (absolute phase, not schedule-relative)
 
-    /// The boundaries and the circular case, asserted from this side too so the agreement is pinned on
-    /// both platforms rather than only in the Kotlin oracle. `late-evening-wrap` is the row that matters:
-    /// 23:30 is five hours BEFORE the 04:30 anchor, so it is a strong MORNING lean — a naive
-    /// `23.5 > 5.5` bucket would call it evening.
+    /// The boundaries and the circular case. `late-evening-wrap` is the row that matters: 23:30 is five
+    /// hours BEFORE the 04:30 anchor, so it is a strong MORNING lean — a naive `23.5 > 5.5` bucket would
+    /// call it evening.
     func testChronotypeBucketsAbsolutePhaseCircularly() {
         XCTAssertEqual(CircadianEngine.chronotypeAnchorHour, 4.5, accuracy: 0,
                        "the anchor is derived from the engine's own constants, not hardcoded")
@@ -230,9 +229,9 @@ final class CircadianEngineTests: XCTestCase {
         XCTAssertEqual(CircadianEngine.chronotype(alignedButLate), .evening)
     }
 
-    /// The same table the Kotlin oracle pins, asserted from this side too. `typical` says the model is
-    /// sane: a 04:30 temperature minimum and an 8 h night put the ideal window at 23:00-07:00. The wrap
-    /// rows matter because the ideal bedtime routinely lands on the PREVIOUS day.
+    /// `typical` says the model is sane: a 04:30 temperature minimum and an 8 h night put the ideal
+    /// window at 23:00-07:00. The wrap rows matter because the ideal bedtime routinely lands on the
+    /// PREVIOUS day.
     func testIdealSleepWindowPlacesTheWindowOnTheRing() {
         let cases: [(Double, Double, (Double, Double)?)] = [
             (4.5, 8.0, (23.0, 7.0)), (4.5, 5.0, (2.0, 7.0)), (4.5, 10.0, (21.0, 7.0)),

@@ -15,7 +15,7 @@ import StrandDesign
 /// it with the other number would contradict the picture.
 ///
 /// Nothing here computes a metric: the window, the offset and the chronotype all come from
-/// `CircadianEngine`, byte-identical with the Kotlin twin. Only the drawing is per-platform.
+/// `CircadianEngine`. Only the drawing is per-platform.
 struct BodyClockDialCard: View {
     let estimate: CircadianEngine.PhaseEstimate
     /// The night's own bed/wake clock hours (0..<24, fractional), from the scored session.
@@ -45,7 +45,7 @@ struct BodyClockDialCard: View {
         // `ideal` is nil exactly when the night's length is non-positive or a full day — the same input
         // that makes `sweep` wrap to 24 h and draw the actual arc as a complete ring. Rendering a full
         // circle with no ideal arc beside it would state something false about the night, so the card
-        // stands down instead. Twin of the Kotlin guard.
+        // stands down instead.
         if ideal != nil {
             NoopCard(tint: hue) {
                 VStack(alignment: .leading, spacing: NoopMetrics.gap) {
@@ -112,8 +112,8 @@ struct BodyClockDialCard: View {
         let night: CGFloat
         let glyphRadius: CGFloat
 
-        /// Tick lengths, the numeral band, and the two arc widths. Shared with the Kotlin twin verbatim.
-        /// The rim the band offsets were tuned against: a 200 pt card, so `side / 2 - 10`.
+        /// Tick lengths, the numeral band, and the two arc widths. The rim the band offsets were tuned
+        /// against: a 200 pt card, so `side / 2 - 10`.
         static let tunedRim: CGFloat = 90
         static let midnightTick: CGFloat = 6
         static let regularTick: CGFloat = 4
@@ -126,10 +126,9 @@ struct BodyClockDialCard: View {
         /// Fixed offsets make the nesting depth constant at 58 pt whatever the canvas is, so a narrow
         /// card drives the inner bands through the centre and then negative: below about 136 pt the bed
         /// lands on the centre, and below 110 the night arc radius is negative, which is undefined for
-        /// `addArc` and draws nothing in the Kotlin twin. `side` is `min(width, height)` and the height
-        /// is pinned, so width alone decides it. Scaling keeps the tuned proportions at the shipping
-        /// size (the factor is exactly 1 at rim 90) and every band stays positive for any rim, since the
-        /// deepest is 58/90 of it.
+        /// `addArc`. `side` is `min(width, height)` and the height is pinned, so width alone decides it.
+        /// Scaling keeps the tuned proportions at the shipping size (the factor is exactly 1 at rim 90)
+        /// and every band stays positive for any rim, since the deepest is 58/90 of it.
         init(size: CGSize) {
             let side: CGFloat = min(size.width, size.height)
             centre = CGPoint(x: size.width / 2, y: size.height / 2)
@@ -257,8 +256,7 @@ struct BodyClockDialCard: View {
     /// A bed at sleep ONSET. Without it the night arc has two indistinguishable ends and the reader must
     /// work out which way round the day runs before the picture means anything — the marker turns
     /// "somewhere in this band" into "it started here". Drawn INTO A RECT, not at a point: `draw(_:at:)`
-    /// renders an SF Symbol at its intrinsic size, which follows the environment font and would not match
-    /// the Kotlin twin's fixed 14 dp glyph.
+    /// renders an SF Symbol at its intrinsic size, which follows the environment font.
     private func drawOnset(_ ctx: GraphicsContext, _ g: DialGeometry) {
         var bed = ctx.resolve(Image(icon: "bed.double.fill"))
         bed.shading = .color(hue)
@@ -308,8 +306,7 @@ struct BodyClockDialCard: View {
         if abs(minutes) < 30 { return String(localized: "In sync with your body clock") }
         let hours = abs(Double(minutes)) / 60
         // Locale-formatted, NOT String(format:). That is C-locale, so it prints "1.5 h" for a German
-        // reader while the Android twin's String.format prints "1,5 h" from the default locale — the two
-        // platforms disagreeing on a decimal separator in the same sentence.
+        // reader.
         let amount = hours >= 1
             ? "\(hours.formatted(.number.precision(.fractionLength(1)))) h"
             : "\(abs(minutes)) min"

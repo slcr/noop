@@ -5,8 +5,7 @@ import WhoopProtocol
 /// The Keytel 2005 FITNESS-ADJUSTED calorie path: when a resting HR is known, a Uth VO2max
 /// (15.3·HRmax/HRrest) is threaded into the more accurate Keytel equation that reads fitness; with
 /// no resting HR the estimator falls back to the base (fitness-blind) model, byte-identical to
-/// before. Expected values hand-computed from the published coefficients — the Kotlin twin
-/// `Vo2maxCaloriesTest` asserts the SAME literals, which is the cross-platform parity contract.
+/// before. Expected values hand-computed from the published coefficients.
 final class Vo2maxCaloriesTests: XCTestCase {
 
     func testVo2maxForIsUthAndNilWithoutRestingHR() {

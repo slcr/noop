@@ -87,7 +87,7 @@ final class RrCoverageVerdictTests: XCTestCase {
 
     /// Parity guard. Every IEEE-754 comparison with NaN is false, so `<=` and `>` are not each other's
     /// inverse there — writing one platform with `<=` and the other with `>` made the twins disagree on a
-    /// NaN coverage (Swift said plausible, Kotlin said sameSecondOverCount). Both now negate `>`.
+    /// NaN coverage (Swift said plausible). Both now negate `>`.
     func testNonFiniteCoverageIsUnmeasurableOnBothPlatforms() {
         XCTAssertEqual(HRVAnalyzer.classifyCoverage(coverage: .nan, collapsed: 0.5), .unmeasurable)
         XCTAssertEqual(HRVAnalyzer.classifyCoverage(coverage: .nan, collapsed: .nan), .unmeasurable)
@@ -221,8 +221,7 @@ final class RrCoverageVerdictTests: XCTestCase {
 
     // MARK: - Spot-capture beat time vs. wall clock
 
-    /// ~700 beats of ~850 ms ≈ 595 s of beat time — impossible in a 60-second window. Twin of
-    /// Kotlin `spotCaptureRejectsMoreBeatTimeThanElapsedTime`.
+    /// ~700 beats of ~850 ms ≈ 595 s of beat time — impossible in a 60-second window.
     func testSpotCaptureRejectsMoreBeatTimeThanElapsedTime() {
         let beatTimeMs = (0..<700).reduce(0.0) { sum, i in sum + 830.0 + Double(i % 5) * 10.0 }
         XCTAssertTrue(HRVAnalyzer.spotCaptureOverCounted(beatTimeMs: beatTimeMs, captureMs: 60_000))

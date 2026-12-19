@@ -5,13 +5,12 @@ import Foundation
 /// The same defect `FirmwareAttribution` fixed for firmware strings, in the same file's other line.
 /// `lastSyncedAt` is ONE defaults key, stamped on any strap's HISTORY_COMPLETE and read back for
 /// whichever strap is active. On a single-strap install those are the same strap, which is why it went
-/// unnoticed. With two paired it reports the other one's: an Android capture showed "Last sync: 4d ago"
-/// beside zero banked rows for the active 5/MG, the timestamp belonging to a 4.0 last worn three days
-/// earlier.
+/// unnoticed. With two paired it reports the other one's: a capture showed "Last sync: 4d ago" beside
+/// zero banked rows for the active 5/MG, the timestamp belonging to a 4.0 last worn three days earlier.
 ///
 /// Worse than merely wrong: it is wrong in the reassuring direction. A strap that has never synced reads
 /// as recently synced, and the pull-to-refresh that cannot possibly change it looks broken rather than
-/// inapplicable. On Android that sent an investigation after a sync regression that never existed.
+/// inapplicable. That sent an investigation after a sync regression that never existed.
 ///
 /// The rule, in order:
 ///  - `perDevice` wins: this strap's own stamp, from its own completed offload.
@@ -25,8 +24,7 @@ import Foundation
 /// guess in a different place, and on a multi-strap install it would bake the wrong attribution in
 /// permanently instead of leaving it to self-correct at the next real sync.
 ///
-/// Pure so the attribution is unit-tested without defaults, a strap, or a registry. Kotlin twin:
-/// `com.noop.ble.resolveLastSync`.
+/// Pure so the attribution is unit-tested without defaults, a strap, or a registry.
 enum LastSyncAttribution {
 
     static func resolve(perDevice: Double?,
@@ -62,7 +60,7 @@ enum LastSyncAttribution {
     /// `kind` separates "ok" from "stalled" so both keep the per-device scoping rather than only the one
     /// that happened to be noticed — they are read as a PAIR ("stalled more recently than ok" is the
     /// alarm), and scoping one without the other would compare a strap's own stall against another
-    /// strap's success. Kotlin twin: `com.noop.ble.writeHealthPrefKey`.
+    /// strap's success.
     static func writeHealthPrefKey(peripheralId: String?, kind: String) -> String? {
         guard let p = peripheralId?.trimmingCharacters(in: .whitespaces), !p.isEmpty else { return nil }
         return "sync.\(kind).\(p.lowercased())"
@@ -80,7 +78,7 @@ enum LastSyncAttribution {
     ///
     /// Worse than a wrong number, because the verdict it feeds is a judgement. "Alarm unreliable" was
     /// asserted about one strap from another strap's clock, and the honest answer for a strap that has
-    /// banked nothing is that its clock is not known yet. Kotlin twin: `com.noop.ble.resolveStrapClockTs`.
+    /// banked nothing is that its clock is not known yet.
     static func resolveStrapClockTs(perDevice: Int?, legacyGlobal: Int?, pairedCount: Int) -> Int? {
         if let perDevice, perDevice > 0 { return perDevice }
         if let legacyGlobal, legacyGlobal > 0, pairedCount == 1 { return legacyGlobal }
@@ -88,7 +86,7 @@ enum LastSyncAttribution {
     }
 
     /// The per-device defaults key for the strap's newest banked-record timestamp. Keyed, lowercased and
-    /// blank-rejecting for the same reasons as `prefKey`. Kotlin twin: `com.noop.ble.strapClockPrefKey`.
+    /// blank-rejecting for the same reasons as `prefKey`.
     static func strapClockPrefKey(peripheralId: String?) -> String? {
         guard let p = peripheralId?.trimmingCharacters(in: .whitespaces), !p.isEmpty else { return nil }
         return "strap.newestRecordTs.\(p.lowercased())"

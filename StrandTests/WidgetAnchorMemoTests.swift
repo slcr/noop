@@ -5,7 +5,7 @@ import WhoopStore
 /// Pins the #1051-shaped anchor memo: the Live Activity resolves the widget anchor on every ~1-3 Hz live-HR
 /// tick, so `WidgetAnchorMemo` must reuse the last row while its key is unchanged and recompute exactly when
 /// `days` changes (`refreshSeq`) or the day rolls. `compute` is injected here to count recomputes without a
-/// live `Repository` — the twin of Android's `NotifyDayStateCacheTest`.
+/// live `Repository`.
 final class WidgetAnchorMemoTests: XCTestCase {
 
     private func row(_ recovery: Double) -> DailyMetric {

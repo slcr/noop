@@ -29,9 +29,8 @@ struct StagesCard: View {
             SectionHeader("Stages", overline: "Last night", trailing: model.night.spanLabel)
             // The shared stage chart + breakdown (verbatim of the Sleep tab's stageCard display). This is
             // the WHOLE hosted card — the clock-window row + Main/Nap split are deliberately dropped for
-            // cross-platform feature parity: the Kotlin `SleepModel` carries no session timestamps/nap
-            // blocks, so the Android host card shows the same chart + breakdown and nothing more. The
-            // shared/parity data (the stage split) is identical on both platforms.
+            // cross-platform feature parity. The shared/parity data (the stage split) is identical on
+            // both platforms.
             StageDetailView(night: model.night, intervals: model.intervals)
         }
     }
@@ -54,7 +53,7 @@ struct StageDetailView: View {
     /// Per-night sleeping-HR buckets, loaded by `stageCard`'s `.task(id:)` below.
     @State private var nightHR: [HRBucket] = []
     /// The Sleep-chart shape (Settings → Appearance → Sleep chart), so the Today host card switches with
-    /// the Sleep tab and Android's `StagesHostCard`. Display-only. (#sleep-chart-style)
+    /// the Sleep tab. Display-only. (#sleep-chart-style)
     @AppStorage(SleepChartStyle.storageKey) private var sleepChartStyleRaw = SleepChartStyle.classic.rawValue
 
     var body: some View {
@@ -81,7 +80,7 @@ struct StageDetailView: View {
             if intervals.count >= 2 {
                 // #sleep-chart-style: Classic keeps the per-stage timeline ROWS (ryanAtriumAi #988);
                 // Filled/Ribbon draw the WHOOP-style stepped hypnogram with the breakdown rows as the
-                // legend — switching with the Sleep tab and Android's StagesHostCard.
+                // legend — switching with the Sleep tab.
                 let chartStyle = SleepChartStyle.resolve(sleepChartStyleRaw)
                 switch chartStyle {
                 case .classic:
@@ -165,8 +164,7 @@ struct StageDetailView: View {
 
     /// #sleep-chart-style — the WHOOP-style stepped hypnogram (Filled = each stage banded to the baseline,
     /// Ribbon = a slim band) for the read-only Today host card, with the per-stage breakdown as the legend.
-    /// Matches Android `StagesHostCard`: no clock axis (this card carries no session window). Only routed
-    /// here when the night has ≥2 real segments; the stages/totals are identical to Classic.
+    /// Only routed here when the night has ≥2 real segments; the stages/totals are identical to Classic.
     @ViewBuilder
     private func steppedHypnogramCard(_ s: Stages, subtitle: String, intervals: [SleepInterval],
                                       style: SleepChartStyle) -> some View {
@@ -264,7 +262,7 @@ struct StageDetailView: View {
     /// How much of this night's window its stage timeline actually accounts for, or nil when coverage is not
     /// a measurable question for the payloads it was built from (#1716). Same shared group accumulation as
     /// `SleepView.stageCoverage(_:)` — this host renders the same night and must not reach a different
-    /// verdict about it. Mirror in Kotlin.
+    /// verdict about it.
     private func stageCoverage(_ night: Night) -> Double? {
         let group = SleepView.mainNightGroup(night.sourceBlocks,
                                              habitualMidsleepSec: night.habitualMidsleepSec)

@@ -263,8 +263,7 @@ final class OuraHistoryDrainTests: XCTestCase {
 
     /// `predatesResume` is the ONE comparison behind `sawPreResumeData`, applied to whole hypnogram
     /// bursts by the app layer (a re-served night's tail must not become a phantom session — 2026-09-13).
-    /// The expected column is the standalone-compiled Swift twin's stdout, verbatim, over the same cases the
-    /// Kotlin test carries, so both platforms are pinned to the same table rather than to each other.
+    /// The expected column is this implementation's own stdout, verbatim, over a fixed table of cases.
     func testPredatesResumeOracleTable() {
         let cases: [(UInt32, UInt32)] = [
             (42_867_280, 43_895_637), (43_731_586, 43_895_637), (43_895_636, 43_895_637), (43_895_637, 43_895_637),

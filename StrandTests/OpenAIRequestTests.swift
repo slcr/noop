@@ -35,7 +35,7 @@ final class OpenAIRequestTests: XCTestCase {
         XCTAssertEqual(config["temperature"] as? Double, 0.6)
     }
 
-    func testModelFilterMatchesAndroidOracleCases() {
+    func testModelFilterMatchesOracleCases() {
         let expected = """
         gpt-5.4|true
         gpt-4o|true

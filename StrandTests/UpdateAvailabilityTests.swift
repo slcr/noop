@@ -101,9 +101,9 @@ final class UpdateAvailabilityTests: XCTestCase {
     // MARK: - assembling the row body
 
     /// The COPY is localized at the platform edge now, so what is pinned here is the ASSEMBLY: order, the
-    /// single space between sentences, the blank line before notes, and the trimming. A first cut tested
-    /// the English strings byte-for-byte against Kotlin — the wrong property, and one that would have
-    /// stayed green while the row rendered in English inside a translated inbox.
+    /// single space between sentences, the blank line before notes, and the trimming. Pinning the English
+    /// strings would be the wrong property, and one that would have stayed green while the row rendered
+    /// in English inside a translated inbox.
     func testComposeJoinsSentencesWithASingleSpace() {
         XCTAssertEqual(UpdateAvailability.composeMessage(body: "A.", sideload: "B.", notes: ""), "A. B.")
     }

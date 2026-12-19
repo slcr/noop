@@ -3,8 +3,7 @@ import XCTest
 import WhoopProtocol
 import WhoopStore
 
-/// Public `analyzeDay` contract for degenerate sleep-need inputs. The mirrored Android test uses the
-/// same provided 30-second light-sleep session and asserts the same rounded Rest projection.
+/// Public `analyzeDay` contract for degenerate sleep-need inputs.
 final class AnalyticsEngineSleepNeedFloorTests: XCTestCase {
     private let profile = UserProfile(weightKg: 75, heightCm: 178, age: 30, sex: "male")
     private let day = "2025-06-10"

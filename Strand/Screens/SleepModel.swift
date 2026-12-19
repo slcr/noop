@@ -109,7 +109,7 @@ struct Night {
         // by that date makes it repeat the date the row above already leads with: the carousel is
         // keyed by wake day, so the night before it woke on this same date. Name it by the evening it
         // belongs to instead, its wake day minus one, which is what the cross-midnight branch below
-        // already leads with and what Android prints (#2199).
+        // already leads with (#2199).
         //
         // `byAdding:` rather than subtracting 86_400 seconds: a DST day is 23 or 25 hours long and
         // the arithmetic form lands on the wrong calendar date.
@@ -157,7 +157,7 @@ struct SleepModel {
     /// #1946: the caption for a metric tile whose `latest` value was carried from a prior day.
     /// Returns nil when the value is NOT carried (today's own, or no value) so the caller falls through
     /// to the normal "vs typical" caption. When carried, returns "Carried · <date>" so a prior night's
-    /// number is never passed off as tonight's read. Pure + unit-testable. Mirror EXACTLY in Kotlin.
+    /// number is never passed off as tonight's read. Pure + unit-testable.
     static func carriedMetricCaption(latestDay: String?, latest: Double?) -> String? {
         guard let latestDay, latest != nil else { return nil }
         return String(localized: "Carried · \(Self.shortDayLabel(latestDay))")

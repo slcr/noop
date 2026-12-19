@@ -4,22 +4,18 @@ import StrandAnalytics   // WorkoutsTrace + TestCentre: the GPS-fix line for the
 
 // MARK: - GPS workout recording on Apple (#524)
 //
-// Android has recorded a GPS route for distance-type workouts (run / ride / walk / hike) since #215 via
-// a process-level `GpsSession` + a foreground `LocationManager` stream; iOS and Mac never did, so a
-// manually-started run banked HR + Effort but no route or GPS distance. This file is the Apple analogue,
-// built ADDITIVELY alongside the existing manual-workout lifecycle — it never touches WHOOP, scoring,
-// or the HR-window capture path.
+// Without this, a manually-started run banked HR + Effort but no route or GPS distance (#215). This file
+// is the Apple analogue, built ADDITIVELY alongside the existing manual-workout lifecycle — it never
+// touches WHOOP, scoring, or the HR-window capture path.
 //
 // It splits into four pure-or-thin pieces so the geo math and the persist round-trip are unit-testable
 // off any platform location stack:
 //
 //   • `RouteMath`   — pure Haversine distance, pace, and the Google "Encoded Polyline Algorithm Format"
-//                     (precision 5). A byte-for-byte Swift port of Android `com.noop.analytics.RouteMath`
-//                     so a route encoded on one platform decodes identically on the other (the polyline
-//                     round-trips through the same local stores / exports as every other workout value).
-//   • `TrackFilter` — pure, stateful fix gate: drops low-accuracy fixes and physically-impossible jumps,
-//                     mirroring Android `TrackFilter` (50 m accuracy gate, ~12 m/s speed gate). Bounds the
-//                     UNTRUSTED stream of OS location fixes before any of it reaches the stored route.
+//     (precision 5). The encoded polyline round-trips through the same local stores / exports as every
+//     other workout value.
+//   • `TrackFilter` — pure, stateful fix gate: drops low-accuracy fixes and physically-impossible jumps.
+//     Bounds the UNTRUSTED stream of OS location fixes before any of it reaches the stored route.
 //   • `RouteStore`  — a tiny on-device side-store (UserDefaults) keyed by a workout's natural key
 //                     (startTs + sport), holding the encoded polyline, distance, and captured point
 //                     measurements for that session. `WorkoutRow` has no route column on Apple, so the
@@ -30,13 +26,11 @@ import StrandAnalytics   // WorkoutsTrace + TestCentre: the GPS-fix line for the
 //                     `TrackFilter` into an accumulating route, and exposes live distance/pace. FAILS
 //                     SAFE everywhere: on a Mac with no location hardware, or when permission is denied /
 //                     restricted, it simply records nothing rather than crashing, so the workout still
-//                     banks HR + Effort without a route (parity with Android #101).
+//                     banks HR + Effort without a route (#101).
 
-// MARK: - RouteMath (pure; Android parity)
+// MARK: - RouteMath (pure)
 
-/// Pure geo math for GPS workouts — no platform types, fully unit-testable. A Swift port of Android
-/// `RouteMath`: Haversine distance, pace, and precision-5 encoded polylines, so a route is identical on
-/// both platforms.
+/// Pure geo math for GPS workouts — no platform types, fully unit-testable.
 enum RouteMath {
 
     /// One geographic point. Plain `Double` lat/lon — not a `CLLocationCoordinate2D` — so the math stays
@@ -49,7 +43,7 @@ enum RouteMath {
 
     private static let earthR = 6_371_000.0 // metres
 
-    /// Great-circle distance between two points, in metres (Haversine). Matches Android exactly.
+    /// Great-circle distance between two points, in metres (Haversine).
     static func haversineMeters(_ a: LatLng, _ b: LatLng) -> Double {
         let dLat = (b.lat - a.lat) * .pi / 180
         let dLon = (b.lon - a.lon) * .pi / 180
@@ -66,7 +60,7 @@ enum RouteMath {
         return sum
     }
 
-    /// Seconds per kilometre, or nil when distance is zero (pace undefined). Matches Android.
+    /// Seconds per kilometre, or nil when distance is zero (pace undefined).
     static func paceSecPerKm(meters: Double, seconds: Double) -> Double? {
         meters <= 0 ? nil : seconds / (meters / 1000.0)
     }
@@ -79,8 +73,7 @@ enum RouteMath {
 
     // MARK: Encoded Polyline Algorithm Format, precision 5
 
-    /// Encode a route to a compact polyline string (Google precision-5 format). Identical output to
-    /// Android `RouteMath.encode` for the same points, so the stored string is cross-platform.
+    /// Encode a route to a compact polyline string (Google precision-5 format).
     static func encode(_ points: [LatLng]) -> String {
         var out = ""
         var prevLat = 0, prevLon = 0
@@ -96,7 +89,7 @@ enum RouteMath {
     }
 
     /// Decode a polyline string back to points. Bounds-checked: an untrusted / corrupt string yields the
-    /// points it can parse and stops cleanly at the end (never reads past the buffer). Matches Android.
+    /// points it can parse and stops cleanly at the end (never reads past the buffer).
     static func decode(_ encoded: String) -> [LatLng] {
         var out: [LatLng] = []
         let chars = Array(encoded.unicodeScalars)
@@ -142,9 +135,9 @@ enum RouteMath {
     }
 }
 
-// MARK: - TrackFilter (pure; Android parity)
+// MARK: - TrackFilter (pure)
 
-/// A raw GPS reading before filtering. Mirrors Android `RawFix`.
+/// A raw GPS reading before filtering.
 struct RawFix: Equatable {
     let lat: Double
     let lon: Double
@@ -153,12 +146,11 @@ struct RawFix: Equatable {
 }
 
 /// Pure, stateful fix gate: drops low-accuracy fixes and physically-impossible jumps, returning the
-/// accepted point or nil. Keeps the last accepted fix to gate the next. A direct port of Android
-/// `TrackFilter` (so a weak-signal run admits the same legitimate fixes and rejects the same teleports).
+/// accepted point or nil. Keeps the last accepted fix to gate the next.
 final class TrackFilter {
     // 50 m is the realistic consumer-GPS gate during activity (Strava-class apps use ~50 m). The speed
     // gate below still rejects teleports, so the looser accuracy gate admits legitimate running fixes
-    // without letting GPS jumps inflate the track. Identical thresholds to Android (#324).
+    // without letting GPS jumps inflate the track.
     private let maxAccuracyM: Double
     private let maxSpeedMps: Double   // ~43 km/h; well above running, below GPS teleports
     private var last: RawFix?
@@ -172,7 +164,7 @@ final class TrackFilter {
     /// coordinate, or a jump from the last accepted fix faster than `maxSpeedMps`.
     func accept(_ fix: RawFix) -> RouteMath.LatLng? {
         // CoreLocation reports a negative horizontalAccuracy when the fix is invalid; treat that as a
-        // drop, same as an over-coarse reading. (Android sees 0 for "no accuracy"; we treat < 0 as bad.)
+        // drop, same as an over-coarse reading.
         if fix.accuracyM < 0 || fix.accuracyM > maxAccuracyM { return nil }
         guard (-90...90).contains(fix.lat), (-180...180).contains(fix.lon) else { return nil }
         if let prev = last {
@@ -485,7 +477,7 @@ enum RouteStore {
 /// Availability:
 ///   • iOS — full GPS. (The Info.plist must carry `NSLocationWhenInUseUsageDescription`, and the iOS
 ///     target's `UIBackgroundModes` should include `location` for the route to keep accruing while the
-///     screen is off, mirroring Android's foreground service. See the lane's notes.)
+///     screen is off)
 ///   • macOS — `CLLocationManager` exists but most Macs have no GPS; if no fixes arrive the route simply
 ///     stays empty. Either way nothing crashes.
 ///
@@ -530,13 +522,12 @@ final class GpsWorkoutRecorder: NSObject, ObservableObject {
         super.init()
         manager.delegate = self
         manager.desiredAccuracy = kCLLocationAccuracyBest
-        // ~5 m between callbacks; TrackFilter still gates on accuracy + speed. Matches the cadence intent
-        // of Android's 2 s / 0 m platform request (let the filter, not the platform, do the gating).
+        // ~5 m between callbacks; TrackFilter still gates on accuracy + speed.
         manager.distanceFilter = 5
         #if os(iOS)
-        // Keep the route accruing while the screen is off, matching Android's foreground-service capture.
-        // Safe only because the iOS target declares the `location` UIBackgroundMode (project.yml); setting
-        // this without that mode would crash when updates start.
+        // Keep the route accruing while the screen is off. Safe only because the iOS target declares the
+        // `location` UIBackgroundMode (project.yml); setting this without that mode would crash when
+        // updates start.
         manager.allowsBackgroundLocationUpdates = true
         manager.pausesLocationUpdatesAutomatically = false
         manager.activityType = .fitness
@@ -572,8 +563,8 @@ final class GpsWorkoutRecorder: NSObject, ObservableObject {
             beginUpdates()
         default:
             // Denied / restricted: stay armed but capture nothing. The workout still banks HR + Effort,
-            // and the saved row carries no route (honest "—"), exactly like Android when permission is
-            // refused (#101). We do NOT re-prompt — that's the user's Settings choice to reverse.
+            // and the saved row carries no route (honest "—"). We do NOT re-prompt — that's the user's
+            // Settings choice to reverse.
             break
         }
     }
@@ -653,7 +644,7 @@ final class GpsWorkoutRecorder: NSObject, ObservableObject {
 
     fileprivate func beginUpdates() {
         // Wrapped: a Mac with no location services, or an OEM quirk, must never crash the app — just
-        // record nothing. Mirrors Android's try/catch around requestLocationUpdates (#101).
+        // record nothing.
         guard CLLocationManager.locationServicesEnabled() else { return }
         manager.startUpdatingLocation()
     }

@@ -9,12 +9,11 @@ import StrandDesign
 // differently, this just decides which foreign cards Today additionally renders and in what order.
 //
 // The rawValues are ORIGIN-NAMESPACED (`sleep.*` / `trends.*`) so a hosted id is self-describing on the
-// wire and routes to the right provider, and can never collide with a Today `DashboardCard` id. Keep them
-// byte-identical to the Android `HostedCard` enum so a backup/restore reads the same Today composition on
-// either OS — the selection rides `.noopbak` under the `today.hostedCards` key.
+// wire and routes to the right provider, and can never collide with a Today `DashboardCard` id. The
+// selection rides `.noopbak` under the `today.hostedCards` key, so keep these stable.
 
 /// One card that can be hosted in Today from another tab. The rawValue is the stable persisted identifier
-/// (origin-namespaced); keep it byte-identical to the Android `HostedCard`.
+/// (origin-namespaced).
 enum HostedCard: String, CaseIterable, Identifiable {
     /// Sleep tab · "Sleep marks" — the tap-to-log going-to-sleep / awake card. Self-contained (logging
     /// only, no model), the first card wired end-to-end.
@@ -52,14 +51,13 @@ enum HostedCard: String, CaseIterable, Identifiable {
     /// first card hosted from a tab other than Sleep. Read-only like `stages`: the Stress tab keeps the
     /// interactive timeline, and the Today host mirrors only the display.
     ///
-    /// The rawValue rides `.noopbak` under `today.hostedCards`, so it is byte-identical to the Android
-    /// `HostedCard.STRESS_TODAY`.
+    /// The rawValue rides `.noopbak` under `today.hostedCards`.
     case stressToday = "stress.today"
     /// Trends tab · "HRV" — the trailing-month HRV trend (#today-hosted-cards). The three Trends-origin
     /// cards render the SAME `ChartCard` + `TrendChart` pair the tab draws, from the SAME resolved
     /// points, parameterised by which `DailyMetric` field they read.
     ///
-    /// These rawValues ride `.noopbak` and are byte-identical to the Android `HostedCard` ids.
+    /// These rawValues ride `.noopbak`.
     case trendHRV = "trends.hrv"
     /// Trends tab · "Resting heart rate" — the trailing-month resting-HR trend.
     case trendRestingHR = "trends.restingHr"
@@ -68,7 +66,7 @@ enum HostedCard: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    /// The card's display label in the Customise editor — matches the Android `HostedCard.title`.
+    /// The card's display label in the Customise editor.
     var title: String {
         switch self {
         case .sleepMarks: return String(localized: "Sleep marks")
@@ -87,7 +85,7 @@ enum HostedCard: String, CaseIterable, Identifiable {
     }
 
     /// The originating tab, shown as the editor subtitle so a hosted card reads as "from Sleep" / "from
-    /// Trends". Matches the Android `HostedCard.origin`.
+    /// Trends".
     var origin: String {
         switch self {
         case .sleepMarks, .asleepDuration, .stagesVsTypical, .nightDetail, .sleepDebt, .stages, .hoursVsNeeded, .consistency: return String(localized: "Sleep")
@@ -114,7 +112,7 @@ enum HostedCard: String, CaseIterable, Identifiable {
              .hoursVsNeeded, .consistency: return .sleep
         case .stressToday: return .stress
         // The METRIC's own detail page rather than the Trends tab: closer to what was tapped, and the
-        // destination the Charge and Effort key tiles already use. Twin of the Kotlin `Metric` destination.
+        // destination the Charge and Effort key tiles already use.
         case .trendHRV: return .metricSourced(key: "hrv", source: "my-whoop")
         case .trendRestingHR: return .metricSourced(key: "rhr", source: "my-whoop")
         case .trendEffort: return .metricSourced(key: "strain", source: "my-whoop")
@@ -151,7 +149,7 @@ enum HostedCard: String, CaseIterable, Identifiable {
     }
 
     /// The default selection: EMPTY. Nothing is hosted until the user opts in. On the enum (not the prefs)
-    /// to mirror `DashboardCard.defaultSelection`; keep byte-identical to the Android companion default.
+    /// to mirror `DashboardCard.defaultSelection`.
     static let defaultSelection: [HostedCard] = []
 
     /// Canonical order used to list the not-yet-hosted remainder in the editor (mirrors `allCases`).

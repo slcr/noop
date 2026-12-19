@@ -23,9 +23,9 @@ public struct WidgetSnapshot: Codable, Equatable {
     public var effortWhoop: Bool?
     /// The last `HrTrace.windowSec` of heart rate, one point per minute, for the trace widget (#1957).
     ///
-    /// Folded in by `save()` rather than by the callers that build a snapshot, which is the twin of the
-    /// Android store owning it: nothing that publishes had to learn the retention rule. Optional so a
-    /// snapshot written by an older build still decodes.
+    /// Folded in by `save()` rather than by the callers that build a snapshot, so nothing that
+    /// publishes had to learn the retention rule. Optional so a snapshot written by an older build
+    /// still decodes.
     public var hrSeries: [HrPoint]?
     /// Today's hourly stress curve for the stress widget (#2040), earliest to latest.
     ///
@@ -73,8 +73,7 @@ public struct WidgetSnapshot: Codable, Equatable {
         return stressSeries
     }
 
-    /// Days since the epoch on the LOCAL calendar, corresponding to Kotlin's
-    /// `LocalDate.toEpochDay()` built-in.
+    /// Days since the epoch on the LOCAL calendar.
     ///
     /// Counted by the calendar rather than by dividing the day's start by 86 400. That arithmetic is
     /// wrong on a DST day and measurably so: walking a year of local noons, `Europe/London` produces
@@ -166,9 +165,8 @@ public struct WidgetSnapshot: Codable, Equatable {
     /// Persist this snapshot into the shared suite, folding the live bpm into the trace on the way.
     ///
     /// The fold happens HERE, not in the callers that build a snapshot, so nothing that publishes has to
-    /// know the retention rule — the twin of the Android store owning it. A snapshot with no bpm leaves
-    /// the stored trace alone rather than truncating it, so a quiet strap does not erase the history the
-    /// widget is drawing.
+    /// know the retention rule. A snapshot with no bpm leaves the stored trace alone rather than
+    /// truncating it, so a quiet strap does not erase the history the widget is drawing.
     public func save() {
         save(previousSeries: WidgetSnapshot.load()?.hrSeries ?? [])
     }
@@ -193,8 +191,8 @@ public struct WidgetSnapshot: Codable, Equatable {
     ///
     /// `renderedContentChanged` compares bpm, not history, so a steady heart — the ordinary case at rest
     /// — produced no publish and therefore no new trace point. The trace would stop advancing while the
-    /// strap streamed happily, and pruning would eventually empty it. Android does not have this problem
-    /// because its PushGate re-admits an unchanged key once a minute; this is that rule.
+    /// strap streamed happily, and pruning would eventually empty it. An unchanged key is re-admitted
+    /// once a minute.
     ///
     /// Keyed on the BUCKET rather than elapsed seconds, so it asks for a write exactly when
     /// `HrTrace.append` would actually record one, and never more often.

@@ -1,8 +1,8 @@
 import XCTest
 @testable import WhoopProtocol
 
-/// The BLE Heart Rate Measurement flags decode must live on the protocol type so Swift and Kotlin
-/// stay aligned: bit 2 = supported, bit 1 = detected, unsupported whenever bit 2 is clear.
+/// The BLE Heart Rate Measurement flags decode must live on the protocol type: bit 2 = supported,
+/// bit 1 = detected, unsupported whenever bit 2 is clear.
 final class StandardHRContactTests: XCTestCase {
     func testFromMeasurementFlagsCoversAllCombinations() {
         let cases: [(flags: UInt8, expected: StandardHRContact)] = [

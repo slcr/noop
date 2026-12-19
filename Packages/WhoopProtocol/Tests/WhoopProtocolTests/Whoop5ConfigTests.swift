@@ -71,8 +71,8 @@ final class Whoop5ConfigTests: XCTestCase {
     }
 
     /// Broadcast-HR device-config body (#181): key name ASCII NUL-padded to 32 bytes, then the value
-    /// byte (ASCII digit) at offset 32 — 33 bytes total, no trailing padding. Mirrors the Android
-    /// `BroadcastHrConfigTest`. Validated on real hardware (paired on a Garmin Edge 840).
+    /// byte (ASCII digit) at offset 32 — 33 bytes total, no trailing padding. Validated on real
+    /// hardware (paired on a Garmin Edge 840).
     func testDeviceConfigBodyIsNameNullPaddedThenAsciiValue() {
         let body = Whoop5Config.deviceConfigBody(name: "whoop_live_hr_in_adv_ind_pkt", value: 0x31)
         XCTAssertEqual(body.count, 33)

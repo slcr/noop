@@ -4,16 +4,15 @@ import Foundation
 ///
 /// A `.noopbak` is a ZIP whose first entry is the SQLite database. That round-trips every row, but the
 /// user's profile (age / sex / weight / height / HR-max override) and display preferences live in
-/// UserDefaults (SharedPreferences on Android), so a restore onto a fresh device silently reset them —
-/// the "restore doesn't bring back settings/weight/height" half of #1000. This adds a SECOND, optional
-/// ZIP entry — `settings.json`, a flat JSON object — carrying exactly one WHITELISTED set of keys.
+/// UserDefaults, so a restore onto a fresh device silently reset them — the "restore doesn't bring
+/// back settings/weight/height" half of #1000. This adds a SECOND, optional ZIP entry —
+/// `settings.json`, a flat JSON object — carrying exactly one WHITELISTED set of keys.
 ///
-/// The whitelist is the contract, defined once per platform and mirrored byte-for-byte by Android's
-/// `BackupSettingsCodec` (same canonical key strings, same JSON kinds). Only stable, user-set,
-/// non-device-specific values are allowed. NEVER add device ids, peripheral ids, tokens, sync cursors,
-/// or anything anonymity-sensitive: backups get copied into cloud folders and attached to GitHub
-/// issues, so this file must stay safe to share. Unknown keys in an incoming `settings.json` are
-/// dropped on the floor; a backup with no `settings.json` (every pre-#1000 backup) is simply a
+/// The whitelist is the contract, defined once (canonical key strings, JSON kinds). Only stable,
+/// user-set, non-device-specific values are allowed. NEVER add device ids, peripheral ids, tokens,
+/// sync cursors, or anything anonymity-sensitive: backups get copied into cloud folders and attached
+/// to GitHub issues, so this file must stay safe to share. Unknown keys in an incoming `settings.json`
+/// are dropped on the floor; a backup with no `settings.json` (every pre-#1000 backup) is simply a
 /// DB-only restore, exactly as before.
 ///
 /// Pure JSON + UserDefaults mapping only — no ZIP code here. The container work stays in the app's
@@ -21,7 +20,7 @@ import Foundation
 /// headlessly (`swift test --filter BackupSettingsTests`).
 public enum BackupSettings {
 
-    /// Canonical entry name inside the `.noopbak` ZIP. Matches the Android exporter byte-for-byte.
+    /// Canonical entry name inside the `.noopbak` ZIP.
     public static let entryName = "settings.json"
 
     /// The JSON kind a whitelisted key must decode to. Anything else (wrong type, JSON bool posing
@@ -31,7 +30,7 @@ public enum BackupSettings {
     }
 
     /// THE whitelist — the only keys `settings.json` may carry, keyed by their CANONICAL
-    /// (platform-neutral) names. Mirrored exactly by Android's `BackupSettingsCodec.WHITELIST`.
+    /// (platform-neutral) names.
     ///
     /// Profile: the body metrics that power HR zones / calories / recovery baselines, plus the manual
     /// HR-max override (`profile.hrMax`, 0 = auto/Tanaka). Display: the body and exercise-distance
@@ -63,15 +62,13 @@ public enum BackupSettings {
         // #1361: the user's own custom journal BEHAVIOURS (newline-joined names). Deliberately NOT in
         // `appleDefaultsKey` below — it isn't a flat UserDefaults key (customs are derived from the
         // catalog items blob), so the app layer (`DataBackup`) bridges this one on export and restore.
-        // Byte-identical newline value to the Android bridge.
         // SCOPE: NAMES only — the wire carries no kind/group, so a numeric custom behaviour restores as a
-        // plain .bool toggle (identical on both platforms; historical entries keep their DB numericValue).
+        // plain.bool toggle (identical on both platforms; historical entries keep their DB numericValue).
         "journal.customBehaviors": .string,
     ]
 
     /// Canonical JSON key → this platform's UserDefaults key. Identity everywhere except
     /// `profile.hrMax`, which UserDefaults stores as `profile.hrMaxOverride` (see `ProfileStore.K`).
-    /// Android maps the same canonical keys onto its own SharedPreferences names.
     public static let appleDefaultsKey: [String: String] = [
         "profile.age": "profile.age",
         "profile.sex": "profile.sex",

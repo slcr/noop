@@ -321,8 +321,7 @@ class LoadFrameRecordsTest(unittest.TestCase):
     only capture.json — so a Linux capture had to be round-tripped through
     `whoop_sync.py export --only-type 47` to be analysed by a tool sitting in the same directory.
 
-    This is the CAPTURE TOOLING's database, not the app's: neither shipped app has a `frames` table
-    (Android is Room, iOS/macOS is GRDB), so this path cannot reach a phone store or a .noopbak."""
+    This is the CAPTURE TOOLING's database, not the app's: the shipped app has no `frames` table, so this path cannot reach a phone store or a .noopbak."""
 
     def _store(self, rows, *, device_id=2, inner_type=47):
         path = tempfile.mktemp(suffix=".db")
@@ -858,7 +857,7 @@ class FeatureAbsentClassificationTests(unittest.TestCase):
 # --- NOOP app store (#845/#103) --------------------------------------------------------------------
 
 def _pack_v18_aux(values: dict) -> bytes:
-    """Build a `v18AuxSample.fields` blob the way the Swift/Kotlin codecs do."""
+    """Build a `v18AuxSample.fields` blob the way the Swift codec does."""
     bitmap = 0
     body = b""
     for i, (name, width) in enumerate(vs.V18_AUX_SLOTS):

@@ -1,15 +1,14 @@
 import Foundation
 import WhoopStore
 
-/// The Sleep screen's "Deleted sleep windows" list (#515 on Android, iOS and macOS since): every night the user
-/// deleted whose deletion marker still stands, newest first, minus the ones hidden from the list.
+/// The Sleep screen's "Deleted sleep windows" list (#515): every night the user deleted whose deletion marker
+/// still stands, newest first, minus the ones hidden from the list.
 ///
 /// A deleted night keeps its marker (`DismissedSleepSpans`) so the detector does not bring it back, and the undo
 /// strip lasts seconds. Without this list a night deleted by mistake could only come back in those seconds. A row
 /// either reopens the night (the marker goes, the night is re-detected from raw) or is hidden: hiding takes the row
-/// off the list and leaves the marker, so a mistaken sleep stays deleted. Android stores that as the
-/// `managementVisible` column of its `dismissedSleep` table; here it is a second token list beside the markers,
-/// because the markers themselves live in the defaults, not in the store.
+/// off the list and leaves the marker, so a mistaken sleep stays deleted. It is a second token list beside the
+/// markers, because the markers themselves live in the defaults, not in the store.
 ///
 /// Pure, so `StrandTests` covers it; the Repository persists both lists.
 enum DeletedSleepList {

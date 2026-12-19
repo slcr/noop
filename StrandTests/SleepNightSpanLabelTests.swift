@@ -2,7 +2,7 @@ import XCTest
 import WhoopStore
 @testable import Strand
 
-/// #2199: the night caption repeated a date. @bartmuskala reported it three times, on Android.
+/// #2199: the night caption repeated a date, reported three times by @bartmuskala.
 ///
 /// The carousel is keyed by the night's WAKE day, so each row is one wake date and the rows are
 /// unique by construction. A night that BEGINS after midnight has its onset on that same wake date,
@@ -14,8 +14,7 @@ import WhoopStore
 /// Apple was never reported, because the cross-midnight branch renders a span, so the repeat is a
 /// shared LEADING date rather than an identical string and reads as coincidence. It is the same
 /// defect presented more quietly. These pin the anchor so both platforms name a night identically:
-/// every row leads with its own wake day minus one. Android twin: SleepHeroLogicTest.kt
-/// (`afterMidnightNightDoesNotRepeatTheDateAboveIt_issue2199`).
+/// every row leads with its own wake day minus one.
 ///
 /// The assertions derive their expected dates through a formatter carrying the SAME format and the
 /// system locale, rather than hardcoding English. `Night.dateFmt` pins no locale, by design, so it
@@ -91,7 +90,7 @@ final class SleepNightSpanLabelTests: XCTestCase {
         }
     }
 
-    /// Every row leads with its own wake day minus one, which is the anchor Android prints.
+    /// Every row leads with its own wake day minus one.
     func testEveryRowLeadsWithItsOwnWakeDayMinusOne() {
         let wakes = [at("2026-09-15", 6, 48), at("2026-09-14", 6, 48),
                      at("2026-09-13", 7, 0), at("2026-09-12", 7, 0)]

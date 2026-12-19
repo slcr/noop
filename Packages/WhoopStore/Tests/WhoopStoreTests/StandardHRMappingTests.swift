@@ -87,8 +87,7 @@ final class StandardHRMappingTests: XCTestCase {
     ///
     /// Asserted over a SEQUENCE rather than on the predicate alone: the number that matters is how many
     /// rows a run of readings produces, and a predicate test would pass just as happily if the caller
-    /// stopped consulting it. Kotlin twin: "a run of identical readings records one row, and each change
-    /// records one more".
+    /// stopped consulting it.
     func testARunOfIdenticalReadingsRecordsOneRowAndEachChangeRecordsOneMore() {
         let readings = Array(repeating: StandardHRContact.supportedDetected, count: 600)
             + Array(repeating: StandardHRContact.supportedNotDetected, count: 300)

@@ -1,11 +1,10 @@
 import XCTest
 @testable import Strand
 
-/// Pins the #943 Metric Explorer chip-coercion rule (Swift twin of Android VitalRangeGatingTest's
-/// largestUnlockedRangeIsTheCoercionTarget). A LOCKED selection renders as the largest unlocked range
-/// with a real finite window (never ALL) that is <= the selection, else WEEK; an unlocked selection is
-/// kept verbatim. The rule is non-destructive - it never mutates the stored @State - so this is the
-/// whole contract. Byte-identical rule to Android's coercedVitalRange.
+/// Pins the #943 Metric Explorer chip-coercion rule. A LOCKED selection renders as the largest
+/// unlocked range with a real finite window (never ALL) that is <= the selection, else WEEK; an
+/// unlocked selection is kept verbatim. The rule is non-destructive - it never mutates the stored
+/// @State - so this is the whole contract.
 final class ExploreRangeGatingTests: XCTestCase {
 
     /// Only WEEK + ALL unlocked (the first-week / calibrating state).

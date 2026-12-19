@@ -45,7 +45,6 @@ final class OuraStreamMappingTests: XCTestCase {
         // record time, so it is stamped 300 s before it.
         XCTAssertEqual(ev.ts, ts - 300)
         // The byte->unit scaling is now pinned (u8 bpm, u8 ms), so the fields are honestly labelled.
-        // Keys + values match the Kotlin twin exactly.
         XCTAssertEqual(ev.payload["pair_index"], .int(0))
         XCTAssertEqual(ev.payload["hr_bpm"], .int(52))
         XCTAssertEqual(ev.payload["rmssd_ms"], .int(47))
@@ -63,7 +62,7 @@ final class OuraStreamMappingTests: XCTestCase {
         XCTAssertEqual(ev.kind, OuraStreamMapping.motionEventKind)
         XCTAssertEqual(ev.kind, "OURA_MOTION")
         XCTAssertEqual(ev.ts, ts)
-        // The ring's OWN per-window motion summary; keys/values must match the Kotlin twin exactly.
+        // The ring's OWN per-window motion summary.
         XCTAssertEqual(ev.payload["orientation"], .int(5))
         XCTAssertEqual(ev.payload["motion_seconds"], .int(21))
         XCTAssertEqual(ev.payload["x"], .int(-96))
@@ -91,7 +90,6 @@ final class OuraStreamMappingTests: XCTestCase {
     // sharing the record `ts` would collide on insert and only one survive. #1167: the record's FIRST pair
     // is its OLDEST bucket and the record `ts` marks the END of the covered span, so pair `index` sits
     // `(count - index) * 300` s before `ts` and the LAST pair's five minutes end exactly at `ts`.
-    // Twin of the Kotlin OuraStreamMapping test.
     func testHRVMultiBucketGetsDistinctFiveMinTimestamps() {
         let s = OuraStreamMapping.streams(from: [
             .hrv(OuraHRV(ringTimestamp: 100, index: 0, hrBpm: 52, rmssdMs: 47, count: 3)),
@@ -202,7 +200,7 @@ final class OuraStreamMappingTests: XCTestCase {
         XCTAssertEqual(Set(a).union(Set(b)).count, 2 * n - 1, "so 25 distinct seconds carry 26 samples")
     }
 
-    // MARK: - Temp 0x46/0x75 -> skinTemp:[SkinTempSample] (centi-degree-C, parity with Kotlin)
+    // MARK: - Temp 0x46/0x75 -> skinTemp:[SkinTempSample] (centi-degree-C)
 
     func testTempMapsToSkinTempAsCentiC() {
         let s = OuraStreamMapping.streams(from: [
@@ -210,7 +208,7 @@ final class OuraStreamMappingTests: XCTestCase {
         ], at: ts)
         XCTAssertEqual(s.skinTemp.count, 1)
         // Centi-degree-C: the codebase-wide raw convention (AnalyticsEngine divides raw by 100).
-        // 33.25 °C -> 3325. The Kotlin twin must produce the IDENTICAL raw integer for the same celsius.
+        // 33.25 °C -> 3325.
         XCTAssertEqual(s.skinTemp[0].raw, 3325)
         XCTAssertEqual(s.skinTemp[0].unit, "centi_c")
         XCTAssertEqual(s.skinTemp[0].ts, ts)

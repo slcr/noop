@@ -308,12 +308,12 @@ final class DeviceFamilyFramingTests: XCTestCase {
         XCTAssertEqual(puffinCommandFrame(cmd: 3, seq: 7, payload: [0x01]).count, 16)
     }
 
-    // MARK: - 5/MG firmware-alarm payloads (REVISION_4 / REVISION_2) — Swift twin of AlarmPayloadTest.kt
+    // MARK: - 5/MG firmware-alarm payloads (REVISION_4 / REVISION_2).
 
     func testMaverickAlarmPayloadBytes() {
         // wakeEpochMs 1_700_000_000_123 → seconds 1700000000 (LE 00 f1 53 65),
         // subseconds (123*32768)/1000 = 4030 = 0x0FBE (LE be 0f); tail = effects 47/152,
-        // loopControl 0, overallLoop 7, duration 30 s. Byte-for-byte the Android vectors.
+        // loopControl 0, overallLoop 7, duration 30 s.
         let body = AlarmPayload.setAlarmRev4(wakeEpochMs: 1_700_000_000_123)
         XCTAssertEqual(body.count, 20)
         XCTAssertEqual(body, Self.hex("040100f15365be0f2f980000000000000000071e"))
@@ -324,8 +324,6 @@ final class DeviceFamilyFramingTests: XCTestCase {
         // for years, which is why the old single buzz was the observed behaviour.
         XCTAssertEqual(MaverickHaptics.notificationBuzz(loops: 1),
                        [0x01, 47, 152, 0, 0, 0, 0, 0, 0, 0, 0, 0])
-        // The SAME vectors the Kotlin twin pins (MaverickHapticBodyTest), so the two reimplementations
-        // cannot drift on what this byte means.
         XCTAssertEqual(MaverickHaptics.notificationBuzz(loops: 2).last, 1)       // 2 buzzes = 1 repeat
         XCTAssertEqual(MaverickHaptics.notificationBuzz(loops: 3).last, 2)       // 3 buzzes
         XCTAssertEqual(MaverickHaptics.notificationBuzz(loops: 5).last, 4)       // BuzzPattern.Long
@@ -339,11 +337,9 @@ final class DeviceFamilyFramingTests: XCTestCase {
         }
     }
 
-    func testPuffinAlarmFramesMatchKotlinParityGoldens() {
-        // Cross-platform parity pins: the Android FramingTest asserts these SAME three full-frame
-        // hexes, so both platforms are locked to identical alarm bytes (the same pipeline whose
-        // buzz output is capture-verified above). SET_ALARM_TIME inner is 23 bytes → pad4 → 24,
-        // declLen 28; the rev-2 bodies pad 5 → 8.
+    func testPuffinAlarmFramesMatchGoldens() {
+        // Cross-platform parity pins. SET_ALARM_TIME inner is 23 bytes → pad4 → 24, declLen 28;
+        // the rev-2 bodies pad 5 → 8.
         let alarm = puffinCommandFrame(cmd: 66, seq: 1,
                                        payload: AlarmPayload.setAlarmRev4(wakeEpochMs: 1_700_000_000_123))
         XCTAssertEqual(alarm, Self.hex("aa011c000001e381230142040100f15365be0f2f980000000000000000071e00392f2ac9"))
@@ -358,10 +354,10 @@ final class DeviceFamilyFramingTests: XCTestCase {
 
     func testPuffinOneShotBuzzSequenceGoldens() {
         // #921 one-shot buzz (BLEManager.buzzStrapOnce): on a 5/MG the sequence is the maverick 0x13
-        // notify buzz alone, as on Android. RUN_ALARM(68) REVISION_2 is deliberately not sent: it runs
-        // and clears the alarm stored in its slot (docs/PROTOCOL_ALARMS.md). Its encoder stays pinned
-        // in testPuffinAlarmFramesMatchKotlinParityGoldens. Golden hex generated independently
-        // (Python: zlib CRC-32, CRC16-Modbus) and cross-checked against the Android FramingTest vectors.
+        // notify buzz alone. RUN_ALARM(68) REVISION_2 is deliberately not sent: it runs and clears the
+        // alarm stored in its slot (docs/PROTOCOL_ALARMS.md). Its encoder stays pinned in
+        // testPuffinAlarmFramesMatchGoldens. Golden hex generated independently (Python: zlib CRC-32,
+        // CRC16-Modbus).
         let buzz = puffinCommandFrame(cmd: 0x13, seq: 1,
                                       payload: [0x01, 47, 152, 0, 0, 0, 0, 0, 0, 0, 0, 0])
         XCTAssertEqual(buzz, Self.hex("aa0114000001e1e1230113012f980000000000000000000098cb83a5"))

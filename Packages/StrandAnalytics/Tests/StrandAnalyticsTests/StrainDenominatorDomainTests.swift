@@ -4,10 +4,7 @@ import XCTest
 /// Log-map denominator behavior outside the map's domain.
 ///
 /// D ≤ 1 has no ln-based score: ln(1) = 0 divides to ±∞, ln(D) < 0 below 1 flips the sign, and ln(D)
-/// is NaN at or below 0. Before the guard, Swift returned `+Inf` for D = 1 while Kotlin's
-/// `roundToLong()` saturated to 9.223372036854776E16 — the same input, two different answers.
-/// The Kotlin twin is `StrainScorerDenominatorDomainTest`; its expected literals are the stdout of
-/// this file's formula compiled standalone.
+/// is NaN at or below 0. Before the guard, D = 1 returned `+Inf`.
 final class StrainDenominatorDomainTests: XCTestCase {
 
     func testDenominatorAtOrBelowOneScoresZero() {
@@ -25,8 +22,7 @@ final class StrainDenominatorDomainTests: XCTestCase {
         XCTAssertEqual(StrainScorer.trimpToStrain(1, denominator: 2), 100.0, accuracy: 1e-9)
     }
 
-    /// Just above the boundary the score is enormous but finite, and it must stay a Double on both
-    /// platforms — this is the value Kotlin's `roundToLong()` clipped to Long.MAX / 100.
+    /// Just above the boundary the score is enormous but finite, and it must stay a Double.
     ///
     /// Loosely toleranced on purpose: ln(1 + 2⁻⁵²) is ~2.2e-16, so a 1-ulp difference between
     /// Darwin's and glibc's `log` moves the quotient by ~±30 absolute. Linux/glibc observes exactly
@@ -38,8 +34,7 @@ final class StrainDenominatorDomainTests: XCTestCase {
     }
 
     /// Non-finite TRIMP propagates rather than being caught by the domain guard — the guard is about
-    /// D, not TRIMP. Both platforms agree here only because Kotlin no longer rounds through Long
-    /// (`roundToLong()` mapped +∞ to Long.MAX), so pin the non-finite propagation behavior.
+    /// D, not TRIMP. Pins the non-finite propagation behavior.
     func testNonFiniteTrimpPropagates() {
         let inf = StrainScorer.trimpToStrain(.infinity, denominator: 7201)
         XCTAssertFalse(inf.isFinite)

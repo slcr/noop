@@ -33,13 +33,12 @@ struct LiveView: View {
     private var selectedModel: WhoopModel { WhoopModel(rawValue: selectedModelRaw) ?? .whoop4 }
 
     /// "Card transparency" (0–100, default 100): fades the live console cards in lockstep with the frosted
-    /// cards; content stays readable. Mirrors Kotlin `NoopPrefs.cardOpacityPercent`.
+    /// cards; content stays readable.
     @AppStorage(CardAppearancePrefs.opacityKey) private var cardOpacityPercent = CardAppearancePrefs.defaultPercent
     private var cardOpacity: Double { max(0, min(1, Double(cardOpacityPercent) / 100)) }
 
     /// Maps the picked strap model to the HRV-reading source so the spot caveat is honest (#537): a
-    /// WHOOP 5/MG's R-R is optical PPG (noisier), a WHOOP 4 is electrical R-R. Mirrors the Android
-    /// `LiveScreen` mapping.
+    /// WHOOP 5/MG's R-R is optical PPG (noisier), a WHOOP 4 is electrical R-R.
     private var hrvSnapshotSource: SpotHrvReading.Source {
         switch selectedModel {
         case .whoop5mg: return .opticalPPG
@@ -196,7 +195,7 @@ struct LiveView: View {
         .sheet(isPresented: $showHRVSnapshot) {
             // Tell the reading where its R-R is coming from so the caveat is honest (#537): a WHOOP 5/MG
             // derives R-R from the optical pulse signal (noisier) while a WHOOP 4 / chest strap is
-            // electrical R-R. Driven off the picked strap model, mirroring the Android twin.
+            // electrical R-R. Driven off the picked strap model.
             HRVSnapshotView(onClose: { showHRVSnapshot = false }, source: hrvSnapshotSource)
                 .environmentObject(model)
                 .environmentObject(live)

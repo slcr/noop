@@ -4,7 +4,7 @@ import XCTest
 /// Pins the exact conversion factors and the formatted-string shapes for the Imperial/Metric display
 /// layer (D#103). NOOP stores everything in SI; this is the only place the conversions live, so a wrong
 /// factor here would silently mis-display every weight/distance/height/temperature in the app. These
-/// tests exist specifically so that can't ship. Mirrors the Android UnitFormatterTest case-for-case.
+/// tests exist specifically so that can't ship.
 final class UnitFormatterTests: XCTestCase {
 
     // MARK: - Factors (the load-bearing numbers)
@@ -54,8 +54,8 @@ final class UnitFormatterTests: XCTestCase {
     }
 
     func testPaceFormatsAndConvertsPerUnit() {
-        // #1195: the live-workout distance/pace surface. Must byte-match the Kotlin formatter.
-        // 5:00 /km (300 s/km) stays 5:00 /km in metric.
+        // #1195: the live-workout distance/pace surface. 5:00 /km (300 s/km) stays 5:00 /km in
+        // metric.
         XCTAssertEqual(UnitFormatter.paceFromSecPerKm(300, system: .metric), "5:00 /km")
         // Same pace per MILE: 300 / 0.621371 = 482.8 s ≈ 8:03 /mi.
         XCTAssertEqual(UnitFormatter.paceFromSecPerKm(300, system: .imperial), "8:03 /mi")

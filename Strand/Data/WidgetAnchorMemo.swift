@@ -14,9 +14,9 @@ import WhoopStore
 /// makes it exactly behavior-preserving: a streaming tick reuses the last row, and the anchor is recomputed
 /// precisely once per data refresh or day-roll. Same `refreshSeq`-keyed idiom as `todayHistoryWideLoadedSeq`.
 ///
-/// Pure given the `compute` it is handed, so it is unit-tested without a live `Repository` — the twin of
-/// Android's `NotifyDayStateCache` (#1051). Held as a `Repository` stored property and only ever touched on
-/// the MainActor, so the plain `mutating` cache needs no locking.
+/// Pure given the `compute` it is handed, so it is unit-tested without a live `Repository`. Held as a
+/// `Repository` stored property and only ever touched on the MainActor, so the plain `mutating` cache needs
+/// no locking.
 struct WidgetAnchorMemo {
     private var cached: (seq: Int, logicalKey: String, localKey: String, row: DailyMetric?)?
 

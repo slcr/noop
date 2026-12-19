@@ -867,8 +867,7 @@ final class SleepStagerTests: XCTestCase {
     // counted as data and was then silently ignored. The final bin is therefore closed on `end`,
     // the same rule RecoveryScorer already carries. Each case is paired with a non-aligned twin
     // that was always correct, so the fix cannot be mistaken for a change to trailing partial bins.
-    // Expected values are the verbatim stdout of a standalone Swift oracle over the fixed binning;
-    // SleepStagerWindowEndpointTest.kt pins the same scenarios with the same literals.
+    // Expected values are the verbatim stdout of a standalone Swift oracle over the fixed binning.
 
     func testSessionRestingHRAlignedEndpointSampleReachesABin() {
         // Minimal case: start = 0, end = 300 (one window wide), five samples on the endpoint.
@@ -989,7 +988,7 @@ final class SleepStagerTests: XCTestCase {
         // 120 beats in the opening window plus 25 beats exactly on an aligned end = 600 (enough to clear
         // the `minBeats` floor). The second window is the final one, so it closes on `end` and holds them;
         // before the fix it was emitted empty and its RMSSD was nil. Constant 900 ms RR keeps the
-        // RMSSD analytically 0.0 on both platforms — this pins the BINNING, not the RMSSD math.
+        // RMSSD analytically 0.0 — this pins the BINNING, not the RMSSD math.
         var rr: [RRInterval] = (0..<120).map { RRInterval(ts: $0, rrMs: 900) }
         rr.append(contentsOf: (0..<25).map { _ in RRInterval(ts: 600, rrMs: 900) })
         let wins = SleepStager.sessionHrvWindows(start: 0, end: 600, rr: rr, stages: [])
@@ -1049,8 +1048,8 @@ final class SleepStagerTests: XCTestCase {
 
     func testFindPeaksTieBreakKeepsLowestIndex() {
         // Two equal-height peaks within `distance` of each other: the greedy min-distance
-        // suppression must keep the LOWER index deterministically (matching the Android stable
-        // sort), rather than relying on the stdlib sort's incidental tie order.
+        // suppression must keep the LOWER index deterministically, rather than relying on the
+        // stdlib sort's incidental tie order.
         let x = [0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0]   // equal peaks at indices 2 and 4
         XCTAssertEqual(SleepStager.findPeaks(x, distance: 5, height: 0.5), [2],
                        "equal-height peaks within distance keep the lowest index")
@@ -1359,7 +1358,7 @@ final class SleepStagerTests: XCTestCase {
 
     func testBandVetoShadowLineIsNamespacedAndUncounted() {
         // #1210 shadow: the validation line formats the recovered delta and is NEVER miscounted as a captured
-        // sleep day (carries no `sleep day=` / `gate run=` / `day=` token). Byte-identical format to Kotlin.
+        // sleep day (carries no `sleep day=` / `gate run=` / `day=` token).
         let line = SleepStager.bandVetoShadowLine(startTs: 1_723_000_000, recoveredMin: 31.4,
                                                   rawEff: 0.742, shadowEff: 0.808)
         XCTAssertEqual(line, "bandVeto(shadow): startTs=1723000000 recoveredMin=31 eff 74%->81%")
@@ -1393,7 +1392,7 @@ final class SleepStagerTests: XCTestCase {
 
     func testBandVetoCutoffSparesNightsBeforeCutoff() {
         // #1210 item 2: with the veto ON, a non-zero cutoff spares a night that STARTED before it (history
-        // keeps its raw hypnogram) and applies to one starting at/after it. Boundary is inclusive. Kotlin twin.
+        // keeps its raw hypnogram) and applies to one starting at/after it. Boundary is inclusive.
         let base = 1_000_000
         let fixture = vetoHypnoFixture().map {
             StageSegment(start: $0.start + base, end: $0.end + base, stage: $0.stage)

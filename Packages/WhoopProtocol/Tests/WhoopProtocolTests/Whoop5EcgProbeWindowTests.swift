@@ -7,8 +7,6 @@ import XCTest
 /// correct: the packet count was honest, the verdict wording was honest, and the run simply never
 /// reached the frame that carries the answer. @meta1971's field timing (terminal frame at 38 to 39 s
 /// across five MG sessions, variability unset for 2 to 9 s after it) is the evidence behind the numbers.
-///
-/// The Kotlin twin pins the same cases in `Whoop5EcgProbeWindowTest`.
 final class Whoop5EcgProbeWindowTests: XCTestCase {
 
     func testCaptureWindowOutlastsTheMeasuredTerminalFrame() {

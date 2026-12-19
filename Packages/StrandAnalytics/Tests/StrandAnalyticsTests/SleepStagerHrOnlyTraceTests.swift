@@ -2,8 +2,8 @@ import XCTest
 import WhoopProtocol
 @testable import StrandAnalytics
 
-/// Twin of the Kotlin `SleepStagerHrOnlyTraceTest`. The expected strings are byte-identical on both
-/// platforms on purpose — these lines exist to be read side by side.
+/// The expected strings are byte-identical on both platforms on purpose — these lines exist to be
+/// read side by side.
 final class SleepStagerHrOnlyTraceTests: XCTestCase {
 
     func testLineNamesTheDerivedThresholdAndLongestCandidate() {
@@ -24,8 +24,7 @@ final class SleepStagerHrOnlyTraceTests: XCTestCase {
         XCTAssertTrue(line.contains("anchorBpm=nil bandBpm=nil"))
     }
 
-    /// `epochs` counts EPOCHS, not samples — the axis every other number is measured on. Twin of the
-    /// Kotlin test, which guards a bug I actually made: the first version reported the HR sample count.
+    /// `epochs` counts EPOCHS, not samples — the axis every other number is measured on.
     func testEpochsCountsEpochsNotSamples() {
         var lines: [String] = []
         // 10 epochs x 6 samples = 60 samples.
@@ -65,7 +64,7 @@ final class SleepStagerHrOnlyTraceTests: XCTestCase {
     /// The rounding is ARITHMETIC, not `printf`. A harness caught `String(format: "%.1f", 64.05)`
     /// giving 64.0 on Apple against Java's 64.1 — a divergence that `anchor * 1.05` would have hit
     /// constantly. These are the values that harness compared.
-    func testOneDecimalRoundingMatchesTheKotlinTwin() {
+    func testOneDecimalRounding() {
         let cases: [(Double, String)] = [
             (64.05, "64.1"), (61.0, "61.0"), (77.7, "77.7"), (66.15, "66.2"),
             (71.4, "71.4"), (1.05, "1.1"), (0.0, "0.0"), (120.0, "120.0"),

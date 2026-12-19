@@ -127,12 +127,10 @@ public extension DaytimeStress {
     ///
     /// This exists so a CALLER can reduce each day as it reads it and let that day's raw samples go,
     /// instead of holding thirty days of them at once (#2107). A day collapses to two `Double?`s here and
-    /// its streams are never read again, so keeping them alive bought nothing and cost a heap: thirty days
-    /// of a worn 5.0 is millions of sample objects, which is how a 256MB Android heap ran out.
+    /// its streams are never read again.
     ///
     /// `foldDaytimeBaselines(days:)` is now literally this with the reduction done eagerly, so the
     /// streaming caller and the list caller cannot drift apart: there is one fold, reached two ways.
-    /// Twin of Kotlin `DaytimeBaselines.foldAggregates`.
     static func foldAggregates(_ aggregates: [(hr: Double?, rmssd: Double?)])
         -> (hr: BaselineState, rmssd: BaselineState?) {
         var hrAggs: [Double?] = []
@@ -161,7 +159,6 @@ public extension DaytimeStress {
 
     /// `scoringMode(history:)` for days already reduced to aggregates. See `foldAggregates` for why
     /// (#2107). Named rather than overloaded, so the twin stays findable by name from either side.
-    /// Twin of Kotlin `DaytimeBaselines.scoringModeFromAggregates`.
     static func scoringModeFromAggregates(_ aggregates: [(hr: Double?, rmssd: Double?)]) -> ScoringMode {
         let baselines = foldAggregates(aggregates)
         guard baselines.hr.usable else { return .dayRelative }

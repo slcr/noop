@@ -2,8 +2,6 @@ import XCTest
 import WhoopProtocol
 @testable import StrandAnalytics
 
-/// Twin of the Kotlin `SleepStagerHrOnlyAnchorTest`: what anchors the HR-only band, and why it is not
-/// the median (#1801).
 final class SleepStagerHrOnlyAnchorTests: XCTestCase {
 
     private func window(_ aC: Int, _ aA: Int, _ aH: Int, _ nC: Int, _ nA: Int, _ nH: Int) -> [HRSample] {

@@ -5,9 +5,6 @@ import XCTest
 /// while the app was set to °F, and printed Effort on the stored 0–100 axis while the app was set
 /// to WHOOP's 0–21. Both surfaces of the document — the metric cards and the headline sentences —
 /// now resolve through `displayValue` / `displayUnit`.
-///
-/// The oracle for the Android `RangeReportDisplayUnitsTest`; keep the two in lockstep (same
-/// fixtures, same assertions — cross-platform parity is the contract).
 final class RangeReportDisplayUnitsTests: XCTestCase {
 
     private let celsius = ReportDisplayUnits.stored

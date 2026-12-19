@@ -105,7 +105,7 @@ final class RawHistoryArchiveEvictionTests: XCTestCase {
         XCTAssertEqual(archive.readAll().count, 10, "nothing should be evicted while under the cap")
     }
 
-    // MARK: - pure eviction core (mirrors the Android RawHistoryArchiveEvictionTest)
+    // MARK: - pure eviction core
 
     private func jsonl(_ version: Int, _ family: String = "whoop4", filler: String = "00") -> String {
         // frame: AA 01 00 00 2F <version> <filler>  → type@4 = 0x2F (47), hist_version@5 = version.

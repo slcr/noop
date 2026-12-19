@@ -8,7 +8,7 @@ import Foundation
 /// The field offsets are re-derived (clean-room, project rule: real captures, never invented offsets) from
 /// two captured 5/MG frames — one strap with a pack attached, then physically removed — so this is an
 /// UNVALIDATED CANDIDATE pending broader hardware confirmation. Pure + deterministic, unit-tested against
-/// those frames without a strap; the Kotlin `BatteryPackInfo` is its byte-identical twin.
+/// those frames without a strap.
 public enum BatteryPackInfo {
 
     public struct Info: Equatable, Sendable {

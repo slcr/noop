@@ -45,7 +45,7 @@ enum WindDownNudge {
     }
 
     /// The stored need for a normative need in minutes: rounded to the nearest minute (half away from
-    /// zero) and clamped to the 5–11 h the store accepts. Pure. Kotlin twin: `WindDownStore.needMinutes`.
+    /// zero) and clamped to the 5–11 h the store accepts. Pure.
     nonisolated static func needMinutes(fromNormativeNeedMin normativeNeedMin: Double) -> Int {
         guard normativeNeedMin.isFinite else { return 8 * 60 }
         // Clamp BEFORE converting: `Int(_:)` traps on a Double outside Int's range.

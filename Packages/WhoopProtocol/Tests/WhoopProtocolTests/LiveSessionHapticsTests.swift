@@ -1,9 +1,8 @@
 import XCTest
 @testable import WhoopProtocol
 
-/// Pins the two Live Session wrist signals to exact pulse lists — the GOLDEN VECTORS the Kotlin
-/// `LiveSessionHapticsTest` mirrors byte-for-byte (cross-platform parity). Distinguishable by feel:
-/// push = two LIGHT taps, easeOff = three HEAVY taps. Design: docs/superpowers/specs/2026-07-04-live-sessions-design.md.
+/// Pins the two Live Session wrist signals to exact pulse lists (GOLDEN VECTORS). Distinguishable by feel: push = two
+/// LIGHT taps, easeOff = three HEAVY taps. Design: docs/superpowers/specs/2026-07-04-live-sessions-design.md.
 final class LiveSessionHapticsTests: XCTestCase {
 
     func test_push_is_two_light_taps() {

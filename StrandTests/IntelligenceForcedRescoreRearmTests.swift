@@ -19,9 +19,7 @@ import WhoopStore
 /// the flag is set at defer time" rule. The model tests below pin that decision table in isolation (a forced
 /// call during an in-flight pass schedules EXACTLY ONE rerun, a non-forced one schedules NONE, and the re-arm
 /// can never loop), and `testEngineQueuesOneFollowUpForOverlappingForcedCalls` drives the real
-/// `IntelligenceEngine` over an in-memory store to pin the wiring itself. Mirrors the Android no-op rationale: Android
-/// has no shared `computing` lock (the forced post-backfill rescore runs on its own ioScope coroutine and is
-/// never dropped), so there is nothing to re-arm there.
+/// `IntelligenceEngine` over an in-memory store to pin the wiring itself.
 final class IntelligenceForcedRescoreRearmTests: XCTestCase {
 
     /// A faithful model of the engine's re-arm state machine. Each method mirrors one decision in

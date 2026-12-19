@@ -6,9 +6,8 @@ import XCTest
 /// When today's Rest or Effort score is genuinely still building, the tile shows a short hint in
 /// place of a lone "—" so a fresh/calibrating user reads "coming" rather than "broken". It stays
 /// HONEST: only on today (offset 0) — a navigated past day with no score is missing data, not
-/// mid-calibration, so it keeps the bare dash. Mirrors the Charge tile's "Calibrating N of 4"
-/// today-only treatment and the Android `buildingHint`. Pure copy/gate, pinned here so the wording
-/// and the today-only honesty can't silently regress.
+/// mid-calibration, so it keeps the bare dash. Pure copy/gate, pinned here so the wording and the
+/// today-only honesty can't silently regress.
 final class TodayBuildingHintTests: XCTestCase {
 
     func testRest_today_isTheWearItTonightCopy() {

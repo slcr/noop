@@ -3,8 +3,7 @@ import XCTest
 
 /// Boundary tests for `Baselines.deviceEraEpoch` (#459): the recalibration epoch at the latest
 /// device-era boundary in a source-tagged nightly history, so a baseline never mixes two brands'
-/// incompatible HRV scales (Oura RMSSD ~120-155 ms vs WHOOP ~72-112 ms across a switch). Mirrors the
-/// Kotlin DeviceEraEpochTest so both platforms compute the SAME epoch for the same history.
+/// incompatible HRV scales (Oura RMSSD ~120-155 ms vs WHOOP ~72-112 ms across a switch).
 final class DeviceEraEpochTests: XCTestCase {
 
     private func epochOfDayUTC(_ day: String) -> Double {
@@ -80,9 +79,9 @@ final class DeviceEraEpochTests: XCTestCase {
 
     func testSameDayMixedBrandTieBreaksDeterministically() {
         // An overlap night carrying BOTH an Oura and a WHOOP row on the same day: the (day, sourceId)
-        // total order must resolve the tie identically to the Kotlin twin, so the epoch never diverges by
-        // platform. "my-whoop" < "oura-import" lexically, so on the last day the WHOOP row sorts last and
-        // defines the current brand; the boundary lands where the last pure-Oura day gives way.
+        // total order must resolve the tie deterministically. "my-whoop" < "oura-import" lexically, so on
+        // the last day the WHOOP row sorts last and defines the current brand; the boundary lands where
+        // the last pure-Oura day gives way.
         let days: [(day: String, sourceId: String)] = [
             (day: "2026-06-01", sourceId: "oura-import"),
             (day: "2026-06-02", sourceId: "oura-import"),
@@ -92,7 +91,7 @@ final class DeviceEraEpochTests: XCTestCase {
         ]
         // After the (day, sourceId) total sort the overlap day orders my-whoop < oura-import, so the LAST
         // row on 2026-06-03 is oura-import; the current-brand (whoop) suffix walk breaks there and the era
-        // opens at 2026-06-04 — the same result the Kotlin twin computes.
+        // opens at 2026-06-04.
         XCTAssertEqual(Baselines.deviceEraEpoch(days), epochOfDayUTC("2026-06-04"), accuracy: 0.0)
     }
 

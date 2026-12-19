@@ -2,8 +2,8 @@ import XCTest
 @testable import Strand
 
 /// Pins the Devices card's state-pill priority (#221): "Connected · not paired" must beat "Active · Live"
-/// but yield to a reboot's "Reconnecting…". Mirrors the Kotlin `DevicePillStateTest` exactly — a silent
-/// reorder on either platform would otherwise only be caught by eyeballing a screenshot.
+/// but yield to a reboot's "Reconnecting…". A silent reorder would otherwise only be caught by eyeballing
+/// a screenshot.
 final class DevicePillStateTests: XCTestCase {
 
     func testBondRefused_beatsActiveLive_butYieldsToReconnecting() {

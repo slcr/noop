@@ -1,8 +1,7 @@
 import XCTest
 @testable import StrandAnalytics
 
-/// ActivityCostEngine — "what each activity costs your recovery". The oracle for the
-/// Android ActivityCostEngineTest; keep the two in lockstep (same fixtures, same numbers).
+/// ActivityCostEngine — "what each activity costs your recovery".
 final class ActivityCostEngineTests: XCTestCase {
 
     // MARK: - Helpers

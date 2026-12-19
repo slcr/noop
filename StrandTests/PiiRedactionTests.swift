@@ -7,9 +7,6 @@ import XCTest
 /// every discovery, so the file we ask people to attach to public issues carried a real person's name.
 /// None of the other rules in `LiveState.redactPii` could see it: they key on MAC shape, a "WHOOP " +
 /// digit serial, or a "whoop-" id.
-///
-/// Twin of the Kotlin `PiiRedactionTest` name cases, same inputs and same expected text, so the two
-/// platforms cannot redact a log differently.
 final class PiiRedactionTests: XCTestCase {
 
     func testPersonalNameInDiscoveryLineIsRedacted() {
@@ -137,11 +134,10 @@ final class PiiRedactionTests: XCTestCase {
     /// printed it.
     ///
     /// Asserted against the SOURCE because `renameStrap` needs a bonded link and has no unit seam.
-    /// Twin of the Kotlin `the rename log redacts the chosen name`.
     func testTheRenameLogRedactsTheChosenName() throws {
         // The WHOLE function body, not just the one line that carries the name today. Pinning a single
         // line by its text would let a NEW log added beside it leak freely while this still passed, and
-        // the leak does not care which line it rides on. Twin of the Kotlin case.
+        // the leak does not care which line it rides on.
         let body = try Self.renameStrapBody()
         XCTAssertTrue(body.contains("Strap rename: wrote advertising name="),
                       "the rename log line was not found in renameStrap")
@@ -149,7 +145,7 @@ final class PiiRedactionTests: XCTestCase {
                       "the rename log must pass the name through logSafeDeviceName:\n\(body)")
         // Strip the helper calls, then NO log line in the body may still interpolate a raw name. An
         // earlier version keyed on one line's `name=` slot, and a mutation logging BOTH forms walked
-        // straight through it on the Kotlin side.
+        // straight through it.
         let offenders = body
             .split(separator: "\n", omittingEmptySubsequences: false)
             .filter { $0.contains("log(") }
@@ -180,14 +176,13 @@ final class PiiRedactionTests: XCTestCase {
     /// Raised when the source this test reads cannot be located. A named error rather than `XCTSkip`
     /// ON PURPOSE: a skip is a GREEN test, so an unreachable file would turn a privacy assertion into
     /// one that silently checks nothing, which is the failure this whole test exists to prevent one
-    /// layer down. Loud, like the Kotlin twin's `IllegalStateException`.
+    /// layer down. Loud.
     private struct SourceNotReachable: Error, CustomStringConvertible {
         let path: String
         var description: String { "BLEManager.swift not reachable from \(path)" }
     }
 
-    /// Walk up from this test's own source location to find the BLE manager. Mirrors the Kotlin
-    /// `clientSource()` walk, and fails rather than skipping when the file is not there.
+    /// Walk up from this test's own source location to find the BLE manager.
     private static func bleManagerSource(file: StaticString = #filePath) throws -> String {
         var dir = URL(fileURLWithPath: "\(file)").deletingLastPathComponent()
         for _ in 0..<4 {

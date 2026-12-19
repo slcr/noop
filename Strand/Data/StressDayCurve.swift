@@ -3,8 +3,6 @@ import StrandAnalytics
 
 /// Scores today's stress for the surfaces that draw it, and does it as rarely as it can get away with.
 ///
-/// Swift twin of the Kotlin `StressWidgetProducer`, and the same reasoning governs both.
-///
 /// THE GATE IS THE POINT. Scoring a day means reading today's heart rate, R-R and gravity, three reads
 /// bounded at 200 000 rows each, which is the work the Stress screen does when you open it. The screen
 /// does that once, on a deliberate act. A widget producer runs on the publish path, which fires when
@@ -64,7 +62,7 @@ enum StressDayCurve {
         // UNION, and per source id rather than collapsed into one pair. A gate narrower than the read
         // it guards is worse than none: `hrSamples` below walks every raw source, so a witness that
         // summed those ids could hold steady while the window's composition changed under it. This is
-        // the witness `DaytimeStressMode` already gates on and the Kotlin producer's twin of it.
+        // the witness `DaytimeStressMode` already gates on.
         //
         // An EMPTY string means there is no store yet, which a caller must read as "cannot tell"
         // rather than "unchanged": nil here is the same refusal the summed witness returned.
@@ -98,19 +96,16 @@ enum StressDayCurve {
             // of hours would be bucketed and averaged on the main thread — and unlike the Stress screen,
             // which does this because the user asked for it and is waiting, this runs unprompted when
             // the app becomes active and after every Health sync, which is exactly when the UI is busy.
-            // The Kotlin twin does NOT get this for free, which this comment used to claim. A coroutine
-            // runs on whatever dispatcher it inherits, and a LaunchedEffect body inherits the main one,
-            // so Android was scoring a day of samples on its UI thread until the producer was given an
-            // explicit Dispatchers.Default of its own. Both sides now ask for the hop; neither is
-            // handed it by its concurrency model.
-            // The samples are plain value structs, so the hop retains rather than copies them.
+            // A coroutine runs on whatever dispatcher it inherits, and a LaunchedEffect body inherits
+            // the main one. Both sides now ask for the hop; neither is handed it by its concurrency
+            // model. The samples are plain value structs, so the hop retains rather than copies them.
             // The half-step display series is asked for here (`includeTimeline`), because both readers
-            // draw a curve. Nothing downstream of this counts hours, so the overlap is free.
-            // #2181: `runUnescalated`, not an awaited detached task. This caller is @MainActor, and
-            // awaiting a task hands it the caller's priority, so the `.utility` here used to be a label
-            // rather than a behaviour: the hop off the main actor was real, but the scoring then raced
-            // the UI for cores at the UI's own quality of service. This runs unprompted on activation
-            // and after every Health sync, exactly when the UI is busy, so it must yield.
+            // draw a curve. Nothing downstream of this counts hours, so the overlap is free. #2181:
+            // `runUnescalated`, not an awaited detached task. This caller is @MainActor, and awaiting a
+            // task hands it the caller's priority, so the `.utility` here used to be a label rather than
+            // a behaviour: the hop off the main actor was real, but the scoring then raced the UI for
+            // cores at the UI's own quality of service. This runs unprompted on activation and after
+            // every Health sync, exactly when the UI is busy, so it must yield.
             scored = await runUnescalated {
                 DaytimeStress.analyze(hr: hr, rr: rr, gravity: gravity,
                                       tzOffsetSeconds: tz, mode: mode,

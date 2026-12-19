@@ -4,7 +4,7 @@ import XCTest
 /// The v18 fields the decoder produced and `extractHistoricalStreams` used to DISCARD.
 ///
 /// Every expectation below is read off the SAME real worn 5/MG frame `Whoop5HistoricalTests` uses (and
-/// that `decoder_oracle.json` pins on both platforms), so nothing here asserts a value the decoder was
+/// that `decoder_oracle.json` pins), so nothing here asserts a value the decoder was
 /// not already independently proven to produce — these tests are about the STORAGE funnel, which is
 /// where the loss happened.
 final class DeepCaptureChannelsTests: XCTestCase {
@@ -110,8 +110,8 @@ final class DeepCaptureChannelsTests: XCTestCase {
         XCTAssertEqual(a.opticalBaselineB, 111)       // @107 u8
         XCTAssertEqual(a.opticalAmpA, 30)             // @108 u8
         XCTAssertEqual(a.opticalAmpB, 30)             // @109 u8
-        // The SAME decimal literal the Kotlin suite asserts. 0xC0A7619D has bit 31 set, so a 32-bit
-        // decoded domain reads it as -1_062_772_323 — this is the value, not the blob, that has to match.
+        // 0xC0A7619D has bit 31 set, so a 32-bit decoded domain reads it as -1_062_772_323 — this is the
+        // value, not the blob, that has to match.
         XCTAssertEqual(a.unknownF32Bits, 3_232_194_973)  // @113 raw 32-bit pattern, unsigned domain
         XCTAssertEqual(a.unknownF32At113 ?? .nan, -5.2307, accuracy: 0.001)
     }
@@ -213,9 +213,8 @@ final class DeepCaptureChannelsTests: XCTestCase {
         }
     }
 
-    /// The decoded domain must hold an unsigned 32-bit slot. Swift's `Int` is 64-bit on every supported
-    /// target and the Kotlin twin carries `Long` for exactly this reason; a 32-bit domain on either side
-    /// silently flips a bit-31 slot negative while the stored bytes stay identical.
+    /// The decoded domain must hold an unsigned 32-bit slot. A 32-bit domain silently flips a bit-31
+    /// slot negative while the stored bytes stay identical.
     func testDecodedDomainHoldsAFullU32() {
         XCTAssertGreaterThanOrEqual(Int.bitWidth, 64)
         let widest = V18AuxSlot.allCases.map(\.width).max() ?? 0

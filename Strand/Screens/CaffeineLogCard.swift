@@ -24,8 +24,8 @@ struct CaffeineLogCard: View {
 
     // PR#566 (mvanhorn) — caffeine cutoff window + late-intake nudge. OPT-IN (default OFF, manual-first):
     // when enabled, NOOP works back from the user's bedtime by the dose's decay lead and flags any logged
-    // intake that lands past that cutoff, with a calm inline nudge. Keys MIRROR the Android prefs
-    // (KEY_CAFFEINE_CUTOFF / KEY_CAFFEINE_BEDTIME_MIN, default 23:00) so a layout reads the same on both.
+    // intake that lands past that cutoff, with a calm inline nudge. Persisted prefs (default bedtime
+    // 23:00).
     @AppStorage(Self.cutoffEnabledKey) private var cutoffEnabled = false
     @AppStorage(Self.bedtimeMinutesKey) private var bedtimeMinutes = 23 * 60
     static let cutoffEnabledKey = "noop.caffeine.cutoffNudge"

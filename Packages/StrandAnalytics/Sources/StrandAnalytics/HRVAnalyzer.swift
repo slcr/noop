@@ -163,8 +163,7 @@ public enum HRVAnalyzer {
 
     /// Clean the RR series (range filter then Malik ectopic rejection, exactly like `cleanRR`) while
     /// tracking which original beats were dropped, so a downstream successive-difference metric can skip
-    /// the difference across a removed beat. `CleanSeries.nn` equals `cleanRR` value for value. Kotlin twin
-    /// of `HrvAnalyzer.cleanRRGapAware`.
+    /// the difference across a removed beat. `CleanSeries.nn` equals `cleanRR` value for value.
     public static func cleanRRGapAware(_ rr: [Double]) -> CleanSeries {
         // Pass 1: range filter, keeping each survivor's index in the ORIGINAL series.
         var rangedIdx: [Int] = []; rangedIdx.reserveCapacity(rr.count)
@@ -208,7 +207,7 @@ public enum HRVAnalyzer {
     /// Task Force RMSSD that counts a successive difference only when the two beats were adjacent in the
     /// source (`CleanSeries.contiguous`). A difference spanning a dropped beat is skipped, so removing an
     /// out-of-range/ectopic beat cannot splice its neighbours into a spurious delta. Identical to
-    /// `rmssdRaw` when there are no gaps. nil when no valid successive difference exists. Kotlin twin.
+    /// `rmssdRaw` when there are no gaps. nil when no valid successive difference exists.
     public static func rmssdGapAware(_ nn: [Double], _ contiguous: [Bool]) -> Double? {
         precondition(nn.count == contiguous.count, "nn and contiguous must be the same length")
         var sumSq = 0.0
@@ -227,7 +226,7 @@ public enum HRVAnalyzer {
 
     /// pNN50 that counts a successive pair only when the two beats were adjacent in the source, skipping
     /// any pair straddling a dropped beat. Identical to the plain pNN50 when there are no gaps. nil when
-    /// no valid successive pair exists. Kotlin twin of `HrvAnalyzer.pnn50GapAware`.
+    /// no valid successive pair exists.
     public static func pnn50GapAware(_ nn: [Double], _ contiguous: [Bool]) -> Double? {
         precondition(nn.count == contiguous.count, "nn and contiguous must be the same length")
         var nn50 = 0
@@ -306,7 +305,7 @@ public enum HRVAnalyzer {
     /// Segments with fewer than `minBeats` clean intervals are skipped, as are segments refused by the
     /// existing beat-spread or beat-value quality gates. A banked or over-counted segment must not supply
     /// a daily SDNN merely because its values survived cleaning. nil when no segment qualifies.
-    /// Pure, deterministic. Kotlin twin: `HrvAnalyzer.sdnnIndex`.
+    /// Pure, deterministic.
     public static func sdnnIndex(_ rr: [RRInterval], segmentSec: Int = 300) -> Double? {
         guard segmentSec > 0, let first = rr.map(\.ts).min(), let last = rr.map(\.ts).max(),
               last >= first else { return nil }
@@ -425,7 +424,7 @@ public enum HRVAnalyzer {
     }
 
     /// Whether a window's BEAT-SPREAD statistics — SDNN, and anything derived from it — can be trusted,
-    /// given that window's coverage verdict. Pure. Byte-parity twin of Kotlin `beatSpreadIsTrustworthy`.
+    /// given that window's coverage verdict. Pure.
     ///
     /// SDNN is the standard deviation of EVERY NN interval in the window, so a capture that holds some
     /// beats twice reports a spread no heart produced. It is not a subtle bias: measured on a ring whose
@@ -486,8 +485,7 @@ public enum HRVAnalyzer {
     /// gated ones skip-and-hold.
     ///
     /// `underCovered` and `unmeasurable` stay trusted for the same reason they do above: neither duplicates
-    /// a beat, and `unmeasurable` is what an honest live spot reading looks like. Pure. Byte-parity twin of
-    /// Kotlin `successiveDiffIsTrustworthy`.
+    /// a beat, and `unmeasurable` is what an honest live spot reading looks like. Pure.
     public static func successiveDiffIsTrustworthy(_ verdict: RrCoverageVerdict) -> Bool {
         switch verdict {
         case .sameSecondOverCount, .crossSecondOverCount:
@@ -499,16 +497,15 @@ public enum HRVAnalyzer {
 
     /// Whether a live spot capture collected more beat time than the wall clock allows (no per-beat
     /// timestamps for `rrCoverage`, but the capture knows how long it ran). Only over-count rejects;
-    /// sparse windows stay with the `minBeats` gate. Pure. Byte-parity twin of Kotlin
-    /// `spotCaptureOverCounted`.
+    /// sparse windows stay with the `minBeats` gate. Pure.
     public static func spotCaptureOverCounted(beatTimeMs: Double, captureMs: Double) -> Bool {
         captureMs > 0 && beatTimeMs > captureMs * coveragePlausibleCeiling
     }
 
     /// How closely a beat's own wall-clock gap matches its own R-R value: the fraction of consecutive
-    /// beats whose `ts` step is within `beatAccuracyToleranceS` of their interval. Pure. Byte-parity twin
-    /// of Kotlin `beatAccurateFraction`. Returns 1.0 for fewer than 2 beats — absence of evidence is not
-    /// evidence of banking, and the caller's own beat-count gates handle a series that short.
+    /// beats whose `ts` step is within `beatAccuracyToleranceS` of their interval. Pure. Returns 1.0 for
+    /// fewer than 2 beats — absence of evidence is not evidence of banking, and the caller's own
+    /// beat-count gates handle a series that short.
     ///
     /// A BEAT-ACCURATE stream steps one interval per beat, so the gap and the value agree and the
     /// fraction is ~1.0 (WHOOP R-R, live spot readings, the synthetic fixtures). A BANKED stream stamps
@@ -543,7 +540,7 @@ public enum HRVAnalyzer {
     public static let beatAccuracyMinFraction: Double = 0.5
 
     /// Whether a window's BEAT-VALUE statistics — SDNN above all — can be trusted, given how
-    /// time-accurate its beats are. Pure. Byte-parity twin of Kotlin `beatValuesAreTrustworthy`.
+    /// time-accurate its beats are. Pure.
     ///
     /// This is a SEPARATE failure from `beatSpreadIsTrustworthy`'s, and neither implies the other.
     /// That one asks "is the same beat held twice?"; this one asks "is each stored interval a real
@@ -594,10 +591,10 @@ public enum HRVAnalyzer {
     /// point of logging the verdict in the first place.
     public static let coveragePlausibleCeiling: Double = 1.10
 
-    /// Classify a night from its coverage pair. Pure. Byte-parity twin of Kotlin `classifyCoverage`.
-    /// Both platforms use the NEGATED `>` form rather than `<=` so a non-finite input lands identically:
-    /// every IEEE-754 comparison with NaN is false, so `<=` and `>` are not each other's inverse there and
-    /// the twins would otherwise disagree. NaN falls to `.unmeasurable` on both.
+    /// Classify a night from its coverage pair. Pure. Both platforms use the NEGATED `>` form rather than
+    /// `<=` so a non-finite input lands identically: every IEEE-754 comparison with NaN is false, so `<=`
+    /// and `>` are not each other's inverse there and the twins would otherwise disagree. NaN falls to
+    /// `.unmeasurable` on both.
     public static func classifyCoverage(coverage: Double, collapsed: Double) -> RrCoverageVerdict {
         guard coverage > 0 else { return .unmeasurable }
         // #977: the floor is tested BEFORE the ceiling so the negated-`>` NaN convention above still
@@ -611,7 +608,7 @@ public enum HRVAnalyzer {
     /// > ~1.0 is physically impossible — you can't record more beat-time than elapsed time — so it
     /// directly flags DOUBLE-COUNTED / overlapping R-R (e.g. a live + historical merge storing the same
     /// beat under two timestamps, which inflates HRV and drags resting HR down, #257). Returns 0 for
-    /// < 2 beats or a zero span. Byte-parity twin of Kotlin `HrvAnalyzer.rrCoverage`.
+    /// < 2 beats or a zero span.
     public static func rrCoverage(tsSec: [Int], rrMs: [Double]) -> Double {
         guard tsSec.count >= 2, !rrMs.isEmpty, let lo = tsSec.min(), let hi = tsSec.max() else { return 0 }
         let spanMs = Double(hi - lo) * 1000
@@ -621,7 +618,6 @@ public enum HRVAnalyzer {
 
     /// How many R-R rows are EXACT duplicates of another — same (ts, rrMs). Extra copies of one beat;
     /// `total − distinct(ts, rrMs)`. Points at the double-insert mechanism when `rrCoverage` > 1.
-    /// Byte-parity twin of Kotlin `HrvAnalyzer.duplicateBeatCount`.
     public static func duplicateBeatCount(tsSec: [Int], rrMs: [Double]) -> Int {
         struct Key: Hashable { let ts: Int; let rr: Double }
         let n = min(tsSec.count, rrMs.count)
@@ -640,26 +636,25 @@ public enum HRVAnalyzer {
     /// fix must reconcile the two ingest paths rather than dedup within a second. The collapse is
     /// deliberately same-second-ONLY: R-R ts are stored at second resolution, and at rest genuine
     /// consecutive beats are ~1 s apart, so collapsing ACROSS a second would drop real beats. Deterministic
-    /// (ts, rr, index) ordering. Byte-parity twin of Kotlin `HrvAnalyzer.collapsedCoverage`.
-    /// #1008/#1118/#1331 SHADOW de-dup: collapse the WHOOP 4.0 R-R over-count. A same-second beat whose
-    /// value is within `rrTolMs` of one already kept in that second (the exact duplicates AND the
-    /// two-optical-channel ~34 ms pairs — hence a wider default tol than `collapsedCoverage`'s 30 ms) is
-    /// dropped, keeping one representative. Returns the deduped `(tsSec, rrMs)` in ts-ASC order.
+    /// (ts, rr, index) ordering. #1008/#1118/#1331 SHADOW de-dup: collapse the WHOOP 4.0 R-R over-count. A
+    /// same-second beat whose value is within `rrTolMs` of one already kept in that second (the exact
+    /// duplicates AND the two-optical-channel ~34 ms pairs — hence a wider default tol than
+    /// `collapsedCoverage`'s 30 ms) is dropped, keeping one representative. Returns the deduped `(tsSec,
+    /// rrMs)` in ts-ASC order.
     ///
     /// INSTRUMENTATION ONLY — the shipped HRV/resp path is unchanged; the always-on `hrv diag` line logs
     /// RMSSD / coverage / beat-accuracy of BOTH the raw and the deduped stream so the de-dup can be
     /// validated against WHOOP's own numbers and @artemc's Polar H10 (#1118) BEFORE it ever becomes the
-    /// read path (the "validate against the artifact, not one match" rule). Pure. Mirrors Kotlin
-    /// `HrvAnalyzer.collapseOverCount`.
-    /// `windowSec` widens the de-dup horizon: `0` (the default) compares only beats in the SAME second (the
-    /// original behaviour, byte-identical for every existing caller); `> 0` also collapses a near-identical
-    /// interval that recurs within `windowSec` seconds — the CROSS-second twins the `crossSecondOverCount`
-    /// verdict flags and a same-second collapse structurally cannot reach. INSTRUMENTATION ONLY, and a
-    /// cross-second window is an AGGRESSIVE UPPER BOUND: a steady real HR has near-identical intervals one
-    /// second apart, so `windowSec > 0` WILL over-merge real neighbours — it exists to size how much of a
-    /// night's over-count is cross-second (does coverage fall to ~1.0, does beat-accuracy clear #1127's
-    /// gate?), NOT as a shippable de-dup. The real fix is density/timeline-based and must be validated
-    /// against ground truth (@artemc's H10) before it becomes the read path. (#1118/#1331)
+    /// read path (the "validate against the artifact, not one match" rule). Pure. `windowSec` widens the
+    /// de-dup horizon: `0` (the default) compares only beats in the SAME second (the original behaviour,
+    /// byte-identical for every existing caller); `> 0` also collapses a near-identical interval that
+    /// recurs within `windowSec` seconds — the CROSS-second twins the `crossSecondOverCount` verdict flags
+    /// and a same-second collapse structurally cannot reach. INSTRUMENTATION ONLY, and a cross-second
+    /// window is an AGGRESSIVE UPPER BOUND: a steady real HR has near-identical intervals one second apart,
+    /// so `windowSec > 0` WILL over-merge real neighbours — it exists to size how much of a night's
+    /// over-count is cross-second (does coverage fall to ~1.0, does beat-accuracy clear #1127's gate?), NOT
+    /// as a shippable de-dup. The real fix is density/timeline-based and must be validated against ground
+    /// truth (@artemc's H10) before it becomes the read path. (#1118/#1331)
     public static func collapseOverCount(tsSec: [Int], rrMs: [Double], rrTolMs: Double = 40, windowSec: Int = 0)
         -> (tsSec: [Int], rrMs: [Double]) {
         let n = min(tsSec.count, rrMs.count)
@@ -708,7 +703,7 @@ public enum HRVAnalyzer {
     ///
     /// A CLASS, not a struct, deliberately: a struct is a value type, so accumulating into it would mean
     /// read-modify-write-back — two lookups per row, which is half the saving thrown away. Mutating through
-    /// a reference keeps it at one, and matches the Kotlin twin's shape exactly.
+    /// a reference keeps it at one.
     final class SecondTally {
         var knownRows = 0
         var ms = 0.0
@@ -736,8 +731,8 @@ public enum HRVAnalyzer {
     /// assumed to be first-of-delivery: `ord` was added later, so a night that predates it would otherwise
     /// read as "every second written once" and quietly argue against the mechanism it cannot see.
     ///
-    /// Percentages are integer half-up on both platforms — no float formatting, so the two logs cannot
-    /// disagree on a tie (the #1473 lesson). Byte-parity twin of Kotlin `HrvAnalyzer.deliveryHistogram`.
+    /// Percentages are integer half-up — no float formatting, so the two logs cannot
+    /// disagree on a tie (the #1473 lesson).
     public static func deliveryHistogram(tsSec: [Int], rrMs: [Double], ords: [Int?]) -> String {
         let n = min(tsSec.count, rrMs.count)
         guard n > 0 else { return "" }
@@ -796,14 +791,12 @@ public enum HRVAnalyzer {
 
     /// Beat-time milliseconds to a whole number, half-up, WITHOUT `rounded()` or `round()`.
     ///
-    /// Swift's `.rounded()` is half-away-from-zero and Kotlin's `kotlin.math.round` is half-toward-positive
-    /// -infinity. They agree here only because these sums are positive — the same "agrees until it doesn't"
-    /// shape as the `%.1f` divergence in #1473, where one platform's formatter rounded a tie the other way.
-    /// `x + 0.5` truncated is half-up on both, with no stdlib rounding involved, so the agreement is by
-    /// construction rather than by luck. Byte-parity twin of Kotlin `HrvAnalyzer.msToInt`.
-    /// One second's worth of duplicate-pair bookkeeping: how many rows landed on it, the first two
-    /// intervals, and whether every row claimed `ord == 0`. Only a second with EXACTLY two rows, both
-    /// `ord 0`, is an unambiguous two-delivery pair — see `duplicatePairRatios`.
+    /// They agree here only because these sums are positive — the same "agrees until it doesn't" shape as
+    /// the `%.1f` divergence in #1473, where one platform's formatter rounded a tie the other way. `x +
+    /// 0.5` truncated is half-up on both, with no stdlib rounding involved, so the agreement is by
+    /// construction rather than by luck. One second's worth of duplicate-pair bookkeeping: how many rows
+    /// landed on it, the first two intervals, and whether every row claimed `ord == 0`. Only a second with
+    /// EXACTLY two rows, both `ord 0`, is an unambiguous two-delivery pair — see `duplicatePairRatios`.
     final class PairTally {
         var count = 0
         var first = 0
@@ -833,7 +826,7 @@ public enum HRVAnalyzer {
     /// beat-to-beat difference. A POPULATION of them separates the two — a tight cluster at 1.024 is a unit
     /// mismatch, a broad spread is normal variability. This reports the distribution and takes no view.
     ///
-    /// Parts-per-thousand in integer arithmetic so Swift and Kotlin cannot round a tie differently.
+    /// Parts-per-thousand in integer arithmetic so a tie cannot round two ways.
     public static func duplicatePairRatios(tsSec: [Int], rrMs: [Double], ords: [Int?]) -> String {
         let n = min(tsSec.count, rrMs.count, ords.count)
         guard n > 0 else { return "" }
@@ -853,8 +846,7 @@ public enum HRVAnalyzer {
         for (_, t) in bySec where t.qualifies {
             let lo = min(t.first, t.second), hi = max(t.first, t.second)
             guard lo > 0 else { continue }
-            // Int64 so the multiply cannot overflow on a corrupt row — Kotlin's Int is 32-bit and would
-            // wrap where Swift's would not, and a diagnostic that disagrees across platforms is worthless.
+            // Int64 so the multiply cannot overflow on a corrupt row.
             ppts.append(Int((Int64(hi) * 1_000 + Int64(lo) / 2) / Int64(lo)))   // half-up, parts per thousand
         }
         guard !ppts.isEmpty else { return "rr dupPairs n=0" }
@@ -878,14 +870,13 @@ public enum HRVAnalyzer {
     /// so with `part <= total` it needs more than 32 bits from `total >= 10,683,999` ms (2.97 h of
     /// beat-time on multi-delivery seconds) and a real over-count night carries 3-4x that. The multiply
     /// ALONE would survive to `part >= 10,737,419`; the `+ total` term is what brings the bound down, so
-    /// quoting the multiply's limit understates the exposure. `Int` is 64-bit on iOS/macOS so this
-    /// platform read correctly while the Kotlin twin wrapped; it is 32-bit on `arm64_32`, and
-    /// StrandAnalytics already builds for watchOS, so the width is stated rather than inherited.
+    /// quoting the multiply's limit understates the exposure. `Int` is 64-bit on iOS/macOS but 32-bit on
+    /// `arm64_32`, and StrandAnalytics already builds for watchOS, so the width is stated rather than
+    /// inherited.
     ///
     /// The wrap did not always land negative, which is the dangerous half: a 100% multi-share 8 h night
     /// (`pct(28_800_000, 28_800_000)`) returned 25 in 32 bits - positive, plausible, and wrong by 75
-    /// points. A negative percentage was a symptom of this, never the test for it. Twin of Kotlin
-    /// `HrvAnalyzer.pct`.
+    /// points. A negative percentage was a symptom of this, never the test for it.
     static func pct(_ part: Int, _ total: Int) -> Int {
         total > 0 ? Int((Int64(part) * 200 + Int64(total)) / (Int64(total) * 2)) : 0
     }
@@ -905,8 +896,8 @@ public enum HRVAnalyzer {
     ///
     /// Deliberately statistics-FREE: at second-resolution `ts`, a genuine consecutive beat and a duplicate
     /// both look like "a near-equal beat ~1 s away", so any derived de-dup *number* is unreliable here (the
-    /// #550 trap). Raw rows carry no such inference. Pure; integer-only formatting so the twin Kotlin
-    /// `HrvAnalyzer.densestSecondWindowSample` is byte-identical. Returns "" for < 2 beats.
+    /// #550 trap). Raw rows carry no such inference. Pure; integer-only formatting. Returns "" for < 2
+    /// beats.
     ///
     /// - Parameters:
     ///   - tsSec: per-beat timestamps (unix seconds).

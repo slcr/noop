@@ -177,13 +177,13 @@ public enum WhoopCommand: UInt8, CaseIterable {
     /// strap otherwise withholds from third-party apps (documented independently by judes.club and
     /// Asherlc/dofek; see Whoop5Config). Payload = `[0x01] + Whoop5Config.payload(name:value:)`
     /// (a 40-byte NUL-padded ASCII flag name + an ASCII '1'/'2' value byte). Reversible — it only
-    /// toggles which data the strap emits, and is gated behind an opt-in. iOS/Android only on real
+    /// toggles which data the strap emits, and is gated behind an opt-in. iOS only on real
     /// hardware (macOS cannot complete the authenticated bond required to write commands).
     case setConfig             = 120
     /// SET_DEVICE_CONFIG (0x77) — writes ONE persistent device-config value (distinct from the
     /// feature-flag SET_CONFIG/0x78). Used for the "Broadcast HR" flag (`whoop_live_hr_in_adv_ind_pkt`),
     /// which makes the strap advertise its HR as a standard 0x180D BLE sensor. Reversible; gated behind
-    /// the broadcast-HR opt-in. iOS/Android only (macOS can't bond a 5/MG). (#181)
+    /// the broadcast-HR opt-in. iOS only (macOS can't bond a 5/MG). (#181)
     case setDeviceConfig       = 119
     /// Fire a preset haptic pattern. Payload = `[patternId, numLoops, 0, 0, 0]` (5 bytes, from
     /// the device's preset table). patternId indexes the device's preset patterns (GET_ALL_HAPTICS_PATTERN
@@ -341,8 +341,7 @@ public enum WhoopCommand: UInt8, CaseIterable {
 ///
 /// The definitive fix is still an HCI capture of the official app rebooting a 4.0 (exactly how the
 /// alarm frame was pinned — @ujix's capture, #535). This probe is the interim way to find the frame
-/// when a 4.0 is in hand. The Kotlin twin is `RebootProbeVariant` (WhoopBleClient.kt); the `logTag`
-/// strings are byte-identical across platforms so a strap log reads the same either side.
+/// when a 4.0 is in hand.
 public enum RebootProbeVariant: String, CaseIterable, Sendable {
     /// A — opcode 29 REBOOT_STRAP, empty body: NOOP's current production frame (ignored on 4.0).
     case reboot29Empty
@@ -384,7 +383,7 @@ public enum RebootProbeVariant: String, CaseIterable, Sendable {
         }
     }
 
-    /// Tag written to the strap log so each attempt is correlatable (byte-identical to Kotlin).
+    /// Tag written to the strap log so each attempt is correlatable.
     public var logTag: String {
         switch self {
         case .reboot29Empty:        return "A/reboot29-empty"

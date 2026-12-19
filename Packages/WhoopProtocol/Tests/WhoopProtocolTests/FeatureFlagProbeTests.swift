@@ -709,9 +709,8 @@ final class FeatureFlagProbeTests: XCTestCase {
     }
 
     /// The two platforms must classify the same reply the same way, or a strap log means different things
-    /// on either side. These are the exact constants the walk is bounded by; the Kotlin twin
-    /// (`walkBoundsMatchTheSwiftTwin`) asserts the same numbers and the same stop-code spellings.
-    func testWalkBoundsMatchTheKotlinTwin() {
+    /// on either side. These are the exact constants the walk is bounded by.
+    func testWalkBoundsArePinned() {
         XCTAssertEqual(FeatureFlagProbe.maxConsecutiveEmptySlots, 8)
         XCTAssertEqual(FeatureFlagProbe.countOvershootAllowance, 4)
         XCTAssertEqual(FeatureFlagProbe.maxRawHexBytes, 64)
@@ -773,10 +772,7 @@ final class FeatureFlagProbeTests: XCTestCase {
         XCTAssertTrue(other.render().contains("CRC failed — frame rejected (never decoded)"))
     }
 
-    /// GOLDEN: the exact rendered report, byte-for-byte. Its Kotlin twin
-    /// (`FeatureFlagProbeTest.goldenReportIsByteIdenticalAcrossPlatforms`) asserts the SAME literal, so a
-    /// strap log reads identically on either platform — that is the parity contract, and a whitespace or
-    /// wording drift on one side fails there rather than in a user's log.
+    /// GOLDEN: the exact rendered report, byte-for-byte.
     func testGoldenReportIsByteIdenticalAcrossPlatforms() {
         var report = FeatureFlagProbeReport(family: .whoop5)
         let start = whoop5Response(cmd: 117, payload: payload(result: 1, record: [0x01, 0x02, 0x00]))

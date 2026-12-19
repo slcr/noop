@@ -1,9 +1,8 @@
 import Foundation
 
 /// Export a recorded GPS workout route to a standard interchange file (GPX 1.1 or FIT) — the sibling of
-/// ``ActivityFileImporter`` and the byte-for-byte twin of the Kotlin `RouteExport`. Pure Swift + Foundation
-/// (no CoreLocation/UIKit), so it lives in this package, unit-tests without an app, and is covered by
-/// `swift-packages.yml`.
+/// ``ActivityFileImporter``. Pure Swift + Foundation (no CoreLocation/UIKit), so it lives in this package,
+/// unit-tests without an app, and is covered by `swift-packages.yml`.
 ///
 /// FIDELITY NOTE: the stored route (`RouteMath` polyline) is lat/lon ONLY — no per-point timestamp,
 /// elevation, speed, or HR is persisted. So an export carries the lat/lon track plus per-point timestamps
@@ -48,7 +47,7 @@ public enum RouteExporter {
 
     /// GPX 1.1 track. Each `trkpt` carries lat/lon + an interpolated `time`; no `ele`/HR (none stored).
     /// Takes no distance: GPX 1.1 has no track-level distance element, so a reader derives it from the
-    /// trackpoints. FIT does carry one, which is why ``buildFit`` still takes it. Kotlin twin matches.
+    /// trackpoints. FIT does carry one, which is why ``buildFit`` still takes it.
     public static func buildGpx(
         route: [RoutePoint],
         startTs: Int,
@@ -168,8 +167,7 @@ public enum RouteExporter {
     }
 
     /// ISO-8601 UTC to whole seconds, e.g. `2026-08-11T04:47:38Z`. Computed by hand (civil-from-days) so
-    /// it is deterministic and matches the Kotlin `Instant.toString()` twin exactly, with no shared
-    /// mutable `DateFormatter`.
+    /// it is deterministic, with no shared mutable `DateFormatter`.
     static func iso(_ unix: Int) -> String {
         let days = Int(floor(Double(unix) / 86400.0))
         let secOfDay = unix - days * 86400

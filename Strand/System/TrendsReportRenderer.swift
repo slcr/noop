@@ -18,7 +18,7 @@ import UIKit
 // We use SwiftUI's `ImageRenderer` (macOS 13+ / iOS 16+), which exposes a `render`
 // closure giving us the rendered size + a CGContext callback. Drawing into a
 // `CGContext` created by `CGContext(consumer:mediaBox:…)` (PDF data consumer) gives a
-// crisp VECTOR PDF on BOTH platforms from one code path — no UIGraphicsPDFRenderer /
+// crisp VECTOR PDF from one code path — no UIGraphicsPDFRenderer /
 // NSPrintOperation divergence.
 
 enum TrendsReportRenderer {

@@ -8,7 +8,6 @@ import WhoopStore
 /// fortnight — the last value of a WHOOP CSV import that ended 2026-07-30 — because the tile's `latest`
 /// was `series.last` with no age bound. This card is the worst place for it: unlike the Health tab's
 /// Vital Signs tile it shows NO date beside the number, and it sits under a header that names the night.
-/// Android mirrors these cases in `SleepTileCarryStalenessTest`.
 final class SleepModelStaleCarryTests: XCTestCase {
 
     private func day(_ d: String, resp: Double? = nil) -> DailyMetric {

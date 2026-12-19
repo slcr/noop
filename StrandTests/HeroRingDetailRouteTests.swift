@@ -5,9 +5,9 @@ import XCTest
 /// same score reach the identical screen.
 ///
 /// Charge is the exception and it is deliberate: a ring opens the richest explanation its shell has, so
-/// Charge keeps its breakdown sheet on the classic Today and on Android and only takes a route on the
-/// Liquid Today, which has no breakdown. Its key is still pinned here because the Liquid hero and both
-/// shells' tiles resolve it.
+/// Charge keeps its breakdown sheet on the classic Today and only takes a route on the Liquid Today,
+/// which has no breakdown. Its key is still pinned here because the Liquid hero and both shells' tiles
+/// resolve it.
 ///
 /// `TabRoute.metric(key)` resolves through `MetricCatalog.all` and, when a key does not match, falls back
 /// to the Health screen rather than failing. That fallback is the reason these assertions exist: rename a
@@ -28,9 +28,7 @@ final class HeroRingDetailRouteTests: XCTestCase {
     private let heroKeys = HeroRingMetric.all
 
     /// The constants' VALUES, pinned separately from their resolution. Reading the production list is
-    /// what ties the test to the shells; this is what stops the list itself drifting silently, and it is
-    /// where the Apple/Android divergence is recorded: Rest routes on `sleep_performance` here and on
-    /// `rest` there, because the two platforms' detail screens resolve different key spaces.
+    /// what ties the test to the shells; this is what stops the list itself drifting silently.
     func testHeroRingKeysAreTheExpectedThree() {
         XCTAssertEqual(HeroRingMetric.charge, "recovery")
         XCTAssertEqual(HeroRingMetric.effort, "strain")

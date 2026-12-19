@@ -136,11 +136,10 @@ struct CompareView: View {
     /// Default starter selection (falls back gracefully if a key is missing).
     private static let defaultKeys = ["recovery", "sleep_performance", "weight"]
 
-    // #358 parity (Android ComparePrefs): the time window + the ordered metric selection persist across
-    // visits — a UI preference, not `.noopbak` data. Selection is stored as comma-joined descriptor ids
+    // #358 parity: the time window + the ordered metric selection persist across visits — a UI
+    // preference, not `.noopbak` data. Selection is stored as comma-joined descriptor ids
     // ("source:key"). Both are restored PRE-render (window straight off @AppStorage, selection via a
-    // static initial value), so Compare opens directly on the saved state — matching Android, with no
-    // default-then-restore flash.
+    // static initial value), so Compare opens directly on the saved state.
     @AppStorage("compare.rangeRaw") private var savedRangeRaw = CompareRange.year.rawValue
     @AppStorage("compare.selectedIds") private var savedSelectedIds = ""
 
@@ -287,8 +286,8 @@ struct CompareView: View {
 
     /// The persisted selection (comma-joined descriptor ids) resolved against the catalog, else the
     /// defaults. Evaluated at view creation (the `selected` initial value) so Compare renders the saved
-    /// selection on the first frame. Twin of the Android `ComparePrefs.readSelection`. The literals
-    /// mirror `minSelection` / `maxSelection` below (a static initial value can't read instance members).
+    /// selection on the first frame. The literals mirror `minSelection` / `maxSelection` below (a static
+    /// initial value can't read instance members).
     static func initialSelection() -> [MetricDescriptor] {
         let raw = UserDefaults.standard.string(forKey: "compare.selectedIds") ?? ""
         return restoreSelection(raw, minSelection: 2, maxSelection: 4) ?? defaultSelection()
@@ -305,10 +304,10 @@ struct CompareView: View {
     }
 
     /// Restore a persisted Compare selection (comma-joined descriptor ids), or nil to fall back to the
-    /// defaults. Twin of the Android `parseCompareSelection` (#358): resolve each id against the catalog,
-    /// dedupe, cap at `maxSelection`; restore when EVERY saved id still resolves (so a deliberate
-    /// sub-minimum selection is honored) OR at least `minSelection` survive — nil only when a catalog
-    /// change dropped the saved ids below the minimum (the stale-selection case). Pure for testability.
+    /// defaults. Resolve each id against the catalog, dedupe, cap at `maxSelection`; restore when EVERY
+    /// saved id still resolves (so a deliberate sub-minimum selection is honored) OR at least
+    /// `minSelection` survive — nil only when a catalog change dropped the saved ids below the minimum
+    /// (the stale-selection case) (#358). Pure for testability.
     static func restoreSelection(_ raw: String, minSelection: Int, maxSelection: Int) -> [MetricDescriptor]? {
         let tokens = raw.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         guard !tokens.isEmpty else { return nil }
@@ -1092,8 +1091,7 @@ private struct MultiTooltip: View {
     private static let dateLabelFormatter: DateFormatter = {
         let f = DateFormatter()
         // Device locale (not en_US_POSIX) so the DISPLAYED weekday/month names translate — the crosshair
-        // parser above still uses en_US_POSIX for stable yyyy-MM-dd parsing. Same pattern + device locale
-        // as the Android twin so both localize consistently.
+        // parser above still uses en_US_POSIX for stable yyyy-MM-dd parsing.
         f.locale = Locale.autoupdatingCurrent
         f.dateFormat = "EEE d MMM yyyy"
         return f

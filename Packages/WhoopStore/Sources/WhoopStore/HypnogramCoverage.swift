@@ -26,8 +26,7 @@ import Foundation
 /// and in particular it must not let a caller treat unobserved time as awake — we do not know what
 /// happened there, and asserting wake would be the same overreach in the opposite direction.
 ///
-/// PARITY: pure + deterministic, byte-identical to the Kotlin twin
-/// (`com.noop.analytics.HypnogramCoverage`). Keep the two in lockstep.
+/// PARITY: pure + deterministic. Keep the two in lockstep.
 public enum HypnogramCoverage {
 
     /// Coverage at or above which a stage timeline is treated as describing its whole span.
@@ -52,20 +51,18 @@ public enum HypnogramCoverage {
     /// is not a meaningful question for that payload.
     ///
     /// nil for: a nil/blank/`"[]"` payload (no stages at all — that is the richness question, not this
-    /// one), for the IMPORTED minute-dict shape `{light,deep,rem,awake}` and for Health Connect's
-    /// `{stage,min}` array, neither of which carries timestamps to compare against a span, and for an
-    /// array holding any non-object element (see the Kotlin twin's loop for why that bails rather than
-    /// measuring the remainder).
+    /// one), for the IMPORTED minute-dict shape `{light,deep,rem,awake}` and for a `{stage,min}`
+    /// array, neither of which carries timestamps to compare against a span, and for an array holding
+    /// any non-object element.
     ///
-    /// SCOPE, precisely. Timestamp-free shapes are what keep this gate off the WHOOP CSV, Apple and
-    /// Health Connect imports — they are never judged incomplete, so their behaviour is unchanged. That
-    /// is NOT a blanket exemption for imports, and it was originally written as one: the Xiaomi Band
-    /// importer emits real `{start,end,stage}` segments, and takes its span from `bedtime`/`wake_up_time`
-    /// fields that are independent of the `items` array it builds those segments from. A Xiaomi night
-    /// whose items do not reach its own bed/wake bounds IS judged holed here. That is arguably the right
-    /// answer — the night genuinely is only partly described — but it is a real behaviour change for
-    /// that importer, unvalidated against a Xiaomi export, and it is pinned by test rather than left to
-    /// be discovered.
+    /// SCOPE, precisely. Timestamp-free shapes are what keep this gate off the WHOOP CSV and Apple
+    /// imports — they are never judged incomplete, so their behaviour is unchanged. That is NOT a blanket
+    /// exemption for imports, and it was originally written as one: the Xiaomi Band importer emits real
+    /// `{start,end,stage}` segments, and takes its span from `bedtime`/`wake_up_time` fields that are
+    /// independent of the `items` array it builds those segments from. A Xiaomi night whose items do not
+    /// reach its own bed/wake bounds IS judged holed here. That is arguably the right answer — the night
+    /// genuinely is only partly described — but it is a real behaviour change for that importer,
+    /// unvalidated against a Xiaomi export, and it is pinned by test rather than left to be discovered.
     public static func fraction(stagesJSON: String?, spanSeconds: Double) -> Double? {
         fraction(coveredSeconds: coveredSeconds(stagesJSON: stagesJSON), spanSeconds: spanSeconds)
     }
@@ -79,10 +76,10 @@ public enum HypnogramCoverage {
     /// unknown/known distinction for a SINGLE session must therefore keep using `fraction`, not this.
     ///
     /// Returns 0 for every shape `fraction(stagesJSON:spanSeconds:)` documents as unmeasurable — a
-    /// nil/blank/`"[]"` payload, the imported minute-dict `{light,deep,rem,awake}`, Health Connect's
-    /// `{stage,min}` array, and an array holding any non-object element (the whole payload bails rather
-    /// than measuring the remainder). Splitting it out is behaviour-preserving for that function: a 0
-    /// total fails `fraction`'s `coveredSeconds > 0` guard and still yields nil.
+    /// nil/blank/`"[]"` payload, the imported minute-dict `{light,deep,rem,awake}`, a `{stage,min}`
+    /// array, and an array holding any non-object element (the whole payload bails rather than
+    /// measuring the remainder). Splitting it out is behaviour-preserving for that function: a 0 total
+    /// fails `fraction`'s `coveredSeconds > 0` guard and still yields nil.
     public static func coveredSeconds(stagesJSON: String?) -> Double {
         guard let json = stagesJSON?.trimmingCharacters(in: .whitespacesAndNewlines),
               !json.isEmpty, json != "[]",
@@ -112,10 +109,9 @@ public enum HypnogramCoverage {
     /// the mixed-source case it calls out (a timestamp-free fragment adds span and no cover, so a group
     /// mixing one with a timestamped fragment reads as holed). A group whose fragments are ALL
     /// timestamp-free totals 0 covered seconds and comes back nil — unknown, not holed.
-    /// The accumulation itself, over `(payload, span)` fragments. This is the shape the Kotlin twin
-    /// implements — entity-free, because `HypnogramCoverage` sits in `com.noop.analytics` over there and
-    /// must not reach into `com.noop.data` for a row type. The session overload below is a thin adapter,
-    /// so both platforms run the identical arithmetic and only the packaging differs.
+    /// The accumulation itself, over `(payload, span)` fragments. Entity-free: it takes plain values
+    /// rather than a row type. The session overload below is a thin adapter, so both platforms run the
+    /// identical arithmetic and only the packaging differs.
     public static func groupFraction(_ fragments: [(stagesJSON: String?, spanSeconds: Double)]) -> Double? {
         var covered = 0.0, span = 0.0
         for f in fragments {

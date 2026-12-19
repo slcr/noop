@@ -113,7 +113,7 @@ public enum HevyAPI {
     /// yet store: a workout row is keyed by `(deviceId, startTs)`, and neither event can be applied
     /// through that key. A delete names a Hevy id NOOP never kept, and an edit that moved the start
     /// time would land as a second session rather than replacing the first. Persisting Hevy's id
-    /// alongside the row is the missing piece, and it is a schema change on both platforms.
+    /// alongside the row is the missing piece, and it is a schema change.
     public enum WorkoutEvent: Sendable {
         case updated(id: String, session: LiftingSession)
         case deleted(id: String, deletedAt: Date?)

@@ -67,7 +67,7 @@ final class SourceCoordinator: ObservableObject {
     /// ring — held behind the `LiveHRSource` protocol. nil while WHOOP is active or nothing else is paired.
     /// Exactly one non-WHOOP source is ever live at a time, and the coordinator only ever `connect`s /
     /// `scan`s / `stop`s it. Built by `makeSource(for:)`; each source owns its OWN `CBCentralManager` and
-    /// never references `BLEManager`/`WhoopBleClient`, so the WHOOP path cannot regress.
+    /// never references `BLEManager`, so the WHOOP path cannot regress.
     private var activeSource: (any LiveHRSource)?
     /// The live Oura source, TYPED, kept ALONGSIDE `activeSource` purely so `AppModel` can observe its
     /// `adoptPhase` / `needsPairing` for the adopt wizard (`coordinator.$ouraSource`). Set in `makeOura`
@@ -353,9 +353,7 @@ final class SourceCoordinator: ObservableObject {
     /// the corpus cannot adjudicate. Segments + JSON length are also the fields the issue's own analysis is
     /// written in, so the log lines drop straight into it.
     ///
-    /// Both terms are plain substring/length counts over the ASCII segments JSON — no parser, no locale, and
-    /// identical arithmetic in the Kotlin twin (`SourceCoordinator.dupGenShape`), so the two platforms' lines
-    /// compare directly.
+    /// Both terms are plain substring/length counts over the ASCII segments JSON — no parser, no locale.
     private static func dupGenShape(_ s: CachedSleepSession) -> String {
         let json = s.stagesJSON ?? ""
         let segments = json.components(separatedBy: "\"stage\"").count - 1

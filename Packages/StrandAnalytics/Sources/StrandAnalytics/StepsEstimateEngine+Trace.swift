@@ -18,7 +18,7 @@ import WhoopProtocol
 //
 // No clock, no I/O, no PII (counts and ratios only). A fixture pins the exact lines. The Steps test mode
 // gates each call behind TestCentre.active(.steps) at the call site (IntelligenceEngine); when the mode is
-// off neither is ever called, so there is zero cost. No em-dashes. The Kotlin twin is StepsEstimateEngineTrace.
+// off neither is ever called, so there is zero cost. No em-dashes.
 
 extension StepsEstimateEngine {
 
@@ -31,8 +31,7 @@ extension StepsEstimateEngine {
     ///     why the fit was withheld (e.g. needsMoreDays have/need).
     ///
     /// Every number is the SAME expression the production fit uses, and the reported coefficient IS
-    /// `calibrate(...)`'s, so the trace can never diverge from the headline. The Kotlin twin is
-    /// `StepsEstimateEngineTrace.calibrationTrace`.
+    /// `calibrate(...)`'s, so the trace can never diverge from the headline.
     public static func calibrationTrace(points: [CalibrationPoint],
                                         manualOverride: Double? = nil) -> [String] {
         func r2(_ x: Double) -> Double { (x * 100.0).rounded() / 100.0 }
@@ -82,7 +81,7 @@ extension StepsEstimateEngine {
     ///
     /// - Parameters mirror the analyzeDay step block exactly: the day's step samples (any order), the local
     ///   day key, the tz offset, and the user's ticks-per-step. `daySteps` is the calendar-day stream the
-    ///   production total prefers. The Kotlin twin is `StepsEstimateEngineTrace.rawCounterTrace`.
+    ///   production total prefers.
     public static func rawCounterTrace(daySteps: [StepSample],
                                        dayKey: String,
                                        tzOffsetSeconds: Int,
@@ -101,7 +100,7 @@ extension StepsEstimateEngine {
         // "counterSamples=0 (need >=2 for a delta)" line made a 4.0 export read as BROKEN. When there is
         // no counter sample at all, say so honestly so the trace reflects the model, not a fault. (A 5/MG
         // with a single counter sample still falls through to the "need >=2" line: it HAS a counter, just
-        // one read this window.) The Kotlin twin emits the same branch first; keep them byte-identical.
+        // one read this window.)
         if daySteps.isEmpty {
             lines.append("stepsRaw day=\(dayKey) counterSamples=0 noRawCounter "
                 + "(no step counter on this device; steps are motion-estimated, e.g. WHOOP 4.0)")

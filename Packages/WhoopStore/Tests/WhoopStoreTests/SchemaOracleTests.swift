@@ -2,86 +2,36 @@ import XCTest
 import GRDB
 @testable import WhoopStore
 
-/// SHARED Room<->GRDB SCHEMA ORACLE — the Swift half of a cross-platform schema drift guard (#775).
+/// GRDB SCHEMA ORACLE — a schema drift guard (#775).
 ///
 /// `Resources/schema_oracle.json` pins, for every table, the columns **in order** with their SQLite
 /// type affinity / NOT NULL / DEFAULT, the primary-key composition, and the explicit indices. The
-/// IDENTICAL file is committed at `android/app/src/test/resources/schema_oracle.json`, and
-/// `SchemaOracleTest.kt` asserts Room's generated schema against it. This half runs the real GRDB
-/// migrator into an in-memory database and asserts `PRAGMA table_info` / `index_list` against the
-/// same fixture.
-///
-/// Room and GRDB are independent reimplementations of one schema, so a migration added on one side
-/// can diverge until someone notices by hand — which already happened once (rrInterval's key was
-/// widened on Room v18 and only later on GRDB `v24-rr-seq`). Comparing both **resulting** schemas to
-/// one shared file is what turns CLAUDE.md's parity contract from a comment into a check.
-///
-/// The oracle records the **iOS/GRDB shape as canonical** (macOS is the reference implementation).
-/// Every way Android differs today is spelled out as an `android` / `iosAbsent` / `androidColumnOrder`
-/// override naming a key in `divergenceReasons`, so a divergence is either fixed or written down —
-/// never silently tolerated. An override that stops being true fails the Kotlin half, so the ledger
-/// can only shrink deliberately.
-///
-/// Follows the `decoder_oracle.json` idiom (#869) rather than adding a third mechanism.
+/// tests run the real GRDB migrator into an in-memory database and compare `PRAGMA table_info` /
+/// `index_list` against it, so no migration changes the resulting schema without the fixture saying so.
 final class SchemaOracleTests: XCTestCase {
 
     // MARK: - Fixture
 
     struct Oracle: Decodable {
-        let roomVersion: Int
         let grdbMigrations: [String]
-        let divergenceReasons: [String: String]
         let tables: [String: OracleTable]
     }
     struct OracleTable: Decodable {
-        let platform: String                 // "both" | "ios_only" | "android_only"
         let columns: [OracleColumn]
         let primaryKey: [String]
         let indices: [OracleIndex]
-        let androidColumnOrder: [String]?
-        let androidColumnOrderDivergence: String?
     }
     struct OracleColumn: Decodable {
         let name: String
         let affinity: String
         let notNull: Bool
         let `default`: String?
-        let iosAbsent: Bool?
-        let androidAbsent: Bool?
-        let android: AndroidOverride?
-        let divergence: DivergenceKeys?
     }
     struct OracleIndex: Decodable {
         let name: String
         let unique: Bool
         let columns: [String]
     }
-    struct AndroidOverride: Decodable {
-        let affinity: String?
-        let notNull: Bool?
-        let `default`: String?
-        /// `"default": null` and an absent `default` mean different things: the first says Android has NO
-        /// SQL default where iOS has one, the second says the default is not overridden at all.
-        let overridesDefault: Bool
-        private enum CodingKeys: String, CodingKey { case affinity, notNull, `default` }
-        init(from decoder: Decoder) throws {
-            let c = try decoder.container(keyedBy: CodingKeys.self)
-            affinity = try c.decodeIfPresent(String.self, forKey: .affinity)
-            notNull = try c.decodeIfPresent(Bool.self, forKey: .notNull)
-            `default` = try c.decodeIfPresent(String.self, forKey: .default)
-            overridesDefault = c.contains(.default)
-        }
-    }
-    /// One key, or several when a column diverges in more than one way.
-    struct DivergenceKeys: Decodable {
-        let keys: [String]
-        init(from decoder: Decoder) throws {
-            let c = try decoder.singleValueContainer()
-            if let one = try? c.decode(String.self) { keys = [one]; return }
-            keys = try c.decode([String].self)
-        }
-    }
-
     private func loadOracle() throws -> Oracle {
         let url = try XCTUnwrap(Bundle.module.url(forResource: "schema_oracle", withExtension: "json"),
                                 "missing schema_oracle.json test resource")
@@ -92,8 +42,7 @@ final class SchemaOracleTests: XCTestCase {
 
     /// SQLite type affinity from a declared column type (datatype3 §3.1). GRDB writes DOUBLE where Room
     /// writes REAL — both REAL affinity, so the rule collapses a spelling difference that is not drift,
-    /// while keeping BOOLEAN (NUMERIC) distinct from INTEGER, which genuinely is. The Kotlin half runs
-    /// the identical function over Room's exported affinity.
+    /// while keeping BOOLEAN (NUMERIC) distinct from INTEGER, which genuinely is.
     static func sqliteAffinity(of declaredType: String) -> String {
         let t = declaredType.uppercased()
         if t.contains("INT") { return "INTEGER" }
@@ -103,10 +52,8 @@ final class SchemaOracleTests: XCTestCase {
         return "NUMERIC"
     }
 
-    /// The columns the oracle expects THIS platform to have: canonical order, minus Android-only ones.
-    private func iosExpectedColumns(_ table: OracleTable) -> [LiveColumn] {
-        table.columns.filter { $0.iosAbsent != true }
-            .map { LiveColumn(name: $0.name, affinity: $0.affinity, notNull: $0.notNull, default: $0.default) }
+    private func expectedColumns(_ table: OracleTable) -> [LiveColumn] {
+        table.columns.map { LiveColumn(name: $0.name, affinity: $0.affinity, notNull: $0.notNull, default: $0.default) }
     }
 
     // MARK: - Tests
@@ -123,19 +70,11 @@ final class SchemaOracleTests: XCTestCase {
         var problems: [String] = []
 
         for (name, table) in oracle.tables.sorted(by: { $0.key < $1.key }) {
-            guard table.platform != "android_only" else {
-                if live[name] != nil {
-                    problems.append("\(name): declared android_only in schema_oracle.json but GRDB now "
-                                    + "creates it — it gained a twin: move it to platform \"both\" and pin "
-                                    + "its columns.")
-                }
-                continue
-            }
             guard let actual = live[name] else {
                 problems.append("\(name): pinned by schema_oracle.json but the GRDB migrator never creates it")
                 continue
             }
-            let expected = iosExpectedColumns(table)
+            let expected = expectedColumns(table)
             if actual.columns.map(\.name) != expected.map(\.name) {
                 problems.append("\(name): GRDB column ORDER/SET differs from schema_oracle.json\n"
                                 + "      oracle: \(expected.map(\.name))\n"
@@ -182,12 +121,12 @@ final class SchemaOracleTests: XCTestCase {
         let live = try await WhoopStore.inMemory().liveSchemaForTest()
         let unpinned = Set(live.keys).subtracting(oracle.tables.keys).sorted()
         XCTAssertTrue(unpinned.isEmpty,
-                      "GRDB tables missing from schema_oracle.json: \(unpinned). A new table needs a Room "
-                      + "twin (or an explicit ios_only entry) before it can land.")
+                      "GRDB tables missing from schema_oracle.json: \(unpinned). Pin its "
+                      + "columns there before the migration lands.")
     }
 
     /// The registered migration identifiers are pinned, so a new GRDB migration cannot land without the
-    /// author opening this fixture and looking at the Android side.
+    /// author opening this fixture.
     func testGrdbMigrationIdentifiersMatchOracle() throws {
         let oracle = try loadOracle()
         XCTAssertEqual(WhoopStore.makeMigrator().migrations, oracle.grdbMigrations,
@@ -221,76 +160,6 @@ final class SchemaOracleTests: XCTestCase {
         }
     }
 
-    /// No stale entry in the divergence ledger: every declared reason must be referenced by a column or
-    /// table. A divergence that gets FIXED must be deleted from the fixture, not left to rot.
-    func testEveryDivergenceReasonIsReferenced() throws {
-        let oracle = try loadOracle()
-        var used = Set<String>()
-        for table in oracle.tables.values {
-            for column in table.columns { column.divergence?.keys.forEach { used.insert($0) } }
-            if let key = table.androidColumnOrderDivergence { used.insert(key) }
-        }
-        let unused = Set(oracle.divergenceReasons.keys).subtracting(used).sorted()
-        XCTAssertTrue(unused.isEmpty, "divergenceReasons entries nothing references: \(unused)")
-        let undeclared = used.subtracting(oracle.divergenceReasons.keys).sorted()
-        XCTAssertTrue(undeclared.isEmpty, "divergences with no reason written down: \(undeclared)")
-    }
-
-    /// Fixture integrity: a declared Android override must actually override something, and a table with
-    /// an `androidColumnOrder` must list exactly the columns Android has. A no-op override would look
-    /// like a tolerated divergence while tolerating nothing, hiding a real one behind it.
-    func testDivergenceOverridesAreWellFormed() throws {
-        let oracle = try loadOracle()
-        for (name, table) in oracle.tables {
-            for column in table.columns {
-                if let android = column.android {
-                    XCTAssertNotNil(column.divergence,
-                                    "\(name).\(column.name): android override with no reason key")
-                    var differs = false
-                    if let affinity = android.affinity, affinity != column.affinity { differs = true }
-                    if let notNull = android.notNull, notNull != column.notNull { differs = true }
-                    if android.overridesDefault, android.default != column.default { differs = true }
-                    XCTAssertTrue(differs, "\(name).\(column.name): android override changes nothing")
-                }
-                if column.iosAbsent == true || column.androidAbsent == true {
-                    XCTAssertNotNil(column.divergence,
-                                    "\(name).\(column.name): platform-absent column with no reason key")
-                }
-                XCTAssertFalse(column.iosAbsent == true && column.androidAbsent == true,
-                               "\(name).\(column.name): absent on both platforms — delete it")
-            }
-            if let order = table.androidColumnOrder {
-                let allNames = table.columns.map { $0.name }   // canonical order incl. Android-only
-                XCTAssertEqual(order.sorted(), allNames.sorted(),
-                               "\(name): androidColumnOrder is not a permutation of the table's columns")
-                XCTAssertNotEqual(order, allNames,
-                                  "\(name): androidColumnOrder equals the canonical order — delete it")
-                XCTAssertNotNil(table.androidColumnOrderDivergence,
-                                "\(name): androidColumnOrder with no reason key")
-            }
-        }
-    }
-
-    /// The Swift and Android copies of the oracle MUST be byte-identical, so neither platform can edit
-    /// its fixture without the other. Skips gracefully if the Android tree isn't present.
-    func testOracleCopiesAreIdentical() throws {
-        let swiftURL = try XCTUnwrap(Bundle.module.url(forResource: "schema_oracle", withExtension: "json"))
-        let swiftData = try Data(contentsOf: swiftURL)
-
-        // .../Packages/WhoopStore/Tests/WhoopStoreTests/SchemaOracleTests.swift -> repo root
-        let repoRoot = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()  // WhoopStoreTests
-            .deletingLastPathComponent()  // Tests
-            .deletingLastPathComponent()  // WhoopStore
-            .deletingLastPathComponent()  // Packages
-            .deletingLastPathComponent()  // repo root
-        let androidURL = repoRoot.appendingPathComponent("android/app/src/test/resources/schema_oracle.json")
-        guard FileManager.default.fileExists(atPath: androidURL.path) else {
-            throw XCTSkip("android oracle copy not present at \(androidURL.path)")
-        }
-        XCTAssertEqual(swiftData, try Data(contentsOf: androidURL),
-                       "schema_oracle.json copies differ — keep the Swift and Android copies in lockstep")
-    }
 }
 
 /// One column as `PRAGMA table_info` reports it, normalised to SQLite's type **affinity** so the
@@ -320,7 +189,7 @@ extension WhoopStore {
                                default: $0.defaultValueSQL)
                 }
                 // SQLite's implicit PK/UNIQUE indexes are an artefact of the PRIMARY KEY declaration
-                // (compared directly by the oracle) and Room's export never lists them.
+                // (compared directly by the oracle).
                 let indices = try db.indexes(on: table)
                     .filter { !$0.name.hasPrefix("sqlite_autoindex_") }
                     .map { LiveIndex(name: $0.name, unique: $0.isUnique, columns: $0.columns) }

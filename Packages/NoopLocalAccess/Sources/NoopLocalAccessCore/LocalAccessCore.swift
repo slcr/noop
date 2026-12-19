@@ -331,11 +331,11 @@ public final class ReadonlyNoopStore {
             // "which tables are already bounded" is the first thing a retention design reads off — getting
             // it wrong has such a design solving a problem twice, or trusting a bound that was never
             // there. `v18AuxSample`: rolling retention since `WhoopStore.v18AuxRetentionRows` /
-            // `v18AuxPruneEveryRows` (Room migration v31, covered by `DeepCaptureChannelsTests`).
-            // `ppgWaveformSample`: rolling retention since #1911 (`WhoopStore.ppgWaveformRetentionRows` /
-            // `ppgWaveformPruneEveryRows`, covered by `PpgWaveformSampleTests`). Both keep ~604,800 NEWEST
-            // rows per device — a row cap, NOT an age cutoff, so a sporadic wearer keeps a full working
-            // set. Every other decoded per-second table listed here is still genuinely unpruned.
+            // `v18AuxPruneEveryRows`. `ppgWaveformSample`: rolling retention since #1911
+            // (`WhoopStore.ppgWaveformRetentionRows` / `ppgWaveformPruneEveryRows`, covered by
+            // `PpgWaveformSampleTests`). Both keep ~604,800 NEWEST rows per device — a row cap, NOT an age
+            // cutoff, so a sporadic wearer keeps a full working set. Every other decoded per-second table
+            // listed here is still genuinely unpruned.
             //
             // This list is a DELIBERATE fourth copy, not drift. The other three (`WhoopStore.rawTableKeys`,
             // the footprint total and the timestamp heal) now share one list; this module cannot, because

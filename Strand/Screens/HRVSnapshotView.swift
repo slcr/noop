@@ -26,7 +26,7 @@ struct HRVSnapshotView: View {
 
     /// Where the live R-R is coming from, so the methodology caveat is honest (#537): a WHOOP 5/MG
     /// derives R-R from the optical pulse signal (noisier) while a WHOOP 4 / chest strap is electrical
-    /// R-R. Defaults to `.unknown` for callers that do not pass a strap model, matching the Android twin.
+    /// R-R. Defaults to `.unknown` for callers that do not pass a strap model.
     var source: SpotHrvReading.Source = .unknown
 
     // MARK: - Capture phase
@@ -345,7 +345,7 @@ struct HRVSnapshotView: View {
     /// Source-aware methodology (#537): the first line states the spot RMSSD uses the SAME cleaned
     /// Task-Force math as the nightly HRV (so the number is comparable to your overnight figure), then
     /// `SpotHrvReading.caveatFor` adds the honest limits — including the noisier optical-PPG note on a
-    /// WHOOP 5/MG. Single-sourced with Android via the shared helper, no em-dashes.
+    /// WHOOP 5/MG.
     private var methodologyCard: some View {
         StrandCard(tint: StrandPalette.restColor) {
             VStack(alignment: .leading, spacing: 8) {
@@ -505,22 +505,21 @@ struct HRVSnapshotView: View {
         return 60_000.0 / meanNN
     }
 
-    /// Whole seconds left for a monotonic elapsed time, never negative. Mirrors Android
-    /// `remainingCaptureSeconds`.
+    /// Whole seconds left for a monotonic elapsed time, never negative.
     static func remainingSeconds(elapsedMs: Int) -> Int {
         max(0, captureSeconds - elapsedMs / 1000)
     }
 
     /// The ingest gate: intervals on or after the 60-second deadline stay out, however late the
-    /// countdown timer fires. Mirrors Android `captureWindowOpen`.
+    /// countdown timer fires.
     static func captureWindowOpen(elapsedMs: Int) -> Bool {
         elapsedMs < captureSeconds * 1000
     }
 }
 
 /// Snapshot-write constants — the metric-series key + source id the manual HRV reading banks under.
-/// Kept as a tiny namespace so the source id ("manual-hrv") and key ("hrv_snapshot") are single-sourced
-/// and match the Android side value-for-value.
+/// Kept as a tiny namespace so the source id ("manual-hrv") and key ("hrv_snapshot") are
+/// single-sourced.
 enum HRVSnapshot {
     /// Generic metric-series key for a manual HRV reading.
     static let metricKey = "hrv_snapshot"

@@ -147,7 +147,7 @@ struct CustomClient: AIProviderClient {
     ) async throws -> String {
         var body: [String: Any] = ["model": model, "messages": wire]
         // #1074: 900 truncated detailed coaching replies mid-sentence on cloud providers; 4096 lets a
-        // full multi-section reply complete (a cap, not a target). Matches the Gemini leg + Android.
+        // full multi-section reply complete (a cap, not a target).
         if modernParams {
             body["max_completion_tokens"] = 4096
         } else {

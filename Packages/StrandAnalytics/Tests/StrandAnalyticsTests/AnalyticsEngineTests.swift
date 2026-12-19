@@ -163,9 +163,9 @@ final class AnalyticsEngineTests: XCTestCase {
     }
 
     func testAnalyzeDayPopulatesParityFields() throws {
-        // The Android-parity computations must land on the DailyMetric when the streams are
-        // supplied: RSA respiration from RR, daily steps from the cumulative @57 counter,
-        // whole-day HR-only calories, and the wear-gated skin-temp deviation (usable baseline).
+        // These computations must land on the DailyMetric when the streams are supplied: RSA
+        // respiration from RR, daily steps from the cumulative @57 counter, whole-day HR-only
+        // calories, and the wear-gated skin-temp deviation (usable baseline).
         let day = "2021-06-21"
         let n = night(endDay: day, hours: 7)
         // RSA-modulated RR replacing the square-wave fixture: mean 1200 ms (HR 50), ±40 ms at

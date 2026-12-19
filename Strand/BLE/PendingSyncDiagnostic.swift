@@ -13,7 +13,7 @@ import Foundation
 /// being genuinely caught up, or being genuinely behind. Reading "behind by 34210s" in the afternoon is
 /// the evidence that the trigger is not scoped to the night being scored, which is the open half of #2012.
 ///
-/// Pure so it is unit-tested directly; byte-identical to the Android twin.
+/// Pure so it is unit-tested directly.
 enum PendingSyncDiagnostic {
 
     /// Where the flag was recomputed. The two sites weigh different evidence, so the line says which.
@@ -26,10 +26,10 @@ enum PendingSyncDiagnostic {
     ///   there is no row evidence yet. Naming that rather than printing a misleading "no".
     static func line(pending: Bool, site: String, newestUnix: Int?, frontierUnix: Int?,
                      futureDated: Bool, persistedRows: Bool?, thresholdSec: Int) -> String {
-        // OPTIONAL deliberately, to match the Android twin. There the flag flips to false when either
-        // input is missing, so requiring them would leave that flip silent, which is the exact hole this
-        // line exists to close. Apple currently leaves the flag untouched in that case rather than
-        // flipping it, a divergence worth its own look; the formatter can express either.
+        // OPTIONAL deliberately. There the flag flips to false when either input is missing, so
+        // requiring them would leave that flip silent, which is the exact hole this line exists to
+        // close. Apple currently leaves the flag untouched in that case rather than flipping it, a
+        // divergence worth its own look; the formatter can express either.
         guard let newest = newestUnix, let frontier = frontierUnix else {
             return "pending-sync \(pending ? "ON" : "OFF") (\(site)): no range to compare "
                 + "[newest=\(newestUnix.map { String($0) } ?? "unknown") "

@@ -1,12 +1,12 @@
 import XCTest
 @testable import Strand
 
-/// #1074: pins the two pure Custom-provider helpers that mirror Android `AiCoach.normalizeCustomBaseUrl`
-/// and `AiCoach.emptyReplyMessage`. The user-facing strings and the URL normalisation must stay
-/// byte-identical across platforms (the cross-platform parity contract). Pure logic — no network.
+/// #1074: pins the two pure Custom-provider helpers. The user-facing strings and the URL normalisation
+/// must stay byte-identical across platforms (the cross-platform parity contract). Pure logic — no
+/// network.
 final class AICoachEmptyReplyAndUrlTests: XCTestCase {
 
-    // MARK: - normalizeCustomBaseURL (parity with Android AiCoachCustomUrlTest)
+    // MARK: - normalizeCustomBaseURL
 
     func testNormalizeLeavesBareBaseUntouched() {
         XCTAssertEqual(AIProvider.normalizeCustomBaseURL("https://api.deepseek.com"),
@@ -46,7 +46,7 @@ final class AICoachEmptyReplyAndUrlTests: XCTestCase {
                        "https://api.deepseek.com/v1")
     }
 
-    // MARK: - emptyReplyError (parity with Android AiCoachEmptyReplyTest)
+    // MARK: - emptyReplyError
 
     func testEmptyReplySurfacesProviderErrorMessage() {
         // Some OpenAI-compatible servers return the real error INSIDE a 200 body.
@@ -88,8 +88,8 @@ final class AICoachEmptyReplyAndUrlTests: XCTestCase {
     }
 
     func testCustomParseTreatsWhitespaceOnlyContentAsEmptyReply() {
-        // Content is trimmed before the empty-check (parity with Android's ?.trim()): a whitespace-only
-        // reply is empty, not a valid answer.
+        // Content is trimmed before the empty-check: a whitespace-only reply is empty, not a valid
+        // answer.
         let json: [String: Any] = [
             "choices": [["message": ["content": "   \n  "]]]
         ]

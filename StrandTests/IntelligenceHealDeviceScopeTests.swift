@@ -5,8 +5,7 @@ import XCTest
 /// only under `computedId`, so a live source that banks its OWN hypnogram under its OWN device id (an Oura
 /// ring) was never healed — and those un-collapsed rows were re-read as `providedSleep` and re-detected
 /// every pass, ballooning one night to 14 stored rows / 9 phantom "naps". `healDeviceIds` is the pure set
-/// of ids the heal now sweeps; tested directly. Mirrors the Android `healDeviceIds` so the two platforms
-/// heal the same device ids.
+/// of ids the heal now sweeps; tested directly.
 @MainActor
 final class IntelligenceHealDeviceScopeTests: XCTestCase {
 
@@ -28,7 +27,7 @@ final class IntelligenceHealDeviceScopeTests: XCTestCase {
 
     func testDeDuplicatesAndSortsDeterministically() {
         // computedId can also appear in the registry list; the union de-dups and sorts so the sweep order
-        // is stable across runs and matches Kotlin's toSortedSet().
+        // is stable across runs.
         let ids = IE.healDeviceIds(computedId: "b-noop", registeredIds: ["oura-1", "b-noop", "a-whoop"])
         XCTAssertEqual(ids, ["a-whoop", "b-noop", "oura-1"])
     }

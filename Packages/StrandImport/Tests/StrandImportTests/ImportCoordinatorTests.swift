@@ -123,7 +123,7 @@ final class ImportCoordinatorTests: XCTestCase {
         XCTAssertGreaterThan(try ImportCoordinator().importAppleHealth(from: parent).samples.count, 0)
     }
 
-    /// Pins the entry rule. Twin: `AppleHealthExportEntryTest` on Android asserts the same table.
+    /// Pins the entry rule.
     func testMainExportEntryRule() {
         let cases: [(String, Bool)] = [
             ("export.xml", true),

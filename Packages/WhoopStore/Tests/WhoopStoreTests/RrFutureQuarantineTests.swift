@@ -5,7 +5,7 @@ import WhoopProtocol
 /// #1073: R-R beats stamped in the FUTURE (a corrupt/misaligned Oura ring timestamp) are quarantined by
 /// `v35-rr-future-quarantine` — MARKED, never deleted, so they stay inspectable and recoverable — and
 /// excluded from the scoring read. The ingest-side gate (`OuraDriver.unixSeconds`) stops new ones; this
-/// covers the stored-row half. Mirrors the Android `RrFutureQuarantineMigrationTest`.
+/// covers the stored-row half.
 final class RrFutureQuarantineTests: XCTestCase {
 
     /// v35 adds the nullable `tsSuspect` column without touching the primary key (the v32 srcChannel form).

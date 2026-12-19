@@ -92,7 +92,6 @@ final class SleepStageTotalsTests: XCTestCase {
         // one contiguous 8h49m "light" span [0, 31740], but the user's EFFECTIVE onset is 15300 (they
         // actually slept 4h34m from there). Before the fix the aggregate summed the full 8h49m, so asleep
         // exceeded the 4h34m the card shows as "in bed". After: pre-onset segments are trimmed to the onset.
-        // Byte-parity twin of Kotlin Issue259PreOnsetClampTest.
         let json = #"[{"start":0,"end":31740,"stage":"light"}]"#
         let r = try XCTUnwrap(SleepStageTotals.dailyAggregateHonoringEdits(
             detected: [detected(0, json)],

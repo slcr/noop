@@ -4,8 +4,8 @@ import StrandAnalytics
 
 /// `BatteryNotifier.BatteryAlertPolicy` — the pure crossing-with-hysteresis logic behind the strap
 /// battery alerts (#368). Persisted `*Alerted` flags + a 25% re-arm band fire the low alert exactly
-/// once per discharge cycle, so 14↔15% jitter (and a process restart) can't re-fire it. Mirrors the
-/// Android `BatteryAlertPolicy` byte-for-byte. No notification/UserDefaults runtime needed here.
+/// once per discharge cycle, so 14↔15% jitter (and a process restart) can't re-fire it. No
+/// notification/UserDefaults runtime needed here.
 final class BatteryAlertPolicyTests: XCTestCase {
     private typealias Policy = BatteryNotifier.BatteryAlertPolicy
 

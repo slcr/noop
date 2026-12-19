@@ -8,8 +8,7 @@ import Foundation
 // "quads" and "Legs" across three counts and quietly make the weekly view a lie.
 //
 // These raw values are a STORED-DATA CONTRACT. They are written into `liftExercise.primaryMuscle`,
-// `liftExercise.secondaryMuscles`, `liftSet.primaryMuscle` and `liftSet.secondaryMuscles`, and an
-// Android twin must use byte-identical tokens. So:
+// `liftExercise.secondaryMuscles`, `liftSet.primaryMuscle` and `liftSet.secondaryMuscles`. So:
 //   • NEVER rename or remove a case — stored rows would stop resolving.
 //   • Adding a case is safe and additive.
 //   • Tokens are deliberately locale-independent; the display name is localized at the app layer,

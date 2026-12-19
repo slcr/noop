@@ -7,7 +7,6 @@ import XCTest
 /// the very thing that makes `SleepStager.sessionAvgHRV` return nil, so on the night the caveat was
 /// written for there is no row left to attach it to. The reported log carries that exact pair
 /// (`rrIntegrity=crossSecondOverCount` with `avgHrv=nil`), which is the case pinned first below.
-/// Twin of the Kotlin `HrvBlankOverCountTest`, case for case.
 final class HrvBlankOverCountTests: XCTestCase {
 
     private let today = "2026-09-19"
@@ -45,9 +44,8 @@ final class HrvBlankOverCountTests: XCTestCase {
     }
 
     /// Past `Baselines.vitalCarryDays` (7) the tile blanks because the reading went STALE, not because it
-    /// was refused, so the over-count must not take the blame. This is also where the two platforms would
-    /// drift: Apple loads 14 days of this series and Android loads RECENT_DAYS_CAP, so a helper keyed on
-    /// "whatever was loaded" would answer differently for the same wearer.
+    /// was refused, so the over-count must not take the blame. The answer must not depend on how many
+    /// days of this series happened to be loaded.
     func testAStaleOverCountedNightIsNotTheReasonTheTileIsBlank() {
         XCTAssertTrue(blanked(["2026-09-12": 1]), "inside the carry window")
         XCTAssertFalse(blanked(["2026-09-11": 1]), "older than the carry window")

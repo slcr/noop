@@ -5,22 +5,21 @@ import UserNotifications
 //
 // A single opt-in, default-OFF celebratory nudge: once per day, when the day's Effort (strain) reaches the
 // LOW end of today's recovery-derived OPTIMAL strain band (the #43 coupled read), post an "optimal strain
-// reached" notification. Twin of the Android `StrainTargetNotifier`/`StrainTargetPolicy` — the pure policy
-// must stay byte-identical (feature-level parity).
+// reached" notification.
 //
 // CLEAN-ROOM: this reimplements the BEHAVIOUR only. The copy is NOOP's own — NOT WHOOP's decompiled
 // strings — and the target is NOOP's own recovery→strain band (#43), not a value read off another app.
 //
 // The gate runs on the 0-21 coupled axis: the day's stored Effort (0-100) is converted with the shipped
-// UnitFormatter.effortValue(_, .whoop) at the call site, and the target is the optimal band's lowerBound
+// UnitFormatter.effortValue(_,.whoop) at the call site, and the target is the optimal band's lowerBound
 // (already 0-21). It is NOT "the instant" you cross the target — day strain is a per-analytics-pass
 // rollup, so it fires on the first pass at/after the crossing. Once-per-day dedupe via a persisted day
-// string, the same crossing-dedupe idiom as BatteryNotifier / the Android ScheduledReportPolicy.
+// string.
 enum StrainTargetNotifier {
     private static let lastDayKey = "behavior.strainTargetLastDay"
 
     /// Pure, testable policy + copy — no notification/UserDefaults runtime, so the decision logic is
-    /// pinned by StrainTargetPolicyTests. Byte-identical twin of the Android `StrainTargetPolicy`.
+    /// pinned by StrainTargetPolicyTests.
     enum StrainTargetPolicy {
         /// Fire at most once per day: only when enabled, BOTH the day strain and the target are known,
         /// the day strain has reached the target, and we haven't already posted for `today`. `dayStrain`
@@ -56,7 +55,7 @@ enum StrainTargetNotifier {
     /// via UnitFormatter and reads the target off the #43 optimal band). No-op on every path that fails
     /// the policy, so the caller can fire it freely each time the day history republishes. The persisted
     /// day marker advances only after an authorized post, so a notifications-denied day still notifies
-    /// once they're re-enabled while the same day still shows the reached target (Android twin behaviour).
+    /// once they're re-enabled while the same day still shows the reached target.
     static func onDayUpdate(day: String, dayStrain21: Double?, target21: Int?, enabled: Bool) {
         let d = UserDefaults.standard
         guard StrainTargetPolicy.shouldNotify(enabled: enabled,

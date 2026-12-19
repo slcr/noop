@@ -22,7 +22,6 @@ public enum StandardHRContact: String, Equatable, Codable, Sendable {
 
     /// Decode the BLE Heart Rate Measurement flags: bit 2 = supported, bit 1 = detected.
     /// `unsupported` wins whenever bit 2 is clear, irrespective of detected bit 1.
-    /// Twin of Kotlin `StandardHrContact.fromMeasurementFlags`.
     public static func fromMeasurementFlags(_ flags: UInt8) -> StandardHRContact {
         if flags & 0x04 == 0 {
             return .unsupported
@@ -44,9 +43,9 @@ public enum StandardHRContact: String, Equatable, Codable, Sendable {
 /// not duplicate rows to de-duplicate, but the SAME heartbeats measured twice. Labelling the channel is
 /// what lets scoring read one copy while both stay on disk as each other's cross-check.
 ///
-/// The raw values are the DURABLE, cross-platform storage codes for `rrInterval.srcChannel` and must
-/// stay in lockstep with Kotlin `RrSourceChannel` — they are written to SQLite and cross the `.noopbak`
-/// boundary, so they are a wire format, not an implementation detail. Never renumber a case; only append.
+/// The raw values are the DURABLE storage codes for `rrInterval.srcChannel` — they are written to SQLite
+/// and cross the `.noopbak` boundary, so they are a wire format, not an implementation detail. Never
+/// renumber a case; only append.
 public enum RRSourceChannel: Int, Equatable, Codable, Sendable, CaseIterable {
     /// Oura 0x80 `green_ibi_quality_event` — the green-LED beat train, gated on the ring's own
     /// `quality == 1` flag and a 300-2000 ms physiological window, running the whole night.
@@ -142,8 +141,7 @@ public extension Array where Element == RRInterval {
     /// (Swift's sort is timsort today and stable in practice — but that is unguaranteed, and a metric
     /// that silently drifts if the stdlib changes is not one you can trust.)
     ///
-    /// Kotlin needs no equivalent: `sortedBy` delegates to `java.util.Arrays.sort`, which is stable by
-    /// contract. This makes the twins match on paper as well as in behaviour.
+    /// This makes the twins match on paper as well as in behaviour.
     func sortedByTsStable() -> [RRInterval] {
         enumerated()
             .sorted { ($0.element.ts, $0.offset) < ($1.element.ts, $1.offset) }
@@ -192,7 +190,7 @@ public struct SpO2Sample: Equatable, Codable {
 /// and ~0.97 over the captured corpus) with the same diurnal curve, so they are plausibly a second and
 /// third thermistor rather than a copy; nothing here asserts what they measure, and no analytic reads
 /// them. Both optional: nil on WHOOP 4.0, on any record whose byte failed the decoder's thermal gate,
-/// and on every row banked before the channels were persisted. Mirrors Android `SkinTempRow`.
+/// and on every row banked before the channels were persisted.
 public struct SkinTempSample: Equatable, Codable {
     public let ts: Int
     public let raw: Int
@@ -226,7 +224,7 @@ public func skinTempCelsius(raw: Int, family: DeviceFamily) -> Double {
     }
 }
 
-/// WHOOP 4.0 (v24 `@76`) skin-temp gates (#2945). Kept in lockstep with the Android `Whoop4SkinTemp`.
+/// WHOOP 4.0 (v24 `@76`) skin-temp gates (#2945).
 public enum Whoop4SkinTemp {
     /// UserDefaults key for the 4.0 skin-temp switch.
     public static let enabledKey = "enableWhoop4SkinTemp76"
@@ -265,7 +263,7 @@ public struct RespSample: Equatable, Codable {
 ///
 /// Optional: nil on WHOOP 4.0 (whose v24/v25 layouts have no such field), on any record whose f32 fell
 /// outside the decoder's `[0, 8] g` gate, and on every row banked before this column existed. Nothing
-/// scores it — see the #520 `DynAccelDiag` summary for the observability half. Mirrors Android `GravityRow`.
+/// scores it — see the #520 `DynAccelDiag` summary for the observability half.
 public struct GravitySample: Equatable, Codable {
     public let ts: Int
     public let x: Double
@@ -291,7 +289,7 @@ public struct StepCounterRawSample: Equatable, Codable {
 }
 
 /// WHOOP 5/MG cumulative u16 step / motion counter (step_motion_counter@57). APPROXIMATE — the @57
-/// step semantics are unverified against the official WHOOP app (#78). Mirrors Android StepSample.
+/// step semantics are unverified against the official WHOOP app (#78).
 ///
 /// `activityClass` is the per-record activity-class enum decoded from @63 (community finding #316):
 /// 0=still, 1=walk, 2=run; nil when the byte was 0xFF/invalid or absent. A lightweight, no-cloud
@@ -313,7 +311,7 @@ public struct StepSample: Equatable, Codable {
 /// worn daytime wake). So this stream is carried VERBATIM (the strap's own byte, never fabricated) and is
 /// surfaced/persisted as the strap's reported state, NOT trusted to override the derived hypnogram. It
 /// feeds the existing, already-verified H7 morning-stillness re-onset CONFIRM guard (KEEP-biased, never
-/// overrides) and a Deep Timeline display track. Mirrors Android `SleepStateRow`.
+/// overrides) and a Deep Timeline display track.
 ///
 /// `rawByte` carries the WHOLE @81 byte alongside the interpreted `state`, so the bits `state` masks off
 /// are not thrown away: b0-1 `onwrist` and b2-3 `wake_quality` are both decoded by the Interpreter and
@@ -381,7 +379,7 @@ public struct PpgWaveformSample: Equatable, Codable, Sendable {
 /// by their own cap (`WhoopStore.ecgWaveformRetentionRows`), and nothing else competes for the space.
 ///
 /// No volts per count, no rhythm reading, nothing clinical: #752 bounds that, and this type carries wire
-/// structure only. Kotlin twin: `EcgWaveformRow`.
+/// structure only.
 public struct EcgWaveformSample: Equatable, Codable, Sendable {
     /// Corrected wall-clock unix seconds, from the record's own `strapSeconds` through the same
     /// stale-RTC correction and #547 plausibility gate every other historical stream passes.
@@ -406,14 +404,13 @@ public struct EcgWaveformSample: Equatable, Codable, Sendable {
 ///
 /// Every slot is carried as an UNSIGNED integer of `width` bytes, little-endian, exactly as it sits on the
 /// wire — including `unknownF32At113`, which is banked as its raw 32-bit pattern rather than a decoded
-/// float. One uniform integer path is what makes the Swift and Kotlin codecs verifiably byte-identical,
-/// and banking the bit pattern means a future reader can re-interpret those 4 bytes as something other
+/// float. Banking the bit pattern means a future reader can re-interpret those 4 bytes as something other
 /// than a float if the census says so.
 ///
 /// Every slot value is an unsigned integer up to 32 bits wide, so the DECODED domain has to be at least
-/// 33 bits on both platforms or the two disagree on a u32 with bit 31 set (which `unknown_f32_113`
-/// routinely has). Swift's `Int` is 64-bit on every supported target; the Kotlin twin therefore carries
-/// `Long`, not `Int`. `V18AuxCodecParityTests` pins the same decimal literal on both sides.
+/// 33 bits or the two disagree on a u32 with bit 31 set (which `unknown_f32_113`
+/// routinely has). Swift's `Int` is 64-bit on every supported target. `V18AuxCodecParityTests` pins the
+/// same decimal literal on both sides.
 ///
 /// Names are the DECODER's own names, verbatim (`decoderKey`) — no exceptions. Several slots are frankly
 /// unpinned bytes: `cardiac_flags`/`cardiac_status` are outside-report names for bytes that sit near the
@@ -708,15 +705,13 @@ public struct Streams: Equatable, Codable {
             if let hi = other.max { max = max.map { Swift.max($0, hi) } ?? hi }
         }
 
-        /// Milli-g, rounded half-away-from-zero. Integers are the ONLY safe way to render this across the
-        /// two platforms: C's `%.3f` (what Swift's `String(format:)` uses) rounds half-to-EVEN while Java's
-        /// `String.format` rounds HALF_UP, so a tie diverges — 0.0625 g prints `0.062` on Swift and `0.063`
-        /// on Kotlin, and 0.0625 is exactly representable in the f32 the strap sends. Swift's `.rounded()`
-        /// and Kotlin's `round()` agree for non-negative input, and the decoder gates this field to
-        /// `[0, 8] g`, so the two sides round identically here.
+        /// Milli-g, rounded half-away-from-zero. Integers are the safe way to render this: C's `%.3f` (what
+        /// Swift's `String(format:)` uses) rounds half-to-EVEN, and a tie such as 0.0625 is exactly
+        /// representable in the f32 the strap sends. The decoder gates this field to `[0, 8] g`, so the
+        /// input is never negative.
         static func mg(_ g: Double) -> Int { Int((g * 1000).rounded()) }
 
-        /// Whole percent, same rounding rule and the same reason (`%.0f` of 66.5 is 66 on Swift, 67 on Kotlin).
+        /// Whole percent, same rounding rule and the same reason (`%.0f` of 66.5 is 66 on Swift).
         static func pct(_ fraction: Double) -> Int { Int((fraction * 100).rounded()) }
 
         /// The strap-log line for a whole offload session, or nil when nothing arrived (so a WHOOP 4.0 or a
@@ -835,9 +830,9 @@ private func toWall(_ deviceTs: Int?, _ deviceClockRef: Int, _ wallClockRef: Int
 /// would double-count HR for the same instants. Frames whose integrity verdict is negative are
 /// skipped — no row is derived from a frame that is not intact.
 ///
-/// Kotlin twin: `extractStreams`. Adding `family` changed the arity on both sides at once, which
-/// unpaired them in the ledger even though they moved together; the reference says they are one
-/// contract so the next parameter does not have to rediscover that.
+/// Adding `family` changed the arity on both sides at once, which unpaired them in the ledger
+/// even though they moved together; the reference says they are one contract so the next
+/// parameter does not have to rediscover that.
 public func extractStreams(_ parsed: [ParsedFrame],
                            deviceClockRef: Int, wallClockRef: Int,
                            family: DeviceFamily? = nil) -> Streams {

@@ -10,8 +10,6 @@ import WhoopProtocol
 /// whole zone-weight sum by it. NOOP's stream is not uniformly spaced — live Bluetooth ~1 s, banked 5/MG
 /// history ~30 s, dropouts larger — so whichever gap came first set the scale for the entire window, and
 /// the workout window and the day window (different first samples) got different scales.
-///
-/// Twin of Kotlin `StrainSampleDurationTest` — same fixtures, same expected values.
 final class StrainSampleDurationTests: XCTestCase {
 
     private let rest = 60.0

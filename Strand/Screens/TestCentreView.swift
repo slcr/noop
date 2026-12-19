@@ -143,9 +143,8 @@ struct TestCentreView: View {
     }
     @State private var pendingFeatureWrite: PendingFeatureWrite?
 
-    // Section 4: Experimental algorithms. Bound to the SAME PuffinExperiment keys the Android card writes, so
-    // the platforms stay in lockstep. The PPG-HR sub-lag interpolation variant and the HRV-readiness readout,
-    // both default OFF.
+    // Section 4: Experimental algorithms. Bound to the PuffinExperiment keys. The PPG-HR sub-lag
+    // interpolation variant and the HRV-readiness readout, both default OFF.
     @AppStorage(PuffinExperiment.ppgHrSubLagInterpKey) private var ppgHrSubLagInterpEnabled = false
     @AppStorage(PuffinExperiment.hrvReadinessKey) private var hrvReadinessEnabled = false
 
@@ -703,9 +702,8 @@ struct TestCentreView: View {
     // MARK: - Section 4: Experimental algorithms (opt-in, off-by-default research variants)
 
     /// The single home for OPT-IN, non-clinical research variants that swap which model computes a metric
-    /// (never detection, never a stored WHOOP value). Each toggle writes the SAME PuffinExperiment key its
-    /// Android twin reads. Hosts the HR-from-PPG sub-lag interpolation variant. Twin of the Android
-    /// ExperimentalAlgorithmsCard.
+    /// (never detection, never a stored WHOOP value). Each toggle writes its PuffinExperiment key. Hosts
+    /// the HR-from-PPG sub-lag interpolation variant.
     @ViewBuilder private var experimentalAlgorithmsCard: some View {
         NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
@@ -748,7 +746,6 @@ struct TestCentreView: View {
     /// `DailyMetric.avgHrv` series (oldest-first) the recovery UI has and runs it through the pure
     /// `HRVReadiness` engine; it never touches the default Charge ring or analyzeDay. Below
     /// `HRVReadiness.minNights` valid nights it shows the honest calibrating count, never a fabricated tier.
-    /// Twin of the Android `HrvReadinessReadoutTC`.
     @ViewBuilder private var hrvReadinessReadout: some View {
         let result = HRVReadiness.evaluate(avgHrv: model.repo.days.map { $0.avgHrv })
         VStack(alignment: .leading, spacing: 2) {
@@ -773,7 +770,7 @@ struct TestCentreView: View {
     }
 
     /// Tier -> (label word, colour). A plain function (NOT a result-builder switch) so the readiness switch
-    /// never lands inside the `@ViewBuilder` body above. Twin of the Android `when (result.tier)` mapping.
+    /// never lands inside the `@ViewBuilder` body above.
     private func hrvTierLabel(_ tier: ReadinessTier) -> (word: String, color: Color) {
         switch tier {
         case .primed:     return ("primed", StrandPalette.statusPositive)

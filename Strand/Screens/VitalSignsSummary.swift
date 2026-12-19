@@ -215,8 +215,7 @@ enum BodyVitalSigns {
         // two-optical-channel artifact that inflates R-R and contaminates RMSSD, so NOOP's HRV won't match
         // WHOOP until the de-dup fix lands. The flag is written only for NOOP's OWN measured capture (an
         // imported WHOOP-app night never sets it), so a pure-import night is never caveated. Gated on the
-        // flag ALONE — no source check — to stay behaviourally identical to Android, whose DailyMetric
-        // carries no per-row source (feature-level parity). (#1118)
+        // flag ALONE — no source check. (#1118)
         let hrvCaveat: String? = (hrvRow.map { (hrvOverCountByDay[$0.day] ?? 0) >= 0.5 } ?? false)
             ? String(localized: "unverified · over-reports R-R")
             : nil
@@ -341,9 +340,8 @@ enum BodyVitalSigns {
                 // The condition is EXACTLY the Raw SpO₂ tile's own value expression (`spo2rawRow`, below)
                 // and must stay that way: the caption's claim is "the tile beside this one is showing a
                 // number", so if the two drift, this says the sensor recorded on a night where the
-                // neighbouring tile is blank. Note `latest()` here resolves `logicalDay ?? most recent`,
-                // where Android resolves the selected day — so the ROW differs across platforms by design
-                // and the parity contract is the relationship between the two tiles, not the row.
+                // neighbouring tile is blank. Note `latest()` here resolves `logicalDay ?? most recent`;
+                // the contract is the relationship between the two tiles, not the row.
                 missingCaption: spo2IsCandidate
                     ? String(localized: "strap estimate (unverified)")
                     : (PuffinExperiment.spo2CandidateDisplayEnabled && spo2Row == nil
@@ -451,14 +449,12 @@ enum BodyVitalSigns {
     /// Bounded to the SAME carry window the tile is (`Baselines.vitalCarryDays`, via `cutoffKey`). Past
     /// that the tile is blank because the reading went stale, not because it was refused, and blaming an
     /// over-count there points at the wrong thing. The bound also has to live here rather than fall out of
-    /// the loaded range: Apple loads 14 days of this series and Android loads RECENT_DAYS_CAP, so a helper
-    /// keyed on "whatever was loaded" would answer differently on the two platforms for the same wearer.
+    /// the loaded range, so the answer does not depend on how many days happened to be loaded.
     ///
     /// `>= 0.5` rather than `== 1`: the flag round-trips through `metricSeries` as a Double.
     ///
     /// Returns false on an empty map, which is the "no night yet" case (a fresh install, or a wearer
     /// who has not slept in the strap). That blank is not an over-count and must not claim to be one.
-    /// Twin of the Kotlin `hrvBlankedByOverCount`.
     static func hrvBlankedByOverCount(hrvOverCountByDay: [String: Double],
                                       todayKey: String) -> Bool {
         guard let newest = hrvOverCountByDay.keys.max() else { return false }

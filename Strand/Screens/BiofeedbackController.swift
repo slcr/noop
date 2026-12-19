@@ -111,7 +111,7 @@ final class BiofeedbackController: ObservableObject {
 
     private func fireBuzz(loops: Int) {
         guard canBuzz else { return }
-        // #haptics: biofeedback/resonance cues ride the Breathing toggle (parity with Android's Breathe path).
+        // #haptics: biofeedback/resonance cues ride the Breathing toggle.
         model.buzz(loops: UInt8(clamping: loops), gate: HapticPrefs.breathing)
     }
 

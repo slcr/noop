@@ -18,8 +18,7 @@ import Foundation
 //
 // Everything here is PURE and side-effect-free: it takes the domain, the already-redacted report text and
 // a timezone offset and returns an Int. No I/O, no live clock, no PII (it only extracts day keys and unix
-// stamps that are already in the log). The Kotlin twin is CaptureAccumulator.kt, kept aligned by a parity
-// test (same day-token map, same fold). No em-dashes.
+// stamps that are already in the log). No em-dashes.
 
 public enum CaptureAccumulator {
 

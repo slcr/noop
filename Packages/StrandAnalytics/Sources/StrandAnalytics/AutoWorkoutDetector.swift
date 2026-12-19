@@ -3,10 +3,6 @@ import WhoopProtocol
 
 // AutoWorkoutDetector.swift — opt-in MVP "did you just work out?" detector.
 //
-// Faithful Swift twin of android/.../com/noop/analytics/AutoWorkoutDetector.kt — the two MUST
-// stay BYTE-PARITY on the detection logic (same thresholds, same span/merge/overlap rules, same
-// outputs), verified by the mirrored unit tests on each platform.
-//
 // This is DELIBERATELY SEPARATE from `WorkoutDetector` (the exercise.py port that computes
 // calories / zones / strain for daily analytics and enriches already logged workouts). This one
 // is the lightweight, OPT-IN, NON-DESTRUCTIVE confirmation detector that only ever SUGGESTS a
@@ -28,7 +24,7 @@ import WhoopProtocol
 // Pure / headless: no I/O, no clock. All ts/start/end are unix SECONDS. NOT medical advice.
 
 /// A candidate workout window the user can accept (Save) or reject (dismiss). All fields are
-/// derived purely from the HR samples inside the window. Mirrors the Kotlin `DetectedWorkout`.
+/// derived purely from the HR samples inside the window.
 public struct DetectedWorkout: Equatable, Sendable {
     public let startSec: Int
     public let endSec: Int
@@ -47,8 +43,7 @@ public struct DetectedWorkout: Equatable, Sendable {
 }
 
 /// A [startSec, endSec] span of an already-saved workout, used to exclude windows that overlap a
-/// session the user has already logged (so we never re-suggest one). Mirrors the Kotlin
-/// `Pair<Long, Long>` saved-workout argument.
+/// session the user has already logged (so we never re-suggest one).
 public struct SavedWorkoutSpan: Equatable, Sendable {
     public let startSec: Int
     public let endSec: Int
@@ -60,7 +55,7 @@ public struct SavedWorkoutSpan: Equatable, Sendable {
 
 public enum AutoWorkoutDetector {
 
-    // MARK: - Constants (keep byte-identical with the Kotlin twin)
+    // MARK: - Constants
 
     /// Elevated gate: bpm must be at least restingHR + this margin to count as "working".
     public static let elevatedMarginBPM = 30
@@ -75,7 +70,7 @@ public enum AutoWorkoutDetector {
     public static let mergeGapS = 5 * 60
     /// When an OPTIONAL continuous motion series is supplied, a window must ALSO show elevated motion
     /// to qualify (confirmation). "Elevated motion" = the window's mean per-second motion intensity
-    /// (L2 gravity-delta) is at least this. Ignored entirely in HR-only mode. Matches the Kotlin twin.
+    /// (L2 gravity-delta) is at least this. Ignored entirely in HR-only mode.
     public static let motionConfirmMean = 0.05
     /// Resting-HR fallback when the caller has no nightly RHR for the day.
     public static let defaultRestingHR = 60
@@ -84,8 +79,6 @@ public enum AutoWorkoutDetector {
 
     /// One motion-intensity reading aligned to the HR timeline (optional confirmation signal).
     /// `intensity` is on the same L2-gravity-delta scale as `WorkoutDetector.activitySeries`.
-    /// (The Kotlin twin takes raw `GravitySample`s and derives this internally; the Swift call site
-    /// — `Repository.autoDetectCandidate` — has the gravity already decoded, so it passes the points.)
     public struct MotionPoint: Equatable, Sendable {
         public let ts: Int
         public let intensity: Double
@@ -96,8 +89,7 @@ public enum AutoWorkoutDetector {
     }
 
     /// Per-second motion intensity = L2 magnitude of the gravity change vs the previous record.
-    /// First row → 0. Empty input → []. Mirrors the Kotlin `motionIntensityByTs` (and
-    /// `WorkoutDetector.activitySeries`) so a caller can build the optional `motion` argument.
+    /// First row → 0. Empty input → [].
     public static func motionPoints(_ gravity: [GravitySample]) -> [MotionPoint] {
         if gravity.isEmpty { return [] }
         let rows = gravity.sorted { $0.ts < $1.ts }
@@ -124,7 +116,7 @@ public enum AutoWorkoutDetector {
 
     /// Detect candidate sustained-elevated-HR workout windows.
     ///
-    /// Algorithm (kept byte-identical with the Kotlin twin):
+    /// Algorithm:
     ///  1. Sort HR ascending. Floor = restingHR + `elevatedMarginBPM`. A sample is "elevated" when
     ///     bpm >= floor.
     ///  2. Grow a contiguous span across elevated samples. A run of NON-elevated samples is tolerated
@@ -231,7 +223,6 @@ public enum AutoWorkoutDetector {
     }
 
     /// Two closed [aStart, aEnd] / [bStart, bEnd] intervals overlap (touching endpoints count).
-    /// Mirrors the Kotlin `overlaps`.
     static func overlaps(_ aStart: Int, _ aEnd: Int, _ bStart: Int, _ bEnd: Int) -> Bool {
         aStart <= bEnd && bStart <= aEnd
     }

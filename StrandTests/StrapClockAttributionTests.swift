@@ -10,8 +10,6 @@ import XCTest
 /// persisted". A strap that has banked nothing cannot be 20 days stale; the 20 days belonged to the paired
 /// 4.0, last seen exactly 20 days earlier. The same strap's own alarm readback said 2045, ahead of the wall
 /// clock rather than behind it, so the two lines disagreed in direction as well as value.
-///
-/// Twin of Kotlin `StrapClockAttributionTest`.
 final class StrapClockAttributionTests: XCTestCase {
 
     func testAStrapsOwnRangeReplyAlwaysWins() {

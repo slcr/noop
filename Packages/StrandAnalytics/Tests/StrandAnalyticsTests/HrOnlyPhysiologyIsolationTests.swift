@@ -4,10 +4,6 @@ import XCTest
 
 /// How an HR-only night reaches the day's physiology, guarded at the level it actually fails.
 ///
-/// The twin of the Kotlin `HrOnlyPhysiologyIsolationTest`, which had no Apple counterpart until #1884 —
-/// so the decision was pinned on one platform and free to drift on the other, which is precisely the
-/// asymmetry the parity contract exists to prevent.
-///
 /// #1801 made this an EXCLUSION: an HR-only night was kept out of every physiological aggregate. #1884
 /// made it a PREFERENCE, because the exclusion was discarding a computed HRV and leaving Charge with no
 /// input at all. The night is still marked `hrOnly` for anything that wants to weigh it down; what it no
@@ -55,10 +51,8 @@ final class HrOnlyPhysiologyIsolationTests: XCTestCase {
         return String(src[from..<close.upperBound])
     }
 
-    /// #1884 changed this from an exclusion to a PREFERENCE. The Kotlin twin's old assertion could not
-    /// tell the difference — it was a prefix `contains`, so appending the fallback reversed the guarantee
-    /// while the guard stayed green. Both spellings are pinned whole here, so the next change to either
-    /// has to be deliberate rather than accidental.
+    /// #1884 changed this from an exclusion to a PREFERENCE. Both spellings are pinned whole here, so the
+    /// next change to either has to be deliberate rather than accidental.
     func testPhysiologySetPrefersMotionBackedNightsAndFallsBackRatherThanEmptying() throws {
         let src = try engineSource()
         XCTAssertTrue(src.contains("let physiologyOnly = matched.filter { !$0.hrOnly }"),

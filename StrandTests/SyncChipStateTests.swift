@@ -7,7 +7,7 @@ import XCTest
 ///
 /// The sole consumer is `DevicesView`'s status card, which wraps `agoText` in "Synced %@ ago" — so every
 /// value the token can take must read correctly with a trailing "ago" (#1472). There is no bare-token
-/// renderer on Apple; the Android twin's chip is the one place a bare token is shown.
+/// renderer on Apple.
 @MainActor
 final class SyncChipStateTests: XCTestCase {
 
@@ -27,7 +27,7 @@ final class SyncChipStateTests: XCTestCase {
     /// #1472 regression guard. The sub-minute token is wrapped by `DevicesView` in "Synced %@ ago" and
     /// "Strap history synced %@ ago", so it must compose with a trailing "ago". It used to be the word
     /// "now", which rendered the user-visible "Synced now ago" for the first minute after every sync;
-    /// "<1m" is the fix and this pins it. Twin of the Android `lastSyncedUnderAMinute_usesSubMinuteToken`.
+    /// "<1m" is the fix and this pins it.
     func testLastSyncedUnderAMinute_usesSubMinuteToken() {
         let live = LiveState()
         live.lastSync = LastSync(at: Date().timeIntervalSince1970 - 5, source: .whoop)
@@ -64,7 +64,7 @@ final class SyncChipStateTests: XCTestCase {
         }
     }
 
-    // #689/#815: the connect-time backlog sample. Twin of the Android cases in `SyncChipStateTest`.
+    // #689/#815: the connect-time backlog sample.
 
     @MainActor
     func testBackfillingWithBacklogCarriesThePagesFigure() {
@@ -77,7 +77,7 @@ final class SyncChipStateTests: XCTestCase {
 
     /// A zero backlog is dropped rather than rendered: "0 pages behind at connect" beside a running
     /// sync contradicts itself, and a zero sample gives a reader nothing to act on. The rule lives in
-    /// `resolve` on both platforms so neither view layer decides it alone.
+    /// `resolve` so neither view layer decides it alone.
     @MainActor
     func testBackfillingWithZeroBacklogDropsTheDetail() {
         let live = LiveState()

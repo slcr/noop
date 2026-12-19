@@ -2,12 +2,11 @@ import XCTest
 import WhoopStore
 @testable import Strand
 
-/// #1702: the Today "Latest Workouts" window, pinned to Android's contract.
+/// #1702: the Today "Latest Workouts" window.
 ///
-/// Android windows the feed to `today − 13` at start of day (`TodayScreen.recentCutoff`) and says so in
-/// the header. iOS showed the same section from `repo.workoutRows()`, whose default is `days: 4000` —
-/// effectively all-time — under a heading that says "Latest", with a trailing count of every workout
-/// ever recorded. Same account, opposite readings on the two platforms.
+/// iOS showed the same section from `repo.workoutRows()`, whose default is `days: 4000` — effectively
+/// all-time — under a heading that says "Latest", with a trailing count of every workout ever recorded.
+/// Same account, opposite readings on the two platforms.
 ///
 /// These pin the boundary rather than the happy path: an off-by-one here silently drops a session the
 /// other platform shows, which is exactly the class of drift that produced the issue.
@@ -30,7 +29,7 @@ final class TodayWorkoutsWindowTests: XCTestCase {
 
     func testKeepsASessionExactlyOnTheCutoff() {
         let kept = TodayView.recentWorkoutsFeed([row(startingAt: cutoffTs)], now: now)
-        XCTAssertEqual(kept.count, 1, "the cutoff instant is inside the window, matching Android's >=")
+        XCTAssertEqual(kept.count, 1, "the cutoff instant is inside the window")
     }
 
     func testDropsTheSecondBeforeTheCutoff() {

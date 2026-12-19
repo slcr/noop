@@ -12,7 +12,7 @@ import Foundation
 /// sleep / strain remain listed because NOOP does decode and score them on-device (skin temp as a
 /// nightly ±°C deviation after baseline calibration; firmware layout dependent).
 ///
-/// Twin of `com.noop.data.WhoopLiveCapabilities`. Pure — covered by `swift test`.
+/// Pure — covered by `swift test`.
 public enum WhoopLiveCapabilities {
 
     /// Core metrics every WHOOP generation can feed in NOOP over BLE (no calibrated SpO₂ %).

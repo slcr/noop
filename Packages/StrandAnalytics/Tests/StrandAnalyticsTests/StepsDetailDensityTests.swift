@@ -24,7 +24,7 @@ final class StepsDetailDensityTests: XCTestCase {
         throw CocoaError(.fileNoSuchFile)
     }
 
-    func testSwiftProjectorAssertsTheSharedAndroidFixture() throws {
+    func testProjectorMatchesTheFixture() throws {
         let cases = try loadOracle()
         XCTAssertEqual(cases.count, 11)
         XCTAssertEqual(Set(cases.compactMap { $0["range"] as? String }),

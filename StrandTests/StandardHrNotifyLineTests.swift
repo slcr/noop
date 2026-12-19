@@ -1,13 +1,11 @@
 import XCTest
 @testable import Strand
 
-/// #2384: the `HR notify:` line, extracted so Android could be given a twin that cannot drift from it.
+/// #2384: the `HR notify:` line.
 ///
 /// A reporter's WHOOP 5/MG banked `live hr=0 rr=0` on ten consecutive links while the historical offload
-/// ran perfectly, and their Android log could not distinguish the strap never notifying on 0x2A37 from it
-/// notifying with a reading the 30...220 value gate drops in silence. Those call for opposite fixes.
-///
-/// Twin of the Kotlin `StandardHrNotifyLineTest`.
+/// ran perfectly, and the log could not distinguish the strap never notifying on 0x2A37 from it notifying
+/// with a reading the 30...220 value gate drops in silence. Those call for opposite fixes.
 final class StandardHrNotifyLineTests: XCTestCase {
 
     func testAUsableReadingSaysSoPlainly() {

@@ -4,8 +4,8 @@ import XCTest
 import WhoopStore
 import WhoopProtocol
 
-/// Apple half of the shared Android/Apple raw-source oracle. This tests the repository contract rather
-/// than duplicating expected values in Swift, so source precedence and R-R identity cannot drift quietly.
+/// The raw-source oracle. This tests the repository contract rather than duplicating expected values in
+/// Swift, so source precedence and R-R identity cannot drift quietly.
 final class DeviceRawSourceParityTests: XCTestCase {
     private struct Fixture: Decodable {
         struct SourceCase: Decodable {

@@ -5,7 +5,7 @@ import WhoopProtocol
 
 /// Pins the durable manual-workout codec (#529): the persist -> rehydrate round-trip that lets a
 /// manually-started session survive iOS killing the app mid-session so it can still be ended and saved.
-/// Pure + `UserDefaults`-backed, mirroring the Android `ActiveWorkoutPersistenceTest` case for case.
+/// Pure + `UserDefaults`-backed.
 final class ActiveWorkoutPersistenceTests: XCTestCase {
 
     private func sample(_ ts: Int, _ bpm: Int) -> HRSample { HRSample(ts: ts, bpm: bpm) }

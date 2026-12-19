@@ -1,7 +1,7 @@
 import XCTest
 @testable import WhoopStore
 
-/// The per-day probe counters' ARITHMETIC, pinned against the Kotlin twin's.
+/// The per-day probe counters' ARITHMETIC.
 ///
 /// The twin sums `System.nanoTime()` deltas into an `AtomicLong` and divides once at render. This side has
 /// to do the same thing, not merely a similar thing: dividing each call to `Double` seconds and summing
@@ -11,8 +11,7 @@ import XCTest
 final class StoreProbeCountsTests: XCTestCase {
 
     /// Sixty calls of exactly 20 ms. Integer accumulation makes this exactly 1.2 s, so it renders 1200ms;
-    /// per-call `Double` division would land a hair either side. The literal matches the Kotlin
-    /// `StoreProbeTallyTest.recordAccumulatesIntegerNanosLikeTheSwiftTwin`.
+    /// per-call `Double` division would land a hair either side.
     func testAccumulatesIntegerNanosRatherThanSummingDoubles() {
         var probe = StoreProbeCounts.Probe()
         for _ in 0..<60 { probe.record(nanos: 20_000_000) }

@@ -10,7 +10,7 @@ import StrandAnalytics
 /// to the honest stage-less stub the ◀/▶ browse already renders. These pin the pure fallback rule
 /// (`SleepView.stubDaySession`): as long as a day has ANY stored block, the tab has a renderable
 /// header + a real edit target, so `buildModel` can never blank a non-empty history. Pure (no store,
-/// no view mounting). Android twin: SleepPhantomNightFallbackTest.kt.
+/// no view mounting).
 final class SleepPhantomNightFallbackTests: XCTestCase {
 
     /// THE #940 PHANTOM: a userEdited row whose corrected window is future-dated and staged as a
@@ -86,7 +86,6 @@ final class SleepPhantomNightFallbackTests: XCTestCase {
     /// the night now" printed directly above that same night, scored, timed and staged. The ladder
     /// checked `calculating` before `hasCurrentNight`, so a finished night could not silence it however
     /// complete it was. This is the combination none of the cases below covered, which is why it shipped.
-    /// Twin of the Kotlin `a night already in hand silences calculating`.
     func testFreshnessNightInHandSilencesCalculating() {
         XCTAssertNil(resolveSleepFreshness(hasCurrentNight: true, morningReady: true, syncing: false,
                                            calculating: true, syncedSinceDayStart: true, syncFailed: false))

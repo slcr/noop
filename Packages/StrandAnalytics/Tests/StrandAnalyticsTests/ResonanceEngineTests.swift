@@ -3,14 +3,14 @@ import XCTest
 
 /// Pins the L1 `ResonanceEngine`: synthetic R-R with a known RSA peak injected at one pace → the engine
 /// selects that pace; a too-few-beats pace → unscored; fewer than N scored paces → the honest "no lock"
-/// fallback to 5.5. These are the GOLDEN VECTORS the Kotlin `ResonanceEngineTest` mirrors.
-/// See docs/superpowers/specs/2026-06-19-v5-haptic-biofeedback-design.md (L1).
+/// fallback to 5.5. These are GOLDEN VECTORS. See
+/// docs/superpowers/specs/2026-06-19-v5-haptic-biofeedback-design.md (L1).
 final class ResonanceEngineTests: XCTestCase {
 
     /// Generate a paced candidate's R-R: a steady baseline R-R with a once-per-breath-cycle sinusoid-like
     /// swing of `swingMs` peak-to-trough, sampled at ~1 beat/sec over `durationSec`. A larger `swingMs`
     /// means a larger RSA amplitude. Beats start at `startTs`; the scorer drops the first 30 s transient.
-    /// Deterministic + integer so Swift and Kotlin generate the IDENTICAL series.
+    /// Deterministic + integer.
     private func pacedBeats(bpm: Double, baselineMs: Int, swingMs: Int,
                             startTs: Int, durationSec: Int) -> [ResonanceEngine.RrBeat] {
         let cycleSec = 60.0 / bpm

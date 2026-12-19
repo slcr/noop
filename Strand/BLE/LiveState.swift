@@ -50,7 +50,7 @@ public final class LiveState: ObservableObject {
     /// Exposed because `bonded` is NOT that condition and reads true too early: the live-HR path sets it
     /// for a 5/MG that has never completed a handshake, so the sync controls were offered, accepted, and
     /// then refused deeper down in silence. Gating on this makes them unavailable exactly when the sync
-    /// would have been declined anyway — never when it would have run. Kotlin twin: `LiveState.historyReady`.
+    /// would have been declined anyway — never when it would have run.
     @Published public var historyReady: Bool = false
     /// #34: bumped by BLEManager once a WHOOP 4.0 connection has BOTH run its connect handshake (hello +
     /// SET_CLOCK, exactly once — `connectHandshakeDone`) AND had the cmd-notify characteristic confirm
@@ -70,7 +70,7 @@ public final class LiveState: ObservableObject {
     /// haptics in AppModel / BreathingView) and must not be set by the Oura path. The menu-bar pill reads
     /// this to show STREAMING for a live ring while leaving the WHOOP bonded logic untouched. The owning
     /// source sets it true in its streaming branch and false at every teardown (stop / needs-pairing /
-    /// radio-off / connect-fail / disconnect). Twin of the Android LiveState.streamingLiveHR.
+    /// radio-off / connect-fail / disconnect).
     @Published public var streamingLiveHR: Bool = false
     @Published public var heartRate: Int? = nil
     /// Whether the heavy R10/R11 realtime burst is currently armed (the "live feed"). Tracks the
@@ -84,7 +84,6 @@ public final class LiveState: ObservableObject {
     @Published public var rr: [Int] = []
     /// Monotonic count of R-R packet arrivals, bumped by every `setRRIntervals(_:)` call. Consume
     /// packets via `onRRPackets` (keyed on this), never by watching `rr` — see RRPacketObserver.swift.
-    /// Twin of Android LiveState.rrSeq.
     @Published public private(set) var rrSeq: Int = 0
     /// Rolling UI buffer of recent R-R intervals (capped, oldest dropped first). Standard BLE HR
     /// notifications usually carry only one or two intervals per packet, so the Live console needs a
@@ -110,7 +109,7 @@ public final class LiveState: ObservableObject {
     @Published public var batteryPct: Double? = nil
     /// Strap battery pack VOLTAGE (mV), decoded from the ~8-min BATTERY_LEVEL event (mv@21/@25) and the
     /// GET_EXTENDED_BATTERY_INFO response (#592). Shown on the Devices card as a "x.xx V" readout beside the
-    /// percent; nil until the first battery event lands. Twin of the Android LiveState.batteryMv.
+    /// percent; nil until the first battery event lands.
     @Published public var batteryMv: Int? = nil
     /// Charging flag. Two sources, and they mean different things (#1935).
     ///
@@ -130,10 +129,10 @@ public final class LiveState: ObservableObject {
     ///
     /// It gets the last word only because nothing else repeats, which is a real constraint rather than an
     /// observation (#1935). The pack record reaches this platform LOG-ONLY (`FrameRouter`, Test Centre
-    /// gated) and writes nothing here. Android learned the same rule the hard way: its pushed pack-info
-    /// event (109) once wrote `charging = true` on pack PRESENCE every couple of minutes, outran the
-    /// gauge, and held a flat pack at "charging" for its whole attachment. An EDGE may set this flag
-    /// (7, 21, 22); a repeating presence signal must not, or the gauge cannot correct it.
+    /// gated) and writes nothing here. A pushed pack-info event (109) that writes `charging = true` on
+    /// pack PRESENCE every couple of minutes outruns the gauge, and holds a flat pack at "charging" for
+    /// its whole attachment. An EDGE may set this flag (7, 21, 22); a repeating presence signal must not,
+    /// or the gauge cannot correct it.
     ///
     /// It matters beyond the pill. `BLEManager.lowPowerThrottleActive` reads it and gates THREE levers, not
     /// one: the low-battery offload cadence, the connection-priority throttle, and the continuous-capture
@@ -376,13 +375,11 @@ public final class LiveState: ObservableObject {
     /// The connected strap's firmware version, read during the connect handshake: WHOOP 4.0 via
     /// REPORT_VERSION_INFO (`fw_harvard`), WHOOP 5/MG via GET_HELLO (`fw_version`). FrameRouter
     /// publishes it; the Devices card shows it next to battery. nil until the reply lands, and
-    /// cleared on disconnect so a stale version can't outlive the link. Twin of the Android
-    /// LiveState.strapFirmware.
+    /// cleared on disconnect so a stale version can't outlive the link.
     @Published public var strapFirmware: String? = nil
     /// True while a user-initiated reboot (#166) is in flight — from sending REBOOT_STRAP until the strap
     /// reconnects (or the settle timeout gives up). Combined with `!connected` it drives the Devices
-    /// card's transient "Reconnecting…" pill so the restart reads as intentional. Twin of the Android
-    /// LiveState.rebootInProgress.
+    /// card's transient "Reconnecting…" pill so the restart reads as intentional.
     @Published public var rebootInProgress: Bool = false
     /// Transient, human-readable result of the most recent strap-rename attempt — the
     /// SET_ADVERTISING_NAME_HARVARD ack, or a local validation message from BLEManager.renameStrap.
@@ -391,17 +388,16 @@ public final class LiveState: ObservableObject {
     /// #592: the read-only extended-battery probe result (raw hex + payload triage + capture diff), or a
     /// `" waiting"` sentinel while a probe is in flight; nil otherwise. Drives the Devices result dialog so
     /// a capture is readable/copyable without a full log export. BLEManager writes it; cleared on disconnect
-    /// and on dialog dismiss. Twin of the Android StateFlow LiveState/WhoopBleClient.extendedBatteryProbe.
+    /// and on dialog dismiss.
     @Published public var extendedBatteryProbe: String? = nil
 
     /// #690: the body-location probe result (or the waiting sentinel), shown + copied in the Devices dialog.
-    /// Cleared on disconnect and on dialog dismiss. Twin of the Android WhoopBleClient.bodyLocationProbe flow.
+    /// Cleared on disconnect and on dialog dismiss.
     @Published public var bodyLocationProbe: String? = nil
 
     /// #761: the READ-ONLY feature-flag enumeration report — the flag NAMES the strap's own firmware lists
     /// (`START_FF_KEY_EXCHANGE`/`SEND_NEXT_FF`), or the waiting sentinel while the walk runs. Nothing is
-    /// written to the strap to produce it. Cleared on disconnect and on dialog dismiss. Twin of the Android
-    /// WhoopBleClient.featureFlagProbe flow.
+    /// written to the strap to produce it. Cleared on disconnect and on dialog dismiss.
     @Published public var featureFlagProbe: String? = nil
 
     /// The WHOOP MG ECG ("Labrador") probe result (or the waiting sentinel), shown + copied in the Devices
@@ -419,14 +415,13 @@ public final class LiveState: ObservableObject {
     /// #103: the READ-ONLY device-config read report — what `GET_DEVICE_CONFIG_VALUE`(121) and
     /// `GET_FF_VALUE`(128) answer when asked for a key's VALUE (the #761 follow-up), or the waiting
     /// sentinel while the walk runs. Nothing is written to the strap to produce it. Cleared on disconnect
-    /// and on dialog dismiss. Twin of the Android WhoopBleClient.deviceConfigProbe flow.
+    /// and on dialog dismiss.
     @Published public var deviceConfigProbe: String? = nil
 
     /// #174: the R22 DISABLE report — the per-key result of writing `'0'` to the sixteen feature flags and
     /// reading every one of them back with `GET_FF_VALUE`(128), or the waiting sentinel while the run walks.
     /// Unlike the two probes above this one DOES write, which is exactly why it reports the value the strap
-    /// stores rather than the write's own ack. Cleared on disconnect and on dialog dismiss. Twin of the
-    /// Android WhoopBleClient.r22DisableReport flow.
+    /// stores rather than the write's own ack. Cleared on disconnect and on dialog dismiss.
     @Published public var r22DisableReport: String? = nil
 
     /// #891: the result of the last `enable_raw_data_w_ecg` write, AFTER its mandatory
@@ -434,7 +429,7 @@ public final class LiveState: ObservableObject {
     /// nil until a write is attempted. Like the R22 disable report (and unlike the read-only probes), a
     /// write interrupted mid-verification by a disconnect is RENDERED here rather than dropped — it has
     /// already written to the strap — and a completed result persists until the next write or
-    /// `clearEcgRawDataGate()`. Twin of the Android WhoopBleClient.ecgRawDataGate flow.
+    /// `clearEcgRawDataGate()`.
     @Published public var ecgRawDataGate: EcgRawDataGateReport? = nil
 
     /// Wrist-wear state from WRIST_ON/WRIST_OFF events. Defaults true so wear-gated features work
@@ -453,7 +448,6 @@ public final class LiveState: ObservableObject {
     /// a stalled live one. A bounded ring measure (write pointer − read pointer against the ring size),
     /// never a percentage: the strap never reveals a total record count. Confirmed against real captures
     /// on WHOOP 4.0 and 5.0/MG. nil before the first reply this session, or when the frame did not decode.
-    /// Twin of Android `LiveState.pagesBehindAtConnect`.
     @Published public var pagesBehindAtConnect: Int? = nil
 
     /// #612 — true when the WHOOP-4/generic empty-offload streak (`EmptySyncTracker`, `BLEManager`) is
@@ -498,9 +492,8 @@ public final class LiveState: ObservableObject {
     /// sensor hasn't sent that field (the UI then hides the tile rather than showing a fabricated value).
     /// Units are the sensor's native ones, no unit-conversion guessing: speed km/h (the decode/derivation
     /// unit), cadence per-minute (steps/min for a footpod, crank rpm for a bike sensor — both "/min", and
-    /// LiveState doesn't carry the kind, so the neutral honest label is used), power watts. Mirrors the
-    /// JVM-tested Kotlin `StandardHrSource.formatSensor*` so the two platforms read identically. `static`
-    /// so they're trivially unit-testable away from the @MainActor instance.
+    /// LiveState doesn't carry the kind, so the neutral honest label is used), power watts. `static` so
+    /// they're trivially unit-testable away from the @MainActor instance.
     static func formatSpeedKmh(_ kmh: Double?) -> String? {
         guard let kmh, kmh.isFinite, kmh >= 0 else { return nil }
         return String(format: "%.1f", kmh)
@@ -550,9 +543,7 @@ public final class LiveState: ObservableObject {
 
     /// Ticks when the log has changed, at most once per `publishCoalesceSeconds` however fast lines arrive.
     ///
-    /// This is the property SwiftUI observes for the log. The Android twin is
-    /// `boundedRevision(ble.logRevision, coalesceMs = 250)` in `TestCentreScreen.kt`, which throttles the
-    /// same way; this brings the platforms level.
+    /// This is the property SwiftUI observes for the log.
     @Published public private(set) var logRevision: UInt64 = 0
 
     // MARK: - Connection status (single source of truth, #266)
@@ -626,8 +617,8 @@ public final class LiveState: ObservableObject {
 
     /// Set when an offload ended abnormally (the idle watchdog fired — the strap went quiet mid-sync),
     /// so a stalled history download isn't silent. Cleared by the next successful HISTORY_COMPLETE.
-    /// Process-local on purpose (mirrors Android, ed6a31d): the next connect / 15-min tick re-offloads
-    /// anyway, so persisting a stale error across launches would outlive its relevance.
+    /// Process-local on purpose: the next connect / 15-min tick re-offloads anyway, so persisting a
+    /// stale error across launches would outlive its relevance.
     @Published public var lastSyncError: String? = nil
 
     /// True while a historical offload session is running, so screens can say "Syncing strap
@@ -638,7 +629,7 @@ public final class LiveState: ObservableObject {
     /// GET_DATA_RANGE newest vs. the collector's latest HR sample, with the same 5-min `behindGapSeconds`
     /// the auto-continue predicate uses. Cleared on disconnect so a stale "pending" can't outlive the link.
     /// Drives the Today Rest "Pending sync" state so a provisional score isn't shown as final before the
-    /// full night is offloaded. Twin of the Android LiveState.historyPendingSync.
+    /// full night is offloaded.
     @Published public var historyPendingSync = false
     /// Chunks acked during the current offload session — an honest progress signal (total pending is
     /// unknowable from the protocol, so a count, never a percent).
@@ -749,11 +740,10 @@ public final class LiveState: ObservableObject {
     /// Seed the SoC buffer from the persisted battery table on connect/bootstrap (#7). `batterySamples` is
     /// otherwise fed ONLY by live BLE events (`bankBatterySample`), so after a reconnect the "~X days left"
     /// estimate restarted from an empty buffer and ignored the long discharge history already on disk.
-    /// Android seeds from its persisted battery table over a 14-day window; iOS/macOS did not, so the two
-    /// platforms diverged. The BLEManager bootstrap path does one async read of the persisted series and
-    /// passes it here. De-dupes against any points already banked from live events this session (by ts) so a
-    /// seed that races a couple of live readings can't double-count them, then re-sorts and caps the buffer.
-    /// Only banks the historical points that aren't already present, so calling it twice is idempotent.
+    /// The BLEManager bootstrap path does one async read of the persisted series and passes it here.
+    /// De-dupes against any points already banked from live events this session (by ts) so a seed that races
+    /// a couple of live readings can't double-count them, then re-sorts and caps the buffer. Only banks the
+    /// historical points that aren't already present, so calling it twice is idempotent.
     public func seedBatterySamples(_ seed: [(ts: Int, soc: Double)]) {
         guard !seed.isEmpty else { return }
         let existing = Set(batterySamples.map { $0.ts })
@@ -916,7 +906,7 @@ public final class LiveState: ObservableObject {
         }
     }
 
-    /// How often at most the log publishes, however fast lines arrive. Matches the Android twin's 250ms.
+    /// How often at most the log publishes, however fast lines arrive.
     ///
     /// `nonisolated` because a `static let` in a `@MainActor` type IS actor-isolated, and this is the default
     /// argument of the `nonisolated` decision function below, which could not then reach it. Same reason
@@ -1092,9 +1082,8 @@ public final class LiveState: ObservableObject {
         let chars = Array(hex)
         // NO even-length requirement, deliberately. The run regex matches consecutive hex characters, so
         // a dump abutting other hex-valid text yields an ODD-length match — and bailing on that returned
-        // the serial UNREDACTED, while the Kotlin twin processed the even prefix and masked it. Swift was
-        // the weaker half of a pair that has to behave identically. Process what pairs up, ignore a
-        // trailing half-byte.
+        // the serial UNREDACTED. Swift was the weaker half of a pair that has to behave identically.
+        // Process what pairs up, ignore a trailing half-byte.
         guard chars.count >= 16 else { return hex }
         var bytes = [UInt8](); bytes.reserveCapacity(chars.count / 2)
         var i = 0
@@ -1107,11 +1096,10 @@ public final class LiveState: ObservableObject {
         func closeRun(_ end: Int) {
             defer { runStart = -1 }
             guard runStart >= 0 else { return }
-            // Anchor on the first LETTER with enough run left after it, mirroring the Kotlin regex
-            // `[A-Za-z][0-9A-Za-z]{8,}` — which finds a serial ANYWHERE inside an alphanumeric run, not
-            // only at its start. Testing just the run's first byte left the serial exposed whenever a
-            // digit happened to precede it with no separator, and Kotlin masked the same bytes. Two
-            // halves of one rule disagreeing about which payloads are safe is the failure to avoid.
+            // Anchor on the first LETTER with enough run left after it — which finds a serial ANYWHERE
+            // inside an alphanumeric run, not only at its start. Testing just the run's first byte left
+            // the serial exposed whenever a digit happened to precede it with no separator. Two halves
+            // of one rule disagreeing about which payloads are safe is the failure to avoid.
             var i = runStart
             while i < end {
                 let b = bytes[i]
@@ -1145,7 +1133,7 @@ public final class LiveState: ObservableObject {
     /// direction to fail: a missing model is an inconvenience, a leaked name is not.
     ///
     /// Anything not on this list is DROPPED, which is the point: a naming shape nobody anticipated loses
-    /// by default. Kotlin twin: `SAFE_DEVICE_NAME_TOKEN_RE`.
+    /// by default.
     private static let safeDeviceNameToken = try? NSRegularExpression(
         pattern: "^(whoop|mg|polar|verity|sense|wahoo|tickr|garmin|hrm|forerunner|fenix|vantage|ignite|amazfit|huami|zepp|xiaomi|mi|band|coospo|magene|suunto|scosche|rhythm|kickr|tacx|elite|cateye|decathlon|kalenji|geonaute|h6|h7|h9|h10|h64|h808s|oh1|dual|\\d+(\\.\\d+)?)$", options: [.caseInsensitive])
 
@@ -1159,7 +1147,7 @@ public final class LiveState: ObservableObject {
     /// "Dad's spare" keeps nothing.
     ///
     /// The "no name advertised" sentinel survives, because "we saw no name" and "we removed a name" are
-    /// different facts to whoever reads the log. Kotlin twin: `logSafeDeviceName`.
+    /// different facts to whoever reads the log.
     nonisolated static func logSafeDeviceName(_ name: String?) -> String {
         let n = (name ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         if n.isEmpty || n == "unknown" { return "unknown" }
@@ -1245,8 +1233,7 @@ public final class LiveState: ObservableObject {
         // a letter. Keeps three characters, matching `WhoopSerialIdentity.logSafe`, so two straps stay
         // distinguishable; PRESERVES the `-noop` computed-sibling suffix, which is not identifying and is
         // what lets a reader tell derived rows from measured ones. Six-character minimum matches
-        // `minSerialLength`, so `my-whoop` and `my-whoop-noop` are untouched. Kotlin twin in
-        // `redactStrapLogPii`.
+        // `minSerialLength`, so `my-whoop` and `my-whoop-noop` are untouched.
         out = Self.replaceAll(Self.whoopIdNoopRegex, "whoop-$1…$2", in: out)
         out = Self.replaceAll(Self.whoopIdRegex, "whoop-$1…", in: out)
         // #2092: an Oura device id (`oura-<serial>`) is the same #1303 gap for the OTHER brand — neither
@@ -1254,7 +1241,7 @@ public final class LiveState: ObservableObject {
         // `…`, matching `OuraSerialIdentity.logSafe`) and the same `-noop`-suffix-preserving pair, since
         // `DeviceRegistryStore.computedSuffix` is brand-agnostic — an Oura device gets a `oura-<serial>
         // -noop` sibling the same way a WHOOP strap does. Applied AFTER the WHOOP rules but that ordering
-        // is not load-bearing: the two prefixes never overlap. Kotlin twin in `redactStrapLogPii`.
+        // is not load-bearing: the two prefixes never overlap.
         out = Self.replaceAll(Self.ouraIdNoopRegex, "oura-$1…$2", in: out)
         out = Self.replaceAll(Self.ouraIdRegex, "oura-$1…", in: out)
         // The account holder's NAME, as WHOOP writes it into the advertised local name. WHOOP names a
@@ -1268,8 +1255,7 @@ public final class LiveState: ObservableObject {
         //
         // LIMITATION, deliberate: exactly ONE token before the possessive, so "Ryan B's Whoop" keeps
         // "Ryan". A multi-token rule cannot tell a name from the surrounding log text and would swallow
-        // "Discovered" with it. A fully custom name with no possessive stays a known gap. Kotlin twin in
-        // `redactStrapLogPii` as `PII_DEVICE_NAME_RE`.
+        // "Discovered" with it. A fully custom name with no possessive stays a known gap.
         out = Self.replaceAll(Self.possessiveDeviceNameRegex, "<name>$1", in: out)
         return out
     }
@@ -1318,7 +1304,7 @@ public final class LiveState: ObservableObject {
 /// ring, which is #2075: the ring's own 93% was decoded and held, and the strap's stale 72% was what got
 /// drawn under "Oura Ring 5".
 ///
-/// Pure and shared so the Apple and Android consoles cannot answer it differently.
+/// Pure and shared so the consoles cannot answer it differently.
 public enum LiveConsoleReadout {
 
     /// Whether the ACTIVE registry device is a WHOOP.
@@ -1356,7 +1342,7 @@ public enum LiveConsoleReadout {
         // ROUNDS, and deliberately. The surfaces this replaced disagreed: Devices and the widget rounded,
         // the Live Console truncated, so a strap on 72.6% read 73 on one screen and 72 on another. One
         // seam has to pick, and for a percentage rounding is the accurate one. `.rounded()` is
-        // half-away-from-zero and Kotlin's Math.round is half-up, identical over the 0...100 this sees.
+        // half-away-from-zero, the same as half-up over the 0...100 this sees.
         if activeIsWhoop { return whoopPct.map { Int($0.rounded()) } }
         return ringPct
     }

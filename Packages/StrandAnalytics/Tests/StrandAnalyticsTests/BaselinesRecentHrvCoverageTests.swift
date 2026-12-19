@@ -5,7 +5,7 @@ import XCTest
 ///
 /// The line only helps if both numbers are right, and both are Ints with the same units, so an inverted
 /// pair reads as "5 of the last 3 nights" — absurd to a person, invisible to a compiler. These pin the
-/// order as well as the arithmetic. Byte-identical twin: Kotlin `RecentHrvCoverageTest`.
+/// order as well as the arithmetic. Byte-identical twin.
 final class BaselinesRecentHrvCoverageTests: XCTestCase {
 
     /// The reported shape: five observed nights, three of them empty.

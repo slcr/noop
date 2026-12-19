@@ -7,10 +7,10 @@ import WhoopStore
 /// ("-noop") source, so the imported-only session read the analytics funnel used returned nothing and the
 /// funnel reported "no sleep session in the last 14 days to analyze" even though computed session rows
 /// existed. `Repository.computedSleepSessions` is the fallback the funnel now consults when the imported
-/// read is empty (see `DebugDataDiagnostics.funnelLines` / Android `AndroidDiagnostics.funnelLines`). These
-/// pin: (i) the imported read is empty while computed rows exist, (ii) the fallback returns them
-/// oldest→newest so `.last` is the newest night, and (iii) a re-added strap's "<uuid>-noop" sessions are
-/// reachable once the active id is adopted (the engine writes computed under `<activeStrapId>-noop`).
+/// read is empty. These pin: (i) the imported read is empty while computed rows exist, (ii) the fallback
+/// returns them oldest→newest so `.last` is the newest night, and (iii) a re-added strap's "<uuid>-noop"
+/// sessions are reachable once the active id is adopted (the engine writes computed under
+/// `<activeStrapId>-noop`).
 final class FunnelComputedSleepFallbackTests: XCTestCase {
 
     private let canonicalId = "my-whoop"
@@ -51,9 +51,9 @@ final class FunnelComputedSleepFallbackTests: XCTestCase {
                        "oldest→newest so `.last` is the newest night the funnel analyses")
     }
 
-    /// The re-added-strap case (the Kotlin active-id parity concern, mirrored): the engine writes computed
-    /// sessions under "<activeStrapId>-noop", so a fallback pinned to the canonical sibling alone would miss
-    /// a re-added strap's nights. After the active id is adopted the computed union reaches the strap's sibling.
+    /// The re-added-strap case: the engine writes computed sessions under "<activeStrapId>-noop", so a fallback
+    /// pinned to the canonical sibling alone would miss a re-added strap's nights. After the active id is
+    /// adopted the computed union reaches the strap's sibling.
     @MainActor
     func testFallbackReachesReAddedStrapComputedSibling() async throws {
         let store = try await WhoopStore.inMemory()

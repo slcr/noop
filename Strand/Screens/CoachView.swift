@@ -23,7 +23,7 @@ struct CoachView: View {
 
     /// Draft text in the composer (the question being typed).
     /// K15: the composer draft is persisted to UserDefaults so it survives an app relaunch.
-    /// Restored on first appear, saved on every change. Keyed identically to the Android twin.
+    /// Restored on first appear, saved on every change.
     private static let draftKey = "coach.composerDraft"
     @State private var draft: String = UserDefaults.standard.string(forKey: "coach.composerDraft") ?? ""
     /// Pending key text in the setup card (never persisted here, handed to `setKey`).
@@ -31,7 +31,7 @@ struct CoachView: View {
     /// The replacement key, typed into the editor a rejection or Update key opens. Separate from
     /// `keyDraft` so the
     /// setup card's own field is untouched, and cleared on save so a secret does not sit in view state
-    /// after it has been stored. Twin of the Kotlin `keyFix`.
+    /// after it has been stored.
     @State private var keyFix: String = ""
     @State private var showKeyEditor = false
     /// Whether the model selector is in free-text "Custom…" mode.
@@ -75,7 +75,7 @@ struct CoachView: View {
         // on the Coach tab and a duplicate of the menu in the sheet. One control per platform, reachable
         // in both of iOS's presentations. The `#if` sits on the CHAIN rather than inside the builder:
         // `ToolbarContentBuilder` is not relied on to accept an empty body, and the one other
-        // conditional toolbar here (CoupledView) always yields an item on both platforms. (#2206)
+        // conditional toolbar here (CoupledView) always yields an item. (#2206)
         #if os(macOS)
         .toolbar {
             if coach.isConfigured {
@@ -140,7 +140,7 @@ struct CoachView: View {
             // Gated on the transcript BEFORE consuming. `consumeStoredBrief()` clears the unconsumed
             // flag, and `surfaceScheduledBrief` then drops the text if a transcript exists, so a brief
             // that arrived on a day with a conversation already open was consumed and thrown away, gone
-            // for good. Android checked first and so only ever failed to SHOW it (#2087).
+            // for good.
             if coach.messages.isEmpty, let stored = CoachBriefScheduler.consumeStoredBrief() {
                 coach.surfaceScheduledBrief(stored)
             }
@@ -618,7 +618,7 @@ struct CoachView: View {
     /// Saving goes through `setKey`, which replaces the stored key and leaves the transcript alone. The
     /// existing route was the Disconnect button, which also wipes the conversation and un-commits a
     /// custom provider: far more than correcting a typo asks for, and named for an outcome the wearer
-    /// is trying to avoid. Twin of the Kotlin editor in `CoachChat`.
+    /// is trying to avoid.
     private var keyRepairPanel: some View {
         StrandCard(padding: 14) {
             VStack(alignment: .leading, spacing: 8) {

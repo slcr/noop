@@ -10,10 +10,10 @@ import StrandAnalytics
 // quick-log buttons (Sip / Cup / Bottle) stay in the secondary NoopButton style, and the 7-day mini bars
 // remain. Frosted `card {}` surfaces (rounded 22 + resting hairline), the day-of-sky backdrop, and
 // `LiquidPressStyle` on the tappable drink rows line the screen up with the liquid Today + batch-1 tabs.
-// BYTE-PARITY twin of the Android `HydrationScreen`: the day total + history come from the local-only
-// `HydrationStore` series (additive day total), and the goal is the pure `HydrationGoal` engine (profile
-// sex + today's Effort bump). Per-tap rows aren't separately persisted on either platform — the day total
-// is the source of truth, so the screen shows the honest day figure.
+// The day total + history come from the local-only `HydrationStore` series (additive day total), and the
+// goal is the pure `HydrationGoal` engine (profile sex + today's Effort bump). Per-tap rows aren't
+// separately persisted on either platform — the day total is the source of truth, so the screen shows the
+// honest day figure.
 struct HydrationView: View {
     @EnvironmentObject var repo: Repository
     @EnvironmentObject var profile: ProfileStore
@@ -38,7 +38,7 @@ struct HydrationView: View {
     @State private var showCustomSizeSheet = false
 
     /// "Card transparency" (0–100, default 100): fades the hydration cards in lockstep with the frosted
-    /// cards; content stays readable. Mirrors Kotlin `NoopPrefs.cardOpacityPercent`.
+    /// cards; content stays readable.
     @AppStorage(CardAppearancePrefs.opacityKey) private var cardOpacityPercent = CardAppearancePrefs.defaultPercent
     private var cardOpacity: Double { max(0, min(1, Double(cardOpacityPercent) / 100)) }
 
@@ -363,8 +363,7 @@ struct HydrationView: View {
 
     // MARK: - Data
 
-    /// The single-letter weekday for a yyyy-MM-dd key (M T W T F S S), or "·" when unparseable. Mirrors
-    /// the Android `weekdayInitial` (EEE → first letter, US locale).
+    /// The single-letter weekday for a yyyy-MM-dd key (M T W T F S S), or "·" when unparseable.
     // #perf: fixed-locale formatters, hoisted to static so the history-bar ForEach doesn't allocate two
     // DateFormatters per bar per render (label + a11y both call this). Locale is pinned (en_US_POSIX /
     // en_US), so caching is behaviour-identical — no dependence on the device locale.

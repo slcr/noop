@@ -76,7 +76,7 @@ struct AddDeviceWizard: View {
 
     /// The Oura factory-reset-and-adopt sub-flow's own step machine (section 2 of the onboarding UX spec).
     /// The Oura type does NOT use the generic prep/pick/confirm shape: it owns this machine, entered from the
-    /// type list. PARITY: byte-for-byte the same step set + copy as the Android `OuraStep`.
+    /// type list.
     ///   - gate     What you get / what you lose + the irreversible red consent gate (or the Advanced key field).
     ///   - prep     Factory-reset the ring in the Oura app first (single-owner warning).
     ///   - pick     Live scan + pick a ring; an unreset ring surfaces honestly.
@@ -90,8 +90,7 @@ struct AddDeviceWizard: View {
     /// The Oura sub-flow step (only meaningful while `type == .oura`). Reset to `.gate` on each Oura entry.
     @State private var ouraStep: OuraStep = .gate
     /// The destructive "Take over this ring?" confirm alert (the SECOND irreversible gate, after the consent
-    /// tick). Mirrors the Android `ouraConfirmAdopt`. Only the standard adopt path raises it; the Advanced
-    /// key path is non-destructive and skips it.
+    /// tick). Only the standard adopt path raises it; the Advanced key path is non-destructive and skips it.
     @State private var ouraConfirmAdopt = false
 
     // The chosen strap, in whichever shape its path produces.
@@ -182,7 +181,7 @@ struct AddDeviceWizard: View {
                 VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                     if type == .oura {
                         // The Oura type runs its OWN step machine (gate -> prep -> pick -> confirm ->
-                        // adopting/failed), NOT the generic prep/pick/confirm. Parity with the Android flow.
+                        // adopting/failed), NOT the generic prep/pick/confirm.
                         ouraFlow
                     } else {
                         switch step {
@@ -279,7 +278,7 @@ struct AddDeviceWizard: View {
     }
 
     /// Back is shown on every step except the very first (the type list) and, on the Oura adopt flow, the
-    /// Adopting progress (no back while a key install is in flight). Parity with the Android `showBack`.
+    /// Adopting progress (no back while a key install is in flight).
     private var showBack: Bool {
         if type == .oura { return ouraStep != .adopting }
         return step != .type
@@ -522,7 +521,7 @@ struct AddDeviceWizard: View {
 
     // MARK: Step 2 (Oura) - destructive factory-reset-and-adopt sub-flow
 
-    /// The Oura adopt sub-flow, routed by `ouraStep`. Faithful parity with the Android `OuraFlow`:
+    /// The Oura adopt sub-flow, routed by `ouraStep`. The flow:
     ///   - gate     irreversible-consent gate ("This replaces Oura") OR the Advanced key field.
     ///   - prep     factory-reset checklist + single-owner warning + Scan.
     ///   - pick     live scan + pick a ring (honest needs-pairing fallback).
@@ -533,7 +532,7 @@ struct AddDeviceWizard: View {
     @ViewBuilder private var ouraFlow: some View {
         VStack(alignment: .leading, spacing: 16) {
             // The header icon + Beta pill ride above the gate / prep faces only; the later faces carry their
-            // own card chrome (matching the Android per-step composition).
+            // own card chrome.
             if ouraStep == .gate || ouraStep == .prep {
                 HStack(spacing: 14) {
                     Image(systemName: "circle.circle")
@@ -774,7 +773,7 @@ struct AddDeviceWizard: View {
 
     /// The Oura pick face. Observes the discovery-only `OuraLiveSource`; selecting a ring confirms its
     /// best-effort generation and advances to the capability/confirm face. An honest needs-pairing fallback
-    /// (the ring is still Oura-owned / not reset) routes to file import. Mirrors the Android `OuraPickStep`.
+    /// (the ring is still Oura-owned / not reset) routes to file import.
     @ViewBuilder private var ouraPickFace: some View {
         OuraPickList(scanner: ouraScanner,
                      onSelect: { ring in
@@ -798,7 +797,7 @@ struct AddDeviceWizard: View {
     /// (tick / * estimate / dash not-available), a name field, then the adopt action. On the standard adopt
     /// path the action is the red "Take over this ring" (which raises the SECOND irreversible confirm); on the
     /// non-destructive Advanced-key path it is a plain "Connect to this ring" that registers without a key
-    /// install. Mirrors the Android `OuraConfirmStep`.
+    /// install.
     @ViewBuilder private var ouraConfirmFace: some View {
         let gen = pickedOura?.gen ?? .gen3
         VStack(alignment: .leading, spacing: 16) {
@@ -885,7 +884,7 @@ struct AddDeviceWizard: View {
 
     /// The Adopting face: an honest "Installing NOOP's key" progress card shown ONLY while a real key install
     /// is in flight (the standard adopt path; the Advanced path never lands here). Driven to success/Failed by
-    /// the live source's `adoptPhase` (see the body `.onChange`). Mirrors the Android `OuraAdoptingStep`.
+    /// the live source's `adoptPhase` (see the body `.onChange`).
     @ViewBuilder private var ouraAdoptingFace: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
@@ -908,7 +907,7 @@ struct AddDeviceWizard: View {
 
     /// The Failed face: an honest dead-end with the live source's needs-pairing message (when present) and the
     /// two reachable fallbacks (Try again -> back to pick; Use file import -> close to Data Sources). Re-enables
-    /// the user's exits so they are never trapped. Mirrors the Android `OuraFailedStep`.
+    /// the user's exits so they are never trapped.
     @ViewBuilder private var ouraFailedFace: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("We could not take over this ring.")
@@ -957,8 +956,8 @@ struct AddDeviceWizard: View {
     /// The per-generation capability checklist (section 3 of the onboarding UX spec). Each row is a (mark,
     /// label): a tick for decoded-and-used, * for a best-effort on-device estimate, a dash for
     /// not-available-off-the-ring. gen3/gen4 are the verified path; gen5's live HR + firmware reads are
-    /// least proven so they read as estimates. PARITY: the marks match the Android `ouraCapabilityRows`
-    /// exactly. No Oura Readiness/Sleep score or absolute SpO2 % ever comes off the ring.
+    /// least proven so they read as estimates. No Oura Readiness/Sleep score or absolute SpO2 % ever comes
+    /// off the ring.
     private func ouraCapabilityRows(for gen: OuraRingGen) -> [(mark: String, label: String)] {
         let live = (gen == .gen5) ? "*" : "✓"   // newer rings: live HR is best-effort
         let firm = (gen == .gen5) ? "*" : "✓"   // resting HR / sleep / battery
@@ -1198,7 +1197,7 @@ struct AddDeviceWizard: View {
 
     /// Back inside the Oura adopt sub-flow. Adopting has no meaningful back (a key install is in flight, and
     /// `showBack` already hides it there); from Failed, back returns to the pick step to try again, so the
-    /// user is never trapped. Mirrors the Android `ouraGoBack`.
+    /// user is never trapped.
     private func ouraGoBack() {
         switch ouraStep {
         case .gate:

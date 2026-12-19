@@ -4,8 +4,7 @@ import XCTest
 /// Regression guard for the "New data added" inbox spam (#521). The Today screen announces new history
 /// by posting a `.reading` `UpdateItem` to the shared `UpdateStore`; background recompute ticks used to
 /// re-post it on a loop. The store's own dedup + cap is the backstop that guarantees a repeated identical
-/// informational post collapses to a SINGLE row rather than piling up. Mirrors the intent of the Android
-/// `UpdateStore.post` logic (kept in lock-step by hand).
+/// informational post collapses to a SINGLE row rather than piling up.
 @MainActor
 final class UpdateInboxDedupTests: XCTestCase {
 

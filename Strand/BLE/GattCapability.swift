@@ -6,16 +6,14 @@ import Foundation
 /// hardcoded, so anything a 5/MG offers that nobody guessed has never been visible, on the one protocol
 /// still being reverse-engineered.
 ///
-/// Twinned rather than left Android-only because nothing prevents it here. CoreBluetooth exposes
-/// `peripheral.services`, `service.characteristics` and `characteristic.properties`, so unlike the
-/// bond-state and pairing helpers — which have no Apple equivalent at all — this was a gap rather than a
-/// constraint. It needs no field evidence either: it sends nothing, reads only the already-discovered
-/// local cache, and cannot provoke the teardown that writing to an encrypted characteristic can.
+/// CoreBluetooth exposes `peripheral.services`, `service.characteristics` and
+/// `characteristic.properties`, so unlike the bond-state and pairing helpers — which have no Apple
+/// equivalent at all — this was a gap rather than a constraint. It needs no field evidence either: it
+/// sends nothing, reads only the already-discovered local cache, and cannot provoke the teardown that
+/// writing to an encrypted characteristic can.
 ///
 /// Takes the property bitmask as a raw `UInt` and does NOT import CoreBluetooth, deliberately. That keeps
-/// it compilable on Linux, which is what lets the Kotlin side pin its output against this file's actual
-/// stdout instead of against a reading of it — the byte-identical check the parity contract asks for is
-/// only worth anything if it can be run.
+/// it compilable on Linux.
 enum GattCapability {
     // The BLE characteristic-property bits, which are wire constants and identical on both platforms.
     private static let broadcast: UInt = 0x01
@@ -27,14 +25,14 @@ enum GattCapability {
     private static let signedWrite: UInt = 0x40
     private static let extended: UInt = 0x80
 
-    /// The property bitmask as names. Order and spelling match the Kotlin twin exactly; "none" for empty.
+    /// The property bitmask as names. "none" for empty.
     ///
     /// Renders only the eight standard bits. CoreBluetooth additionally exposes
-    /// `notifyEncryptionRequired` (0x100) and `indicateEncryptionRequired` (0x200), which Android has no
-    /// equivalent for — and which are genuinely interesting for the #1635 question of whether this strap
-    /// demands an encrypted link. They are left out ON PURPOSE: rendering them here would make the two
-    /// platforms print different text for the same strap. If the encryption flags are wanted on Apple they
-    /// belong in their own line, not smuggled into a twinned one.
+    /// `notifyEncryptionRequired` (0x100) and `indicateEncryptionRequired` (0x200), which are genuinely
+    /// interesting for the #1635 question of whether this strap demands an encrypted link. They are left
+    /// out ON PURPOSE: rendering them here would make the two platforms print different text for the same
+    /// strap. If the encryption flags are wanted on Apple they belong in their own line, not smuggled into
+    /// a twinned one.
     static func propertyNames(_ properties: UInt) -> String {
         var names: [String] = []
         if properties & broadcast != 0 { names.append("Broadcast") }

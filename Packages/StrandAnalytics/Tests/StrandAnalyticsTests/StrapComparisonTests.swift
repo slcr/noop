@@ -1,8 +1,7 @@
 import XCTest
 @testable import StrandAnalytics
 
-/// Pins the #1300 two-strap comparison (reuses the existing per-metric tolerances). Kotlin twin:
-/// `StrapComparisonTest`.
+/// Pins the #1300 two-strap comparison (reuses the existing per-metric tolerances).
 final class StrapComparisonTests: XCTestCase {
 
     private let rhr = MetricArbitrationPolicy.MetricKind.restingHR

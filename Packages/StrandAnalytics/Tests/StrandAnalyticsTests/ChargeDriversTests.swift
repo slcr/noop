@@ -4,7 +4,7 @@ import XCTest
 /// The Charge driver list + relative skin-temp marker (SHARED CONTRACT). Proves the drivers come from
 /// the SAME weighting `recovery(...)` uses, that a missing term yields NO row (never a fake one), that
 /// the sign of each driver matches its real direction, and that the skin-temp relative tier banding is
-/// honest. Twin of the Android RecoveryScorerChargeDriversTest. No em-dashes.
+/// honest. No em-dashes.
 final class ChargeDriversTests: XCTestCase {
 
     /// A usable (trusted) baseline with a given mean and σ (Gaussian).
@@ -351,9 +351,9 @@ final class ChargeDriversTests: XCTestCase {
     }
 
     /// `displayRounded` is what makes a row and its verdict agree, so it is pinned exactly rather than to
-    /// a tolerance, and the same literals are pinned in the Kotlin twin's `displayRounded_matchesSwift`.
-    /// Halves round away from zero on both signs, which is the one place Java's half-UP `Math.round`
-    /// needed mirroring to match. Negatives are unreachable from today's callers and pinned anyway.
+    /// a tolerance. Halves round away from zero on both signs, which is the one place Java's half-UP
+    /// `Math.round` needed mirroring to match. Negatives are unreachable from today's callers and pinned
+    /// anyway.
     func testDisplayRoundedIsExactAndRoundsHalvesAwayFromZero() {
         let cases: [(value: Double, digits: Int, expected: Double)] = [
             (0.0, 0, 0.0), (51.4, 0, 51.0), (51.5, 0, 52.0), (50.8, 0, 51.0), (-51.5, 0, -52.0),

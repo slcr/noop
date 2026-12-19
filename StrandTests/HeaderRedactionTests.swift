@@ -7,7 +7,7 @@ import XCTest
 /// Pins the property that matters — a device id embedding a BLE address does not survive into a
 /// shareable header — rather than the call sites, which a refactor may legitimately move. It matters now
 /// that the header enumerates EVERY paired device: a single-strap install is "my-whoop" and carries no
-/// address, but a re-added or second strap is "whoop-<MAC>". Kotlin twin: `HeaderRedactionTest`.
+/// address, but a re-added or second strap is "whoop-<MAC>".
 final class HeaderRedactionTests: XCTestCase {
 
     private let rawMac = try! NSRegularExpression(pattern: "[0-9A-Fa-f]{2}(:[0-9A-Fa-f]{2}){5}")

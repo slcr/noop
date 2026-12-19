@@ -226,8 +226,7 @@ struct LiquidSky: View {
 ///   view; only this frame capped it) with the held-atmosphere settle, so the Card-transparency
 ///   setting reveals the sky under every card — the LiquidTodayView treatment.
 /// A real View (not a one-shot read) so @AppStorage keeps it reactive: toggling either setting
-/// updates every mounted tab in place. Mirrors the Android `LiquidScreenSky(fillHeight:)` +
-/// `fullBleedBackground` pairing.
+/// updates every mounted tab in place.
 struct LiquidScaffoldSky: View {
     var height: CGFloat = 240
     @AppStorage(SceneBackgroundPrefs.enabledKey) private var showDayCycleBackground = true

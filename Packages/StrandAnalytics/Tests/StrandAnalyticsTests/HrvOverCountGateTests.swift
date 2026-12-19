@@ -7,7 +7,6 @@ import WhoopProtocol
 /// Each over-count case asserts TWICE: that the gated call returns nil, AND that the very same beats do
 /// produce an RMSSD through `sessionHrvWindows`. Without that second assertion the test would pass just as
 /// well against a window that had no usable beats at all, proving nothing about the gate.
-/// Byte-parity twin of Kotlin `HrvOverCountGateTest`.
 final class HrvOverCountGateTests: XCTestCase {
 
     private func windowsYieldRMSSD(_ start: Int, _ end: Int, _ rr: [RRInterval]) -> Bool {

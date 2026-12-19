@@ -426,7 +426,7 @@ struct WeeklyDigestContent: View {
         guard s.thisWeek.n > 0 else { return "—" }
         // #463/#268: Effort is STORED 0-100; render it on the user's chosen display scale WITH the
         // denominator ("4.6 / 21", "21.6 / 100") so VoiceOver never speaks a different number than the
-        // visible gauge. Mirrors Android meanText(s, effortScale) byte-for-byte.
+        // visible gauge.
         if s.metric == .effort {
             return "\(UnitFormatter.effortDisplay(s.thisWeek.mean, scale: effortScale)) / \(UnitFormatter.effortScaleMax(effortScale))"
         }
@@ -448,8 +448,7 @@ struct WeeklyDigestContent: View {
     /// Tone: good moves green, bad moves rose, flat/uncomparable grey — folding in
     /// each metric's `higherIsBetter` so a Resting-HR rise reads as a warning. A ROUGH comparison
     /// (either side thin, engine's `isRoughComparison`, the #463 fix) keeps its arrow + % but stays
-    /// grey regardless of direction, so the chip can't frame a verdict off 1-2 days. Mirrors the
-    /// Android WeeklyDigestCard.chipTone gate byte-for-byte.
+    /// grey regardless of direction, so the chip can't frame a verdict off 1-2 days.
     private func chipTone(_ s: WeeklyMetricSummary) -> Color {
         if WeeklyDigestChipStyle.neutralizesTone(s) { return StrandPalette.textTertiary }
         switch s.wowGoodness {
@@ -487,12 +486,12 @@ struct WeeklyDigestContent: View {
     private func fmt1(_ x: Double) -> String { String(format: "%.1f", x) }
 }
 
-// MARK: - Rough-comparison chip contract (#463, testable mirror of Android)
+// MARK: - Rough-comparison chip contract (#463)
 
 /// The display-side gate for a ROUGH week-over-week comparison (either side thin, engine's
 /// `WeeklyMetricSummary.isRoughComparison`). Pulled out of the View's private helpers so it can be
 /// pinned by a test without exposing the whole View: `chipTone`/`rowAccessibility` above delegate to
-/// these, exactly as the Android WeeklyDigestCard chipTone/rowAccessibility gate on the same flag.
+/// these.
 enum WeeklyDigestChipStyle {
     /// A rough comparison keeps its arrow + % but the chip stays grey regardless of direction, so it
     /// can't frame a green/rose verdict off 1-2 days (the #463 complaint).

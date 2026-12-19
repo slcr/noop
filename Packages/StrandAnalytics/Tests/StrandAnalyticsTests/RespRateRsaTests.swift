@@ -6,8 +6,7 @@ import WhoopProtocol
 /// frequency. WHOOP5 v18 carries no raw resp ADC, so respiratory rate is derived on-device
 /// from the R-R stream via respiratory sinus arrhythmia; this pins that the estimator recovers
 /// a planted breathing rate and returns NaN on too-little data (honest no-data). The value is
-/// an APPROXIMATE on-device estimate, not cloud/clinical respiration. Mirrors the Android
-/// RespRateRsaTest vectors value-for-value.
+/// an APPROXIMATE on-device estimate, not cloud/clinical respiration.
 final class RespRateRsaTests: XCTestCase {
 
     func testRespRateFromRRRecoversKnownBreathingFrequency() {

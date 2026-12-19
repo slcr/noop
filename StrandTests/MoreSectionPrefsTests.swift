@@ -4,8 +4,7 @@ import XCTest
 /// Pins the More-tab section-expansion persistence (#860 item 2). The behaviour that must never regress:
 /// the user's expanded/collapsed choice SURVIVES leaving + re-entering the More tab (and relaunch) instead
 /// of resetting to the seed every visit. These exercise the pure encode/decode/default model that the
-/// `@AppStorage`-backed `RootTabView` reads and writes through, and lock it in lockstep with the Android
-/// `MoreSectionPrefs` twin (same key suffix, same CSV encoding, same Insights+Body default).
+/// `@AppStorage`-backed `RootTabView` reads and writes through.
 final class MoreSectionPrefsTests: XCTestCase {
 
     func testFreshInstallDefaultsToInsightsAndBody() {
@@ -14,8 +13,8 @@ final class MoreSectionPrefsTests: XCTestCase {
         XCTAssertEqual(MoreSectionPrefs.decode(MoreSectionPrefs.defaultCSV), ["Insights", "Body"])
     }
 
-    func testKeyMatchesAndroidSuffix() {
-        // iOS @AppStorage("more.expandedSections"); Android persists "noop.more.expandedSections".
+    func testKeyIsPinned() {
+        // iOS @AppStorage("more.expandedSections").
         XCTAssertEqual(MoreSectionPrefs.storageKey, "more.expandedSections")
     }
 

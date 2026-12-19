@@ -9,10 +9,10 @@ import Foundation
 // from the official `polarofficial/polar-ble-sdk` (cross-verified). This is NOOP's own byte builder,
 // not Polar code.
 //
-// SCOPE: the pure command/response layer only. The CoreBluetooth / android.bluetooth wiring — discover
-// the PMD service, write these bytes to the control point, subscribe to the data characteristic, and
-// feed the notifications to `PmdDecoder` — is the hardware-gated `PolarPMDSource` still to build. Keeping
-// the byte work here (pure, unit-tested, no BLE) mirrors `PmdDecoder`: the source becomes a thin wrapper.
+// SCOPE: the pure command/response layer only. The CoreBluetooth wiring — discover the PMD service, write
+// these bytes to the control point, subscribe to the data characteristic, and feed the notifications to
+// `PmdDecoder` — is the hardware-gated `PolarPMDSource` still to build. Keeping the byte work here (pure,
+// unit-tested, no BLE) mirrors `PmdDecoder`: the source becomes a thin wrapper.
 //
 // HARDWARE-GATED: the control-point RESPONSE layout (the `0xF0` indicate reply) is per the SDK but not
 // yet confirmed against a real device in this repo — no consumer should treat a parsed `Response` as

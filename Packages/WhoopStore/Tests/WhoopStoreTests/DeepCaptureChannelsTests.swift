@@ -157,7 +157,7 @@ final class DeepCaptureChannelsTests: XCTestCase {
         XCTAssertEqual(blob[0], UInt8(V18AuxCodec.formatVersion))
         // Bitmap is a u32 LE with every slot's bit set. It is a u32 and not a u16 because there are 17
         // slots: bit 16 has nowhere to live in two bytes, and a bitmap that silently dropped it would
-        // stop banking `unknown_f32_113` on both platforms at once.
+        // stop banking `unknown_f32_113` at once.
         var bitmap = 0
         for byte in 0..<4 { bitmap |= Int(blob[1 + byte]) << (8 * byte) }
         XCTAssertEqual(bitmap, (1 << V18AuxSlot.allCases.count) - 1)
@@ -201,10 +201,8 @@ final class DeepCaptureChannelsTests: XCTestCase {
     }
 
     /// The exact bytes the codec produces for the real v18 fixture's slots. Hard-coded rather than
-    /// derived, and asserted VERBATIM by the Kotlin twin
-    /// (`DeepCaptureChannelsTest.fixtureRowPacksToTheExactCrossPlatformBytes`), so a one-sided edit to
-    /// either codec's layout fails HERE instead of silently writing blobs the other platform cannot read
-    /// out of a `.noopbak`.
+    /// derived, so an edit to the codec's layout fails HERE instead of silently writing blobs an older
+    /// build cannot read out of a `.noopbak`.
     func testFixtureRowPacksToTheExactCrossPlatformBytes() {
         let a = V18AuxSample(ts: 1_780_916_150, recordIndex: 25_443_699, rrCount: 2, cardiacFlags: 0,
                              hrQualityFlags: 141, heartRateAlt: 101, rrPacked: 25_444,

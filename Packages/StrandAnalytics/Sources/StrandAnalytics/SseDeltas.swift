@@ -3,16 +3,15 @@ import Foundation
 // SseDeltas.swift — pure SSE delta parsing for AI provider streaming.
 //
 // The verifiable core of K1 (streaming): given one SSE `data:` payload, extract the text delta
-// for the provider's wire shape. Pure + deterministic so it is unit-testable without a network,
-// and byte-identical to the Android twin `com.noop.analytics.SseDeltas`. The streaming HTTP glue
-// (URLSession.bytes / OkHttp source) is thin and calls into these pure functions per line.
+// for the provider's wire shape. Pure + deterministic so it is unit-testable without a network.
+// The streaming HTTP glue (URLSession.bytes / OkHttp source) is thin and calls into these pure
+// functions per line.
 //
 // No network, no Foundation URL loading, no I/O — only JSONSerialization (Foundation core, available
 // in the package test target on macOS + Linux). The anonymity / no-raw-egress posture is unchanged:
 // streaming changes transport, not payload.
 
 /// Pure SSE delta extraction for the three provider wire shapes the coach speaks.
-/// Byte-twin of Android `com.noop.analytics.SseDeltas`.
 public enum SseDeltas {
 
     /// The SSE stream terminator sent by OpenAI-compatible servers.
@@ -22,11 +21,10 @@ public enum SseDeltas {
 
     /// Strip the `data: ` prefix from one SSE line and return the raw payload, or nil for blank
     /// lines (event separators), comments (`: …`), or non-data fields (`event:`, `id:`, etc.).
-    /// Pure; byte-twin of Android `dataPayload(fromLine:)`.
     public static func dataPayload(fromLine line: String) -> String? {
         // SSE lines are terminated by \n; the caller splits on \n. A trailing \r (CRLF streams)
-        // must be stripped — Kotlin's trim() removes \r, so .whitespacesAndNewlines keeps parity.
-        // A blank line is an event separator — no payload. A line starting with ":" is a comment.
+        // must be stripped. A blank line is an event separator — no payload. A line starting with
+        // ":" is a comment.
         let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
         if trimmed.isEmpty { return nil }
         if trimmed.hasPrefix(":") { return nil }
@@ -51,7 +49,7 @@ public enum SseDeltas {
     /// Extract the text delta from an OpenAI-compatible SSE data payload.
     /// Shape: `{"choices":[{"delta":{"content":"hello"}}]}` → `"hello"`.
     /// Returns nil for a `[DONE]` line, a payload with no choices, or a non-content delta (e.g.
-    /// the `role` delta on the first chunk). Pure; byte-twin of Android `openAiDelta`.
+    /// the `role` delta on the first chunk).
     public static func openAiDelta(_ payload: String) -> String? {
         if isDone(payload) { return nil }
         guard let data = payload.data(using: .utf8),
@@ -60,17 +58,14 @@ public enum SseDeltas {
               let first = choices.first,
               let delta = first["delta"] as? [String: Any],
               let content = delta["content"] as? String else { return nil }
-        // Kotlin twin returns null for empty content (optString.takeIf { isNotEmpty() }), so
-        // onDelta does not fire for OpenAI's usual first delta `"content": ""`. Returning ""
-        // here would fire onDelta on Swift but not Kotlin — breaks K14 haptic parity.
+        // Returning "" here would fire onDelta for an event that carries no text.
         return content.isEmpty ? nil : content
     }
 
     /// Extract the text delta from a Gemini SSE data payload (`:streamGenerateContent?alt=sse`).
     /// Shape: `{"candidates":[{"content":{"parts":[{"text":"hello"}]}}]}` → `"hello"`.
     /// Gemini streams full candidate objects per chunk; each may carry multiple parts. Returns nil
-    /// for a chunk with no text parts (e.g. the final `finishReason` chunk). Pure; byte-twin of
-    /// Android `geminiDelta`.
+    /// for a chunk with no text parts (e.g. the final `finishReason` chunk).
     public static func geminiDelta(_ payload: String) -> String? {
         guard let data = payload.data(using: .utf8),
               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -85,7 +80,7 @@ public enum SseDeltas {
     /// Extract the text delta from an Anthropic SSE data payload.
     /// Shape: `{"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"hello"}}`
     /// → `"hello"`. Returns nil for non-text-delta events (`message_start`, `ping`, `message_stop`,
-    /// `content_block_start`, etc.). Pure; byte-twin of Android `anthropicDelta`.
+    /// `content_block_start`, etc.).
     public static func anthropicDelta(_ payload: String) -> String? {
         guard let data = payload.data(using: .utf8),
               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -95,7 +90,6 @@ public enum SseDeltas {
               let deltaType = delta["type"] as? String,
               deltaType == "text_delta",
               let text = delta["text"] as? String else { return nil }
-        // Kotlin twin returns null for empty text — parity with openAiDelta above.
         return text.isEmpty ? nil : text
     }
 
@@ -103,7 +97,7 @@ public enum SseDeltas {
 
     /// Reassemble the full reply text from a complete SSE stream (all lines, in order) for the
     /// given provider shape. Pure; used by tests to assert the streamed text equals the non-streamed
-    /// reply. Byte-twin of Android `reassemble`.
+    /// reply.
     public static func reassemble(lines: [String], provider: SseProvider) -> String {
         var out = ""
         for line in lines {

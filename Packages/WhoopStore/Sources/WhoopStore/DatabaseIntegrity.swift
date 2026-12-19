@@ -4,7 +4,7 @@ import GRDB
 /// SQLite-level integrity verification for the backup/restore pipeline (#1014 defence-in-depth).
 ///
 /// The `.noopbak` import already gates on the 16-byte SQLite magic and on the migrator's
-/// bookkeeping table (`grdb_migrations` / `room_master_table`), but BOTH of those live in the first
+/// bookkeeping table (`grdb_migrations`), but BOTH of those live in the first
 /// pages of the file: a backup that was truncated mid-upload, torn by a dying SD card, or clipped by
 /// a cloud-sync client still passes them — and then "restores" into a store that silently shows no
 /// data, which is exactly the #1014 report (our #1000 settings code was exonerated; the file itself
@@ -16,9 +16,7 @@ import GRDB
 ///
 /// Lives in the package — not the app's `DataBackup` — for the same reason `BackupSettings` does:
 /// the verdict is pure SQLite + string logic, so it is unit-testable headlessly
-/// (`swift test --filter DatabaseIntegrityTests`) against real damaged files. The Android
-/// `DataBackup.quickCheckVerdict` mirrors `verdict(fromRows:)` byte-for-byte on the same golden
-/// vectors, so both platforms agree on what "healthy" means.
+/// (`swift test --filter DatabaseIntegrityTests`) against real damaged files.
 public enum DatabaseIntegrity {
 
     /// Run `PRAGMA quick_check(1)` over a READ-ONLY connection on the database at `path`.
@@ -45,7 +43,7 @@ public enum DatabaseIntegrity {
             // A checkpointed WAL backup keeps journal_mode=WAL in its header but ships WITHOUT its -wal/-shm
             // siblings, so a read-only open can't build the -shm and fails SQLITE_CANTOPEN (#18). Retry
             // read-write, which builds the -shm and reads it — the probed file is always ours (a staged temp
-            // copy or the just-swapped file). Mirrors the Android probe's read-write fallback.
+            // copy or the just-swapped file).
             do { return verdict(fromRows: try quickCheckRows(readonly: false)) }
             catch { return error.localizedDescription }
         }
@@ -55,7 +53,6 @@ public enum DatabaseIntegrity {
     /// canonical `"ok"` row), otherwise the first complaint row verbatim — never a fabricated
     /// summary. An EMPTY result set is treated as a failure too: quick_check always answers, so
     /// silence means the query itself was swallowed and the file must not be trusted.
-    /// Mirrored by Android's `DataBackup.quickCheckVerdict` on the same golden vectors.
     public static func verdict(fromRows rows: [String]) -> String? {
         if rows.count == 1, rows[0].lowercased() == "ok" { return nil }
         return rows.first { $0.lowercased() != "ok" } ?? "quick_check returned no verdict"
@@ -82,7 +79,6 @@ public enum DatabaseIntegrity {
     ///
     /// Falls back to the raw verdict, newlines flattened, whenever stripping would leave nothing: a
     /// verdict made ENTIRELY of banner is still better shown than shown as an empty parenthesis.
-    /// Mirrored by Android's `DataBackup.readableComplaint` on the same golden vectors.
     public static func readableComplaint(_ verdict: String, limit: Int = 140) -> String {
         let kept = verdict.split(separator: "\n", omittingEmptySubsequences: false)
             .map { $0.trimmingCharacters(in: .whitespaces) }

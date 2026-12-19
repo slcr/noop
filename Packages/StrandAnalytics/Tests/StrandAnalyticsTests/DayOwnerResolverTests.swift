@@ -44,7 +44,7 @@ final class DayOwnerResolverTests: XCTestCase {
         )
     }
 
-    /// #2880. Kotlin `DayOwnerResolverTest.sameStrapOwnerMostHrRowsWins` pins the same cases.
+    /// #2880.
     func testSameStrapOwnerMostHrRowsWins() {
         func owner(_ active: Int, _ siblings: [(id: String, hrRows: Int)]) -> String {
             DayOwnerResolver.sameStrapOwner(activeId: "whoop-new", activeHrRows: active, siblings: siblings)

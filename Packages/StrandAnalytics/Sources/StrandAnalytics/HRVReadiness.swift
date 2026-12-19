@@ -2,8 +2,8 @@ import Foundation
 
 // HRVReadiness.swift — OPT-IN experimental "HRV readiness (Plews/Altini)" tier readout.
 //
-// The Kotlin twin is android/.../analytics/HRVReadiness.kt. Cross-platform parity is the contract: every
-// constant, gate, and formula here must stay byte-identical to that source.
+// Cross-platform parity is the contract: every constant, gate, and formula here must stay byte-identical
+// to that source.
 //
 // This is a PURE, deterministic, DB-free engine and it does NOT change the default Charge/ring in any way
 // — it is only surfaced (read-only) behind the PuffinExperiment `noopHrvReadiness` flag (off by default)
@@ -26,7 +26,7 @@ import Foundation
 // This is a rough / early experiment: it is NOT yet validated against varying real data (n=1). Outputs are
 // APPROXIMATE wellness estimates, not medical advice.
 
-/// Where tonight's 7-night HRV baseline sits vs the personal normal band. Mirrors Kotlin `ReadinessTier`.
+/// Where tonight's 7-night HRV baseline sits vs the personal normal band.
 public enum ReadinessTier: String, Equatable, Sendable {
     case primed
     case normal
@@ -34,7 +34,7 @@ public enum ReadinessTier: String, Equatable, Sendable {
 }
 
 /// Result of an `HRVReadiness.evaluate` pass. All `*Ms` fields are back in milliseconds (exp of the log
-/// domain the engine works in). Mirrors Kotlin `HRVReadinessResult`.
+/// domain the engine works in).
 public struct HRVReadinessResult: Equatable, Sendable {
     /// Tier from the SWC comparison of the 7-night baseline against the personal normal band.
     public let tier: ReadinessTier
@@ -58,10 +58,10 @@ public struct HRVReadinessResult: Equatable, Sendable {
     }
 }
 
-/// OPT-IN experimental HRV-readiness (Plews/Altini SWC) engine. Mirrors Kotlin `HRVReadiness`.
+/// OPT-IN experimental HRV-readiness (Plews/Altini SWC) engine.
 public enum HRVReadiness {
 
-    // MARK: - Constants (name them; mirror Kotlin exactly)
+    // MARK: - Constants (name them)
 
     /// Short rolling baseline window (nights) — the Plews/Altini 7-night HRV baseline.
     public static let rollWindow: Int = 7

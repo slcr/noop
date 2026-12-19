@@ -8,10 +8,6 @@ import WhoopStore
 /// reaches a screen. Each of those spells its fields out by name, so a new column is dropped by
 /// omission rather than by a compile error — a value that persists correctly and then disappears on the
 /// way to being read, which no migration test would catch.
-///
-/// Twin of the Kotlin `DailySkinTempAbsoluteCarryTest`, with two tests that have no Kotlin counterpart:
-/// the `with(...)` rebuild helpers are a Swift-only shape (Kotlin's data-class `copy` carries every field
-/// automatically, so there is no equivalent seam to drop a column at).
 final class DailySkinTempAbsoluteCarryTests: XCTestCase {
 
     /// `DailyMetric`'s initializer defaults only from `spo2Pct` onward — its first twelve parameters are
@@ -121,7 +117,6 @@ final class DailySkinTempAbsoluteCarryTests: XCTestCase {
         XCTAssertEqual(merged.sleepHrOnly, true)
     }
 
-    /// The Swift twin of the Kotlin coalesce cases: the flag belongs to the sleep GROUP.
     func testTheStagingFlagMovesWithTheSleepBlock() {
         let winner = row(day: "2026-09-03", restingHr: 55)
         let filler = row(day: "2026-09-03", totalSleepMin: 400, deepMin: 39,

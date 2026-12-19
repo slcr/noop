@@ -130,11 +130,11 @@ final class SleepStagerActiveBridgeTests: XCTestCase {
     // The unit cases above pin the bridge. These pin the thing the reporter actually saw: a night with
     // one interruption arriving as ONE session instead of a truncated fragment.
     //
-    // This twin is not optional. The Kotlin version of exactly this test is what found the bound wrong —
-    // every unit case passed at 20 while the real pipeline still returned two sessions, because
-    // classifyStill smears the still/moving boundary and buildRuns closes at sample edges, so a 15-minute
-    // interruption becomes a 21-minute run. That smear is a property of THIS implementation, so without
-    // the twin a divergence in Swift's windowing would leave the bound silently wrong on Apple only.
+    // This twin is not optional. Every unit case passed at 20 while the real pipeline still returned two
+    // sessions, because classifyStill smears the still/moving boundary and buildRuns closes at sample
+    // edges, so a 15-minute interruption becomes a 21-minute run. That smear is a property of THIS
+    // implementation, so without the twin a divergence in Swift's windowing would leave the bound
+    // silently wrong on Apple only.
 
     /// 2025-06-10 00:00:00 UTC.
     private var refMidnight: Int { 1_749_513_600 }
@@ -192,10 +192,10 @@ final class SleepStagerActiveBridgeTests: XCTestCase {
 
     /// The RENDERED line, not just the fields — and deliberately the whole string, byte for byte.
     ///
-    /// The Kotlin twin asserts this identical literal. Nothing in the tree compares the two languages'
-    /// trace output automatically, so a format change on one side would otherwise diverge in silence and
-    /// only surface when someone tried to read a capture from the other platform.
-    func testThePairLineRendersExactlyAsItsKotlinTwinDoes() {
+    /// Nothing in the tree compares the two languages' trace output automatically, so a format change on
+    /// one side would otherwise diverge in silence and only surface when someone tried to read a capture
+    /// from the other platform.
+    func testThePairLineRendering() {
         let line = SleepStager.GateTrace.runLine(
             index: -1, startTs: 0, endTs: 0, verdict: SleepStager.GateVerdict.dropped, gate: "sparseBridgePair",
             detail: "pair=0 gapMin=23 activeMin=21 hrInSleepBand=true reason=activeTooLong")
@@ -211,8 +211,7 @@ final class SleepStagerActiveBridgeTests: XCTestCase {
     ///
     /// Field shape, not invented: log 260901-1022 had a 42-minute active run with hrInSleepBand=true
     /// dropped as activeTooLong, and the 52-minute sleep run it would have joined then died on the
-    /// 60-minute minimum. Kotlin twin: "an active run past the default bound is absorbed when HR stays
-    /// in the sleep band".
+    /// 60-minute minimum.
     func testActiveRunPastTheDefaultBoundIsAbsorbedWhenHRStaysInTheSleepBand() {
         let mid = SleepStager.sparseBridgeActiveMaxMin * 60 + 15 * 60   // 45 min
         let periods = [sleep(0, 3000), active(3000, 3000 + mid), sleep(3000 + mid, 9000)]
@@ -241,9 +240,8 @@ final class SleepStagerActiveBridgeTests: XCTestCase {
     }
 
     /// Case 1 (two adjacent sleep runs, nothing between) has NO active run, so the bound it reports must
-    /// be 0 on both platforms — not the in-band 60. Computing the cap from a captured local rather than a
+    /// be 0 — not the in-band 60. Computing the cap from a captured local rather than a
     /// parameter made this report 60 for the identical decision: same behaviour, divergent trace.
-    /// Kotlin twin: "an adjacent-pair merge reports no active bound".
     func testAnAdjacentPairMergeReportsNoActiveBound() {
         let (_, attempts) = SleepStager.bridgeSparseSleepTraced(
             [sleep(0, 3000), sleep(3600, 9000)],

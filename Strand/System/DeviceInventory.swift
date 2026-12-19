@@ -26,8 +26,7 @@ struct InventoryRow {
 /// octets while keeping the first and last — enough to tell two straps apart in a shared log without
 /// publishing an address. This line carries no data the log did not already carry.
 ///
-/// `nowSec` is passed in rather than read, so the output is a pure function of its inputs. Kotlin twin:
-/// `com.noop.testcentre.deviceInventoryLines`.
+/// `nowSec` is passed in rather than read, so the output is a pure function of its inputs.
 func deviceInventoryLines(rows: [InventoryRow],
                           activeId: String?,
                           nowSec: Int,

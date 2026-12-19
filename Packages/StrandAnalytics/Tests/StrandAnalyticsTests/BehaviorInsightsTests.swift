@@ -211,8 +211,6 @@ final class BehaviorInsightsTests: XCTestCase {
 
     /// "If I didn't track something for 100 days, NOOP takes that as a NO for 100 days, whereas it simply
     /// was not logged at all." Reported by a user on Reddit, and it was exactly what the split did.
-    ///
-    /// Twin of Kotlin `EffectRankerTest.daysWithNoJournalRowAreNotControls`.
     func testDaysWithNoJournalRowAreNotControls() {
         var outcome: [String: Double] = [:]
         var yes: Set<String> = []
@@ -233,7 +231,7 @@ final class BehaviorInsightsTests: XCTestCase {
     }
 
     /// A behaviour the user only ever ticks Yes has no control group, so there is no comparison to make
-    /// and the honest answer is none. Twin of Kotlin `aBehaviourNeverLoggedNoYieldsNothing`.
+    /// and the honest answer is none.
     func testBehaviourNeverLoggedNoYieldsNothing() {
         var outcome: [String: Double] = [:]
         var yes: Set<String> = []
@@ -246,8 +244,7 @@ final class BehaviorInsightsTests: XCTestCase {
     }
 
     /// rank() fails CLOSED on a caller that forgets the controls: no insight, rather than a wrong one
-    /// measured against every day the user never opened the journal. Twin of Kotlin
-    /// `rankWithoutControlsProducesNothingRatherThanGuessing`.
+    /// measured against every day the user never opened the journal.
     func testRankWithoutControlsProducesNothingRatherThanGuessing() {
         var outcome: [String: Double] = [:]
         var yes: Set<String> = []

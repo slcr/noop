@@ -1,9 +1,9 @@
 import Foundation
 
 // OuraGatt: the GATT layout facts for the Oura ring, as plain UUID strings + MTU values.
-// Platform-pure: this module NEVER imports CoreBluetooth or android.bluetooth, so the app layer
-// is responsible for turning these strings into CBUUID / ParcelUuid. Keeping CBUUID out of here
-// lets the protocol code run headless on any platform (CLI tools, JVM, XCTest) unchanged.
+// Platform-pure: this module NEVER imports CoreBluetooth, so the app layer is responsible for
+// turning these strings into CBUUIDs. Keeping CBUUID out of here lets the protocol code run
+// headless on any platform (CLI tools) unchanged.
 //
 // All facts cited tersely per docs/OURA_PROTOCOL.md s1 (GATT Layout). The RE repos were read for
 // protocol facts ONLY; no RE source was copied.

@@ -5,7 +5,7 @@ import XCTest
 /// Pins that a synthetic over-count (each real beat emitted three times — an exact duplicate plus a
 /// two-optical-channel twin ~34 ms off, the #1008 signature) collapses back to ~one beat per real
 /// interval, so coverage drops from ~3x toward ~1.0 and the stream becomes beat-accurate again (which is
-/// what would let it pass #1127's RSA gate — the #1331 fix). Mirrors the Android HrvCollapseOverCountTest.
+/// what would let it pass #1127's RSA gate — the #1331 fix).
 final class HrvCollapseOverCountTests: XCTestCase {
 
     /// 60 real beats, one per second at 1000 ms, each emitted 3x in its second: exact dup + a ~34 ms twin.

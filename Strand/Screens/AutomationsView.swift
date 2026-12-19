@@ -98,8 +98,7 @@ struct AutomationsView: View {
     // MARK: - Haptics (#1115)
 
     /// Per-event opt-in toggles for NOOP's in-session strap buzzes (all default OFF, existing installs
-    /// migrated on). Parity with the Android Automations "Haptics" section. Ambient cues and the
-    /// Android-only call/notification buzzes are not shown here (the latter can't exist on Apple).
+    /// migrated on). Ambient cues are not shown here.
     private var hapticsCard: some View {
         Section2(icon: "waveform.path", title: String(localized: "Haptics"),
                  blurb: String(localized: "Choose which in-session cues buzz your wrist during a breathing session, timer, or workout."),
@@ -427,7 +426,7 @@ struct AutomationsView: View {
 
     #if os(iOS)
     /// The silent "strap not synced" reminder (`SyncReminderPolicy`). iOS only: a swipe away stops NOOP syncing
-    /// there, while Android's foreground service survives one.
+    /// there.
     private var syncReminderCard: some View {
         Section2(icon: "arrow.triangle.2.circlepath", title: String(localized: "Sync reminder"),
                  blurb: String(localized: "Swiping NOOP away stops it syncing your strap until you open it again. This shows a silent notification when NOOP hasn't synced for 3 hours, so a swipe or a strap left out of reach doesn't go unnoticed."),

@@ -76,11 +76,11 @@ final class IntelligenceWatchRecoveryTests: XCTestCase {
         XCTAssertNotNil(scored.last!.recovery)
     }
 
-    /// #823: the SAME source-only fold the wearable-import (Oura/Fitbit/Garmin/Health Connect) lane now uses
-    /// to score Charge for an import-only day. The rows are import DailyMetric rows (HRV + RHR, recovery nil);
-    /// with enough trailing history the latest import-only day comes out with a real Charge, so an
-    /// imported-only user no longer sees a permanently blank ring. This is the engine the IntelligenceEngine
-    /// wearable fold runs per source under `Repository.wearableImportSources`.
+    /// #823: the SAME source-only fold the wearable-import lane now uses to score Charge for an import-only
+    /// day. The rows are import DailyMetric rows (HRV + RHR, recovery nil); with enough trailing history the
+    /// latest import-only day comes out with a real Charge, so an imported-only user no longer sees a
+    /// permanently blank ring. This is the engine the IntelligenceEngine wearable fold runs per source under
+    /// `Repository.wearableImportSources`.
     func testImportOnlyDaysGetScoredCharge() {
         let importRows = (1...10).map { i in
             appleRow(day: String(format: "2026-06-%02d", i), hrv: 50.0, rhr: 50)

@@ -15,8 +15,7 @@ import Foundation
 //
 // This is a user-facing EXPORT artifact, not a stored/analytics value, but it is nonetheless
 // byte-identical across platforms: the numbers come from the same pure RhythmScreener, and `num`
-// pre-rounds so the FORMATTING matches too (a user comparing an iPhone and an Android export of
-// the same night sees the same file). Pure + deterministic; no clock, no I/O.
+// pre-rounds so the FORMATTING matches too. Pure + deterministic; no clock, no I/O.
 public enum RhythmExport {
 
     /// The disclaimer stamped on every export, verbatim from the Rhythm screen's own copy, so a
@@ -59,8 +58,7 @@ public enum RhythmExport {
     }
 
     /// Format an optional statistic to 3 decimals, or "" when the window was unreadable. Pre-rounds
-    /// with half-away-from-zero (which Swift `.rounded()` and Kotlin `Math.round` share for the
-    /// non-negative inputs here) BEFORE `%.3f`, so the export is byte-identical across platforms —
+    /// with half-away-from-zero BEFORE `%.3f`, so the export is byte-identical across platforms —
     /// `String(format:)` alone rounds half-to-even and would diverge from Java's half-up on an exact
     /// half (e.g. 0.0625 → 0.062 vs 0.063).
     private static func num(_ x: Double?) -> String {

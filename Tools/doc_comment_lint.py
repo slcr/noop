@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Catch doc comments that are silently attached to nothing.
 
-Kotlin and Swift both bind a doc comment to the declaration that FOLLOWS it, and both
-take only the LAST one when several are stacked. So a doc block can end up documenting
+Swift binds a doc comment to the declaration that FOLLOWS it, and takes
+only the LAST one when several are stacked. So a doc block can end up documenting
 nothing at all while still reading correctly to a human scrolling past the file — the
 text is right there, above the right function, in the right order. That is exactly why
 this class of mistake survives review: nothing looks wrong.
@@ -14,9 +14,9 @@ had been introduced by #842 that same morning), which is why this exists.
 
 Two patterns, both of which detach the FIRST block:
 
-    /** Byte-parity twin of Swift `classifyCoverage`. */   <- becomes a dangling comment
-    /** Both platforms use the NEGATED `>` form ... */     <- this one is the KDoc
-    fun classifyCoverage(...)
+    /** Classifies the night's coverage. */                <- becomes a dangling comment
+    /** Uses the NEGATED `>` form ... */                   <- this one is the doc comment
+    func classifyCoverage(...)
 
     /** Persisted preferences file. */
 
@@ -41,7 +41,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-GLOBS = ("android/**/*.kt", "Strand/**/*.swift", "Packages/**/*.swift", "NOOPWatch/**/*.swift")
+GLOBS = ("Strand/**/*.swift", "Packages/**/*.swift", "NOOPWatch/**/*.swift")
 
 # A doc block sitting above these is a FILE header, not a declaration doc — the blank line
 # after it is conventional and correct, so it must not be reported.
@@ -131,7 +131,7 @@ def main() -> int:
             found = findings(path)
             if found:
                 # as_posix(), not str(): the baseline is written with forward slashes, so on Windows
-                # str() yields "android\app\..." and every baseline lookup misses. That made the gate fail
+                # str() yields "Strand\App\..." and every baseline lookup misses. That made the gate fail
                 # on a clean tree there (every grandfathered site read as a regression, and every
                 # baselined file as IMPROVED -> 0), so a Windows contributor could not run it locally.
                 rel = path.relative_to(ROOT).as_posix()

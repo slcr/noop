@@ -4,10 +4,6 @@ import WhoopProtocol
 
 /// The HR-only Stage-0 spine (#1801), for a strap that streams heart rate but banks no motion.
 ///
-/// These cases are the ORACLE for the Kotlin twin `SleepStagerHrOnlySpineTest`: the same inputs and the
-/// same expected runs are asserted on both sides, so a divergence in the flag rule, the epoch bucketing
-/// or the run construction fails on one platform and not the other.
-///
 /// Baseline 60 throughout, so the sleep band is `60 * hrSleepBandMult` = 63.0 bpm inclusive. Samples are
 /// laid down every 10 s, six to a 60 s epoch.
 final class SleepStagerHrOnlySpineTests: XCTestCase {

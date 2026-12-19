@@ -2,8 +2,8 @@ import Foundation
 
 // OuraDriver: the transport-agnostic protocol state machine (architecture plan s1). It holds NO BLE
 // handle: the app's OuraLiveSource owns the CBCentralManager / BluetoothGatt and feeds the driver
-// only bytes + transition events. This is what makes the protocol headless-testable (no CoreBluetooth,
-// no android.bluetooth anywhere in this package).
+// only bytes + transition events. This is what makes the protocol headless-testable (no
+// CoreBluetooth).
 //
 // Two entry points:
 //   - nextStep(after:) -> [OuraCommand]   : given the last transition, return the commands to write.

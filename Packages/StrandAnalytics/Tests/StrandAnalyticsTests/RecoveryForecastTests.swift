@@ -1,8 +1,7 @@
 import XCTest
 @testable import StrandAnalytics
 
-/// RecoveryForecaster — evening estimate of tomorrow-morning Charge. The oracle for the
-/// Android RecoveryForecastTest; keep the two in lockstep.
+/// RecoveryForecaster — evening estimate of tomorrow-morning Charge.
 final class RecoveryForecastTests: XCTestCase {
 
     // A steady baseline: 14 nights all at Charge 60, Effort 50.

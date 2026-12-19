@@ -16,18 +16,12 @@ public struct HrPoint: Codable, Equatable, Sendable {
 
 /// The pure half of the heart-rate widget: what the trace CONTAINS and where its ink goes.
 ///
-/// Swift twin of the Kotlin `HrTrace`. The retention rule, the tick choices and the normalisation are
-/// the same decisions on both platforms and must not be made twice — a trace that kept a different
-/// window, or picked different labels, would be a different reading of the same heart.
+/// The retention rule, the tick choices and the normalisation live here so they are made once — a trace
+/// that kept a different window, or picked different labels, would be a different reading of the same
+/// heart.
 ///
-/// What deliberately does NOT port is the bitmap sizing: `fitBox`, the byte budget and the 565 pixel
-/// depth exist because Glance compiles to RemoteViews, cannot draw, and carries its payload over a
-/// Binder transaction with a hard ceiling. WidgetKit is SwiftUI and strokes the trace as a vector, so
-/// there is no bitmap to budget for and nothing here needs a pixel format.
-///
-/// `encode`/`decode` do not port either. Android packs the series into a SharedPreferences string
-/// because that is what it has; the snapshot here is already Codable and carries `[HrPoint]` directly,
-/// so a hand-rolled format would be a second encoding to keep correct for no gain.
+/// WidgetKit strokes the trace as a vector, so there is no bitmap to budget for, and the snapshot is
+/// Codable and carries `[HrPoint]` directly, so no separate encoding is needed.
 public enum HrTrace {
 
     /// How much history the trace shows. Three hours matches what fits legibly at widget width.
@@ -181,13 +175,12 @@ public enum HrTrace {
 
 /// What heart rate the widget should SHOW, given how long ago it was actually measured.
 ///
-/// Twin of the Kotlin `HrDisplay`, and the reason it exists is the same on both platforms: a snapshot
-/// carries the last reading indefinitely, so without an age rule a widget renders an hours-old number as
-/// though it were current.
+/// A snapshot carries the last reading indefinitely, so without an age rule a widget renders an
+/// hours-old number as though it were current.
 ///
-/// Anchored to the newest TRACE POINT rather than to the snapshot's `updated`, which is the closer twin
-/// of Android reading its own `hrAt`. A publish happens for battery or score changes too, so `updated`
-/// refreshes without a new reading and would make a stale heart look fresh.
+/// Anchored to the newest TRACE POINT rather than to the snapshot's `updated`. A publish happens for
+/// battery or score changes too, so `updated` refreshes without a new reading and would make a stale
+/// heart look fresh.
 public enum HrDisplay {
     /// Past this without a newer reading the number is DIMMED: still shown, no longer claimed as live.
     public static let liveWindow: TimeInterval = 2 * 60

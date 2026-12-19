@@ -3,7 +3,7 @@ import Foundation
 /// Single source of truth for recognising a wearable BRAND from its advertised BLE name, and the stored
 /// facts that follow from the brand. Pure (no CoreBluetooth), so it lives in the store package and is
 /// covered by `swift test` — the recognition + capability facts are byte-parity-critical, so they must be
-/// asserted headlessly on both platforms. Faithful twin of `android com.noop.data.DeviceBrandCatalog`.
+/// asserted headlessly.
 ///
 /// Adding a recognised brand is ONE row in `all`: the wizard's brand labelling, the experimental-tier
 /// capability gate (`ExperimentalBrand`), and the source routing all derive from here instead of re-listing
@@ -70,7 +70,7 @@ public enum DeviceBrandCatalog {
 
     /// The brand whose advertised name matches, or nil if unrecognised. Diacritic-folded + lowercased so
     /// accented Garmin branding ("vívoactive", "fēnix") matches its ASCII form; substring match in `all`
-    /// order. Twin of android `DeviceBrandCatalog.spec(forAdvertisedName:)`.
+    /// order.
     public static func spec(forAdvertisedName name: String) -> DeviceBrandSpec? {
         let n = name.folding(options: .diacriticInsensitive, locale: nil).lowercased()
         return all.first { spec in spec.nameTokens.contains { n.contains($0) } }
@@ -85,7 +85,7 @@ public enum DeviceBrandCatalog {
     /// True when a registry deviceId belongs to an Oura ring, resolved from its "<idPrefix>-" prefix against
     /// this canonical table (never an ad-hoc "oura" literal — the registry mints every non-WHOOP id as
     /// "<idPrefix>-<uuid>", so the prefix IS the brand key). Read/UI side only: it lets the sleep surfaces
-    /// name an Oura night's provenance "Oura". Twin of Kotlin `DeviceBrandCatalog.isOura`.
+    /// name an Oura night's provenance "Oura".
     public static func isOura(_ deviceId: String) -> Bool {
         all.first { deviceId.hasPrefix($0.idPrefix + "-") }?.sourceKind == .oura
     }

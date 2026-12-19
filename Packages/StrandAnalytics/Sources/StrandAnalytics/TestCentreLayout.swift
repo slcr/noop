@@ -5,8 +5,7 @@ import Foundation
 /// Shipped modes only (the registry is already Phase 1 only), priority-ordered high then med then low
 /// with registry order stable inside a band, and requires5MG modes hidden off a non-5/MG strap (spec
 /// section 12, the #22 gating question). No app import, so both platforms render the same order. The
-/// status helper formats each row's status string identically across iOS and Android. The Kotlin twin
-/// is TestCentreLayout.kt, kept aligned by a parity test.
+/// status helper formats each row's status string.
 public enum TestCentreLayout {
 
     /// Rank a priority so high sorts before med before low; ties keep their input order (stable sort).

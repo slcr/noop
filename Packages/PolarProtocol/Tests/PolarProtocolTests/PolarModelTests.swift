@@ -1,8 +1,7 @@
 import XCTest
 @testable import PolarProtocol
 
-/// Polar model identification + PMD stream capabilities (`PolarModel`). Public-fact catalog; the
-/// cross-platform contract mirrored by `com.noop.polar.PolarModel`.
+/// Polar model identification + PMD stream capabilities (`PolarModel`). Public-fact catalog.
 final class PolarModelTests: XCTestCase {
 
     func testIdentifyFromAdvertisedName() {

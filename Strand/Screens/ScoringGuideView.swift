@@ -10,12 +10,12 @@ import StrandDesign
 // Settings → About, the ⓘ on each Today score, and the one-time first-run card.
 //
 // All copy here is the single approved source of truth, shared verbatim across
-// macOS / iOS / Android. Each score section is tinted with the SAME Reset accent the
-// rest of the app uses for that score's hero ring (Charge = green, Effort = blue
-// accent, Rest = restColor slate), so a glance maps a section to its Today ring.
+// macOS / iOS. Each score section is tinted with the SAME Reset accent the rest of
+// the app uses for that score's hero ring (Charge = green, Effort = blue accent,
+// Rest = restColor slate), so a glance maps a section to its Today ring.
 
 /// The three score sections the guide can deep-link to. The raw value is used as the
-/// ScrollViewReader anchor id. The Android port mirrors these case names exactly.
+/// ScrollViewReader anchor id.
 enum ScoreSection: String, CaseIterable, Identifiable {
     case charge
     case effort

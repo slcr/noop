@@ -3,19 +3,15 @@ import StrandAnalytics
 import WhoopStore
 @testable import Strand
 
-/// Swift twin of the Android `RecoveryDriversUiTest` wiring cases.
-///
 /// This suite could not exist before: the derivation lived as a private method inside `TodayView` (and a
-/// byte-identical copy inside `CoupledView`), reachable only by rendering the view, so the iOS end of the
-/// "What shaped it" path had no test at all while Android's did. `ChargeBreakdownWiring.breakdown` is that
-/// derivation lifted out unchanged. Since #2525 it scores against `Repository.chargeBaselines`, the
-/// baselines `ChargeBaselines.resolve` builds with the engine's own rule, so these cases resolve first.
+/// byte-identical copy inside `CoupledView`), reachable only by rendering the view, so the "What shaped
+/// it" path had no test at all. `ChargeBreakdownWiring.breakdown` is that derivation lifted out unchanged.
+/// Since #2525 it scores against `Repository.chargeBaselines`, the baselines `ChargeBaselines.resolve`
+/// builds with the engine's own rule, so these cases resolve first.
 ///
-/// Case mapping against the Kotlin suite, stated so the gap is legible rather than implied:
 ///   * `rhrRowIsAbsentWhenTheRestingHrBaselineIsNotUsable` - twinned below.
 ///   * `coldStartHistoryProducesNoRows` - twinned below.
-///   * `scoredDayProducesDriverRows` - twinned below, and it carries the confidence assertion too, since
-///     this API returns the tier in the same tuple where Kotlin has a separate `chargeConfidenceTier`.
+///   * `scoredDayProducesDriverRows`.
 ///   * `nullDayProducesNoRows` - deliberately NOT twinned. This API takes a non-optional row, so the
 ///     nil-row guard stays in the view where it belongs; there is nothing here to assert.
 final class ChargeBreakdownWiringTests: XCTestCase {
@@ -86,9 +82,8 @@ final class ChargeBreakdownWiringTests: XCTestCase {
         // gives one baseline and folding from the epoch gives another, and the headline uses the second.
         // These rows have to agree with the headline rather than with history.
         //
-        // Asserted on `baselineText` because that is what a Swift ChargeDriver carries: it pre-formats for
-        // display where the Kotlin twin keeps a numeric `baseline`. Different text is the observable proof
-        // that a different history was folded.
+        // Asserted on `baselineText` because that is what a ChargeDriver carries. Different text is the
+        // observable proof that a different history was folded.
         let old = (1...10).map { day(String(format: "2026-01-%02d", $0), hrv: 40) }
         let since = (11...20).map { day(String(format: "2026-01-%02d", $0), hrv: 70) }
         let today = day("2026-01-21", hrv: 72, recovery: 70)

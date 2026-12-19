@@ -62,8 +62,7 @@ import Foundation
 /// single pure predicate that the BLE send path itself consults, so a unit test proving the predicate
 /// rejects something is proving it about the real wire path and not about a parallel copy of the rule.
 ///
-/// Pure: no CoreBluetooth, no I/O, no preferences. The app layer supplies the two opt-in booleans. The
-/// Kotlin twin is `com.noop.protocol.DeviceConfigWriteGate` — keep them byte-identical.
+/// Pure: no CoreBluetooth, no I/O, no preferences. The app layer supplies the two opt-in booleans.
 public enum DeviceConfigWriteGate {
 
     // MARK: - Opcodes
@@ -237,9 +236,7 @@ public enum DeviceConfigWriteGate {
 /// The result of one ECG-gate write + mandatory read-back, as a copyable report.
 ///
 /// Order-dependent and pure (`noteWriteAck` → `noteReadBack`/`noteReadBackTimeout` → `render`), so
-/// `swift test` covers the whole verdict table without a strap. Kotlin twin:
-/// `EcgRawDataGateReport` in `android/…/protocol/DeviceConfigWriteGate.kt`; the rendered text is
-/// byte-identical across platforms so a shared strap log reads the same either side.
+/// `swift test` covers the whole verdict table without a strap.
 public struct EcgRawDataGateReport: Equatable, Sendable {
 
     /// What the run established. The headline, and deliberately blunt about the case that matters:
@@ -381,8 +378,7 @@ public struct EcgRawDataGateReport: Equatable, Sendable {
 /// now reads itself back with `GET_DEVICE_CONFIG_VALUE(121)` and reports the value the strap actually stores.
 ///
 /// Same order-dependent, pure verdict machinery as `EcgRawDataGateReport` (`noteWriteAck` → `noteReadBack`/
-/// `noteReadBackTimeout` → `render`), so `swift test` covers the whole table without a strap. Kotlin twin:
-/// `BroadcastHrGateReport`; the rendered text is byte-identical across platforms.
+/// `noteReadBackTimeout` → `render`), so `swift test` covers the whole table without a strap.
 public struct BroadcastHrGateReport: Equatable, Sendable {
 
     /// What the run established — identical semantics to `EcgRawDataGateReport.Verdict`: a write whose ack

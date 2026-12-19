@@ -2,8 +2,8 @@ import XCTest
 import WhoopStore   // DailyMetric — the type importColumnCoverage takes
 @testable import StrandImport
 
-/// Pins the import column-coverage line. Kotlin twin: `ImportColumnCoverageTest`. The two must emit
-/// byte-identical strings, so the expectations are written out in full.
+/// Pins the import column-coverage line. The two must emit byte-identical strings, so the
+/// expectations are written out in full.
 final class ImportColumnCoverageTests: XCTestCase {
 
     func testCallsOutTheAbsentColumn() {
@@ -41,8 +41,7 @@ final class ImportColumnCoverageTests: XCTestCase {
     }
 
     func testTheLabelOrderIsTheCrossPlatformContract() {
-        // The order is part of the emitted string. If this changes, the Kotlin twin must change with it,
-        // in the same position — the two lines would otherwise silently stop matching.
+        // The order is part of the emitted string.
         XCTAssertEqual(importColumnLabels, ["recovery", "rhr", "hrv", "skin_temp", "spo2", "strain", "resp"])
     }
 

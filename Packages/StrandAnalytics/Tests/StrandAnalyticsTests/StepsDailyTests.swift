@@ -6,7 +6,6 @@ import WhoopProtocol
 /// delta summation, u16 wraparound, sub-2-sample and cross-day filtering, and nil-when-no-movement.
 /// No DB; pure-function test. step_motion_counter@57 is a CUMULATIVE u16 counter, so the daily total
 /// is the sum of positive consecutive deltas (APPROXIMATE — @57 semantics unverified vs the app).
-/// Mirrors the Android StepsAnalyticsTest vectors value-for-value.
 final class StepsDailyTests: XCTestCase {
 
     private let profile = UserProfile()

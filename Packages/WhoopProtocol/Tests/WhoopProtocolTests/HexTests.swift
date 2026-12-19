@@ -2,8 +2,7 @@ import XCTest
 @testable import WhoopProtocol
 
 /// The fast encoder has to be byte-for-byte identical to the `%02x` join it replaces: its output goes
-/// into capture files and reject archives that existing decode tooling reads. Twin of the Kotlin
-/// `HexTest`, using the OLD implementation as the oracle rather than a hand-written expectation.
+/// into capture files and reject archives that existing decode tooling reads.
 final class HexTests: XCTestCase {
 
     private func slow(_ b: [UInt8]) -> String { b.map { String(format: "%02x", $0) }.joined() }

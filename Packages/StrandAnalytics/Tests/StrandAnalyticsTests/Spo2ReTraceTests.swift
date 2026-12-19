@@ -1,9 +1,8 @@
 import XCTest
 @testable import StrandAnalytics
 
-/// Pins the Connection-mode SpO2 reverse-engineering dump line (PR #945, reimplemented). The output must
-/// be byte-identical to the Kotlin Spo2ReTraceTest vectors so a shared log correlates identically from
-/// either platform. Log-only diagnostics: nothing here ever becomes a user-facing SpO2 number.
+/// Pins the Connection-mode SpO2 reverse-engineering dump line (PR #945, reimplemented). Log-only
+/// diagnostics: nothing here ever becomes a user-facing SpO2 number.
 final class Spo2ReTraceTests: XCTestCase {
 
     func testRecordLinePinnedExactly() {

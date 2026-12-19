@@ -1,9 +1,8 @@
 import XCTest
 @testable import Strand
 
-/// Twin of the Android `TodayLayoutPrefsTest` (#today-layout): default order, encode/decode round-trip,
-/// reorder, and the never-hide "insert missing section at its default position" invariant — pinned on both
-/// platforms so the byte-identical "today.sectionOrder" wire format can't drift.
+/// #today-layout: default order, encode/decode round-trip, reorder, and the never-hide "insert missing
+/// section at its default position" invariant, so the "today.sectionOrder" wire format can't drift.
 final class TodayLayoutPrefsTests: XCTestCase {
 
     func testEmptyOrUnsetYieldsDefaultOrder() {
@@ -86,7 +85,7 @@ final class TodayLayoutPrefsTests: XCTestCase {
     }
 
     /// defaultOrder must cover EVERY case: the never-hide merge iterates it, so a case missing from the
-    /// default order could otherwise be dropped from render (Android) or mis-sorted (iOS).
+    /// default order could otherwise be dropped from render or mis-sorted (iOS).
     func testDefaultOrderCoversEveryCase() {
         XCTAssertEqual(Set(TodaySection.defaultOrder), Set(TodaySection.allCases))
         XCTAssertEqual(TodaySection.defaultOrder.count, TodaySection.allCases.count)
@@ -95,7 +94,7 @@ final class TodayLayoutPrefsTests: XCTestCase {
     func testSectionRawKeysAreStableAndUnique() {
         let raws = TodaySection.allCases.map(\.rawValue)
         XCTAssertEqual(raws.count, Set(raws).count, "raw keys must be unique (they're the persisted identity)")
-        // Pin the exact wire strings — they must match the Android TodaySection byte-for-byte.
+        // Pin the exact wire strings.
         XCTAssertEqual(
             raws,
             ["hero", "liveSession", "synthesis", "keyMetrics", "workouts", "heartRate", "recoveryVitals", "yourCards", "menstrualCycle", "journal", "addedCards"]

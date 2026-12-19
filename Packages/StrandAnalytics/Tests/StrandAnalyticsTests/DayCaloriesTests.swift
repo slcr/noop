@@ -4,8 +4,7 @@ import WhoopProtocol
 
 /// Tests Calories.estimateDayCalories — the APPROXIMATE whole-day HR-only energy estimate
 /// (Keytel active + Harris–Benedict BMR) that backs DailyMetric.activeKcalEst for BLE-only
-/// users. Pure-function tests; no DB. Not cloud/clinical parity. Mirrors the Android
-/// DayCaloriesTest vectors value-for-value.
+/// users. Pure-function tests; no DB. Not cloud/clinical parity.
 final class DayCaloriesTests: XCTestCase {
 
     private func hrDay(bpm: Int, n: Int, start: Int = 0) -> [HRSample] {
@@ -143,7 +142,6 @@ final class DayCaloriesTests: XCTestCase {
             stride(from: 0, to: 600, by: 30).map { HRSample(ts: $0, bpm: 130) },
             [HRSample(ts: 0, bpm: 130), HRSample(ts: 3600, bpm: 130)],
         ].map { Calories.estimateDayEnergy($0, profile: profile, hrmax: 185, restingHR: 55) }
-        // Generated from the Swift implementation and copied verbatim to Android's parity test.
         let expected: [(resting: Double, active: Double, total: Double, seconds: Double)] = [
             (1825.247000000000, 0.000000000000, 1825.247000000000, 86_400.0),
             (12.675326388889, 103.105766084605, 115.781092473494, 600.0),
@@ -249,7 +247,7 @@ final class DayCaloriesTests: XCTestCase {
     /// number, just the invariant. Resting is capped at the wider `dayMaxObservedGapS` and so DOES
     /// grow, which is the intended asymmetry: metabolism continues across a gap, exercise is not
     /// evidenced by one. Capping active at 60 s instead would have credited the reading before the gap
-    /// with a full minute of exercise it never demonstrated. Twin of the Kotlin test.
+    /// with a full minute of exercise it never demonstrated.
     func testDropoutInADenseDayCarriesRestingButNotActive() {
         let profile = UserProfile(weightKg: 80, heightCm: 180, age: 35, sex: "male")
         let gapped = hrDay(bpm: 130, n: 120, start: 0) + hrDay(bpm: 130, n: 120, start: 200)
@@ -268,7 +266,7 @@ final class DayCaloriesTests: XCTestCase {
     /// happened to arrive in, and on a sort stability Swift does not guarantee.
     ///
     /// Pinned twice: the result must not depend on input order, and a tie must hand the interval to the
-    /// LOWER reading. Twin of the Kotlin test.
+    /// LOWER reading.
     func testTiedTimestampsAreOrderIndependentAndResolveToTheLowerReading() {
         let profile = UserProfile(weightKg: 80, heightCm: 180, age: 35, sex: "male")
         let tied = [HRSample(ts: 0, bpm: 150), HRSample(ts: 0, bpm: 60), HRSample(ts: 60, bpm: 60)]

@@ -3,9 +3,8 @@ import WhoopStore
 @testable import Strand
 
 /// The wind-down nudge is timed from the sleep need the Sleep tab states (`SleepModel.debtNeedMin`), not
-/// from a fixed 8 h nothing ever set. Pins the rounding rule (byte-identical with the Kotlin
-/// `WindDownStore.needMinutes`), that the need is adopted only when it moves, that the nudge time follows
-/// it, and that the Alarms copy adds need and lead up correctly.
+/// from a fixed 8 h nothing ever set. Pins the rounding rule, that the need is adopted only when it
+/// moves, that the nudge time follows it, and that the Alarms copy adds need and lead up correctly.
 @MainActor
 final class WindDownSleepNeedTests: XCTestCase {
 
@@ -33,9 +32,8 @@ final class WindDownSleepNeedTests: XCTestCase {
         super.tearDown()
     }
 
-    /// The same inputs and expected minutes as the Kotlin `WindDownSleepNeedTest` (oracle output of this
-    /// function compiled standalone): half away from zero, clamped to 5–11 h, non-finite → 8 h.
-    func testNeedRoundsAndClampsLikeTheKotlinTwin() {
+    /// Half away from zero, clamped to 5–11 h, non-finite → 8 h.
+    func testNeedRoundsAndClamps() {
         let inputs: [Double] = [-1e300, -5, 0, 299.4, 299.5, 300, 300.5, 479.49, 479.5, 480, 480.4999, 480.5, 495.75,
                                 504.4999999, 504.5, 517.25, 539.99, 559.5, 570, 659.4, 659.5, 660, 660.4, 700, 1e300,
                                 .nan, .infinity, -.infinity]

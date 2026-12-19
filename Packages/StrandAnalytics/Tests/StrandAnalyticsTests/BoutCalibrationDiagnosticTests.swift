@@ -12,8 +12,6 @@ import WhoopProtocol
 ///
 /// Neither changes a score. That is exactly why they need pinning: a silently-wrong diagnostic is worse
 /// than none, because the next report will be argued from it.
-///
-/// Byte-parity twin of Kotlin `BoutCalibrationDiagnosticTest`.
 final class BoutCalibrationDiagnosticTests: XCTestCase {
 
     // MARK: coverage
@@ -67,8 +65,8 @@ final class BoutCalibrationDiagnosticTests: XCTestCase {
 
     // MARK: the line
 
-    /// The exact bytes. This string is compared between two users' logs — and between an iOS log and an
-    /// Android one — so its shape is the contract, not an implementation detail.
+    /// The exact bytes. This string is compared between two users' logs, so its shape is the contract,
+    /// not an implementation detail.
     func testTheLineIsExactlyThis() {
         XCTAssertEqual(
             WorkoutDetector.boutCalibrationLine(day: "2026-08-24", durMin: 45, hrmax: 187.0,
@@ -87,9 +85,8 @@ final class BoutCalibrationDiagnosticTests: XCTestCase {
             "effort bout day=2026-08-24 durMin=12 hrmax=nil src=estimated avgHRR=nil cover=nil effort=nil")
     }
 
-    /// The rounding tie this formatter exists to remove. C `printf` rounds .5 to even and Java rounds it
-    /// up, so `%.0f` on 52.5 would print 52 on iOS and 53 on Android — the two logs the line is meant to be
-    /// compared across. Both platforms must produce the Java answer here.
+    /// The rounding tie this formatter exists to remove. C `printf` rounds.5 to even, so `%.0f` on 52.5
+    /// would print 52. Both platforms must produce the Java answer here.
     func testAHalfRoundsUpOnBothPlatforms() {
         XCTAssertEqual(WorkoutDetector.round0(52.5), "53")
         XCTAssertEqual(WorkoutDetector.round0(53.5), "54")   // printf: 52 then 54 — it ties to even
@@ -124,9 +121,8 @@ final class BoutCalibrationDiagnosticTests: XCTestCase {
         XCTAssertEqual(WorkoutDetector.round1(-Double.infinity), "nil")
     }
 
-    /// And an absurd FINITE value must not take the process with it. `Int(1e300)` traps in Swift while
-    /// Kotlin's `Math.round` saturates to `Long.MAX_VALUE` — a crash on one platform and a nonsense
-    /// number on the other, from a line whose only job is explaining a bug. Both print `nil` instead.
+    /// And an absurd FINITE value must not take the process with it. `Int(1e300)` traps in Swift — a
+    /// crash from a line whose only job is explaining a bug. Both print `nil` instead.
     ///
     /// Not reachable through today's detector (it gates `maxHR > restingHR` before computing %HRR), but
     /// these formatters are public API and a near-zero HR reserve is the obvious way in.

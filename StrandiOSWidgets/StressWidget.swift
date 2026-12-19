@@ -4,14 +4,11 @@ import WidgetKit
 
 /// Home-screen widget: today's stress as the intraday curve the Stress screen draws (#2040).
 ///
-/// Swift twin of the Android `StressGlanceWidget`, but the drawing is NOT a port. Glance compiles to
-/// RemoteViews and cannot draw, so Android renders the curve to a Bitmap under a payload budget and a
-/// reduced pixel depth, and has to composite every translucent colour by hand because 565 carries no
-/// alpha. WidgetKit is SwiftUI: stroked `Path`s, resolution-independent, with real opacity. What IS
-/// shared is `StressTrace` — the fixed domain, the gap rule, the band threshold and the tick choices —
-/// because those are the same reading of the same day.
+/// Drawn as stroked `Path`s, resolution-independent. What is shared with the app is `StressTrace` — the fixed domain, the
+/// gap rule, the band threshold and the tick choices — because those are the same reading of the same
+/// day.
 ///
-/// Honest-blank throughout, matching the twin: an unscored hour is a GAP rather than an interpolation,
+/// Honest-blank throughout: an unscored hour is a GAP rather than an interpolation,
 /// an hour the motion gate masked gets a faint mark along the base instead of a score, and a day with
 /// nothing scored shows no chart at all rather than a flat line at zero.
 struct StressEntry: TimelineEntry {
@@ -134,7 +131,7 @@ struct StressWidgetView: View {
     private var latest: Double? { series.last(where: { $0.level != nil })?.level }
 
     // The ramp's band anchors, taken from the palette tokens the Stress screen's own ramp is built from,
-    // rather than the local hexes the Glance twin has to carry. Blue calm, green steady, amber tense.
+    // rather than local hexes. Blue calm, green steady, amber tense.
     private var calm: Color { StrandPalette.accent }
     private var steady: Color { StrandPalette.statusPositive }
     private var tense: Color { StrandPalette.statusWarning }
@@ -250,9 +247,8 @@ struct StressWidgetView: View {
 
 /// The chart: fill, stroke, high-band dots, and the movement strip beneath them.
 ///
-/// The marks get their OWN row rather than a reserved band inside the chart's coordinate space. The
-/// Glance twin has to carve the band out of one bitmap and normalise around it, which is exactly where
-/// that side went wrong once; here a `VStack` gives each part its own rect and the arithmetic
+/// The marks get their OWN row rather than a reserved band inside the chart's coordinate space:
+/// a `VStack` gives each part its own rect and the arithmetic
 /// disappears.
 private struct StressCurveChart: View {
     let series: [StressPoint]
@@ -291,7 +287,7 @@ private struct StressTimeAxis: View {
     var body: some View {
         let ticks = StressTrace.timeTicks(series)
         // One instant pinned to the left edge reads as a stray rather than an axis, so it waits for a
-        // span to label, matching the twin.
+        // span to label.
         if ticks.count >= 2 {
             HStack {
                 ForEach(Array(ticks.enumerated()), id: \.offset) { i, ts in

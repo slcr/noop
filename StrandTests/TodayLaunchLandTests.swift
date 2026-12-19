@@ -5,9 +5,9 @@ import XCTest
 /// the Today screen on an OLD day instead of today: the retired #605/#739 "auto-land on the most recent day
 /// with data" fired when today had no data yet, and for a calibrating user whose newest data was a few days
 /// back it stranded them there, overriding the snap-to-today. `launchDayOffset` encodes the fixed policy as
-/// one pure decision so it can't drift from the Kotlin twin or from the view: a FRESH launch always returns 0
-/// (today), even when the only data is N days back; an in-session call returns the saved offset unchanged so
-/// day memory (#739/#614) is never regressed.
+/// one pure decision so it can't drift from the view: a FRESH launch always returns 0 (today), even when the
+/// only data is N days back; an in-session call returns the saved offset unchanged so day memory (#739/#614)
+/// is never regressed.
 final class TodayLaunchLandTests: XCTestCase {
 
     // MARK: - The reported bug

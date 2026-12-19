@@ -14,10 +14,9 @@ import Foundation
 /// still flows into pass 2), so there is no data-loss surface.
 ///
 /// The cache is per-device and never crosses the `.noopbak` boundary, so it only has to invalidate correctly
-/// on one platform; the Kotlin twin (`AnalyzeRecentDayCache`) mirrors the shape but the two key strings are
-/// NOT required to match byte-for-byte across platforms. On iOS and macOS it also persists across launches
-/// of the same build (#1538, `DayScanCacheStore`), which is why this key must stay a pure function of the
-/// store contents and the pass inputs. Kotlin keeps its cache in memory.
+/// on one platform. On iOS and macOS it also persists across launches of the same build (#1538,
+/// `DayScanCacheStore`), which is why this key must stay a pure function of the store contents and the pass
+/// inputs.
 public enum AnalyzeRecentDayCache {
 
     /// WHICH part of a day's cache key moved, for the miss reason on the reuse line (#2073).
@@ -30,7 +29,7 @@ public enum AnalyzeRecentDayCache {
     /// per pass and folded into all 21 keys, so it alone can turn a single flip into a total miss.
     ///
     /// Keys are `owner|hrCount:hrMaxTs:detail|streams`, so the segment that differs names the
-    /// cause. Pure, and pinned by the same table of cases as the Kotlin twin.
+    /// cause. Pure, and pinned by a table of cases.
     public static func missReason(cachedKey: String, freshKey: String) -> String {
         if cachedKey == freshKey { return "none" }
         let a = cachedKey.split(separator: "|", maxSplits: 2, omittingEmptySubsequences: false)

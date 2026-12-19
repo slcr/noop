@@ -8,8 +8,8 @@ import Foundation
 // independently documented by two third parties:
 //   • judes.club, "Cracking the WHOOP 5 Bluetooth Protocol" (decrypted HCI capture of the official app),
 //     whose interactive frame-builder is the byte-level ground truth this file is validated against.
-//   • Asherlc/dofek docs/whoop-ble-protocol.md (Android APK decompilation), corroborating the key names,
-//     values and the SET_FF_VALUE (0x78) opcode.
+//   • Asherlc/dofek docs/whoop-ble-protocol.md, corroborating the key names, values and the SET_FF_VALUE
+//     (0x78) opcode.
 //
 // Each flag is ONE `SET_CONFIG` (0x78) command whose 40-byte payload is the flag NAME as ASCII, NUL-padded
 // to 32 bytes, followed by a one-byte value (itself an ASCII digit: '1' = 0x31 or '2' = 0x32) at offset 32,
@@ -17,7 +17,7 @@ import Foundation
 // (cmd 0x78, the inner b3 byte 0x01 carried as the first payload byte, exactly like CLIENT_HELLO).
 //
 // It is gated behind an explicit opt-in in the app, and on real hardware it can only be written from
-// iOS/Android: macOS CoreBluetooth cannot complete the authenticated SMP bond the command characteristic
+// iOS: macOS CoreBluetooth cannot complete the authenticated SMP bond the command characteristic
 // requires.
 //
 // **Reversing it.** The write only changes which data the strap chooses to emit, and the same opcode that
@@ -87,7 +87,7 @@ public enum Whoop5Config {
     /// The 33-byte SET_DEVICE_CONFIG body: key name as ASCII NUL-padded to 32 bytes, then the value byte
     /// (an ASCII digit, '1' = 0x31 / '0' = 0x30) at offset 32 — NO trailing padding (unlike the 40-byte
     /// feature-flag body). The caller prepends the inner b3 byte (0x01) before sending, like CLIENT_HELLO.
-    /// Mirrors the Android `Whoop5Config.deviceConfigBody`; validated on real hardware. (#181)
+    /// (#181)
     public static func deviceConfigBody(name: String, value: UInt8) -> [UInt8] {
         var p = [UInt8](repeating: 0, count: 33)
         let bytes = Array(name.utf8)

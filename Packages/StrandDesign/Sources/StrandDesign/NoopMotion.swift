@@ -66,10 +66,9 @@ public enum NoopMotion {
 // #909 taught the live gauges to pose still in Low Power Mode, but it read the flag inside
 // `Strand/Liquid` and so could only reach the liquid layer. Everything else that never settles —
 // the day-cycle atmosphere drift, the guardian breath, the connection halo — kept running, and a
-// user in Low Power Mode still paid for it. The Android half (#911) had already put its gate in
-// `com.noop.ui.NoopMotion`, one process-wide monitor read through `rememberPoseStill()`; this is
-// that same shape on Apple, moved down into StrandDesign so the design system's own surfaces can
-// reach it too (`LiquidPowerMonitor` in the app target could not).
+// user in Low Power Mode still paid for it. One process-wide gate lives in StrandDesign so the
+// design system's own surfaces can reach it too (`LiquidPowerMonitor` in the app target could
+// not).
 //
 // Three signals, OR-ed:
 //   1. `@Environment(\.accessibilityReduceMotion)` — the system-wide setting. Supplied by the call
@@ -82,11 +81,8 @@ public enum NoopMotion {
 /// decorative motion sensor, without requiring system Low Power Mode or system Reduce Motion.
 /// Toggled from Settings → Appearance.
 ///
-/// **Apple-only for now — there is no Kotlin twin yet, and no parity to claim.** Android's
-/// `rememberPoseStill()` reads two signals (system Reduce Motion ‖ battery saver); this third one is
-/// tracked as #941. The KEY STRING is the cross-platform contract, so it is fixed here and Android must
-/// adopt `"noop.quietMotion"` verbatim when it lands — a `.noopbak` round-trip carries the setting by
-/// key, not by symbol name.
+/// The KEY STRING is the contract — a `.noopbak` round-trip carries the setting by key, not by symbol
+/// name.
 public enum QuietMotionPrefs {
     /// The `@AppStorage` / `UserDefaults` key shared by the Settings toggle and `NoopMotionState`.
     public static let enabledKey = "noop.quietMotion"
@@ -95,10 +91,10 @@ public enum QuietMotionPrefs {
 /// Publishes the two motion signals that have no SwiftUI environment key — Low Power Mode and the
 /// in-app "Reduce motion in NOOP" preference — so any view can pose its looping animation still.
 ///
-/// A singleton with ONE `NotificationCenter` observer rather than a per-view `DisposableEffect`,
-/// for the reason #911 gives on the Android side: the liquid primitives alone have dozens of call
-/// sites, and registering/unregistering an observer as gauges scroll in and out of view would be
-/// churn introduced by the very change that exists to remove per-frame work.
+/// A singleton with ONE `NotificationCenter` observer rather than one per view: the liquid
+/// primitives alone have dozens of call sites, and registering/unregistering an observer as
+/// gauges scroll in and out of view would be churn introduced by the very change that exists to
+/// remove per-frame work.
 ///
 /// Worth doing because a continuously-animating `Canvas` is not free: measured on an iPhone 17 Pro
 /// simulator seeded with a real 746 MB store, the default Today screen sitting idle costs ~18% of a

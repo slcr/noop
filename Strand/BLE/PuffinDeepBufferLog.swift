@@ -53,8 +53,7 @@ enum PuffinOpticalExperimentPhase: String, CaseIterable, Sendable {
 /// append a second line shape (`{"kind":"optical_phase","label":…,"unix_ts":…,"ts_ms":…}`); the phone
 /// Unix second is compared with `strap_ts`, so a delayed offload is not mistaken for the activity at
 /// arrival time. Rotates at a soft cap keeping one previous
-/// generation, the same idiom as `PuffinEventLog`. Swift-only for now (experimental #423 instrument);
-/// a Kotlin twin follows if this graduates past reverse-engineering.
+/// generation, the same idiom as `PuffinEventLog`. Experimental #423 instrument.
 @MainActor
 final class PuffinDeepBufferLog {
 

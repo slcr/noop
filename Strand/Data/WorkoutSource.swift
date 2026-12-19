@@ -105,10 +105,10 @@ enum WorkoutSource: Equatable {
     // MARK: - Cross-source dedup (#687)
     //
     // The SAME activity can land twice: once live, Bluetooth-tracked under the strap (rich — real HR
-    // trace, strain, zones, route), and once imported from Health Connect / Apple Health for the same
-    // window (thin — usually just duration + calories). They sit under different deviceIds/sources, so
-    // the workout list shows both as separate sessions. Collapse a pair that is clearly the same bout
-    // (overlapping time window + same sport) to a single richer entry.
+    // trace, strain, zones, route), and once imported from Apple Health for the same window (thin —
+    // usually just duration + calories). They sit under different deviceIds/sources, so the workout
+    // list shows both as separate sessions. Collapse a pair that is clearly the same bout (overlapping
+    // time window + same sport) to a single richer entry.
     //
     // Pure + deterministic so both platforms and the unit test share one rule. Run AFTER the dismissed
     // filter, BEFORE the final sort, on the combined multi-source list.
@@ -175,7 +175,7 @@ enum WorkoutSource: Equatable {
 
     /// Of two same-activity rows, the one to KEEP. Prefer the richer (more captured signals); on a tie
     /// prefer the strap-native source (live/manual/detected/whoop carry the real trace) over a thin
-    /// import (Apple Health / Health Connect); final tie → the longer session, then `a` (stable).
+    /// import; final tie → the longer session, then `a` (stable).
     static func preferred(_ a: WorkoutRow, _ b: WorkoutRow) -> WorkoutRow {
         let ra = richness(a), rb = richness(b)
         if ra != rb { return ra > rb ? a : b }
@@ -356,8 +356,7 @@ enum WorkoutSource: Equatable {
     /// through this number and wrote the rounded end back. Editing a detected workout's sport therefore
     /// no longer shortens it by up to 30 seconds.
     static func spanDurationMin(start: Date, end: Date) -> Int {
-        // .rounded() is half-away-from-zero, matching Kotlin's Math.round on the positive spans this
-        // sees, so the two platforms show the same minute for the same stored row.
+        // .rounded() is half-away-from-zero.
         Int(((end.timeIntervalSince1970 - start.timeIntervalSince1970) / 60).rounded())
     }
 
@@ -379,8 +378,7 @@ enum WorkoutSource: Equatable {
     /// minutes.
     ///
     /// Validation is the duration form's, re-expressed: a span must be positive, at most
-    /// `maxManualSpanSeconds`, and must not end in the future. Twin of Android
-    /// `WorkoutEditing.buildManualRowFromSpan`.
+    /// `maxManualSpanSeconds`, and must not end in the future.
     static func buildManualRowFromSpan(start: Date, end: Date, sport: String,
                                        avgHr: Int?, energyKcal: Double?, distanceM: Double? = nil,
                                        now: Date = Date()) -> WorkoutRow? {
@@ -418,11 +416,11 @@ enum WorkoutSource: Equatable {
         guard s > 0 else { return nil }
         // Reject a row whose END lands in the future: `start <= now` alone still lets `start + duration`
         // overshoot (a start 10 min ago + a 45 min duration ends 35 min ahead). A row ending exactly at
-        // `now` stays valid. Twin of Android `WorkoutEditing` (#1067). The end check itself now lives in
-        // `buildManualRowFromSpan`; the overflow guard stays HERE, because only this shape does the
-        // addition that can overflow. It also runs BEFORE the Int -> TimeInterval -> Int round trip the
-        // delegation introduces. That round trip is exact for anything the guards admit: a real timestamp
-        // plus at most 24h is ~1.7e9, and Double represents integers exactly to 2^53.
+        // `now` stays valid. The end check itself now lives in `buildManualRowFromSpan`; the overflow
+        // guard stays HERE, because only this shape does the addition that can overflow. It also runs
+        // BEFORE the Int -> TimeInterval -> Int round trip the delegation introduces. That round trip is
+        // exact for anything the guards admit: a real timestamp plus at most 24h is ~1.7e9, and Double
+        // represents integers exactly to 2^53.
         let durationSeconds = durationMin * 60
         guard durationSeconds <= Int.max - s else { return nil }
         return buildManualRowFromSpan(

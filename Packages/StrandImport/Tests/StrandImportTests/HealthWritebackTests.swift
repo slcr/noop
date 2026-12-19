@@ -60,7 +60,7 @@ final class HealthWritebackTests: XCTestCase {
     }
 
     func testAggregateMinuteShapesReturnEmpty() {
-        // Dict shape (Android/demo seeds) and per-stage-minutes array carry no timing.
+        // Dict shape and per-stage-minutes array carry no timing.
         XCTAssertEqual(intervals(#"{"deep": 90, "rem": 60, "light": 210}"#), [])
         XCTAssertEqual(intervals(#"[{"stage": "deep", "min": 90}, {"stage": "rem", "min": 60}]"#), [])
     }

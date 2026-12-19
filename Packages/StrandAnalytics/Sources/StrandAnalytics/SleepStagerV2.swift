@@ -56,8 +56,7 @@ public enum SleepStagerV2 {
         // and the sort allocations up to OOM. Establish timestamp order defensively, then lower/upper-bound
         // slice each stream to the read window BEFORE fingerprinting and BEFORE the uncached recipe. This is
         // output-identical for sorted callers (and stable for same-second rows), drops only rows `features()`
-        // could never touch, and tightens the fingerprint to the rows that matter. PAD_LO/PAD_HI are the SAME
-        // values the Android twin (R1) clips with.
+        // could never touch, and tightens the fingerprint to the rows that matter.
         let stableOrder: (Int, (Int) -> Int) -> [Int]? = { count, tsAt in
             if count < 2 { return nil }
             var hasInversion = false
@@ -96,7 +95,7 @@ public enum SleepStagerV2 {
     /// forward reach of any per-epoch window. The 11-min HR-flatness window dominates both directions
     /// (`stdOfSeconds(e - 330, e + 30 + 360)` reads `[e-330, e+390)`); the 5-min window (`[e-150, e+180)`) and
     /// the RSA beat window (`[e-90, e+120)`) are strictly inside it. Epochs tile `[start, end)`, so no feature
-    /// can read before `start - padLo` or at/after `end + padHi`. MUST match the Android twin (R1).
+    /// can read before `start - padLo` or at/after `end + padHi`.
     static let padLo = 330   // backward reach: 11-min window's `e - 330`
     static let padHi = 390   // forward reach: 11-min window's `e + 30 + 360`
 
@@ -166,7 +165,6 @@ public enum SleepStagerV2 {
     /// 19 of 31, and moves no wake or REM epoch. #348's other prior (awake 0.10 → 0.34) is deliberately not
     /// taken: it fixes the pooled wake share but worsens the mean per-subject wake error, the #437 shape.
     /// The three freed points are not redistributed; the evidence is for this one value.
-    /// Kotlin twin: `SleepStagerV2.baseLogPrior`.
     static let baseLogPrior: [String: Double] = [
         "light": log(0.50), "deep": log(0.15), "rem": log(0.22), "awake": log(0.10)]
 
@@ -405,7 +403,6 @@ public enum SleepStagerV2 {
     /// and a night's beat window is whole seconds wide, so it sees only a handful of distinct `n`. The table
     /// computes each factor with the very expressions the transform used inline, so reading it back is
     /// bit-identical to recomputing it; a night builds it once per `n` and drops it with the night.
-    /// Kotlin twin: `SleepStagerV2.RespDft`.
     struct RespDFT {
         let kLo: Int
         let cosines: [[Double]]
@@ -432,7 +429,7 @@ public enum SleepStagerV2 {
     /// 0.15–0.40 Hz (9–24 brpm) band. Returns spectral peakedness (higher = more regular breathing) or nil
     /// when there are too few beats. A direct band-limited DFT (only the ~50 in-band bins are needed).
     /// `dft` holds the twiddle factors per grid length (`RespDFT`), filled on first use; the caller keeps
-    /// one for a night. Kotlin twin: `SleepStagerV2.respRegularity`.
+    /// one for a night.
     static func respRegularity(_ beats: [(Double, Double)], dft: inout [Int: RespDFT]) -> Double? {
         if beats.count < 12 { return nil }
         let t0 = beats.first!.0, tN = beats.last!.0

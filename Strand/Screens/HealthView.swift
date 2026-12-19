@@ -124,12 +124,12 @@ private struct HealthFirstRunContent: View {
 
 // MARK: - Sync status + "Sync now" (#364)
 
-/// Manual "Sync now" control + honest sync status, mirroring the Android Sync-now button. Its own view
-/// depending only on `live` (connection + backfill state) and `model` (the BLE pass-through), so the
-/// ~1Hz live HR stream never re-renders it. Honesty rules (CLAUDE.md): the button is disabled and the
-/// copy explains itself when no strap is connected; while a sync runs it shows the in-progress pill +
-/// the live chunk count (never a fabricated percent — total pending is unknowable from the protocol);
-/// otherwise it shows when history last synced.
+/// Manual "Sync now" control + honest sync status. Its own view depending only on `live` (connection +
+/// backfill state) and `model` (the BLE pass-through), so the ~1Hz live HR stream never re-renders it.
+/// Honesty rules (CLAUDE.md): the button is disabled and the copy explains itself when no strap is
+/// connected; while a sync runs it shows the in-progress pill + the live chunk count (never a
+/// fabricated percent — total pending is unknowable from the protocol); otherwise it shows when
+/// history last synced.
 private struct SyncStatusSection: View {
     @EnvironmentObject var live: LiveState
     @EnvironmentObject var model: AppModel
@@ -332,15 +332,15 @@ private struct HeartRateSection: View {
             // Bank the CURRENT spike-filtered HR once a second, stamped with the tick's real wall-clock
             // time: this feeds the time x-axis (#198) and the #105 trace without the phantom ramp that
             // on-change sampling drew through steady stretches (#941). The 30...220 physiological guard
-            // mirrors the Android chart's existing range check; nil banks nothing (disconnect clears the
-            // median on both platforms), so a stale value never flat-lines a dead trace.
+            // matches the chart's range check; nil banks nothing (disconnect clears the median), so a
+            // stale value never flat-lines a dead trace.
             guard let v = displayHR, (30...220).contains(v) else { return }
             hrHistory.append(LiveHRSample(date: now, bpm: Double(v)))
             if hrHistory.count > 180 { hrHistory.removeFirst(hrHistory.count - 180) }
         }
         // A live-HR surface arms the realtime stream while it is on screen, ref-counted with Live, workouts
         // and Breathe. Without it this card sat on "Awaiting strap" unless another surface had armed the
-        // stream. Twin of Android HealthScreen's requestRealtimeHr / releaseRealtimeHr.
+        // stream.
         .onAppear { model.startRealtimeHR() }
         .onDisappear { model.stopRealtimeHR() }
     }
@@ -1036,8 +1036,7 @@ private struct FitnessAgeSection: View {
 /// The Fitness Age not-ready lead: a concrete countdown of nights-of-wear still needed (from the shared
 /// `nightsUntilReady`), noting the profile basics only when they're actually missing. File-scope (not a
 /// view method) so BOTH the Health hub's `FitnessAgeCard` and the Today card's `MetricDetailView`
-/// tap-through render the SAME copy from one source. Kept WORD-FOR-WORD identical to the Android
-/// `fitnessReadyLead` so the two platforms match.
+/// tap-through render the SAME copy from one source.
 func fitnessReadyLeadCopy(rhrDays: Int, hasAge: Bool, hasSex: Bool) -> String {
     let remaining = FitnessAgeEngine.nightsUntilReady(rhrDays: rhrDays)
     let needsBasics = !hasAge || !hasSex
@@ -1678,11 +1677,11 @@ struct VitalityDemoScreen: View {
 /// genuine 20 or 80, and the number looks as exact as every other number on the screen, which is
 /// what makes a floored reading read like a sync or scoring fault rather than the end of the scale.
 ///
-/// Decided from the value rather than carried out of the engine, matching the Kotlin twin. The
-/// clamp returns the bound constant itself, so equality is exact and needs no tolerance, and
-/// deciding here covers the weekly rows already banked, which no flag added today could reach.
-/// A reading that is genuinely 20.0 is therefore also called "20 or younger", which is true of it.
-/// Saying "<20" would need the unclamped value, and that is gone before anything is stored.
+/// Decided from the value rather than carried out of the engine. The clamp returns the bound
+/// constant itself, so equality is exact and needs no tolerance, and deciding here covers the
+/// weekly rows already banked, which no flag added today could reach. A reading that is genuinely
+/// 20.0 is therefore also called "20 or younger", which is true of it. Saying "<20" would need the
+/// unclamped value, and that is gone before anything is stored.
 func fitnessAgeBoundSymbol(_ value: Double) -> String {
     if value <= FitnessAgeEngine.minAge { return "≤" }
     if value >= FitnessAgeEngine.maxAge { return "≥" }

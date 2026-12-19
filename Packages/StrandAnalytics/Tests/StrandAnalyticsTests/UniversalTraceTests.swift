@@ -2,7 +2,7 @@ import XCTest
 @testable import StrandAnalytics
 
 /// The universal clock-drift line that rides EVERY export (RTC cluster #531/#767/#804/#812). Pins the
-/// format and the FUTURE-DATE flag so the export parser and the Kotlin twin can never silently drift.
+/// format and the FUTURE-DATE flag so the export parser can never silently drift.
 final class UniversalTraceTests: XCTestCase {
 
     // 2026-06-28 00:00:00 UTC

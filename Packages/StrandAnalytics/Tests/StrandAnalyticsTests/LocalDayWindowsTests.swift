@@ -3,7 +3,7 @@ import XCTest
 @testable import StrandAnalytics
 
 /// The day-window primitive, one test per scenario of the `daily-windows` specification, plus the
-/// parity oracle that the Kotlin twin reads from the same committed file.
+/// oracle in the committed file.
 ///
 /// Every fixture passes an explicit zone and an explicit reference instant, so nothing here depends on
 /// the machine's zone or on when the suite runs. The two exceptions are the default-accessor tests,
@@ -322,8 +322,6 @@ final class LocalDayWindowsTests: XCTestCase {
     }
 
     /// Every value in the committed oracle, re-derived by the helper and compared.
-    ///
-    /// The Kotlin twin asserts the same file, so a change on either side reddens one of the two suites.
     func testSwiftTestReadsTheSameCommittedFile() throws {
         let oracle = try loadOracle()
 
@@ -436,7 +434,6 @@ final class LocalDayWindowsTests: XCTestCase {
     /// `TrainingLoadEngine`'s private duplicate of it in favour of this helper. Leap years (including
     /// the century rules), negative epoch days, and the round trip back to the day number are exactly
     /// what the duplicate covered, so they must keep being covered somewhere.
-    /// Kotlin twin: `LocalDayWindowsTest.dayNumberKeysCoverLeapYearsNegativeEpochsAndRoundTrips`.
     func testDayNumberKeysCoverLeapYearsNegativeEpochsAndRoundTrips() {
         let expected: [(Int, String)] = [
             (0, "1970-01-01"),

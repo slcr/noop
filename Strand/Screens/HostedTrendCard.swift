@@ -75,7 +75,7 @@ enum HostedTrendData {
 /// What it does NOT carry is the range selector. A home-screen card has nowhere to put one and no place
 /// to persist a per-card choice, so each takes a fixed trailing month and keeps the tab's widening
 /// fallback for a wearer whose history is shorter than that. The Trends tab stays where the window is
-/// chosen. Twin of the Kotlin `TrendHostCard`.
+/// chosen.
 struct HostedTrendCard: View {
     let card: HostedCard
     let days: [DailyMetric]

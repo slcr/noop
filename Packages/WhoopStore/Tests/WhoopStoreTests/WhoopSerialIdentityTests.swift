@@ -3,7 +3,7 @@ import XCTest
 
 /// The REFUSALS matter more than the composition: adoption migrates every device-scoped row onto the id
 /// this returns, so a junk serial must yield nil and leave the strap on its existing id rather than move a
-/// history onto a garbage key (#1303). Kotlin twin: `WhoopSerialIdentityTest`.
+/// history onto a garbage key (#1303).
 final class WhoopSerialIdentityTests: XCTestCase {
 
     func testComposesTheSerialId() {
@@ -45,9 +45,9 @@ final class WhoopSerialIdentityTests: XCTestCase {
     }
 
     /// The guard that makes this safe to ship before #1304. Every existing single-WHOOP install is on the
-    /// legacy `my-whoop` seed, ~47 code paths read that literal directly, and `WhoopBleClient` never
-    /// reassigns its deviceId on the single-WHOOP path — so adopting it would migrate the history onto
-    /// `whoop-<serial>` while new samples kept landing under `my-whoop`. A split history reads as data loss.
+    /// legacy `my-whoop` seed and ~47 code paths read that literal directly — so adopting it would migrate
+    /// the history onto `whoop-<serial>` while new samples kept landing under `my-whoop`. A split history
+    /// reads as data loss.
     func testRefusesToAdoptTheLegacySingleWhoopSeed() {
         XCTAssertFalse(WhoopSerialIdentity.mayAdopt(currentId: "my-whoop"))
         // A provisional pairing id IS adoptable — that is the multi-strap case this ships for.

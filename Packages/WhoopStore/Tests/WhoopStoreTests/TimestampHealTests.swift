@@ -5,7 +5,7 @@ import WhoopProtocol
 /// #547 — the one-time heal of a DB polluted by a bad-clock strap (pikapik). Before the ingest gate,
 /// type-47 records were trusted verbatim, so a broken-clock WHOOP wrote raw rows + computed days dated to
 /// scattered garbage (far-past, a bogus 2027, FUTURE dates). `healImplausibleTimestamps` purges those so a
-/// rescore recomputes the real days cleanly. Mirrors the Android Room-cleanup tests: SAME bounds, SAME set.
+/// rescore recomputes the real days cleanly.
 final class TimestampHealTests: XCTestCase {
 
     // A deterministic "now" well above the 1.7B floor (≈ 2025-06). The heal's future bound = now + 1 day.

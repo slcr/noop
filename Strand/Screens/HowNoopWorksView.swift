@@ -16,8 +16,8 @@ import StrandDesign
 // cards, and a "Got it" footer. Reachable from Settings → About and a "?" affordance.
 //
 // All copy here is the single APPROVED source of truth (the spec's COMPONENT 5 text,
-// verbatim), shared word-for-word across macOS / iOS / Android. No fabricated values,
-// no jargon, no em-dashes. Kotlin's primer composable mirrors these four sections.
+// verbatim), shared word-for-word across macOS / iOS. No fabricated values, no
+// jargon, no em-dashes.
 
 struct HowNoopWorksView: View {
     let onClose: () -> Void

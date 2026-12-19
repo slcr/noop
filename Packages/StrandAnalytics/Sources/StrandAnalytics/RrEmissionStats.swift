@@ -26,7 +26,7 @@ import Foundation
 /// below made it report 9 "repeats" out of 10 honest beats.) `ratio` carries the signal instead: it is
 /// bounded by physics, not by resemblance.
 ///
-/// Pure and framework-free. Byte-parity twin of Kotlin `RrEmissionStats`.
+/// Pure and framework-free.
 public enum RrEmissionStats {
 
     public struct Result: Equatable, Sendable {
@@ -50,7 +50,7 @@ public enum RrEmissionStats {
         /// no interval is invisible here — but that is exactly the right set, because `ratioRep` divides
         /// by the same one: healthy `ratioRep` ≈ the mean of these gaps, whose mode this reports. A strap
         /// banking R-R every 5 s reads `ratioRep` ≈ 5 while perfectly healthy, so reading it against 1.0
-        /// would invent a defect (#1451). Ties resolve to the smaller gap on both platforms.
+        /// would invent a defect (#1451). Ties resolve to the smaller gap.
         public let gapHist: [Int]
         /// Histogram of per-record FILL: that record's Σ(rrMs) over its own slot (the gap to the next
         /// record). Index 0 = ≤1.0, 1 = ≤1.5, 2 = ≤2.0, 3 = >2.0. This is the measurement a timeline fix
@@ -142,8 +142,6 @@ public enum RrEmissionStats {
     /// `lastEmitSec` is 0 before the first line, so the first flush of a connection always reports.
     /// A clock that moves BACKWARDS emits rather than suppresses: the alternative wedges the census shut
     /// until wall time catches up, and a silent instrument is worse than a duplicated line.
-    ///
-    /// Byte-parity twin of Kotlin `RrEmissionStats.shouldEmitLiveCensus`.
     public static func shouldEmitLiveCensus(lastEmitSec: Int, nowSec: Int,
                                             minGapSec: Int = liveCensusMinGapSec) -> Bool {
         // The "never emitted" sentinel is checked EXPLICITLY. Falling through to the gap arithmetic

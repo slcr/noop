@@ -1,28 +1,26 @@
 import XCTest
 @testable import Strand
 
-/// The readings table under a series-backed vital detail (task #8) — Swift twin of Android's
-/// `VitalReadingsTableTest`. Pins the pure projection `vitalReadingRows` the MetricDetailView table
-/// renders: rows and the "N readings" caption derive from the SAME windowed list (so their counts can't
-/// disagree), rows are NEWEST-FIRST, each raw source id resolves through the shared
-/// `TodayView.provenanceDisplayLabel` (strap → "WHOOP", Health Connect → "Health Connect", Apple Health →
-/// "Apple Health", the "-noop" sibling → "On-device"), and each value reuses the model's own formatter +
-/// unit. Blood Oxygen (SpO2) is the acceptance case.
+/// The readings table under a series-backed vital detail (task #8). Pins the pure projection
+/// `vitalReadingRows` the MetricDetailView table renders: rows and the "N readings" caption derive from
+/// the SAME windowed list (so their counts can't disagree), rows are NEWEST-FIRST, each raw source id
+/// resolves through the shared `TodayView.provenanceDisplayLabel` (strap → "WHOOP"), and each value
+/// reuses the model's own formatter + unit. Blood Oxygen (SpO2) is the acceptance case.
 final class VitalReadingsTableTests: XCTestCase {
 
     private let strap = Repository.whoopSource                  // "my-whoop"
-    private let healthConnect = Repository.healthConnectSource  // "health-connect"
+    private let wearableImport = "xiaomi-band"
     private let appleHealth = Repository.appleHealthSource      // "apple-health"
 
     /// A fixed "now" long after the sample January-2026 readings, so none resolve as Today/Yesterday.
     private let now = ISO8601DateFormatter().date(from: "2026-07-09T00:00:00Z")!
 
     /// Blood Oxygen: %-formatted, ascending readings from three different sources — a strap reading, a
-    /// Health Connect import (e.g. a Galaxy Watch), and an Apple Health import.
+    /// wearable import, and an Apple Health import.
     private func spo2Readings() -> [VitalReading] {
         [
             VitalReading(day: "2026-01-01", value: 96, source: strap),
-            VitalReading(day: "2026-01-02", value: 95, source: healthConnect),
+            VitalReading(day: "2026-01-02", value: 95, source: wearableImport),
             VitalReading(day: "2026-01-03", value: 97, source: appleHealth),
         ]
     }
@@ -54,8 +52,8 @@ final class VitalReadingsTableTests: XCTestCase {
     func testSourceLabelsResolvePerSample() {
         let rows = vitalReadingRows(readings: spo2Readings(), unit: "%", strapDeviceId: strap,
                                     now: now, format: spo2Format)
-        // Newest-first, so: Apple Health (03), Health Connect (02), Whoop strap (01).
-        XCTAssertEqual(rows.map(\.source), ["Apple Health", "Health Connect", "WHOOP"])
+        // Newest-first, so: Apple Health (03), the wearable import (02), Whoop strap (01).
+        XCTAssertEqual(rows.map(\.source), ["Apple Health", "Mi Band", "WHOOP"])
     }
 
     func testComputedStrapSiblingReadsOnDevice() {
@@ -100,10 +98,10 @@ final class VitalReadingsTableTests: XCTestCase {
     // MARK: - #1942: the Explorer pairs a unit-BEARING formatter with an EMPTY unit
 
     /// Every test above passes `spo2Format`, a unit-LESS closure, which is the contract this function was
-    /// written to and the one all of Android's call sites follow. The Explorer cannot follow it: its
-    /// formatter is `MetricDescriptor.format`, which already ends in the unit, and the CONVERTED one —
-    /// there is no unit-less iOS formatter that also converts kg→lb / °C→°F / 0–100→0–21. So it pairs that
-    /// formatter with an empty unit, and this pins both halves of that pairing.
+    /// written to. The Explorer cannot follow it: its formatter is `MetricDescriptor.format`, which
+    /// already ends in the unit, and the CONVERTED one — there is no unit-less iOS formatter that also
+    /// converts kg→lb / °C→°F / 0–100→0–21. So it pairs that formatter with an empty unit, and this pins
+    /// both halves of that pairing.
     ///
     /// Passing the descriptor's stored `unit` alongside it is what rendered "33 % %" in the readings table
     /// while the hero and the stat tiles, which render the formatter directly, stayed correct (#1942).
@@ -121,9 +119,8 @@ final class VitalReadingsTableTests: XCTestCase {
     }
 
     /// The function itself is not at fault, and this says so: given the pairing the Explorer used to pass,
-    /// doubling is the CORRECT output. That is why the fix is at the call site and why Android, whose
-    /// twin appends identically, was never affected. Kept as the counter-case to the test above so a
-    /// future reader restoring `unit: metric.unit` sees what it does.
+    /// doubling is the CORRECT output. That is why the fix is at the call site. Kept as the counter-case
+    /// to the test above so a future reader restoring `unit: metric.unit` sees what it does.
     func testAUnitBearingFormatterPlusAUnitDoublesItWhichIsWhyTheCallSitePassesEmpty() throws {
         let spo2 = try XCTUnwrap(MetricCatalog.metric(key: "spo2", source: strap))
         let rows = vitalReadingRows(readings: spo2Readings(), unit: spo2.unit, strapDeviceId: strap,

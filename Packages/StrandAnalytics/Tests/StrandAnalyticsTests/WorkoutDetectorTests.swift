@@ -28,8 +28,7 @@ final class WorkoutDetectorTests: XCTestCase {
     func testCaloriesActiveAndRestingMale() {
         // 600 active samples at 150 bpm, male 80 kg 30 y, hrmax 190, RHR 60. With a resting HR known,
         // the Keytel FITNESS-adjusted model runs (Uth VO2max = 15.3·190/60 = 48.45): 58.5503 kJ/min ×
-        // 600 s / 251.04 = 139.9386 kcal. (The base fitness-blind model gave 146.972.) MUST match the
-        // Kotlin twin Vo2maxCaloriesTest.caloriesActiveAndRestingMale_matchesSwiftGolden.
+        // 600 s / 251.04 = 139.9386 kcal. (The base fitness-blind model gave 146.972.)
         let hr = (0..<600).map { HRSample(ts: $0, bpm: 150) }
         let profile = UserProfile(weightKg: 80, heightCm: 180, age: 30, sex: "male")
         let (kcal, kj) = Calories.estimateBoutCalories(hr, profile: profile, hrmax: 190, restingHR: 60)

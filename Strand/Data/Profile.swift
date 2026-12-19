@@ -63,8 +63,7 @@ final class ProfileStore: ObservableObject {
     /// a step estimate is `motion * coefficient`, so with the motion half missing neither the estimate
     /// nor the fit moves however many phone-counted days the user collects. The caption that names only
     /// the phone half is actively misleading — it sent a field reporter to enter Apple Health steps by
-    /// hand expecting calibration to start, which it cannot without strap motion. Twin of Android's
-    /// `ProfileStore.stepsHasBankedMotion`.
+    /// hand expecting calibration to start, which it cannot without strap motion.
     @Published var stepsHasBankedMotion: Bool { didSet { d.set(stepsHasBankedMotion, forKey: K.stepsHasMotion) } }
 
     private let d = UserDefaults.standard
@@ -199,7 +198,7 @@ final class ProfileStore: ObservableObject {
         var next = hrZoneThresholds
         let floor = index == 0 ? HRZones.customBPMRange.lowerBound : next[index - 1] + 1
         let ceiling = index == next.count - 1 ? HRZones.customBPMRange.upperBound : next[index + 1] - 1
-        guard floor <= ceiling else { return }   // no room between neighbours -> no-op (parity w/ Kotlin)
+        guard floor <= ceiling else { return }   // no room between neighbours -> no-op
         next[index] = min(max(next[index] + (up ? 1 : -1), floor), ceiling)
         hrZoneThresholds = next
     }

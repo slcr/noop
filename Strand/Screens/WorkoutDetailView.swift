@@ -94,7 +94,7 @@ struct WorkoutDetailView: View {
             }
         }
         .toolbar {
-            // A Done affordance for the sheet on both platforms (iOS gets the grabber too).
+            // A Done affordance for the sheet (iOS gets the grabber too).
             ToolbarItem(placement: .cancellationAction) {
                 Button("Done") { dismiss() }
             }
@@ -334,7 +334,7 @@ struct WorkoutDetailView: View {
     @MainActor private func exportRoute(_ format: RouteExporter.Format) {
         guard route.count >= 2 else { return }
         let points = route.map { RoutePoint(lat: $0.lat, lon: $0.lon) }
-        // Name the file by the workout's start (not export time) so it's stable + matches the Android twin.
+        // Name the file by the workout's start (not export time) so it's stable.
         let name = "noop-route-\(row.startTs).\(format.ext)"
         let startTs = row.startTs, endTs = row.endTs, sport = row.sport
         let distanceM = row.distanceM, energyKcal = row.energyKcal, avgHr = row.avgHr, maxHr = row.maxHr
@@ -375,9 +375,9 @@ struct WorkoutDetailView: View {
     }
 
     /// #1205: the route card's overline and description must be honest about where the route came
-    /// from. An on-device recorded route says "Recorded on device"; an imported route (Apple Health
-    /// or Health Connect) says "Imported from Apple Health" / "Imported" so the user is not told
-    /// their phone recorded GPS data that actually came from another app.
+    /// from. An on-device recorded route says "Recorded on device"; an imported route says
+    /// "Imported from Apple Health" / "Imported" so the user is not told their phone recorded GPS
+    /// data that actually came from another app.
     private var routeOriginLabel: LocalizedStringKey {
         switch WorkoutSource.classify(row.source) {
         // "Imported" rather than naming the app: every string here is one the catalog already carries in
@@ -639,11 +639,11 @@ struct WorkoutDetailView: View {
 
 // MARK: - Route map (#524)
 //
-// A MapKit map of the captured route polyline, drawn with start (green) + end (red) markers — the Apple
-// analogue of Android's `RouteCanvas`, but on real map tiles. Built as a platform-bridged representable
-// around `MKMapView` so it runs on BOTH iOS 17 and macOS 13 (SwiftUI's newer `Map { MapPolyline }` needs
-// iOS 17 / macOS 14, and the macOS deployment target is 13). The map is offline-capable: MapKit caches
-// tiles locally and the route itself is on-device — NOOP never sends the route anywhere.
+// A MapKit map of the captured route polyline, drawn with start (green) + end (red) markers on real map
+// tiles. Built as a platform-bridged representable around `MKMapView` so it runs on BOTH iOS 17 and
+// macOS 13 (SwiftUI's newer `Map { MapPolyline }` needs iOS 17 / macOS 14, and the macOS deployment
+// target is 13). The map is offline-capable: MapKit caches tiles locally and the route itself is
+// on-device — NOOP never sends the route anywhere.
 
 #if canImport(MapKit) && canImport(UIKit)
 import UIKit
@@ -719,7 +719,7 @@ struct WorkoutRouteMap: RouteMapRepresentable {
 }
 
 /// The route stroke colour as a platform colour (MapKit's renderer can't take a SwiftUI `Color`). A fixed
-/// Effort-amber so it reads in the same colour world as the rest of the screen on both platforms.
+/// Effort-amber so it reads in the same colour world as the rest of the screen.
 private enum RoutePlatformColor {
     #if canImport(UIKit)
     static let effort = UIColor(StrandPalette.routeEffort)

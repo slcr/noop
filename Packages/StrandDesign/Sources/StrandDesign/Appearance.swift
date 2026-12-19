@@ -29,9 +29,8 @@ public enum ChartStyle: String, CaseIterable, Identifiable, Sendable {
 /// per-stage-rows timeline, or the WHOOP-style single stepped hypnogram drawn either FILLED to the
 /// baseline or as a slim RIBBON. Display-only — the underlying stages/totals are identical; this only
 /// changes the drawing, and Filled/Ribbon fall back to Classic on a night with no timestamped segments.
-/// The byte-identical twin is Android `SleepChartStyle` (Units.kt): same `classic`/`filled`/`ribbon`
-/// rawValues and the same `sleep.chart.style` key, so a device reads its own choice consistently.
-/// Device-local (NOT in the `.noopbak` whitelist), like the Android pref.
+/// The `classic`/`filled`/`ribbon` rawValues and the `sleep.chart.style` key are persisted.
+/// Device-local (NOT in the `.noopbak` whitelist).
 public enum SleepChartStyle: String, CaseIterable, Identifiable, Sendable {
     case classic       // per-stage-rows timeline (the default, unchanged)
     case filled        // stepped hypnogram filled to the baseline, NOOP sleep colours
@@ -67,7 +66,7 @@ public enum SleepChartStyle: String, CaseIterable, Identifiable, Sendable {
 }
 
 /// Which stage-colour ramp a sleep chart draws with: NOOP's own tokens, Oura's ramp (Ribbon), or Garmin's
-/// (Garmin Fill). Twin of the Kotlin `SleepStagePalette`.
+/// (Garmin Fill).
 public enum SleepStagePalette: String, Sendable { case noop, oura, garmin }
 
 /// Applies the chart style: sets the global `StrandPalette.chartStyle` (read by the data-ramp
@@ -85,8 +84,7 @@ public extension View {
 /// accent — never the recovery/strain/sleep DATA colour worlds (those follow `ChartStyle`). Read globally
 /// via `StrandPalette.accentChoice` (+ `StrandPalette.customAccentHex` for `.custom`), set from
 /// `@AppStorage(AccentColor.storageKey)` / `@AppStorage(AccentColor.customHexKey)` at the app root; the
-/// `accent`/`accentHover`/`accentMuted`/`focusRing` accessors in `StrandPalette` branch on it. Mirror in
-/// Kotlin via `Palette.accentChoice` + `NoopPrefs.accentColor`/`accentCustomHex`.
+/// `accent`/`accentHover`/`accentMuted`/`focusRing` accessors in `StrandPalette` branch on it.
 public enum AccentColor: String, CaseIterable, Identifiable, Sendable {
     case mint        // the brand default (#1068 NoopVisualStyle.mint world)
     case whoopBlue   // the classic WHOOP link blue
@@ -164,7 +162,6 @@ public extension View {
 /// selecting a preset writes those four prefs, and the granular controls stay available underneath. There
 /// is NO stored "current theme" — it's DERIVED from the live prefs via [matching], so tweaking any one
 /// control simply resolves to `.custom`. Theme MODE (System/Light/Dark) is independent and never bundled.
-/// Twin of Kotlin `ThemePreset`.
 public enum ThemePreset: String, CaseIterable, Identifiable, Sendable {
     case mint       // brand default: mint accent, Titanium charts, backdrop on, solid cards
     case ocean      // WHOOP-blue accent, Titanium charts, backdrop on, solid
@@ -288,7 +285,7 @@ public enum AppearanceMode: String, CaseIterable, Identifiable, Sendable {
 /// so this gates whether Today passes a `SceneScreenBackground` into its scaffold. When OFF, Today drops
 /// the scene and falls back to the opaque `surfaceBase`; the cards already sit on an opaque canvas, so
 /// they stay perfectly readable. Read in `TodayView` via `@AppStorage(SceneBackgroundPrefs.enabledKey)`
-/// and toggled from Settings → Appearance. Mirror in Kotlin via `NoopPrefs.showDayCycleBackground`.
+/// and toggled from Settings → Appearance.
 public enum SceneBackgroundPrefs {
     /// The @AppStorage key shared by TodayView and the Settings toggle. Default value is `true`.
     public static let enabledKey = "noop.showDayCycleBackground"
@@ -297,7 +294,7 @@ public enum SceneBackgroundPrefs {
 /// Card-surface opacity as a PERCENT (0 = fully see-through, 100 = solid; default 100). `FrostedCardSurface`
 /// reads it via `@AppStorage(CardAppearancePrefs.opacityKey)` and fades the whole glass by it, so cards
 /// (Heart Rate, Key Metrics, Recovery Vitals, …) can be made see-through from Settings → Appearance; the
-/// card content stays fully readable. Mirror in Kotlin via `NoopPrefs.cardOpacityPercent`.
+/// card content stays fully readable.
 public enum CardAppearancePrefs {
     public static let opacityKey = "noop.cardOpacityPercent"
     public static let defaultPercent = 100
@@ -305,18 +302,15 @@ public enum CardAppearancePrefs {
 
 /// "Sky behind cards" (opt-in, default OFF): extend the day-cycle sky behind the WHOLE Today scroll (not
 /// just the top band) so the Card-transparency setting reveals it under every card. Read in `LiquidTodayView`
-/// via `@AppStorage(SkyBehindCardsPrefs.enabledKey)` and toggled from Settings → Appearance. Mirror in
-/// Kotlin via `NoopPrefs.skyBehindCards`.
+/// via `@AppStorage(SkyBehindCardsPrefs.enabledKey)` and toggled from Settings → Appearance.
 public enum SkyBehindCardsPrefs {
     public static let enabledKey = "noop.skyBehindCards"
 }
 
 /// Custom background image (#custom-background): a user-picked photo drawn full-bleed behind every screen,
 /// REPLACING the day-cycle sky when enabled (precedence: image > sky > plain canvas). The image itself is
-/// a device-local file (Application Support on Apple, `filesDir` on Android) — like the avatar it is
-/// deliberately kept OUT of the `.noopbak` whitelist. Read in the scaffold sky provider + Today's inline
-/// sky. Mirror in Kotlin via `NoopPrefs.backgroundImageEnabled` / `.backgroundFillMode` /
-/// `.backgroundImagePresent` — the three key strings are byte-identical across platforms.
+/// a device-local file (Application Support on Apple) — like the avatar it is deliberately kept OUT of the
+/// `.noopbak` whitelist. Read in the scaffold sky provider + Today's inline sky.
 public enum BackgroundImagePrefs {
     /// Master gate — when true AND an image is present, the custom image overrides the sky. Default false.
     public static let enabledKey = "noop.backgroundImageEnabled"
@@ -331,10 +325,8 @@ public enum BackgroundImagePrefs {
     public static let recentsKey = "noop.backgroundRecents"
 }
 
-/// How a custom background image is scaled to the screen. RawValues are byte-identical to the Kotlin
-/// `BackgroundFillMode` twin so a backup/restore (if ever whitelisted) would read the same, and the two
-/// platforms map them onto the same intent: fill → aspect-fill/crop, fit → aspect-fit, stretch →
-/// no-aspect fill, tile → repeat.
+/// How a custom background image is scaled to the screen. RawValues are persisted: fill →
+/// aspect-fill/crop, fit → aspect-fit, stretch → no-aspect fill, tile → repeat.
 public enum BackgroundFillMode: String, CaseIterable, Identifiable, Sendable {
     case fill, fit, stretch, tile
 

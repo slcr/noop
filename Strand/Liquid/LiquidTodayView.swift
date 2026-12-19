@@ -30,12 +30,10 @@ struct LiquidTodayView: View {
     /// Shared with the real Today's card-customise editor so the two stay in sync.
     @AppStorage(DashboardCardPrefs.selectionKey) private var dashboardCardsRaw = ""
     /// #today-hosted-cards: the ordered Trends/Sleep cards the user has hosted in Today. Empty by default
-    /// (opt-in); rendered by the `.addedCards` section. Shared @AppStorage key with Android.
+    /// (opt-in); rendered by the `.addedCards` section.
     @AppStorage(HostedCardPrefs.selectionKey) private var hostedCardsRaw = ""
-    /// #989 parity with classic Today + Android: the hydration card is opt-in twice over — the feature
-    /// toggle AND an explicit add in CUSTOMISE. Liquid filtered on neither, so a user who added the card
-    /// and later switched the feature off kept a permanently-blank row.
-    /// The Coach master switch (`noop.coachEnabled`, shared by name with Android). Default ON. Gates the
+    /// Liquid filtered on neither, so a user who added the card and later switched the feature off kept
+    /// a permanently-blank row. The Coach master switch (`noop.coachEnabled`). Default ON. Gates the
     /// Today launcher card here; the tab and the daily brief read the same key.
     @AppStorage("noop.coachEnabled") private var coachEnabled = true
     @AppStorage(HydrationStore.enabledKey) private var hydrationEnabled = false
@@ -94,21 +92,20 @@ struct LiquidTodayView: View {
     /// Live Sessions (silent guardian) beta gate — the SAME key the Settings toggle writes. Default ON
     /// (the entry is BETA-labelled in-UI); off removes the Start-session control entirely.
     @AppStorage(LiveSessionPrefs.betaKey) private var liveSessionsBeta = true
-    // #today-layout (parity with Android): the user-chosen section order, persisted under the byte-identical
-    // "today.sectionOrder" key the Android TodayLayoutPrefs uses. Reordered via the Arrange sheet (native
-    // drag-to-reorder rows); every section always renders (decode inserts a missing one at its default spot).
+    // #today-layout: the user-chosen section order, persisted under the "today.sectionOrder" key. Reordered
+    // via the Arrange sheet (native drag-to-reorder rows); every section always renders (decode inserts a
+    // missing one at its default spot).
     @AppStorage(TodayLayoutPrefs.orderKey) private var sectionOrderRaw = ""
     @AppStorage(TodayLayoutPrefs.hiddenKey) private var hiddenSectionsRaw = ""
     private var sectionOrder: [TodaySection] {
         TodayLayoutPrefs.visibleOrder(orderRaw: sectionOrderRaw, hiddenRaw: hiddenSectionsRaw)
     }
-    // #430 parity: the Key-Metrics grid honours the SAME editor selection/order + Detailed-tiles switch as
-    // Android (byte-identical @AppStorage keys). `kSparks` holds the trailing-30-day series the detailed
-    // tiles graph (keyed by metric-catalog key), filled by the loader alongside everything else.
+    // `kSparks` holds the trailing-30-day series the detailed tiles graph (keyed by metric-catalog key),
+    // filled by the loader alongside everything else.
     @AppStorage(KeyMetricPrefs.layoutKey) private var keyMetricsRaw = ""
     @AppStorage("today.keyMetricsDetailed") private var keyMetricsDetailed = true
-    /// The detailed graphs' trailing window — 1 week / 2 weeks / 1 month (shared key with Android). The
-    /// loader banks a day-keyed 30-day superset; render filters down, so a window change applies instantly.
+    /// The detailed graphs' trailing window — 1 week / 2 weeks / 1 month. The loader banks a day-keyed
+    /// 30-day superset; render filters down, so a window change applies instantly.
     @AppStorage("today.keyMetricsWindowDays") private var keyMetricsWindowDays = 14
     @State private var kSparks: [String: [(String, Double)]] = [:]
     private var enabledKeyMetrics: [KeyMetric] { KeyMetricPrefs.decodeEnabled(keyMetricsRaw) }
@@ -168,15 +165,14 @@ struct LiquidTodayView: View {
     /// surface treatment while preserving that Light/Dark readability.
     /// "Card transparency" (0–100, default 100): fades every liquid card surface here — the hero, the
     /// session-start row, the metric tiles and the `card` helper — in lockstep with the frosted cards.
-    /// Content sits above the surface so it stays readable. Mirrors Kotlin `NoopPrefs.cardOpacityPercent`.
+    /// Content sits above the surface so it stays readable.
     @AppStorage(CardAppearancePrefs.opacityKey) private var cardOpacityPercent = CardAppearancePrefs.defaultPercent
     private var cardOpacity: Double { max(0, min(1, Double(cardOpacityPercent) / 100)) }
     /// "Sky behind cards" (default ON): extend the day-cycle sky behind the WHOLE scroll so the
-    /// Card-transparency slider reveals it under every card. User-toggleable. Mirrors Kotlin `NoopPrefs.skyBehindCards`.
+    /// Card-transparency slider reveals it under every card. User-toggleable.
     @AppStorage(SkyBehindCardsPrefs.enabledKey) private var skyBehindCards = true
     /// Day-cycle scene backdrop (#698). Default ON. When off, the liquid Today drops the sky for the plain
-    /// dark canvas — parity with Android and the classic TodayView, which already honour this pref. Mirrors
-    /// Kotlin `NoopPrefs.showDayCycleBackground`.
+    /// dark canvas.
     @AppStorage(SceneBackgroundPrefs.enabledKey) private var showDayCycleBackground = true
     /// Custom background image (#custom-background): when active it overrides the sky in the backdrop below.
     @ObservedObject private var backgroundStore = BackgroundImageStore.shared
@@ -206,7 +202,7 @@ struct LiquidTodayView: View {
     /// PER-FIELD HRV / resting-HR carries (#1842), read O(1) from the cache like `vitalsDay`. `vitalsDay`'s
     /// predicate is an OR across HRV / resting-HR / respiratory, so it resolves the freshest row with ANY of
     /// them — a respiratory-only row blanks HRV and Resting HR on both the vitals card and the Key Metrics
-    /// tiles. Twins of `DailyMetric.lastHrvDay` / `lastRestingHrDay`; mirror the Android per-field rows.
+    /// tiles. Twins of `DailyMetric.lastHrvDay` / `lastRestingHrDay`.
     private var hrvDay: DailyMetric? { cachedHrvDay }
 
     private var restingHrDay: DailyMetric? { cachedRestingHrDay }
@@ -335,24 +331,22 @@ struct LiquidTodayView: View {
                 LazyVStack(alignment: .leading, spacing: NoopMetrics.space3) {
                     scene
                     // The strain/illness early-warning banner, dropped in the liquid Home rewrite. Liquid is
-                    // the DEFAULT Today on both platforms (RootTabView.swift's liquidTodayEnabled = true,
+                    // the DEFAULT Today (RootTabView.swift's liquidTodayEnabled = true,
                     // RootView.swift likewise), so while this was unmounted a RAISED health alert had no
                     // home-screen surface at all: it survived only as one push at the moment it fired
                     // (IllnessNotifier.post) and as HeadsUpCard two taps deep in More → Health. Pinned ABOVE
-                    // the reorderable block — the same position classic TodayView uses on both platforms and
-                    // the same one Android pins it to (TodayScreen.kt) — so a warning cannot be reordered
-                    // below the fold. Renders nothing when model.healthAlert is nil.
+                    // the reorderable block — the same position classic TodayView uses — so a warning cannot
+                    // be reordered below the fold. Renders nothing when model.healthAlert is nil.
                     HealthAlertBanner()
                     // #105: the live "workout in progress" card, dropped in the liquid Home rewrite. Restored
-                    // here as the SAME leaf the classic TodayView renders (and Android's WorkoutInProgressCard),
-                    // pinned above the reorderable block so an active manual workout is immediately visible
-                    // and taps straight through to Live. Renders nothing when no workout is active.
+                    // here as the SAME leaf the classic TodayView renders, pinned above the reorderable block so
+                    // an active manual workout is immediately visible and taps straight through to Live. Renders
+                    // nothing when no workout is active.
                     ActiveWorkoutIndicatorSection()
-                    // #today-layout (parity with Android): every Today section — the Charge/Effort/Rest hero
-                    // and Start-session included — renders in the user's saved order. Reorder via the Arrange
-                    // sheet (Customize Today; native drag rows); the order persists under the
-                    // byte-identical "today.sectionOrder" key Android uses. A gated-off Start-session renders
-                    // nothing and keeps its slot in the saved order.
+                    // #today-layout: every Today section — the Charge/Effort/Rest hero and Start-session
+                    // included — renders in the user's saved order. Reorder via the Arrange sheet (Customize
+                    // Today; native drag rows); the order persists under the "today.sectionOrder" key. A
+                    // gated-off Start-session renders nothing and keeps its slot in the saved order.
                     ForEach(sectionOrder) { section in
                         switch section {
                         case .hero:
@@ -370,21 +364,20 @@ struct LiquidTodayView: View {
                         // #656: the persistent journal widget (last-7-days strip + tap-through). Now a
                         // reorderable section like the others — the Arrange sheet moves it. Today only;
                         // the card self-hides when the reminder toggle is off (an empty branch renders
-                        // nothing yet keeps its slot). Twin of Android TodayScreen's JOURNAL arm.
+                        // nothing yet keeps its slot).
                         case .journal: if selectedDayOffset == 0 { JournalReminderCard() }
                         // #today-hosted-cards: cards the user pulled in from the Trends/Sleep tabs, in the
                         // order they arranged. Empty (renders nothing) until they add one in Customise.
-                        // Today-only, matching Android's addedCards section gate + the classic TodayView.
+                        // Today-only, matching the classic TodayView.
                         case .addedCards: if selectedDayOffset == 0 { hostedCardsSection }
                         }
                     }
                     // Opt-in "looks like a workout?" suggestion, dropped in the liquid Home rewrite. Its
                     // Settings toggle (PuffinExperiment.autoDetectWorkoutsKey) had no visible effect on the
                     // DEFAULT screen: the card's only mount was classic TodayView, so a user could switch
-                    // auto-detect on and never be shown a single suggestion. Same position classic uses
-                    // (after the cards block, before Data Sources) and the same leaf Android renders.
-                    // Self-gates on the toggle AND on the detector finding an unsaved, un-dismissed window,
-                    // so it renders nothing by default.
+                    // auto-detect on and never be shown a single suggestion. Self-gates on the toggle AND
+                    // on the detector finding an unsaved, un-dismissed window, so it renders nothing by
+                    // default.
                     AutoWorkoutCard()
                     dataSourcesSection
                     Color.clear.frame(height: NoopMetrics.tabBarClearance)
@@ -423,7 +416,7 @@ struct LiquidTodayView: View {
                     BackgroundImageBackdrop()
                 }
                 // Day-cycle scene (#698): the sky only paints when the toggle is ON AND no custom image is
-                // active; off = the plain surfaceBase canvas above (parity with Android + classic TodayView).
+                // active; off = the plain surfaceBase canvas above.
                 else if showDayCycleBackground {
                     // Reduce-motion (and low-power) users get the same sky posed still — no twinkle/breath.
                     // Also static until the first data load settles, so launch isn't fighting a live sky too.
@@ -539,10 +532,10 @@ struct LiquidTodayView: View {
             refreshArmed = false
             refreshing = true
             Task {
-                // #334 (iOS twin of Android #426): a pull requests a fresh strap history offload, not just
-                // a UI reload. syncNow() is internally gated (connected + bonded + not-already-backfilling),
-                // so a pull while disconnected or mid-offload safely no-ops. The sync status chip owns the
-                // ongoing offload progress; the pull spinner stays short (the reload below).
+                // #334 (#426): a pull requests a fresh strap history offload, not just a UI reload.
+                // syncNow() is internally gated (connected + bonded + not-already-backfilling), so a pull
+                // while disconnected or mid-offload safely no-ops. The sync status chip owns the ongoing
+                // offload progress; the pull spinner stays short (the reload below).
                 ble.syncNow()
                 await repo.refresh()
                 await load()
@@ -945,10 +938,10 @@ struct LiquidTodayView: View {
             cardLink(.sleep, title: card.title, sub: card.subtitle,
                      value: sleepText, tint: NoopVisualStyle.sleepRing, ramp: .rest, frac: fracOver(displayDay?.totalSleepMin, 480))
         case .hydration:
-            // #989: was hardcoded "–". `HydrationGoal.cardValueString` is unit-tested and byte-identical to
-            // the Android twin, but classic TodayView was its only caller — so on the DEFAULT screen a
-            // logged drink never appeared. Same "<total> / <goal> L" string and the same goal fraction on
-            // the ring as classic; "—" only when the goal is genuinely underivable.
+            // #989: was hardcoded "–". `HydrationGoal.cardValueString` is unit-tested, but classic
+            // TodayView was its only caller — so on the DEFAULT screen a logged drink never appeared. Same
+            // "<total> / <goal> L" string and the same goal fraction on the ring as classic; "—" only when
+            // the goal is genuinely underivable.
             cardLink(.hydration, title: card.title, sub: card.subtitle,
                      value: hydrationGoalML.map {
                          HydrationGoal.cardValueString(totalML: hydrationTotalML ?? 0, goalML: $0)
@@ -1145,7 +1138,7 @@ struct LiquidTodayView: View {
         return (kSparks[key] ?? []).filter { $0.0 >= cutoff }.map { $0.1 }
     }
 
-    /// The Key-Metrics header's trailing label for the chosen detailed-graph window (Android twin).
+    /// The Key-Metrics header's trailing label for the chosen detailed-graph window.
     private var trendWindowLabel: String {
         switch keyMetricsWindowDays {
         case 7: return String(localized: "7-day trend")
@@ -1187,9 +1180,9 @@ struct LiquidTodayView: View {
     }
 
     /// One editor-selected Key-Metric tile: the metric's value and tint exactly as the old hard-coded
-    /// tiles read them (Android's descriptor map is the twin), plus the metric-catalog `key` that names
-    /// both its 14-day spark series and its tap-through detail. Weight has no liquid value source yet —
-    /// its tile reads "—" but still taps through to the weight trend detail (which has its own series).
+    /// tiles read them, plus the metric-catalog `key` that names both its 14-day spark series and its
+    /// tap-through detail. Weight has no liquid value source yet — its tile reads "—" but still taps
+    /// through to the weight trend detail (which has its own series).
     @ViewBuilder
     private func ktileFor(_ metric: KeyMetric, hrv: Double?, rhr: Double?) -> some View {
         switch metric {
@@ -1201,10 +1194,10 @@ struct LiquidTodayView: View {
             ktile(String(localized: "Recovery"), icon: keyMetricIcon(metric), intText(chargeDisplay.pct), "%", NoopVisualStyle.chargeRing(chargeDisplay.pct), key: HeroRingMetric.charge)
         case .effort:
             // #492: Effort is a load index (0–100 NOOP / 0–21 WHOOP), NOT a percentage, and the unit was
-            // wrong on either axis. Fixed on Android and in `TodayView` at the time; THIS view kept the old
-            // form, so the tile also ignored the scale toggle — the hero ring above it read ~8 on the WHOOP
-            // axis while this read 38. `effortText` is the same shared formatter the ring and the workout
-            // rows use, so all three now agree by construction.
+            // wrong on either axis. THIS view kept the old form, so the tile also ignored the scale toggle
+            // — the hero ring above it read ~8 on the WHOOP axis while this read 38. `effortText` is the
+            // same shared formatter the ring and the workout rows use, so all three now agree by
+            // construction.
             ktile(String(localized: "Strain"), icon: keyMetricIcon(metric), effortText(effortStrain(displayDay)), "", NoopVisualStyle.activityRing, key: HeroRingMetric.effort)
         case .rest:
             ktile(String(localized: "Rest"), icon: keyMetricIcon(metric), intText(restScore), "%", NoopVisualStyle.sleepRing, key: HeroRingMetric.rest)
@@ -1311,9 +1304,9 @@ struct LiquidTodayView: View {
                     .minimumScaleFactor(0.8)
             }
             // #430 parity: Detailed tiles add a trend graph below the value, tinted to the metric and
-            // windowed to the editor's 1-week / 2-week / 1-month choice (the Android twin). A metric with no
-            // windowed series keeps a clear placeholder of the same height so every tile in a detailed row
-            // stays equal-height.
+            // windowed to the editor's 1-week / 2-week / 1-month choice. A metric with no windowed series
+            // keeps a clear placeholder of the same height so every tile in a detailed row stays
+            // equal-height.
             if keyMetricsDetailed {
                 let spark = key.map { windowedSpark($0) } ?? []
                 if spark.count >= 2 {
@@ -1422,7 +1415,6 @@ struct LiquidTodayView: View {
 
     /// `trailing` is optional so a section can omit it entirely rather than carry a caption for
     /// something it is not drawing (the Key Metrics window label, when the trend graphs are off).
-    /// Matches the Android twin, whose `SectionHeader` already takes `trailing: String? = null`.
     private func sectionHead(_ title: String, trailing: String? = nil) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text(LocalizedStringKey(title)).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
@@ -1580,14 +1572,13 @@ struct LiquidTodayView: View {
         // window ending on the selected day (not the last-N stored rows, which on an old import showed
         // months-old data as a fresh trend, issue #23). The loader banks the 30-day SUPERSET; the chosen
         // 1-week/2-week/1-month window filters at render (windowedSpark), so a picker change applies without
-        // a reload. Keys mirror the metric catalog so a tile's graph, its tap-through detail and Android's
-        // Window all read the same signal. Rest reuses the already-loaded sleep_performance series.
+        // a reload. Keys mirror the metric catalog so a tile's graph and its tap-through detail read the
+        // same signal. Rest reuses the already-loaded sleep_performance series.
         let sparkCutoff = Repository.localDayKey(cal.date(byAdding: .day, value: -29, to: dayStart) ?? dayStart)
         let sparkRows = daysSnapshot.filter { $0.day >= sparkCutoff && $0.day <= selectedDayKey }
         // #616: imported-first calorie spark (the day's imported Apple active energy ?: NOOP's on-device
-        // estimate) over the window, so a Health-Connect / Apple-only calorie user gets a trend too —
-        // matching the imported-first VALUE. Union of imported days + strap-row days. Mirrors Android's
-        // caloriesSpark (windowed caloriesByDay).
+        // estimate) over the window, so an Apple-only calorie user gets a trend too — matching the
+        // imported-first VALUE. Union of imported days + strap-row days.
         let appleRowsForSpark = await appleA
         // Queue 11a: SpO₂ candidate fallback — day-keyed for the tile's value lookup, windowed for its
         // detailed-mode sparkline below (same shape as `restByDay`/`kSparks["spo2"]` above).
@@ -1623,7 +1614,7 @@ struct LiquidTodayView: View {
             "steps": stepSpark,
             // #616: the Calories tile drew no trend line — this dict had no matching entry, so windowedSpark
             // returned []. Bank the imported-first calorie series (built above) so the sparkline matches the
-            // tile's imported-first number and a Health-Connect / Apple-only user gets a trend.
+            // tile's imported-first number and an Apple-only user gets a trend.
             "energy_kcal": energyKcalSpark,
             "steps_est": stepsSeries.filter { $0.day >= sparkCutoff && $0.day <= selectedDayKey }
                 .map { ($0.day, $0.value) },
@@ -1844,9 +1835,8 @@ struct LiquidTodayView: View {
     /// Join a formatted tile value with its unit, dropping the unit when there is no value.
     ///
     /// #492 and the `–%` it left behind: a missing metric rendered its placeholder AND its unit, so an
-    /// empty Strain tile read `–%`, which parses as "minus percent" rather than "no data". Android has
-    /// had the guard all along (`unit = if (restScore != null) "%" else ""`, and `withUnit`'s NO_DATA
-    /// check); this is the iOS twin of it. `%` binds tight, every other unit takes a space.
+    /// empty Strain tile read `–%`, which parses as "minus percent" rather than "no data". `%` binds
+    /// tight, every other unit takes a space.
     static func tileDisplayValue(_ value: String, unit: String) -> String {
         guard !unit.isEmpty, value != noValueDash else { return value }
         return unit == "%" ? value + unit : value + " " + unit
@@ -1898,8 +1888,7 @@ struct LiquidTodayView: View {
 
     /// The Effort this view should show: the live in-progress score when it beats the stored row, else the
     /// row (#1001). `StrainScorer.effectiveEffort` holds the never-drop floor and the live/stored
-    /// preference and is shared with the Kotlin twin, so the two platforms cannot resolve Effort
-    /// differently. `d` for today is always today's row or nil, never a prior day, so the floor cannot
+    /// preference. `d` for today is always today's row or nil, never a prior day, so the floor cannot
     /// resurrect a stale day — it only stops a read-out dropping below what today has already earned.
     private func effortStrain(_ d: DailyMetric?) -> Double? {
         StrainScorer.effectiveEffort(live: selectedDayOffset == 0 ? liveTodayStrain : nil, stored: d?.strain)
@@ -2769,9 +2758,9 @@ private struct LiquidBatteryButton: View {
     /// Never "Strap battery" alone for a no-reading state — that was indistinguishable from a real one.
     private var batteryAccessibility: String {
         if syncing {
-            // `syncChunks` is a COUNT, not an index, so it reads "3 chunks" — the phrasing the Android
-            // twin and `SyncStatusChip` already use. Reusing that exact key also means this read-out
-            // inherits its existing translations rather than adding an untranslated variant.
+            // `syncChunks` is a COUNT, not an index, so it reads "3 chunks" — the phrasing
+            // `SyncStatusChip` already uses. Reusing that exact key also means this read-out inherits
+            // its existing translations rather than adding an untranslated variant.
             //
             // The SAME accessor the ring draws from, not `live.syncChunksThisSession` directly: in
             // Release the two are identical, but under `--demo-sync` reading LiveState here would have
@@ -2926,8 +2915,7 @@ private struct LiquidStrapBatteryRow: View {
         }
     }
 
-    /// "87%" plus a trailing "· Charging" (#972) or "· ~9 days left" runtime (#992), matching the Settings /
-    /// Mac / Android pill and the classic Today badge.
+    /// "87%" plus a trailing "· Charging" (#972) or "· ~9 days left" runtime (#992).
     private func batteryText(pct: Double) -> String {
         let base = "\(Int(pct.rounded()))%"
         if live.charging == true { return "\(base) · \(String(localized: "Charging"))" }

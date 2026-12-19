@@ -102,16 +102,14 @@ final class AppModel: ObservableObject {
     @Published var lastWorkout: WorkoutRow?
 
     /// Records the GPS route of an in-flight distance-type workout (run / ride / walk / hike) from
-    /// CoreLocation (#524) , the Apple analogue of Android's `GpsSession` + foreground `LocationManager`.
-    /// Fails safe: on a Mac with no GPS, or when location permission is denied, it records nothing and
-    /// the session still banks HR + Effort without a route. Observed by the live workout card for live
-    /// distance/pace; its final route is persisted on End via `RouteStore`, keyed by the saved row's
-    /// natural key (the shared `WorkoutRow` has no route column on Apple). Default behaviour is opt-in by
-    /// sport: it only arms for a `WorkoutCatalog.Sport.isDistanceSport`, and only actually captures once
-    /// the user grants When-In-Use location.
+    /// CoreLocation (#524). Fails safe: on a Mac with no GPS, or when location permission is denied, it
+    /// records nothing and the session still banks HR + Effort without a route. Observed by the live
+    /// workout card for live distance/pace; its final route is persisted on End via `RouteStore`, keyed
+    /// by the saved row's natural key (the shared `WorkoutRow` has no route column on Apple). Default
+    /// behaviour is opt-in by sport: it only arms for a `WorkoutCatalog.Sport.isDistanceSport`, and only
+    /// actually captures once the user grants When-In-Use location.
     let gpsRecorder = GpsWorkoutRecorder()
-    /// True while the active workout is a GPS-type session (drives the End-time route persist). Mirrors
-    /// Android's `ActiveWorkout.gpsEnabled`.
+    /// True while the active workout is a GPS-type session (drives the End-time route persist).
     private(set) var activeWorkoutIsGps = false
 
     /// A manual workout in progress. `samples` accumulate from the smoothed live `bpm`; `liveStrain`
@@ -560,12 +558,12 @@ final class AppModel: ObservableObject {
                 // bluetooth-central sessions even when the app is never opened on screen.
                 await self.postCadenceExport?()
                 #endif
-                // #836 battery: 30-min BACKSTOP cadence (twin of Android ANALYZE_INTERVAL_MS). The
-                // `force: false` gate above can't skip while the strap streams live HR — the fingerprint
-                // advances every second — so this re-scored the whole 21-day window every 15 min even though
-                // only today's daytime HR changed. It's a pure backstop (every real update rescores via its
-                // own forced call above), so halving the cadence only delays the idle refresh of today's
-                // live Effort/steps; recovery/sleep are night-computed and unaffected.
+                // #836 battery: 30-min BACKSTOP cadence. The `force: false` gate above can't skip while the
+                // strap streams live HR — the fingerprint advances every second — so this re-scored the
+                // whole 21-day window every 15 min even though only today's daytime HR changed. It's a pure
+                // backstop (every real update rescores via its own forced call above), so halving the
+                // cadence only delays the idle refresh of today's live Effort/steps; recovery/sleep are
+                // night-computed and unaffected.
                 try? await Task.sleep(nanoseconds: 1_800_000_000_000)  // 30 min backstop (#836 battery)
             }
         }
@@ -588,10 +586,9 @@ final class AppModel: ObservableObject {
     }
 
     /// Build the device registry + source coordinator once the store is open, then start observing.
-    /// #477: push the persisted Power-saving prefs to the BLE manager (parity with Android
-    /// `AppViewModel.applyPowerSaving`). Offload-cadence stretch uses the battery-% threshold (0 = off
-    /// when the master is off); the HRV pause is a sub-option, only effective while the master is on.
-    /// The riskier connection-priority idle throttle is intentionally not wired (Android-only, and dormant).
+    /// #477: push the persisted Power-saving prefs to the BLE manager. Offload-cadence stretch uses the
+    /// battery-% threshold (0 = off when the master is off); the HRV pause is a sub-option, only effective
+    /// while the master is on. The riskier connection-priority idle throttle is intentionally not wired.
     func applyPowerSaving() {
         let on = PuffinExperiment.powerSavingEnabled
         // Sub-option: only in effect while the Power-saving master is on, like the HRV-pause lever below.
@@ -604,9 +601,9 @@ final class AppModel: ObservableObject {
     /// #2117: resolve what this device has banked versus what its unit policy can score, and hand the
     /// facts to `LiveState` so every Test Centre export carries the universal `rrTransport` line.
     ///
-    /// Facts only. The judgement is `UniversalTrace.rrTransportLine`, shared byte for byte with Android.
-    /// Silent on failure: a diagnostic that cannot read its inputs says nothing rather than guessing, and
-    /// the line is simply absent from the export.
+    /// Facts only. The judgement is `UniversalTrace.rrTransportLine`. Silent on failure: a diagnostic
+    /// that cannot read its inputs says nothing rather than guessing, and the line is simply absent from
+    /// the export.
     private func refreshRRTransportFacts() async {
         // No store to ask: drop whatever was banked rather than leaving a previous answer standing. A
         // diagnostic may only assert what it can attribute, and stale facts would be attributed to now.
@@ -633,13 +630,13 @@ final class AppModel: ObservableObject {
 
 
     /// Tiny and guarded: with no generic strap paired the active id is "my-whoop", so the coordinator
-    /// observes WHOOP-active and stays a NO-OP , the existing `scan()`/`disconnect()` WHOOP flow is
+    /// observes WHOOP-active and stays a NO-OP, the existing `scan()`/`disconnect()` WHOOP flow is
     /// untouched. The coordinator only acts if/when a non-WHOOP strap becomes the active device.
     /// `startWhoop`/`stopWhoop` are thin closures over BLEManager's EXISTING public methods (via the
-    /// model's `scan()` / `disconnect()`), so the coordinator never references BLEManager directly.
-    /// #1410: record an `APP_VERSION_CHANGED` event on the first launch after an update. UserDefaults holds
-    /// the last-seen version; `"noop-app"` is a synthetic non-strap deviceId sentinel (strap ids are UUIDs,
-    /// so it can't collide) — the same sentinel the Android twin uses.
+    /// model's `scan()` / `disconnect()`), so the coordinator never references BLEManager directly. #1410:
+    /// record an `APP_VERSION_CHANGED` event on the first launch after an update. UserDefaults holds the
+    /// last-seen version; `"noop-app"` is a synthetic non-strap deviceId sentinel (strap ids are UUIDs, so
+    /// it can't collide).
     private func recordAppVersionChangeIfNeeded() async {
         let current = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
         let last = UserDefaults.standard.string(forKey: "noop.lastSeenVersion")
@@ -858,8 +855,8 @@ final class AppModel: ObservableObject {
         guard let inst else {
             // #39: when the live source is gone (disconnect blanks heartRate AND rr), drop the stale
             // median so screens that now prefer `bpm` fall through to "," instead of freezing on the
-            // last value. Mirrors Android (_bpm = null on disconnect). A transient out-of-range sample
-            // with the link still up (heartRate or rr still present) keeps the last median.
+            // last value. A transient out-of-range sample with the link still up (heartRate or rr
+            // still present) keeps the last median.
             if heartRate == nil && rr.isEmpty { resetSmoothing() }
             return
         }
@@ -880,9 +877,9 @@ final class AppModel: ObservableObject {
     // MARK: - Manual workout tracking
 
     /// Begin a manually-tracked workout for the named `sport` (the picker passes the chosen catalogue
-    /// name; callers that don't pick a sport get the catalogue default "Other", parity with Android's
-    /// `startWorkout(sport:)`). The active card on Live then shows elapsed time, live HR and strain
-    /// building; End scores + saves it under this sport. Confirms with a single buzz. (#519)
+    /// name, callers that don't pick a sport get the catalogue default "Other"). The active card on
+    /// Live then shows elapsed time, live HR and strain building; End scores + saves it under this
+    /// sport. Confirms with a single buzz. (#519)
     func startWorkout(sport: String = WorkoutCatalog.defaultSportName) {
         guard activeWorkout == nil else { return }
         lastWorkout = nil
@@ -890,11 +887,11 @@ final class AppModel: ObservableObject {
         let resolved = name.isEmpty ? WorkoutCatalog.defaultSportName : name
         let started = Date()
         activeWorkout = ActiveWorkout(start: started, sport: resolved)
-        // #524: arm GPS route recording for a distance-type sport (run / ride / walk / hike), mirroring
-        // Android, which defaults GPS on for `isDistanceSport`. Manual-first / opt-in: only these sports
-        // record a route, and the recorder still captures nothing unless the user grants When-In-Use
-        // location (and on a Mac with no GPS it stays empty) , the session always banks HR + Effort
-        // regardless. A non-distance sport (yoga, strength) never touches location at all.
+        // #524: arm GPS route recording for a distance-type sport (run / ride / walk / hike).
+        // Manual-first / opt-in: only these sports record a route, and the recorder still captures
+        // nothing unless the user grants When-In-Use location (and on a Mac with no GPS it stays empty),
+        // the session always banks HR + Effort regardless. A non-distance sport (yoga, strength) never
+        // touches location at all.
         activeWorkoutIsGps = WorkoutCatalog.sport(named: resolved)?.isDistanceSport ?? false
         if activeWorkoutIsGps {
             gpsRecorder.start(startMs: Int64(started.timeIntervalSince1970 * 1000))
@@ -945,10 +942,10 @@ final class AppModel: ObservableObject {
     }
 
     /// Persist the in-flight manual workout to `UserDefaults` so it survives the app being killed mid-
-    /// session (#529). Called on start + each captured sample. A no-op when nothing is running. The Apple
-    /// analogue of Android's `persistNonGpsWorkout`. A distance workout records a route as well, and its
-    /// fixes are banked separately by `ActiveRouteStore`: keeping them out of here is what lets this stay
-    /// a small per-sample write instead of rewriting a growing route on every beat.
+    /// session (#529). Called on start + each captured sample. A no-op when nothing is running. A
+    /// distance workout records a route as well, and its fixes are banked separately by
+    /// `ActiveRouteStore`: keeping them out of here is what lets this stay a small per-sample write
+    /// instead of rewriting a growing route on every beat.
     private func persistActiveWorkout() {
         guard let w = activeWorkout else { return }
         ActiveWorkoutPersistence.store(
@@ -964,9 +961,9 @@ final class AppModel: ObservableObject {
     }
 
     /// If a manual workout was in flight when iOS killed the app, rebuild `activeWorkout` from the durable
-    /// snapshot so reopening doesn't lose it , the session can still be ended + saved (#529). The Apple
-    /// analogue of Android's `rehydrateActiveNonGpsWorkout`. No-op when a workout is already live (a live
-    /// session wins over a stale snapshot) or nothing is stored. Called once from `init`.
+    /// snapshot so reopening doesn't lose it, the session can still be ended + saved (#529). No-op when a
+    /// workout is already live (a live session wins over a stale snapshot) or nothing is stored. Called
+    /// once from `init`.
     private func rehydrateActiveWorkout() {
         guard activeWorkout == nil, let snap = ActiveWorkoutPersistence.load() else { return }
         var w = ActiveWorkout(start: Date(timeIntervalSince1970: TimeInterval(snap.startSec)),
@@ -1019,16 +1016,16 @@ final class AppModel: ObservableObject {
     }
 
     /// Finish the active workout: finalize the GPS route (#524), score the captured HR window, and save it
-    /// as a `WorkoutRow`. A session with no HR window AND no real GPS route is discarded quietly (parity
-    /// with Android) , but a GPS-only walk with HR not streaming still saves. Double-buzz confirms.
-    /// Shortest live session worth keeping. Below this a start/stop is an accident, not training (#2278).
+    /// as a `WorkoutRow`. A session with no HR window AND no real GPS route is discarded quietly, but a
+    /// GPS-only walk with HR not streaming still saves. Double-buzz confirms. Shortest live session worth
+    /// keeping. Below this a start/stop is an accident, not training (#2278).
     static let minimumWorkoutSeconds: TimeInterval = 60
 
     /// Whether a finished live session is too short to save.
     ///
-    /// A named predicate rather than an inline comparison so the boundary is pinned by a test and so the
-    /// Android twin has one thing to mirror. Exactly `minimumWorkoutSeconds` is KEPT: a wearer who logs a
-    /// deliberate one-minute effort gets to keep it, and the discard is for what falls short of that.
+    /// A named predicate rather than an inline comparison so the boundary is pinned by a test. Exactly
+    /// `minimumWorkoutSeconds` is KEPT: a wearer who logs a deliberate one-minute effort gets to keep it,
+    /// and the discard is for what falls short of that.
     nonisolated static func isTooShortToSave(elapsedSeconds: TimeInterval) -> Bool {
         elapsedSeconds < minimumWorkoutSeconds
     }
@@ -1051,8 +1048,8 @@ final class AppModel: ObservableObject {
             route = gpsRecorder.capturedRoute()
         }
         let samples = w.samples
-        // Save when there's an HR window OR a real GPS route , a GPS-only walk (HR not streaming) is
-        // still a workout (parity with Android's `samples.size < 2 && track.size < 2` discard gate).
+        // Save when there's an HR window OR a real GPS route, a GPS-only walk (HR not streaming) is
+        // still a workout.
         guard samples.count >= 2 || route != nil else {
             // Workouts & GPS test mode: record WHY a session vanished (too short / no route), tagged `.workouts`.
             emitWorkoutsTrace(WorkoutsTrace.sessionLine(
@@ -1279,8 +1276,7 @@ final class AppModel: ObservableObject {
     /// True when the selected/connected strap is a WHOOP 5/MG. A thin window onto `BLEManager.isWhoop5`
     /// (its `selectedModel` is private) so a view can branch on the strap generation without reaching into
     /// the BLE layer. #864: the Smart-alarm card uses this to give a 5/MG owner the honest "saved but NOT
-    /// armed until Experimental is on" copy, instead of hardcoding WHOOP 4.0. Mirrors the Android
-    /// `LiveState.whoop5Detected` field the equivalent screen reads.
+    /// armed until Experimental is on" copy, instead of hardcoding WHOOP 4.0.
     var whoop5Detected: Bool { ble.isWhoop5 }
 
     /// Point the WHOOP scan at a specific family, then present nearby straps WITHOUT auto-connecting.
@@ -1365,8 +1361,7 @@ final class AppModel: ObservableObject {
 
     /// The live adopt outcome of the active Oura ring, mirrored off the coordinator's live `OuraLiveSource`
     /// so the Add-device wizard can drive its "Taking over your ring" step to success or an honest Failed
-    /// WITHOUT reaching into the BLE layer. nil when no Oura source is live or no adopt is in flight. PARITY:
-    /// the Android wizard observes the same coarse outcome to leave its Adopting step.
+    /// WITHOUT reaching into the BLE layer. nil when no Oura source is live or no adopt is in flight.
     @Published private(set) var ouraAdoptPhase: OuraLiveSource.AdoptPhase = .idle
     /// The active Oura ring's honest needs-pairing message (mirrored off the live source), surfaced verbatim
     /// on the wizard's Failed step. nil when the ring is fine or no Oura source is live.
@@ -1455,12 +1450,11 @@ final class AppModel: ObservableObject {
     }
 
     /// How many on-screen surfaces currently want the realtime HR stream (the Live tab and the
-    /// in-exercise LiveWorkoutView, which can be open at the same time , the workout sheet sits over
+    /// in-exercise LiveWorkoutView, which can be open at the same time, the workout sheet sits over
     /// Live, or is reached straight from the Workouts tab without Live ever appearing). The stream
     /// stays armed while ANY of them is visible, so a second surface arming it never disarms it out
-    /// from under the first (#681 , a WHOOP 5/MG manual workout started without first opening Live got
-    /// no live HR, so every sample was dropped and the session was silently discarded). Ref-counted to
-    /// match Android's `realtimeWanters` (AppViewModel.requestRealtimeHr/releaseRealtimeHr).
+    /// from under the first (#681, a WHOOP 5/MG manual workout started without first opening Live got
+    /// no live HR, so every sample was dropped and the session was silently discarded). Ref-counted.
     private var realtimeWanters = 0
 
     /// A surface that shows live HR appeared. Arms the realtime stream on the 0→1 edge , and ONLY on
@@ -1483,11 +1477,10 @@ final class AppModel: ObservableObject {
         if realtimeWanters == 0 { ble.stopRealtime() }
     }
 
-    /// Re-issue the BLE realtime arm WITHOUT touching the ref-count , used when a fresh
-    /// connection/bond lands while a surface is already showing live HR (Apple's `ble.startRealtime()`
-    /// must be re-sent on a new connection). A no-op when nothing wants the stream, so a stray
-    /// connection event can't arm it behind a closed Live tab. Mirrors that Android re-arms via its
-    /// own keep-alive rather than re-calling `requestRealtimeHr` on reconnect.
+    /// Re-issue the BLE realtime arm WITHOUT touching the ref-count, used when a fresh connection/bond
+    /// lands while a surface is already showing live HR (Apple's `ble.startRealtime()` must be re-sent
+    /// on a new connection). A no-op when nothing wants the stream, so a stray connection event can't
+    /// arm it behind a closed Live tab.
     func rearmRealtimeIfWanted() {
         guard realtimeWanters > 0 else { return }
         ble.startRealtime()
@@ -1506,8 +1499,7 @@ final class AppModel: ObservableObject {
     /// #haptics (#1115): an IN-SESSION cue buzz, GATED by its per-event `HapticPrefs` toggle (default-off /
     /// opt-in, migrated-on for existing installs). Each in-session cue site passes its `gate` key so the
     /// enable check lives in ONE place rather than at every call site. The ungated `buzz` / `buzzStrapOnce`
-    /// remain for ambient cues (which carry their own gates) and explicit user buzzes. Twin of Android
-    /// `AppViewModel.buzz(loops, gate)`.
+    /// remain for ambient cues (which carry their own gates) and explicit user buzzes.
     func buzz(loops: UInt8 = 2, gate: String) {
         if HapticPrefs.enabled(gate) { buzz(loops: loops) }
     }
@@ -1624,8 +1616,7 @@ final class AppModel: ObservableObject {
     /// #1864: `overrides` carries the per-weekday wake-time overrides (#554 / `WindDownNudge.perDayWakeOverrides`).
     /// A weekday with an override fires at ITS OWN time, not the shared `minutes` — so a user who sets
     /// "Tuesday 03:30" on the alarm screen is woken at 03:30 on Tuesday, not at the default time with only
-    /// the wind-down reminder shifting. An empty map (the default) is byte-for-byte the old path. Mirrors
-    /// Android's `SmartAlarmScheduler.arm` which reads `SmartAlarmStore.targetOverrides` per weekday.
+    /// the wind-down reminder shifting. An empty map (the default) is byte-for-byte the old path.
     static func scheduleSmartAlarmBackupNotification(minutes: Int, weekdays: Set<Int>,
                                                      overrides: [Int: Int] = [:],
                                                      log: ((String) -> Void)? = nil) {
@@ -1731,9 +1722,8 @@ final class AppModel: ObservableObject {
     /// only the wind-down reminder shifting. Before this, the overrides had exactly two readers
     /// (`wakeMinutes(forWeekday:)` → the nudge fan-out, and `SmartAlarmView` which edits them) and the
     /// alarm backup took a single time plus a day set, so the control on the alarm screen silently moved
-    /// only the evening reminder. Mirrors Android's `reconcileStrapAlarm` which passes `dayOverrides`
-    /// to `nextSmartAlarmEpochSec`, and `SmartAlarmScheduler.arm` which reads `targetOverrides`.
-    /// Warn about a strap last seen LOW that has not been heard from since (#2556).
+    /// only the evening reminder. Warn about a strap last seen LOW that has not been heard from since
+    /// (#2556).
     ///
     /// The crossings wired into `live.onBatteryUpdate` only run when a reading ARRIVES, so a strap that
     /// drains out of range is never judged by them. This reads the last BANKED reading instead, so it works
@@ -1741,7 +1731,7 @@ final class AppModel: ObservableObject {
     ///
     /// `connected: false` is passed deliberately and is sound rather than a shortcut: a connected strap
     /// banks a reading about every minute, so its last banked value can never be old enough to clear the
-    /// staleness window. The window is its own connectivity test. Kotlin twin: `StaleBatteryWorker`.
+    /// staleness window. The window is its own connectivity test.
     @MainActor
     func checkStrapNotSeen() async {
         guard let last = await repo.latestBattery() else { return }
@@ -1810,7 +1800,7 @@ final class AppModel: ObservableObject {
             guard let day = cal.date(byAdding: .day, value: offset, to: now) else { continue }
             // Resolve this calendar day's weekday FIRST, so the per-day override time is applied BEFORE
             // the strictly-future check — a later override time on today can make today's occurrence
-            // still pending (mirrors Android's `nextSmartAlarmEpochSec`).
+            // still pending.
             let dow = cal.component(.weekday, from: day)
             if !weekdays.isEmpty && !valid.contains(dow) { continue }
             let wakeMin = cleanOverrides[dow] ?? minutes
@@ -1932,12 +1922,12 @@ final class AppModel: ObservableObject {
         buzz(loops: 1)
         let mark = SleepMark(type: type, at: date)
         live.append(log: mark.logLine)
-        // Persistence parity with Android's `AppViewModel.markSleep` (#461): also upsert the TYPED
-        // `sleep_mark` metric-series row that the Sleep screen reads back (SleepView.logMark writes the
-        // same row when the user taps a button). A physical double-tap can't choose bedtime vs wake, so
-        // it defaults to `.bedtime`; the Shortcut can explicitly choose `.wake` (#2266). Idempotent by
-        // (deviceId, day, key) through the repo's live store handle: no new Repository API, no schema
-        // change. The UserDefaults timestamp list and confirming buzz above retain the existing path.
+        // Also upsert the TYPED `sleep_mark` metric-series row that the Sleep screen reads back
+        // (SleepView.logMark writes the same row when the user taps a button) (#461). A physical
+        // double-tap can't choose bedtime vs wake, so it defaults to `.bedtime`; the Shortcut can
+        // explicitly choose `.wake` (#2266). Idempotent by (deviceId, day, key) through the repo's live
+        // store handle: no new Repository API, no schema change. The UserDefaults timestamp list and
+        // confirming buzz above retain the existing path.
         Task { [weak self] in
             guard let self, let store = await self.repo.storeHandle() else { return }
             try? await store.upsertMetricSeries([mark.metricPoint], deviceId: self.repo.deviceId)
@@ -2164,7 +2154,7 @@ final class AppModel: ObservableObject {
     /// 0-21 coupled axis with the SHIPPED formatter (so it matches every Effort read-out), and gates
     /// against the LOW end of today's recovery-derived optimal band (#43). The notifier's persisted
     /// day gate makes this safe to fire on every days republish; nil recovery (calibrating) yields a
-    /// nil band → no target → no notification. Android twin: AppViewModel's days-collector call.
+    /// nil band → no target → no notification.
     func evaluateStrainTarget() {
         guard let row = repo.today else { return }
         StrainTargetNotifier.onDayUpdate(
@@ -2208,8 +2198,7 @@ final class AppModel: ObservableObject {
 
     /// #polar-debug: whether a connecting Polar strap logs the model NOOP identifies it as (+ its PMD/HRV
     /// capability summary) to the strap log. Default off; the Test Centre only exposes the toggle when a
-    /// Polar strap is paired. Diagnostic-only — nothing gates behaviour on it. Twin of Android
-    /// `NoopPrefs.KEY_POLAR_DEBUG_LOGGING`.
+    /// Polar strap is paired. Diagnostic-only — nothing gates behaviour on it.
     static let polarDebugLoggingKey = "noopPolarDebugLogging"
     var polarDebugLogging: Bool {
         get { UserDefaults.standard.bool(forKey: Self.polarDebugLoggingKey) }

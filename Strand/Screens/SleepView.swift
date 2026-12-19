@@ -45,7 +45,7 @@ struct SleepView: View {
     /// ticks that merely re-evaluate `body`. `nil` until first build or when there's no night.
     @State private var model: SleepModel?
     /// The Sleep tab's stage-chart shape (Settings → Appearance → Sleep chart). Display-only; Filled/Ribbon
-    /// draw the WHOOP-style stepped hypnogram, Classic keeps the per-stage rows. Mirrors Android. (#sleep-chart-style)
+    /// draw the WHOOP-style stepped hypnogram, Classic keeps the per-stage rows. (#sleep-chart-style)
     @AppStorage(SleepChartStyle.storageKey) private var sleepChartStyleRaw = SleepChartStyle.classic.rawValue
     /// The repo signature the cached `model` was built from. Cheap to compute every render;
     /// when it differs from the current inputs we rebuild the model.
@@ -146,8 +146,8 @@ struct SleepView: View {
     @State private var deletedSleepNote: DeletedSleepNote?
     @State private var deletedSleepNoteRevision = 0
 
-    // #sleep-layout: the arrangeable analytical-card order + explicit hidden set, byte-identical to the
-    // Android SleepLayoutPrefs keys. Reordered via the Arrange sheet; display-only, no metric changes.
+    // #sleep-layout: the arrangeable analytical-card order + explicit hidden set. Reordered via the
+    // Arrange sheet; display-only, no metric changes.
     @AppStorage(SleepLayoutPrefs.orderKey) private var sleepSectionOrderRaw = ""
     @AppStorage(SleepLayoutPrefs.hiddenKey) private var sleepHiddenSectionsRaw = ""
     @State private var showSleepCustomize = false
@@ -352,9 +352,7 @@ struct SleepView: View {
 
     /// A direct route to the one alarm screen, available even before a night is recorded.
     private var alarmsEntry: some View {
-        // Button OUTSIDE the card, as `InsightsView.whatMovesYouLink` and `LabBookView` do: with it inside,
-        // only the row content answers a tap and the card's own padding is dead, so the same edge tap works
-        // on Android (where the whole `NoopCard` is clickable) and does nothing here.
+        // Button OUTSIDE the card.
         Button { router.openAlarms() } label: {
             NoopCard(tint: StrandPalette.restColor) {
                 HStack(spacing: NoopMetrics.gap) {
@@ -373,8 +371,7 @@ struct SleepView: View {
             .contentShape(Rectangle())
         }
         // The settle-inward every tappable liquid card gets (`InsightsView.whatMovesYouLink`,
-        // `LabBookView`, `TodayView`). `.plain` would leave an edge tap with no feedback at all, where
-        // Android's `Modifier.clickable` ripples.
+        // `LabBookView`, `TodayView`). `.plain` would leave an edge tap with no feedback at all.
         .buttonStyle(LiquidPressStyle())
     }
 
@@ -481,7 +478,7 @@ struct SleepView: View {
     }
 
     /// Each night the user deleted, with "Recompute this night" (lift its marker and detect it again from the raw
-    /// data) and "Hide" (take the row away, keep the marker). Android's card, with its strings (#515).
+    /// data) and "Hide" (take the row away, keep the marker).
     private var deletedSleepWindowsCard: some View {
         NoopCard(tint: StrandPalette.restColor) {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
@@ -588,11 +585,10 @@ struct SleepView: View {
     ///
     /// Delegates to `SleepNightLabel.nightsAgo`, which is where this logic is tested. It lived inline
     /// and private here, which is why the newest-anchored defect went uncaught on this platform.
-    /// Kotlin twin: `calendarNightsAgo`.
     private func nightsAgo(_ offset: Int, now: Date = Date()) -> Int {
         SleepNightLabel.nightsAgo(
-            // Optional per entry, NOT `?? 0`: a day group with no session must fall back to the offset
-            // the way the Kotlin twin does. Zero would be 1970 and would read as ~20,000 nights ago.
+            // Optional per entry, NOT `?? 0`: a day group with no session must fall back to the
+            // offset. Zero would be 1970 and would read as ~20,000 nights ago.
             wakeTimestamps: navDays.map { $0.first.map { s in Int(s.endTs) } },
             offset: offset,
             today: Repository.logicalDay(now)
@@ -620,7 +616,7 @@ struct SleepView: View {
     }
 
     /// Dispatch a reorderable Sleep section to its card. Naps rides with `.stages` (drawn inside the stages
-    /// hero); the Rest hero is pinned outside this list. Mirrors the Android SleepScreen `when(section)`.
+    /// hero); the Rest hero is pinned outside this list.
     @ViewBuilder
     private func sleepSectionView(_ section: SleepSection, _ model: SleepModel) -> some View {
         switch section {
@@ -655,8 +651,7 @@ struct SleepView: View {
         return Double(c.hour ?? 0) + Double(c.minute ?? 0) / 60.0
     }
 
-    /// The compact "Customize" affordance above the arrangeable cards — opens the Arrange sheet. Mirrors
-    /// the Today tab's arrange entry and the Android Sleep affordance.
+    /// The compact "Customize" affordance above the arrangeable cards — opens the Arrange sheet.
     private var sleepArrangeAffordance: some View {
         HStack(spacing: 0) {
             Spacer()
@@ -1085,8 +1080,7 @@ struct SleepView: View {
 
     /// #sleep-chart-style — the WHOOP-style single stepped hypnogram (Filled = each stage banded down to
     /// the baseline, Ribbon = a slim band at each stage level), with the per-stage breakdown rows below as
-    /// the legend. Mirrors the Android FilledHypnogram card; only routed here when the night has ≥2 real
-    /// segments (the shared `intervals`). The stages/totals are identical to Classic — this only redraws.
+    /// the legend. The stages/totals are identical to Classic — this only redraws.
     @ViewBuilder
     private func steppedHypnogramCard(_ s: Stages, subtitle: String, intervals: [SleepInterval],
                                       night: Night, style: SleepChartStyle) -> some View {
@@ -1137,7 +1131,7 @@ struct SleepView: View {
             // "Move" alone did not say what the height means. The trace is normalised to THIS night's
             // peak, so the tallest spike is full height whatever its absolute size and heights do not
             // compare between nights. The strap calibrates no absolute magnitude, so naming the scale
-            // is the honest axis label rather than a number. Twin of the Kotlin `MotionStrip` label.
+            // is the honest axis label rather than a number.
             Text("Move, relative to tonight")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
@@ -1171,9 +1165,9 @@ struct SleepView: View {
 
     /// True when this night earns the "May be incomplete" caveat: staged on SPARSE motion coverage AND
     /// actually reading short (#345). The rule itself lives in `stageSparseNoteApplies` below, which carries
-    /// the reasoning and is what Kotlin mirrors; this wrapper only supplies the two inputs. Reads the day's
-    /// REAL stored blocks (each carries the day's value), never the synthetic merged `session`; a nil flag
-    /// (imported / pre-migration night) is never flagged.
+    /// the reasoning; this wrapper only supplies the two inputs. Reads the day's REAL stored blocks (each
+    /// carries the day's value), never the synthetic merged `session`; a nil flag (imported / pre-migration
+    /// night) is never flagged.
     private func stageShowsIncompleteNote(_ night: Night) -> Bool {
         SleepView.stageSparseNoteApplies(
             stagingSparse: night.sourceBlocks.contains { $0.stagingSparse == true },
@@ -1181,7 +1175,6 @@ struct SleepView: View {
     }
 
     /// Pure #345 gate (unit-testable without a live view) — whether the "May be incomplete" caveat applies.
-    /// Mirror EXACTLY in Kotlin.
     ///
     /// `stagingSparse` alone is NOT the question the note asks. It is a STAGING-MECHANISM verdict:
     /// `SleepStager.isGravitySparse` returns true when the gravity span is short against the HR span OR when
@@ -1213,7 +1206,7 @@ struct SleepView: View {
     /// not a measurable question for the payloads it was built from (#1716). Asked of the bridged main-night
     /// GROUP via the SAME shared accumulation `analyzeDay` uses, threading the same learned habitual so the
     /// group resolves identically to the hero's — a per-row answer would be the wrong question for a
-    /// fragmented night. Mirror in Kotlin.
+    /// fragmented night.
     private func stageCoverage(_ night: Night) -> Double? {
         let group = SleepView.mainNightGroup(night.sourceBlocks,
                                              habitualMidsleepSec: night.habitualMidsleepSec)
@@ -1224,7 +1217,7 @@ struct SleepView: View {
     /// a high-efficiency night whose deep+REM share is below the restorative floor. Built on the engine's
     /// own `ScoreConfidence.rest(...)` so the UI flag and the persisted Rest confidence agree. `asleepMin`,
     /// `deepMin`, `remMin` are minutes; `efficiency` is asleep/in-bed in [0,1]. Returns false for an unstaged
-    /// or zero-asleep night (no staging to doubt). Mirror EXACTLY in Kotlin. (#H9)
+    /// or zero-asleep night (no staging to doubt). (#H9)
     static func isStagingLowConfidence(asleepMin: Double, deepMin: Double, remMin: Double,
                                        efficiency: Double) -> Bool {
         guard asleepMin > 0 else { return false }
@@ -1531,7 +1524,7 @@ struct SleepView: View {
     /// The night's four stages as whole percentages that sum to exactly 100 (largest-remainder), so the
     /// breakdown rows, the timeline rows and the stage-bar read-out all print ONE apportionment: they agree
     /// with each other and add up. The bar fills still track the raw `minutes / total` fraction. Falls back
-    /// to 0 for a night with no minutes. Twin of Android `stageSharePercent`. (tanarchytan)
+    /// to 0 for a night with no minutes. (tanarchytan)
     private func stageSharePercent(_ stage: SleepStage, _ s: Stages) -> Int {
         guard let p = StagePercentages.wholePercentages([s.awake, s.light, s.deep, s.rem]) else { return 0 }
         switch stage {
@@ -1989,8 +1982,7 @@ struct SleepView: View {
     /// Actual asleep minutes in blocks outside a day's canonical main-night group. The Repository's
     /// all-session union has already removed cross-namespace duplicates; this helper only applies the
     /// same main-vs-nap classification the hero uses and decodes persisted stages. A stage-less nap
-    /// contributes nothing rather than substituting its in-bed window. Mirrors Android
-    /// `napSleepMinutesByDay`.
+    /// contributes nothing rather than substituting its in-bed window.
     static func napSleepMinutes(_ sessions: [CachedSleepSession],
                                 habitualMidsleepSec: Int? = nil) -> Double {
         let mainStarts = Set(mainNightGroup(sessions, habitualMidsleepSec: habitualMidsleepSec)
@@ -2064,7 +2056,7 @@ struct SleepView: View {
     /// night's main block: its asleep minutes are below this fraction of the largest fragment's. A genuine
     /// biphasic first sleep is comparable to the main block (well above this) and is kept; only a small stray
     /// lead is dropped. Extends the essentially-sleepless `preOnsetStubAsleepMaxMin` rule (#736), which missed
-    /// a lead carrying a few minutes more than 3. Mirrors Android PRE_ONSET_STUB_MINOR_FRAC. (#259)
+    /// a lead carrying a few minutes more than 3. (#259)
     static let preOnsetStubMinorFrac: Double = 0.15
 
     /// Absolute floor (ASLEEP minutes) under the #259 relative "minor lead" test: a leading fragment that
@@ -2073,8 +2065,8 @@ struct SleepView: View {
     /// 15% relative bar (a 6h night → ~54 min) so a genuine ~34-min first sleep was swallowed and the shown
     /// bedtime jumped hours late, hiding the real onset the bridged night (and the Health write-back, #364)
     /// already spans. 20 min ≈ the shortest standalone sleep episode; below it a handful of asleep minutes
-    /// beside a long night is a stray lead. Mirrors Android PRE_ONSET_STUB_MINOR_ASLEEP_FLOOR_MIN.
-    /// (bridged-night headline: a real 2026-07-14 12:16 first sleep hidden behind the 1:29 main block)
+    /// beside a long night is a stray lead. (bridged-night headline: a real 2026-07-14 12:16 first sleep
+    /// hidden behind the 1:29 main block)
     static let preOnsetStubMinorAsleepFloorMin: Double = 20
 
     /// Pure stub test on a fragment's span + asleep minutes, so the rule is unit-testable without decoding
@@ -2339,8 +2331,7 @@ struct SleepView: View {
     /// 1:29 main block, bypassing the #259 real-sleep-episode floor entirely (the 2026-07-14 night).
     /// `effectiveStartTs` threads the fragment's effective onset into the segment decode's #259
     /// pre-onset trim. Internal (not private) so the golden test pins the DECODE PATH itself, not a
-    /// pre-computed minute count. Android twin: SleepScreen's onset stub-test caller needs the same
-    /// both-format decode.
+    /// pre-computed minute count.
     static func decodedAsleepMinutes(_ json: String?, effectiveStartTs: Int) -> Double {
         decodeStages(json)?.asleep
             ?? decodeSegments(json, sessionStart: effectiveStartTs)?.stages.asleep
@@ -3099,7 +3090,7 @@ private struct SleepTimeEditor: View {
         // #940 guard 1: a time-only roll that lands the bed in the future, or at/after the night's
         // wake, almost always means the PREVIOUS evening (23:00 "yesterday", not tonight). Snap the
         // date back a day so the picker visibly shows the night the user meant. Pure rule + tests:
-        // SleepEditGuard.autoCorrectedBed (Android twin in com.noop.analytics).
+        // SleepEditGuard.autoCorrectedBed.
         .onChangeCompat(of: bed) { newBed in
             let corrected = SleepEditGuard.autoCorrectedBed(
                 previousBed: previousBed, candidateBed: newBed,
@@ -3121,8 +3112,8 @@ private struct SleepTimeEditor: View {
         } message: {
             Text("This moves the night to a time with no recorded data. Stages can't be derived there, so it may show as empty until data covers it.")
         }
-        // On-brand destructive confirm — the same role-tagged .alert DevicesView uses for "Remove this
-        // device?", not a bare default. (#68 — Android parity: "Delete this sleep session?")
+        // On-brand destructive confirm — the same role-tagged.alert DevicesView uses for "Remove this
+        // device?", not a bare default. (#68)
         .alert("Delete this sleep session?", isPresented: $confirmingDelete) {
             Button("Cancel", role: .cancel) { }
             Button("Delete", role: .destructive) {

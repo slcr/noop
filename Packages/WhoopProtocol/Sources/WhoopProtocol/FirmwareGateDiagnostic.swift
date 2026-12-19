@@ -21,8 +21,7 @@ import Foundation
 /// Deliberately does NOT loosen the guard. Widening it blindly would render unrelated bytes as a version,
 /// which is worse than "unknown" because it looks authoritative.
 ///
-/// Pure, and the window is clamped to the payload, so a short or malformed frame cannot trap. Kotlin
-/// twin: `com.noop.protocol.firmwareGateDiagnostic`.
+/// Pure, and the window is clamped to the payload, so a short or malformed frame cannot trap.
 public func firmwareGateDiagnostic(payload: [UInt8], nameEndIndex: Int) -> String {
     let at93 = payload.count > 93 ? String(payload[93]) : "n/a"
     let lo = min(88, payload.count)

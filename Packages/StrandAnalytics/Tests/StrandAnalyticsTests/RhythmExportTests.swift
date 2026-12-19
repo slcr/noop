@@ -2,7 +2,7 @@ import XCTest
 @testable import StrandAnalytics
 
 /// Pins the #1298 clinician-share export: a disclaimer-stamped, non-diagnostic CSV of the
-/// descriptive `RhythmScreener` output. Kotlin twin: `RhythmExportTest`.
+/// descriptive `RhythmScreener` output.
 final class RhythmExportTests: XCTestCase {
 
     private let summary = RhythmScreener.NightRhythmSummary(
@@ -37,9 +37,9 @@ final class RhythmExportTests: XCTestCase {
     }
 
     func testFormattingPreRoundsSoTheExportCannotDivergeByDevice() {
-        // A stat sitting exactly on a 3-decimal half (0.0625) must format identically to Android.
-        // Swift/C `%.3f` rounds half-even (0.062), Java half-up (0.063); num() pre-rounds so BOTH
-        // land on 0.063. Pins that the same night can't export differently on iPhone vs Android.
+        // A stat sitting exactly on a 3-decimal half (0.0625) must format consistently. Swift/C
+        // `%.3f` rounds half-even (0.062), Java half-up (0.063); num() pre-rounds so BOTH land on
+        // 0.063. Pins that the same night always exports the same way.
         let boundary = RhythmScreener.WindowResult(
             label: .steady, sd1: 0.0625, sd2: 60.0, sd1sd2: 0.408, normRmssd: 0.031,
             turningPointRate: 0.62, ectopicFraction: 0.0, nBeats: 72, confidence: .solid,

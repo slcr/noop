@@ -3,7 +3,7 @@ import XCTest
 import WhoopProtocol
 
 /// #2522: the daily RHR takes the primary night's five-minute floor, while the #2358 nap
-/// selection and #804 provided-value precedence remain intact. Kotlin has the same fixtures.
+/// selection and #804 provided-value precedence remain intact.
 final class PrimaryNightRestingHRDailyTests: XCTestCase {
     private let day = "2026-07-27"
     private var nightStart: Int { AnalyticsEngine.dayStartUtcSeconds(day) - 4 * 3600 }

@@ -2,8 +2,7 @@ import XCTest
 @testable import WhoopStore
 
 /// Pins the pure brand catalog: recognition, ordering, and the byte-parity facts (sourceKind / idPrefix /
-/// capability / tier). The Kotlin twin `DeviceBrandCatalogTest` must assert the SAME cases so the two
-/// platforms recognise a device identically.
+/// capability / tier).
 final class DeviceBrandCatalogTests: XCTestCase {
 
     func testRecognisesEachBrandFromAdvertisedName() {
@@ -76,8 +75,7 @@ final class DeviceBrandCatalogTests: XCTestCase {
     }
 
     /// `isOura` resolves a registry deviceId to its brand by the "<idPrefix>-" prefix, and is true ONLY for
-    /// the Oura ring — this is what lets the sleep surfaces name an Oura night's provenance "Oura". The Kotlin
-    /// twin `DeviceBrandCatalogTest` asserts the SAME cases.
+    /// the Oura ring — this is what lets the sleep surfaces name an Oura night's provenance "Oura".
     func testIsOuraByRegistryIdPrefix() {
         XCTAssertTrue(DeviceBrandCatalog.isOura("oura-5C4C0BF8-2DF6-1B3A-18D0-3DF0B3590148"))
         XCTAssertTrue(DeviceBrandCatalog.isOura("oura-anything"))

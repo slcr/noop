@@ -1,7 +1,6 @@
 import Foundation
 
-/// Per-event toggles for NOOP's IN-SESSION strap-haptic cues (#1115) — the byte-parity twin of the Android
-/// `HapticPrefs` (same key strings, same default-on).
+/// Per-event toggles for NOOP's IN-SESSION strap-haptic cues (#1115).
 ///
 /// These cues are feedback to something the user explicitly started (Breathing pacer, Interval timer, Live
 /// Session coach cues, workout start/end, biofeedback/resonance), so they DEFAULT ON (opt-out): a fresh
@@ -9,8 +8,8 @@ import Foundation
 /// inactivity / stress / calls — keep their own opt-in keys.) Nonisolated (plain `UserDefaults`) so any
 /// actor can read a gate at a buzz site.
 enum HapticPrefs {
-    // `breathing` also covers the resonance / biofeedback session cues (parity with Android's Breathe path).
-    // Double-tap is deliberately NOT here: it's already opt-in via the DoubleTapAction picker.
+    // `breathing` also covers the resonance / biofeedback session cues. Double-tap is deliberately NOT here:
+    // it's already opt-in via the DoubleTapAction picker.
     static let breathing = "haptics.breathing"
     static let intervals = "haptics.intervals"
     /// The Lift Log rest timer's strap buzz, five seconds before the rest ends. Its own key rather

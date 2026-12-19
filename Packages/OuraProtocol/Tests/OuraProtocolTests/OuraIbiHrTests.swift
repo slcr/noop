@@ -1,7 +1,7 @@
 import XCTest
 @testable import OuraProtocol
 
-/// Tests for deriving `hrSample`-shaped HR from banked IBI (#728). Kotlin twin: `OuraIbiHrTest`.
+/// Tests for deriving `hrSample`-shaped HR from banked IBI (#728).
 final class OuraIbiHrTests: XCTestCase {
 
     private func ibi(_ rt: UInt32, _ ms: Int) -> OuraIBI { OuraIBI(ringTimestamp: rt, ibiMs: ms) }

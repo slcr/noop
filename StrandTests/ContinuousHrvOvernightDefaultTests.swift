@@ -1,8 +1,7 @@
 import XCTest
 @testable import Strand
 
-/// #1008 — which way "Overnight only" falls when the user has never chosen. Twin of the Kotlin
-/// `ContinuousHrvOvernightDefaultTest`; same cases in the same order.
+/// #1008 — which way "Overnight only" falls when the user has never chosen.
 ///
 /// WHOOP publishes no daytime HRV figure, so a 24/7 stream has no official-app analogue and costs
 /// roughly twice the battery. The cheaper, WHOOP-comparable behaviour should be the default — but only
@@ -12,7 +11,7 @@ import XCTest
 /// They opted into "all day and night" and may be reading daytime Stress off it.
 ///
 /// Note: `StrandTests` runs only under `xcodebuild` on macOS, and `app-build.yml` is disabled — so this
-/// suite is not executed by CI today. The Kotlin twin is, under `testFullDebugUnitTest`.
+/// suite is not executed by CI today.
 final class ContinuousHrvOvernightDefaultTests: XCTestCase {
 
     /// The case the migration exists for: used the feature, never chose — pin the old default.

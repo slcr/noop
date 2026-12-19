@@ -40,8 +40,7 @@ import Foundation
 /// mean a typo could put an arbitrary byte into persistent strap config. `SET_DEVICE_CONFIG_VALUE` (119) is
 /// refused outright — it keeps its own clause for the Broadcast-HR flag.
 ///
-/// Pure: no CoreBluetooth, no I/O, no preferences. The app layer supplies the opt-in boolean. The Kotlin
-/// twin is `com.noop.protocol.FeatureFlagWriteGate` — keep them byte-identical.
+/// Pure: no CoreBluetooth, no I/O, no preferences. The app layer supplies the opt-in boolean.
 public enum FeatureFlagWriteGate {
 
     // MARK: - Opcodes
@@ -183,9 +182,7 @@ public enum FeatureFlagWriteGate {
 /// interesting thing this path can learn about the firmware, so it is reported rather than collapsed.
 ///
 /// Pure and order-dependent (`nextStep` → `note…` → `nextStep` → …), so `swift test` covers the whole run —
-/// plan, gate, verdicts, rendering — without a strap. Kotlin twin: `R22DisableReport` in
-/// `android/…/protocol/R22Disable.kt`; the rendered text is byte-identical across platforms so a shared
-/// strap log reads the same either side.
+/// plan, gate, verdicts, rendering — without a strap.
 public struct R22DisableReport: Equatable, Sendable {
 
     /// The flag the probe stage writes first.

@@ -10,7 +10,7 @@ import Foundation
 //
 // Everything here is pure and side-effect-free (no clock read of its own, no I/O), so a fixture pins the
 // exact lines and the BLE layer simply gates the call behind TestCentre.active(.connection). No PII -
-// counts, durations and ISO dates only. No em-dashes. The Kotlin twin is ConnectionReadout.kt.
+// counts, durations and ISO dates only. No em-dashes.
 
 public enum ConnectionTrace {
     /// The ` after <n>s` suffix on a `connect down` trace line, or empty when the session start is
@@ -23,8 +23,7 @@ public enum ConnectionTrace {
     ///
     /// An unknown start yields NO suffix rather than `after 0.0s` — "instant drop" and "we do not know"
     /// are different diagnoses. Integer half-up quantization makes exact 50 ms ties deterministic, and
-    /// rendering the whole and fractional digits directly keeps locale out of pasted logs. Twin of the
-    /// Kotlin `ConnectionTrace.sessionHeldSuffix`.
+    /// rendering the whole and fractional digits directly keeps locale out of pasted logs.
     public static func sessionHeldSuffix(millis: Int) -> String {
         guard millis >= 0 else { return "" }
         let tenths = millis / 100 + (millis % 100 >= 50 ? 1 : 0)
@@ -127,8 +126,7 @@ public enum ConnectionTrace {
 
 /// Pure values for the Connection & Sync live-readout panel. Each parses the `.connection`-tagged log
 /// tail the Connection emitters write, so the panel reflects exactly the live link state without the
-/// BLE layer having to expose new published properties. No state, no side effects, no em-dashes. The
-/// Kotlin twin is the ConnectionReadout object in ConnectionReadout.kt.
+/// BLE layer having to expose new published properties. No state, no side effects, no em-dashes.
 public enum ConnectionReadout {
 
     /// Connection uptime for the readout's `connectionUptime` id. The connect emitter writes
@@ -212,7 +210,6 @@ public enum ConnectionReadout {
 
     /// The current link's clock evidence, including future-dated and stale records. A post-1972
     /// timestamp alone is not proof that the clock is right (#2091).
-    /// Kotlin twin: `ConnectionReadout.clockStatusLabel`.
     public static func clockStatusLabel(deviceClockUnix: Int?, strapNewestUnix: Int?, nowUnix: Int) -> String {
         guard deviceClockUnix != nil || strapNewestUnix != nil else { return "waiting for clock evidence" }
         let clock = deviceClockUnix.map { unix in
@@ -233,8 +230,7 @@ public enum ConnectionReadout {
     }
 
     /// #1818: at or above this charge the "charge it" remedy is already satisfied, so repeating it is
-    /// noise. Twin of the Kotlin constant - the two must move together or the platforms give
-    /// different advice for the same strap.
+    /// noise.
     public static let rtcAlreadyChargedPct: Double = 95
 
     /// #987: a plain-words warning when the strap RTC reads epoch-era (~1970/71), from EITHER signal we
@@ -319,9 +315,9 @@ public enum ConnectionReadout {
         // with one, worst and mean are the value already printed and the clause is noise.
         let shape: String
         if rssiReads >= 2, let rssiWorstDbm {
-            // Integer division, truncating toward zero on both platforms (Swift and Kotlin agree on
-            // negatives), so the two logs cannot round apart. The mean of a handful of dBm readings is a
-            // shape, not a measurement, and one dB of truncation does not change what it says.
+            // Integer division, truncating toward zero, so the two logs cannot round
+            // apart. The mean of a handful of dBm readings is a shape, not a measurement, and one dB of
+            // truncation does not change what it says.
             shape = "; n=\(rssiReads) worst=\(rssiWorstDbm)dBm mean=\(rssiSumDbm / rssiReads)dBm"
         } else {
             shape = ""
@@ -362,7 +358,6 @@ public enum ConnectionReadout {
     /// Battery is absent on purpose — it rides the standard 0x2A19 profile and banks with or without the
     /// bond. `offloadSteps` is optional: a platform that cannot measure a stream omits it rather than
     /// reporting a zero that reads as a fault. Counts are rows ACCEPTED. Pure, total and clamped.
-    /// Twin of the Kotlin formatter.
     public static func linkBankedSummary(liveHr: Int, liveRr: Int, offloadChunks: Int,
                                          offloadHr: Int, offloadRr: Int, offloadGravity: Int,
                                          offloadResp: Int, offloadSkinTemp: Int, offloadSpo2: Int,

@@ -14,8 +14,6 @@ import XCTest
 /// engaged because its input was zeroed before the comparison. `SleepOnsetStubTests` pins the rule on
 /// PRE-COMPUTED minutes; these tests pin `SleepView.decodedAsleepMinutes`, the format-agnostic seam
 /// the onset walk now reads, using the night's REAL stored JSON.
-///
-/// Android twin: SleepScreen's onset stub-test caller needs the same both-format decode.
 final class SleepOnsetDecodeTests: XCTestCase {
 
     /// The REAL 12:16 → 1:22 first-sleep fragment (deviceId my-whoop-noop, startTs 1784013364),

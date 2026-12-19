@@ -47,7 +47,7 @@ extension WhoopStore {
     }
 
     /// #423: pack the raw-IMU i16 columns to a little-endian BLOB (same wire encoding as `packPpgSamples`,
-    /// an `[Int16]` source — the 6×100 columns ax…az,gx…gz). Byte-identical to Kotlin `packImuColumns`.
+    /// an `[Int16]` source — the 6×100 columns ax…az,gx…gz).
     static func packImuColumns(_ cols: [Int16]) -> Data {
         var buf = Data(capacity: cols.count * 2)
         for v in cols { buf.append(UInt8(truncatingIfNeeded: v)); buf.append(UInt8(truncatingIfNeeded: v >> 8)) }
@@ -63,7 +63,7 @@ extension WhoopStore {
         return out
     }
 
-    /// Rolling retention for the v48 ECG table (twin of Kotlin `ECG_WAVEFORM_RETENTION_ROWS`), #2847.
+    /// Rolling retention for the v48 ECG table, #2847.
     ///
     /// 36,000 = 60 x 600: SIXTY READINGS AT THE STRAP'S OWN TEN-MINUTE SESSION LIMIT, which is the unit
     /// this data actually arrives in. @meta1971's month on one MG is the measurement behind the figure:
@@ -106,9 +106,9 @@ extension WhoopStore {
     /// session, which belongs in a change that covers all three tables.
     public static let ecgWaveformPruneEveryRows = 600
 
-    /// Rolling retention for the v27 PPG waveform table (twin of Kotlin `PPG_WAVEFORM_RETENTION_ROWS`),
-    /// added for #1911. This table was previously the only UNBOUNDED blob table, and it carries by far the
-    /// largest PER-ROW cost of any decoded stream: ~120 B against ~30 B for a scalar row.
+    /// Rolling retention for the v27 PPG waveform table, added for #1911. This table was previously the
+    /// only UNBOUNDED blob table, and it carries by far the largest PER-ROW cost of any decoded stream:
+    /// ~120 B against ~30 B for a scalar row.
     ///
     /// It is NOT the store's fastest-growing table, and this note must not be read as saying so. v26 runs
     /// only in optical windows, roughly 28,800 rows/day by #1911's own figures, where `rrInterval` banks
@@ -153,7 +153,7 @@ extension WhoopStore {
     /// once per session would close it for both, and belongs in a change that covers both.
     public static let ppgWaveformPruneEveryRows = 10_000
 
-    /// v31 rolling retention for the v18 aux-slot table (twin of Kotlin `V18_AUX_RETENTION_ROWS`).
+    /// v31 rolling retention for the v18 aux-slot table.
     ///
     /// Raw instrumentation must be capped rather than unbounded. Nothing reads these rows yet, so a cap is far
     /// cheaper to RELAX later than to impose once users have a year of history. Unbounded, this table is
@@ -276,7 +276,6 @@ extension WhoopStore {
                 // return beats in heart order rather than sorted by value, which biases RMSSD down. Same
                 // batch-local caveat as seq: a second split across two live flushes restarts ord at 0 and
                 // DO NOTHING keeps the first row. The historical path delivers a second atomically.
-                // Twin of Kotlin assignRrSeq.
                 //
                 // `srcChannel` carries Oura optical channels or WHOOP 5 transport provenance. WHOOP 4
                 // and legacy rows stay NULL. Like `ord` it is OUTSIDE the key: two observations of a beat can
@@ -330,8 +329,7 @@ extension WhoopStore {
                 }
                 // #2371: mark the strap's 500 ms fill beats in this batch's window. The batch's heart rate
                 // was written above, so the same-second rate the rule reads is already on disk. Only a batch
-                // that carries a 500 ms WHOOP 5 beat pays for the statement. Android runs the same statement
-                // from `WhoopRepository.insertWithinTransaction`.
+                // that carries a 500 ms WHOOP 5 beat pays for the statement.
                 let fillTs = streams.rr.filter {
                     $0.rrMs == 500 && ($0.srcChannel == .whoop5Historical || $0.srcChannel == .whoop5Standard)
                 }.map(\.ts)
@@ -722,7 +720,7 @@ extension WhoopStore {
         // Stream the rows straight to disk through a FileHandle, flushing in ~64 KB chunks, instead of
         // building the whole CSV as one in-memory String: a busy 24 h export otherwise held tens of MB
         // twice, the assembled String plus its UTF-8 Data copy that `write(to:)` makes, and could OOM
-        // (#406, parity with the Android exporter's streaming fix).
+        // (#406).
         let iso = ISO8601DateFormatter()
         iso.timeZone = TimeZone(identifier: "UTC")
         iso.formatOptions = [.withInternetDateTime]

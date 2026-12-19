@@ -153,13 +153,12 @@ final class LiquidMotion {
         #endif
     }
 
-    /// #1004 — pure uprightness → tilt-response attenuation, mirrored bit-for-bit on Android
-    /// (LiquidMotion.kt `liquidUprightAttenuation`; golden vectors locked in LiquidUprightTest.kt).
-    /// `uprightness` = how aligned screen-up is with world-up, in [-1, 1]: 1 upright portrait, 0 flat /
-    /// landscape / lying sideways, -1 upside down. Smoothstep ramp over 0.25→0.65 so a normal handheld
-    /// posture (phone reclined toward the face) keeps the full slosh and the response fades smoothly to
-    /// level as the device approaches flat — no hard snap at a threshold. (The explicit follow-tilt on/off
-    /// toggle stays on the roadmap; this is the always-on physical fix for near-flat use.)
+    /// #1004 — pure uprightness → tilt-response attenuation. `uprightness` = how aligned screen-up is with
+    /// world-up, in [-1, 1]: 1 upright portrait, 0 flat / landscape / lying sideways, -1 upside down.
+    /// Smoothstep ramp over 0.25→0.65 so a normal handheld posture (phone reclined toward the face) keeps
+    /// the full slosh and the response fades smoothly to level as the device approaches flat — no hard
+    /// snap at a threshold. (The explicit follow-tilt on/off toggle stays on the roadmap; this is the
+    /// always-on physical fix for near-flat use.)
     static func uprightAttenuation(_ uprightness: Double) -> Double {
         let t = max(0, min(1, (uprightness - 0.25) / 0.40))
         return t * t * (3 - 2 * t)

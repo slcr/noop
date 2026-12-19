@@ -16,8 +16,7 @@ import CommonCrypto
 //
 // CryptoKit has no raw AES-ECB, so on Apple platforms we use a thin CommonCrypto ECB wrapper. On
 // platforms without CommonCrypto (Linux CI / headless test) a self-contained AES-128 ECB block
-// cipher is used so the known-answer test runs anywhere. The Kotlin twin uses javax.crypto
-// "AES/ECB/PKCS5Padding". Key is injected, NEVER hardcoded.
+// cipher is used so the known-answer test runs anywhere. Key is injected, NEVER hardcoded.
 //
 // Platform-pure value types (no CoreBluetooth). Facts cited per OURA_PROTOCOL.md s3.
 

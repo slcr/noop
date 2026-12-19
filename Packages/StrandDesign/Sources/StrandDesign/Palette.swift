@@ -335,8 +335,7 @@ public enum StrandPalette {
     // MARK: - Titanium & Gold core tokens (NEW)
     //
     // The brand gold ramp (buttons, ring fills, FAB, active chrome) and the neutral
-    // titanium ramp (tiles, avatars, icon plates). Same names + hexes on Android so
-    // Apple and Android match byte-for-byte.
+    // titanium ramp (tiles, avatars, icon plates).
 
     /// Brand gold — primary accent. Gold FILLS stay bright (dark text on them is legible in both schemes);
     /// only a hair deeper on light so the fill doesn't wash out against white.
@@ -430,7 +429,7 @@ public enum StrandPalette {
     // per ramp, pinned so the ramp's lightest band reaches 3:1 on white — Oura ×0.575, Garmin ×0.912. Hue
     // and saturation are untouched, so it is still recognisably the brand ramp; stage ORDERING survives;
     // and the intra-ramp separation is no worse than the shipped dark ramp's (pinned in
-    // `BrandSleepRampTests`, twin `BrandSleepRampTest` on Android).
+    // `BrandSleepRampTests`).
     static let oSleepAwake = Color(light: BrandSleepRamp.ouraAwake.light, dark: BrandSleepRamp.ouraAwake.dark)
     static let oSleepREM   = Color(light: BrandSleepRamp.ouraREM.light,   dark: BrandSleepRamp.ouraREM.dark)
     static let oSleepLight = Color(light: BrandSleepRamp.ouraLight.light, dark: BrandSleepRamp.ouraLight.dark)
@@ -441,9 +440,7 @@ public enum StrandPalette {
     static let gSleepDeep  = Color(light: BrandSleepRamp.garminDeep.light,  dark: BrandSleepRamp.garminDeep.dark)
 
     /// The brand ramps as hex PAIRS, so the properties above can be asserted in a test — a `SwiftUI.Color`
-    /// built from a dynamic provider cannot be read back, and these are also the values the Kotlin twin
-    /// must match byte for byte (`stageColorForBrand` in `SleepStageBreakdownUi.kt`). `.dark` is the
-    /// shipped ramp, unchanged.
+    /// built from a dynamic provider cannot be read back. `.dark` is the shipped ramp, unchanged.
     enum BrandSleepRamp {
         static let ouraAwake   = (light: "#AD9153", dark: "#EAE3D3")
         static let ouraREM     = (light: "#1A8AC2", dark: "#90D0F0")

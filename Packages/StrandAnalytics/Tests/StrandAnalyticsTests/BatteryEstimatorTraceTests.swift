@@ -3,7 +3,7 @@ import XCTest
 
 /// The Battery test mode's pure SoC-series + discharge-run + slope + gate trace. Pins the exact lines a
 /// fixture series produces AND proves the emitter never changes the engine value `estimate(...)` returns
-/// (#713, Test Centre). Twin of the Android BatteryEstimatorTraceTest. No em-dashes.
+/// (#713, Test Centre). No em-dashes.
 final class BatteryEstimatorTraceTests: XCTestCase {
 
     private let h = 3600

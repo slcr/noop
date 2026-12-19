@@ -31,8 +31,6 @@ import Foundation
 //   • Any clinical meaning whatsoever. `ArrhythmiaCheckResult` is computed ON-STRAP by an embedded
 //     third-party classifier and simply arrives in every packet. NOOP decodes the byte. NOOP is not a
 //     medical device and this value is not a diagnosis — see DISCLAIMER.md and the UI copy.
-//
-// The Kotlin twin is `com.noop.protocol.Whoop5Ecg` — keep the two byte-identical.
 
 // MARK: - Enums
 
@@ -457,7 +455,6 @@ public struct LabradorR16: Equatable, Sendable {
     }
 
     /// Flag 6 of a slot, which the firmware supplies PER SAMPLE.
-    /// Kotlin twin: `LabradorR16.flag6`.
     public func flag6(at index: Int) -> Bool? {
         guard sampleTags.indices.contains(index) else { return nil }
         return (sampleTags[index] >> 6) & 1 == 1
@@ -469,14 +466,12 @@ public struct LabradorR16: Equatable, Sendable {
     /// 500 of them are not 500 independent contact measurements. `leadStateGroup(at:)` says which single
     /// measurement a slot's bit came from; treating this as a per-sample contact channel is the misreading
     /// `docs/PROTOCOL_ECG.md` warns about.
-    /// Kotlin twin: `LabradorR16.flag7`.
     public func flag7(at index: Int) -> Bool? {
         guard sampleTags.indices.contains(index) else { return nil }
         return (sampleTags[index] >> 7) & 1 == 1
     }
 
     /// Bits 2-5 of a slot's tag byte, uninterpreted. Retained because nothing establishes what they mean.
-    /// Kotlin twin: `LabradorR16.reservedBits`.
     public func reservedBits(at index: Int) -> UInt8? {
         guard sampleTags.indices.contains(index) else { return nil }
         return (sampleTags[index] >> 2) & 0x0f
@@ -491,7 +486,6 @@ public struct LabradorR16: Equatable, Sendable {
     /// divisor for a shape nothing attests, this returns nil: for a zero count, for any other count, and
     /// for a short record. A real strap sends a lead-state count of 11 often enough that a guessed
     /// divisor would misreport live records.
-    /// Kotlin twin: `LabradorR16.leadStateGroup`.
     public func leadStateGroup(at index: Int) -> Int? {
         guard Int(leadsOffCountRaw) == Whoop5Ecg.r16LeadStateGroupCount,
               Int(sampleCount) == Whoop5Ecg.r16MaxSamples,
@@ -549,7 +543,7 @@ public enum Whoop5Ecg {
     ///
     /// The previous `right = 0 / left = 1` was read off that order and shipped as an acknowledged
     /// inference. It was wrong in exactly the way `ControlSignal`'s was (#896): the wire values for this
-    /// family start at 1, and 0 is not a member. Corrected against the official Android 5.458.0 Labrador
+    /// family start at 1, and 0 is not a member. Corrected against the official 5.458.0 app's Labrador
     /// parser and the 50.41.1.0 firmware constructor, cross-checked against a third-party implementation
     /// that drives a physical MG through a complete reading.
     ///
@@ -610,7 +604,7 @@ public enum Whoop5Ecg {
 
     /// The complete puffin frame for one Labrador command, ready for the 5/MG command characteristic.
     /// The app sends through `BLEManager.send(_:payload:)` (which builds the identical bytes); these
-    /// builders exist so the exact wire form is pinned by a test and mirrored in Kotlin.
+    /// builders exist so the exact wire form is pinned by a test.
     public static func commandFrame(cmd: UInt8, arg: UInt8, seq: UInt8) -> [UInt8] {
         puffinCommandFrame(cmd: cmd, seq: seq, payload: commandPayload(arg: arg))
     }
@@ -635,8 +629,7 @@ public enum Whoop5Ecg {
     /// the REALTIME channel — the only channel a fixed listen window can observe.
     ///
     /// This is the predicate every "the strap accepted it and then produced nothing" claim rests on, so
-    /// it lives here — pure, mirrored in Kotlin, and tested on both platforms — rather than in an app
-    /// layer where only one platform would check it.
+    /// it lives here — pure and tested — rather than in an app layer.
     ///
     /// The ARGUMENT is half the answer. Three of the four opcodes gate a data path and all three are
     /// toggles, so `toggleRealtimeFilteredEcg(0)` turns the stream **off** and can no more produce data
@@ -677,7 +670,6 @@ public enum Whoop5Ecg {
     /// sample block fits: fixed fields through `inner[25]` present, `sampleCount <= 100`, and
     /// `26 + 2 * sampleCount` bytes available. No fixed total length is required; bytes past the sample
     /// block land in `tail`. CRC validity is the caller's business — `r17FromFrame` enforces it.
-    /// Kotlin twin: `Whoop5Ecg.parseR17`.
     public static func parseR17(inner: [UInt8], allowStored: Bool = false) -> LabradorR17? {
         guard inner.count >= r17FixedLength else { return nil }
         let type = inner[0]
@@ -729,7 +721,6 @@ public enum Whoop5Ecg {
     /// anomaly and is refused.
     ///
     /// CRC validity is the caller's business; `r16FromFrame` enforces it.
-    /// Kotlin twin: `Whoop5Ecg.parseR16`.
     public static func parseR16(inner: [UInt8]) -> LabradorR16? {
         guard inner.count == r16InnerLength else { return nil }
         guard inner[0] == storedRecordType, inner[1] == r16Revision else { return nil }
@@ -790,7 +781,6 @@ public enum Whoop5Ecg {
 
     /// CRC-gated decode straight off a complete 5/MG frame. The frame must pass BOTH puffin CRCs — a frame
     /// that fails is rejected before any field is read, per the BLE safety contract.
-    /// Kotlin twin: `Whoop5Ecg.r16FromFrame`.
     public static func r16FromFrame(_ frame: [UInt8]) -> LabradorR16? {
         guard let inner = innerPayload(frame, payloadStart: rawTypeOffset) else { return nil }
         return parseR16(inner: inner)
@@ -802,8 +792,6 @@ public enum Whoop5Ecg {
     /// banked reading actually carried a waveform, which is the question #891 spent three months unable to
     /// answer. Counts and flags only: no serial, no wall clock, no sample values, so it is safe to paste
     /// into an issue. The strap's own record index and clock are already in every history log line.
-    ///
-    /// Kotlin twin: `Whoop5Ecg.r16SummaryLine`.
     public static func r16SummaryLine(_ frame: [UInt8]) -> String? {
         guard isR16Record(frame), let p = r16FromFrame(frame) else { return nil }
         let n = Int(p.sampleCount)
@@ -825,19 +813,16 @@ public enum Whoop5Ecg {
     }
 
     /// True for a frame shaped like an R16 record. Shape only — says nothing about CRC.
-    /// Kotlin twin: `Whoop5Ecg.isR16Record`.
     public static func isR16Record(_ frame: [UInt8]) -> Bool {
         frame.count == r16RecordLength
             && frame[rawTypeOffset] == storedRecordType
             && frame[rawTypeOffset + 1] == r16Revision
     }
 
-    /// Kotlin twin: `Whoop5Ecg.u16le`.
     private static func u16le(_ b: [UInt8], _ i: Int) -> UInt16 {
         UInt16(b[i]) | (UInt16(b[i + 1]) << 8)
     }
 
-    /// Kotlin twin: `Whoop5Ecg.u32le`.
     private static func u32le(_ b: [UInt8], _ i: Int) -> UInt32 {
         UInt32(b[i]) | (UInt32(b[i + 1]) << 8) | (UInt32(b[i + 2]) << 16) | (UInt32(b[i + 3]) << 24)
     }
@@ -848,7 +833,6 @@ public enum Whoop5Ecg {
     /// `payloadStart` defaults to the standard puffin inner-data offset. It is a parameter, not a
     /// constant, because the packet TYPE these records arrive under is not yet attested (see the file
     /// header), so a capture may show a different body offset.
-    /// Kotlin twin: `Whoop5Ecg.r17FromFrame`.
     public static func r17FromFrame(_ frame: [UInt8], allowStored: Bool = false) -> LabradorR17? {
         // Through `innerPayload` with the INNER record's own start offset, not `frame[rawTypeOffset...]`.
         // It is the one seam that both CRC-gates the frame and stops at the CRC32 trailer; slicing to the
@@ -870,9 +854,8 @@ public enum Whoop5Ecg {
         let n = Int(header.numberOfECGSamples)
         // `bytesPerSample` is caller-supplied on a public API, and `numberOfECGSamples` comes off the
         // wire — so BOTH the product and the following add are checked rather than assumed. Either would
-        // trap in Swift and wrap to a NEGATIVE index in the Kotlin twin; a decode failure is the correct
-        // outcome, not a crash. (`n = 1, bytesPerSample = .max` overflows only on the ADD, so checking
-        // the multiply alone is not enough.)
+        // trap in Swift; a decode failure is the correct outcome, not a crash. (`n = 1, bytesPerSample
+        // =.max` overflows only on the ADD, so checking the multiply alone is not enough.)
         let (blobLength, mulOverflow) = n.multipliedReportingOverflow(by: bytesPerSample)
         guard !mulOverflow else { return nil }
         let (rawEnd, addOverflow) = headerLength.addingReportingOverflow(blobLength)
@@ -943,10 +926,8 @@ public enum Whoop5Ecg {
     // TOGGLE_LABRADOR_FILTERED(139)=1 has opened the master gate, the strap emits fixed-size 240-byte
     // REALTIME_RAW_DATA (type 43) records whose body carries an i16-LE series.
     //
-    // Twin of the Kotlin `Whoop5Ecg` helpers of the same names. Android grew the ECG app layer that consumes
-    // these first; the decode is a PROTOCOL fact, so it lands on both platforms together rather than living
-    // only where it happens to be called today. Nothing here decodes a status field, an HR, or a rhythm
-    // classification — only the sample series and a byte-fill count. Callers gate on the frame's CRC first.
+    // Nothing here decodes a status field, an HR, or a rhythm classification — only the sample series and a
+    // byte-fill count. Callers gate on the frame's CRC first.
 
     /// Every REALTIME_RAW_DATA record OBSERVED on the MG was exactly this long.
     public static let rawRecordLength = 240
@@ -964,10 +945,10 @@ public enum Whoop5Ecg {
     // MARK: The revision-17 layout
     //
     // Offsets into the INNER record, from the packet-type byte. `inner[k]` is `frame[rawTypeOffset + k]`.
-    // Source-closed against the official Android 5.458.0 Labrador parser and the 50.41.1.0 firmware
+    // Source-closed against the official 5.458.0 app's Labrador parser and the 50.41.1.0 firmware
     // constructor, and corroborated here by `rawWaveformStart`: the waveform offset OBSERVED on an MG
-    // (34) is exactly `rawTypeOffset + r17SampleStart`, which is what says these two readings of the
-    // same record agree.
+    // (34) is exactly `rawTypeOffset + r17SampleStart`, which is what says these two readings of the same
+    // record agree.
 
     /// `inner[1]` — the data revision that makes a record an R17.
     public static let r17Revision: UInt8 = 17
@@ -1011,8 +992,7 @@ public enum Whoop5Ecg {
     public static let r16MaxSamples = 500
 
     /// First waveform byte, `inner[26]` — the same offset as `r17SampleStart`, because the two revisions
-    /// share their status header. Pinned equal by a test rather than aliased, so each stays a literal the
-    /// parity scanner can verify against its Kotlin twin by value.
+    /// share their status header. Pinned equal by a test rather than aliased.
     public static let r16SampleStart = 26
 
     /// Each waveform slot is three bytes: one tag byte then a big-endian pair. NOT little-endian i16, and
@@ -1061,9 +1041,8 @@ public enum Whoop5Ecg {
     /// `r17MaxSamples`. Reading on to `rawBodyEnd` instead harvests that word as a 101st sample, once per
     /// record, at a fixed position — a per-record periodic artifact, which is the #194 shape exactly.
     ///
-    /// A literal, like every other offset here, so the parity scanner can verify it against the Kotlin twin
-    /// by value. `Whoop5EcgRawRecordTests` pins it to `rawWaveformStart + r17MaxSamples * 2` instead, which
-    /// is the check an expression would only have made locally.
+    /// A literal, like every other offset here. `Whoop5EcgRawRecordTests` pins it to `rawWaveformStart +
+    /// r17MaxSamples * 2` instead, which is the check an expression would only have made locally.
     public static let rawWaveformEnd = 234
 
     /// Samples one record carries: 100. Load-bearing beyond arithmetic — a fixed sample count per record is
@@ -1073,8 +1052,7 @@ public enum Whoop5Ecg {
     ///
     /// This and `r17MaxSamples` are two readings of the same record length, and they disagreed by one for
     /// as long as this was `(rawBodyEnd - rawWaveformStart) / 2`. Their equality is pinned by a test rather
-    /// than by deriving one from the other, because a literal is what the parity scanner can verify against
-    /// the Kotlin twin by value.
+    /// than by deriving one from the other.
     public static let samplesPerRawRecord = 100
 
     /// Non-zero body bytes above which a record is treated as carrying a waveform rather than baseline.

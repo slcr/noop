@@ -9,9 +9,8 @@ import Foundation
 /// values (including the gap at 6) fall through to a raw label, and `confidence`/`status` are always kept
 /// raw — their semantics aren't established, so labelling them would be a guess presented as fact.
 ///
-/// Swift twin of the Android `WhoopBleClient.formatBodyLocationProbe`; lives in the pure `WhoopProtocol`
-/// package (like `ExtendedBatteryProbe`) so `swift test` covers it on every CI run, and the output text is
-/// byte-identical to the Kotlin formatter.
+/// Lives in the pure `WhoopProtocol` package (like `ExtendedBatteryProbe`) so `swift test` covers it on
+/// every CI run.
 ///
 /// Protocol facts — the 0x54 command number, the 4-byte `revision/location/confidence/status` response
 /// layout, and the location enum — are reverse-engineered from the WHOOP app (via the goose reference set)

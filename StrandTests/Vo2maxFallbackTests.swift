@@ -6,7 +6,7 @@ import WhoopStore
 /// #1391: VO₂max is offered even WITHOUT a waist. `fitnessAgeRows` persists `vo2max_est` = the Nes 2011
 /// waist-based estimate when a waist is set, else falls back to the Uth 2004 HR-ratio estimate
 /// (15.3·HRmax/RHR, HRmax = Tanaka(age)) — so a user past the age+RHR fitness-age gate gets a VO₂max
-/// instead of a blank. Twin of the Android Vo2maxFallbackTest.
+/// instead of a blank.
 ///
 /// `@MainActor`: `IntelligenceEngine.fitnessAgeRows` is main-actor-isolated, so the whole fixture
 /// runs on the main actor to call it from a synchronous test context.

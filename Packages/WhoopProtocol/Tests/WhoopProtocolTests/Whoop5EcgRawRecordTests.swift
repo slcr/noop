@@ -3,9 +3,9 @@ import XCTest
 
 /// #891/#1100: the type-43 REALTIME_RAW_DATA sample decoder, Swift side.
 ///
-/// Twin of the Kotlin `Whoop5EcgRawRecordTest`. The offsets are a protocol fact, so both platforms carry the
-/// decode and both pin it — the parity contract is that these two cannot drift, and a test only on the side
-/// that happens to call it today would not stop Swift drifting.
+/// The offsets are a protocol fact, so both platforms carry the decode and both pin it — the parity contract
+/// is that these two cannot drift, and a test only on the side that happens to call it today would not stop
+/// Swift drifting.
 final class Whoop5EcgRawRecordTests: XCTestCase {
 
     /// A 240-byte record with `samples` written i16-LE from the waveform offset.
@@ -30,9 +30,9 @@ final class Whoop5EcgRawRecordTests: XCTestCase {
         XCTAssertEqual(Whoop5Ecg.samplesPerRawRecord, 100)
         XCTAssertEqual(Whoop5Ecg.realtimeRawSamples(rawRecord())?.count, 100)
 
-        // The two readings of this record's length, pinned equal. Both are literals so the parity scanner
-        // can check each against its Kotlin twin by value; that leaves nothing asserting they agree with
-        // EACH OTHER, which is the drift that produced the 101st sample. This is that assertion.
+        // The two readings of this record's length, pinned equal. Both are literals, which leaves nothing
+        // else asserting they agree with EACH OTHER — the drift that produced the 101st sample. This is
+        // that assertion.
         XCTAssertEqual(Whoop5Ecg.samplesPerRawRecord, Whoop5Ecg.r17MaxSamples)
         XCTAssertEqual(Whoop5Ecg.rawWaveformEnd,
                        Whoop5Ecg.rawWaveformStart + Whoop5Ecg.r17MaxSamples * 2)

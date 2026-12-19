@@ -2,7 +2,7 @@ import XCTest
 @testable import Strand
 
 /// Pins which pace a stress check-in's breath runs at: the locked resonance pace only while "Use my
-/// resonance pace" is on. Same cases as the Kotlin `CheckInLockedPaceTest`.
+/// resonance pace" is on.
 final class CheckInLockedPaceTests: XCTestCase {
 
     func testOnWithALockedPaceUsesIt() {

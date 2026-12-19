@@ -4,11 +4,11 @@ import XCTest
 /// #510: `reconcileWorkoutHrWithTrace` used to read every workout's HR window under the Repository's single
 /// active `deviceId`, so a bout auto-detected on a SECOND WHOOP (its `hrSample` rows banked under that strap)
 /// read the active strap's empty window and its Avg HR / Effort went un-reconciled. `Repository.workoutHrDeviceIds`
-/// now resolves the read key per row from the workout's own `source`. Kotlin twin: `WorkoutHrDeviceKeyTest`.
+/// now resolves the read key per row from the workout's own `source`.
 ///
 /// NB the Swift read-model `WorkoutRow` carries no `deviceId`, so only DETECTED rows (whose `source` IS their
 /// computed strap id "<base>-noop") can key on their own strap here; MANUAL/IMPORTED rows reconcile against the
-/// active strap. This mirrors the Kotlin fix for the dominant (detected) multi-WHOOP case.
+/// active strap.
 final class WorkoutHrDeviceKeyTests: XCTestCase {
 
     /// A bout detected on a 2nd WHOOP lives under "whoop-aabbcc-noop"; its HR is banked under "whoop-aabbcc".
@@ -30,8 +30,7 @@ final class WorkoutHrDeviceKeyTests: XCTestCase {
             ["my-whoop"])
     }
 
-    /// Manual rows carry no strap id in `source`, so they reconcile against the active strap (the documented
-    /// display-only divergence from the Kotlin twin, which keys manual rows on their stored deviceId).
+    /// Manual rows carry no strap id in `source`, so they reconcile against the active strap.
     func testManualReadsActiveStrap() {
         XCTAssertEqual(
             Repository.workoutHrDeviceIds(source: "manual", activeStrapId: "whoop-aabbcc",
@@ -43,7 +42,7 @@ final class WorkoutHrDeviceKeyTests: XCTestCase {
     /// worn-strap fill (#77) is unchanged. Includes the legacy `apple_health` spelling and the CSV `my-whoop`
     /// source (contains "whoop" but not "-noop", so it classifies non-detected and is NOT stripped).
     func testImportedReadsActiveStrap() {
-        for src in ["apple-health", "apple_health", "activity-file", "lifting", "my-whoop", "Health Connect"] {
+        for src in ["apple-health", "apple_health", "activity-file", "lifting", "my-whoop"] {
             XCTAssertEqual(
                 Repository.workoutHrDeviceIds(source: src, activeStrapId: "whoop-aabbcc",
                                               importedIds: ["whoop-aabbcc"]),

@@ -3,10 +3,10 @@ import StrandAnalytics
 import WhoopProtocol
 import WhoopStore
 
-/// Strap & data-state + analytics-funnel lines appended to the iOS debug export — the twin of Android's
-/// `AndroidDiagnostics.strapAndDataLines` + `funnelLines`. Best-effort and self-reporting: every section is
-/// guarded so a header build never throws, and the funnels print the sample counts they read and say plainly
-/// when they can't compute, so a shared log never carries a fabricated verdict.
+/// Strap & data-state + analytics-funnel lines appended to the iOS debug export. Best-effort and
+/// self-reporting: every section is guarded so a header build never throws, and the funnels print the sample
+/// counts they read and say plainly when they can't compute, so a shared log never carries a fabricated
+/// verdict.
 ///
 /// Two entry points, matching the two export paths:
 ///   • `strapStateLines()` — SYNC, offline-safe (persisted defaults + timezone). Usable from the scheduled
@@ -16,12 +16,11 @@ import WhoopStore
 enum DebugDataDiagnostics {
 
     /// Aux rows read for one night's SpO₂-candidate line (#112). Explicit rather than the store default
-    /// so the Kotlin twin can state the SAME number — a night is ~30k rows at 1 Hz, so this is slack.
+    /// — a night is ~30k rows at 1 Hz, so this is slack.
     static let spo2CandidateAuxLimit = 200_000
 
 
-    /// Strap identity + timezone from persisted defaults (sync, offline-safe). Mirrors the prefs-backed
-    /// portion of the Android strap-state block; keys match the iOS @AppStorage / persisted values.
+    /// Strap identity + timezone from persisted defaults (sync, offline-safe).
 
     /// What the active strap actually delivered over the window — the line that says which scores can
     /// exist at all.
@@ -39,15 +38,14 @@ enum DebugDataDiagnostics {
     /// The label is padded to 13 like every other in this block ("Model:", "Offload:"), and the window
     /// rides the VALUE. "Provides(48h):" is 15 and overhung the column in a report that is aligned by hand
     /// and read by eye.
-    /// Byte-identical to the Kotlin `AndroidDiagnostics.strapProvidesLine`.
     static func strapProvidesLine(hr: Bool, rr: Bool, motion: Bool, steps: Bool,
                                   deviceId: String) -> String {
         func mark(_ b: Bool) -> String { b ? "yes" : "NO" }
         // The DEVICE rides the value beside the window, for the same reason the window does. This asks
         // ONE id, the active one, while every scorer reads the union of the active, canonical and
-        // computed ids. Those disagree on a re-added strap, an archived spine, or a Health Connect
-        // import, and the line then reads as "this install has no heart rate" when it means "the active
-        // strap id delivered none". That misreading cost real triage time on #2012.
+        // computed ids. Those disagree on a re-added strap or an archived spine, and the line then
+        // reads as "this install has no heart rate" when it means "the active strap id delivered none".
+        // That misreading cost real triage time on #2012.
         return "Provides:    HR \(mark(hr)) · R-R \(mark(rr)) · motion \(mark(motion)) · steps \(mark(steps))"
             + " (\(deviceId), last 48h)"
     }
@@ -60,7 +58,6 @@ enum DebugDataDiagnostics {
     /// the export with no indication, and reading it as the latest night is what a careful reader does.
     ///
     /// Empty when the funnel really did take the newest session, so the common case stays unchanged.
-    /// Byte-identical to the Kotlin `AndroidDiagnostics.funnelFallbackNote`.
     static func funnelFallbackNote(chosenDay: String, newestDay: String) -> String {
         chosenDay == newestDay ? "" : " (NOT the latest night: \(newestDay) carried no skin temperature)"
     }
@@ -92,8 +89,7 @@ enum DebugDataDiagnostics {
         // The BLE layer therefore keeps writing the global alongside the per-device one; without that this
         // line would not become per-device, it would simply freeze at its pre-upgrade value. Unlike
         // firmware there is no per-device block further down to supersede it, so on a multi-strap install
-        // it can still name the OTHER strap's sync — the Kotlin twin resolves it because its export has the
-        // registry in hand. Tracked with the same follow-up.
+        // it can still name the OTHER strap's sync. Tracked with the same follow-up.
         let syncSec = d.double(forKey: "lastSyncedAt")
         lines.append("Last sync:   \(syncSec > 0 ? relTime(Date().timeIntervalSince1970 - syncSec) : "never")")
         // #57: write-health. "Last sync" fires even on an empty/failed offload, so distinguish "rows
@@ -106,8 +102,7 @@ enum DebugDataDiagnostics {
         let restoreAt = d.double(forKey: "backup.lastRestoreAt")
         // "Offload:", not "Data write:". The stamp is written ONLY when a backfill session persists
         // rows, so it says nothing about live streaming, and the old label read as "this app has stored
-        // nothing from your strap" on a strap that offloads nothing but streams happily. Twin of the
-        // Kotlin change.
+        // nothing from your strap" on a strap that offloads nothing but streams happily.
         lines.append("Offload:     " + (okAt > 0
             ? "rows last landed \(relTime(now - okAt))"
             : "no history rows ever persisted (live HR/R-R are not counted here)"))
@@ -206,8 +201,7 @@ enum DebugDataDiagnostics {
         // second strap, leaving `dayOwner readId=` and the funnel's orphan check with nothing to be
         // checked against. Name the whole set instead.
         // `store` is fetched further down for the funnels; take a handle here rather than moving this
-        // block below the funnel header, so the inventory prints beside the strap identity it qualifies —
-        // the same position it holds on Android.
+        // block below the funnel header, so the inventory prints beside the strap identity it qualifies.
         // Hoisted: the alarm section below needs the active strap's identity to attribute its clock verdict,
         // and the inventory block that knows it is scoped to the store handle. A single paired strap is the
         // safe default, because that is the case in which the legacy shared reading is attributable anyway.
@@ -268,13 +262,13 @@ enum DebugDataDiagnostics {
             // "-noop" source, so the imported union above is empty and the funnel reported "no session in
             // 14 days" for a 4.0 user whose nights are all computed — even though computed session rows
             // exist. Fall back to the computed sessions so a real night is analysed. Only on an empty
-            // imported read ⇒ a mixed/imported install's funnel is byte-unchanged. Mirrors Android funnelLines.
+            // imported read ⇒ a mixed/imported install's funnel is byte-unchanged.
             recent = await repo.computedSleepSessions(from: nowSec - 14 * 86400, to: nowSec, limit: 200)
         }
         // `.last`/`.reversed()` below assume ASC-by-onset order. The imported union concatenates per-id
         // blocks and is NOT globally sorted for a multi-id (re-added strap + canonical) install, so sort
-        // here — else `.last` can pick a non-newest night, and the pick would diverge from Android, which
-        // sorts explicitly. A single-source read is already ASC, so this is a no-op there.
+        // here — else `.last` can pick a non-newest night. A single-source read is already ASC, so this
+        // is a no-op there.
         recent.sort { $0.startTs < $1.startTs }
         guard let newest = recent.last else {
             lines.append("(no sleep session in the last 14 days to analyze)")
@@ -289,10 +283,10 @@ enum DebugDataDiagnostics {
         let grav = (try? await store.gravitySamples(deviceId: did, from: cs.startTs, to: cs.endTs, limit: 200_000)) ?? []
         let hr = await repo.hrSamples(from: cs.startTs, to: cs.endTs, limit: 200_000)
         // Beats BANKED, not beats scored: the raw read, so `rr=` keeps the meaning it had in every log filed
-        // before the one-Oura-channel selection, on both platforms (Kotlin `AndroidDiagnostics`).
-        // On a WHOOP 5 this steps the number UP rather than restoring it: the strict transport
-        // selection predates that change, so `rr=` now counts every banked transport. Banked is what
-        // this line has always meant. See `rawRrIntervals` for why, and for the #2456 interaction.
+        // before the one-Oura-channel selection. On a WHOOP 5 this steps the number UP
+        // rather than restoring it: the strict transport selection predates that change, so `rr=` now counts
+        // every banked transport. Banked is what this line has always meant. See `rawRrIntervals` for why,
+        // and for the #2456 interaction.
         let rr = (try? await store.rawRrIntervals(deviceId: did, from: cs.startTs, to: cs.endTs, limit: 200_000)) ?? []
         let resp = (try? await store.respSamples(deviceId: did, from: cs.startTs, to: cs.endTs, limit: 200_000)) ?? []
         lines.append("Night \(dayStamp(cs.startTs))"
@@ -342,7 +336,7 @@ enum DebugDataDiagnostics {
         // `.whoop4` for EVERY strap — and unlike the two header sites, that is not a label. It ran
         // `skinTempFunnel` under the wrong family, so the skin-temp funnel diagnostic has been reporting
         // 4.0 numbers for every 5/MG on Apple. Parse through the enum.
-        // Unknown still resolves to `.whoop4`: this chooses an analysis default, matching the Kotlin twin.
+        // Unknown still resolves to `.whoop4`: this chooses an analysis default.
         let family: DeviceFamily =
             WhoopModel(rawValue: UserDefaults.standard.string(forKey: "selectedWhoopModel") ?? "") == .whoop5mg
             ? .whoop5 : .whoop4
@@ -412,7 +406,7 @@ enum DebugDataDiagnostics {
         let nowSec = Int(Date().timeIntervalSince1970)
         var seen = Set<String>()
         let ids = [did, "my-whoop", "\(did)-noop", "my-whoop-noop",
-                   "activity-file", "lifting", "apple-health", "health-connect"].filter { seen.insert($0).inserted }
+                   "activity-file", "lifting", "apple-health"].filter { seen.insert($0).inserted }
         var parts: [String] = []
         var latestTs = -1
         var latestDesc = ""
@@ -443,7 +437,7 @@ enum DebugDataDiagnostics {
         }
         var seen = Set<String>()
         let ids = [did, "my-whoop", "\(did)-noop", "my-whoop-noop",
-                   "apple-health", "health-connect"].filter { seen.insert($0).inserted }
+                   "apple-health"].filter { seen.insert($0).inserted }
         var parts: [String] = []
         var spine: [DailyMetric] = []
         var activeRows: [DailyMetric] = []
@@ -480,7 +474,7 @@ enum DebugDataDiagnostics {
         if did != "my-whoop", let l = recentLine(spine, id: "my-whoop") { lines.append(l); emitted = true }
         // The COMPUTED "-noop" spine, where steps/activeKcalEst are actually written — compare with the raw
         // lines above: kcal/steps populated here but 0 there ⇒ the raw merge/view drops them (cosmetic); 0 on
-        // BOTH ⇒ genuinely not computed (a real gap). Mirrors the Android twin.
+        // BOTH ⇒ genuinely not computed (a real gap).
         if let l = recentLine(computedActive, id: "\(did)-noop") { lines.append(l); emitted = true }
         if did != "my-whoop", let l = recentLine(computedSpine, id: "my-whoop-noop") { lines.append(l); emitted = true }
         if !emitted {
@@ -510,9 +504,7 @@ enum DebugDataDiagnostics {
         // #3: model + the 5/MG experimental gate — a 5/MG firmware alarm is NOT armed unless Experimental is on.
         // (selectedWhoopModel stores the WhoopModel rawValue — "WHOOP 5.0 / MG" / "WHOOP 4.0" — not "whoop5".)
         // Same rule as the header above: parse through the enum, and ABSTAIN when nothing is known. This
-        // defaulted to `whoop4.rawValue`, so an unknown family was reported as a WHOOP 4.0 — the very
-        // fabrication this change removes on Android, and it would have left the two platforms disagreeing
-        // about the one case that matters. Three arms, mirroring the Kotlin `when`.
+        // defaulted to `whoop4.rawValue`, so an unknown family was reported as a WHOOP 4.0. Three arms.
         switch WhoopModel(rawValue: d.string(forKey: "selectedWhoopModel") ?? "") {
         case .whoop5mg:
             // Name the switch a reader can actually find. #2464 was filed because the Alarms copy sent a
@@ -608,8 +600,7 @@ enum DebugDataDiagnostics {
                 // and a 2045 readback in a 2026-09-28 capture cost a trip through git history to explain.
                 // Say which of the two it is, the way the strap-clock verdict says why it abstains rather
                 // than printing no line at all.
-                // Blank counts as not stored, matching Kotlin's isNotBlank: a whitespace-only value is as
-                // uninformative as an absent one, and printing it emitted a frame line carrying no bytes.
+                // Blank counts as not stored.
                 let reportedRaw = d.string(forKey: "alarm.lastReportedRaw")?
                     .trimmingCharacters(in: .whitespacesAndNewlines)
                 if let reportedRaw, !reportedRaw.isEmpty {
@@ -679,14 +670,13 @@ enum DebugDataDiagnostics {
     /// the same window. Empty means the samples genuinely are not there and the fresh-re-add wording is
     /// right; non-empty names the id that has them so the split is visible rather than inferred.
     ///
-    /// Pure so the wording is unit-tested without a database, a strap, or a registry. Kotlin twin:
-    /// `com.noop.testcentre.orphanedSamplesLine`.
-    /// `otherLiveStrapIds` is the registered, non-archived device ids OTHER than the active one. It exists
-    /// because the "not being read" wording was itself an over-assertion — the mirror image of the one it
-    /// replaced. A wearer with TWO straps has nights owned by the other one, and `DayOwnerResolver` hands
-    /// each day to whichever device actually holds its data. Samples under another id are then completely
-    /// normal, and calling that a read failure sends the reader hunting a bug that is not there. Only when
-    /// the id holding the samples is NOT a live registered strap is the #1193 split the explanation left.
+    /// Pure so the wording is unit-tested without a database, a strap, or a registry. `otherLiveStrapIds`
+    /// is the registered, non-archived device ids OTHER than the active one. It exists because the "not
+    /// being read" wording was itself an over-assertion — the mirror image of the one it replaced. A
+    /// wearer with TWO straps has nights owned by the other one, and `DayOwnerResolver` hands each day to
+    /// whichever device actually holds its data. Samples under another id are then completely normal, and
+    /// calling that a read failure sends the reader hunting a bug that is not there. Only when the id
+    /// holding the samples is NOT a live registered strap is the #1193 split the explanation left.
     ///
     /// That correction then over-corrected. "So this is expected" assumes a night is worn on ONE strap, and
     /// a reporter wearing a 4.0 and a 5.0 together hit the case it denies: the active strap banked nothing
@@ -710,11 +700,8 @@ enum DebugDataDiagnostics {
                 + "and the dayOwner line for this date names the owner. If you wore BOTH, the active strap "
                 + "banked nothing for this night and its sync is what to check, not this line.)"
         }
-        // Tie-break on id: Kotlin's sortedByDescending is stable but Swift's `sorted` is NOT, so equal
-        // counts could otherwise order differently on the two platforms and the twin lines would diverge.
-        // The tie-break itself compares Unicode canonical order here and UTF-16 code units in Kotlin; those
-        // agree for the machine-generated ASCII ids this ever sees ("my-whoop", "whoop-<mac>"), and a
-        // device NICKNAME is a separate field that never reaches this id.
+        // Tie-break on id. The tie-break itself compares Unicode canonical order; a device NICKNAME is a
+        // separate field that never reaches this id.
         let named = othersWithSamples.sorted { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0 < $1.0 }
             .map { "'\($0.0)' (\($0.1) rows)" }
             .joined(separator: ", ")

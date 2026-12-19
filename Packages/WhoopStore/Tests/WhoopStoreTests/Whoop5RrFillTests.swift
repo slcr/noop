@@ -6,14 +6,13 @@ import WhoopProtocol
 /// #2371: a WHOOP 5/MG sends an exact 500 ms R-R interval as a filler at rest, on v18 history (5) and
 /// standard BLE (7). A stored one is MARKED `tsSuspect = 1` when the strap's own heart rate in that second
 /// is under 100 bpm: at ingest by `insert`, and for rows already on disk by `v47-rr-whoop5-fill`. Marked,
-/// never deleted, so scoring skips it and the raw row stays. Mirrors the Android `Whoop5RrFillTest`.
+/// never deleted, so scoring skips it and the raw row stays.
 final class Whoop5RrFillTests: XCTestCase {
 
     private let device = "my-whoop"
     private let t0 = 1_790_000_000
 
-    /// The statement text is the cross-platform contract: Android runs the same strings, pinned by the
-    /// same literals in `Whoop5RrFillTest`, so the two stores mark exactly the same rows.
+    /// The statement text is the cross-platform contract.
     func testTheFillStatementsArePinned() {
         let condition = "rrMs = 500 AND srcChannel IN (5, 7) AND tsSuspect IS NULL AND EXISTS (SELECT 1 FROM "
             + "hrSample h WHERE h.deviceId = rrInterval.deviceId AND h.ts = rrInterval.ts AND h.bpm < 100)"

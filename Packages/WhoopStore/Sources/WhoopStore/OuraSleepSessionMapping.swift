@@ -4,7 +4,7 @@ import OuraProtocol
 /// Pure, testable mapping from a reconstructed Oura hypnogram (the anchored per-code stage sequence
 /// `OuraHypnogramAssembler.codesWithTimes` lays at the 30 s SleepNet epoch) onto a `CachedSleepSession`
 /// whose `stagesJSON` is the SAME `[{start,end,stage}]` segment shape the on-device `SleepStager` and the
-/// Apple-Health / Health-Connect importers write (see `SleepStageTotals.minutes`).
+/// Apple Health importer write (see `SleepStageTotals.minutes`).
 ///
 /// WHY a session and not just the stream: the raw per-code stages already persist as `OURA_SLEEP_PHASE`
 /// events (`OuraStreamMapping`), but nothing turns them into a NIGHT with a stage breakdown that the sleep
@@ -19,9 +19,8 @@ import OuraProtocol
 /// the Tier-A sleep-phase codes already surfaced, only reshaped into the session's segment JSON. No new
 /// physiological signal is invented here.
 ///
-/// PARITY: the `stagesJSON` string is built by hand in a FIXED key order (`start`,`end`,`stage`) so Swift
-/// and Kotlin emit the BYTE-IDENTICAL segment JSON for the same codes (the cross-platform stored-value
-/// contract). Must stay in lockstep with the Kotlin twin (`OuraSleepSessionMapping.kt`).
+/// The `stagesJSON` string is built by hand in a FIXED key order (`start`,`end`,`stage`) so the same
+/// codes always produce the same stored bytes.
 public enum OuraSleepSessionMapping {
 
     /// Stage token per code — the on-device stager / importer convention `SleepStageTotals` decodes:
@@ -59,7 +58,7 @@ public enum OuraSleepSessionMapping {
             }
         }
 
-        // Hand-built JSON, fixed key order → byte-identical to the Kotlin twin.
+        // Hand-built JSON, fixed key order.
         let json = "[" + segs.map {
             "{\"start\":\($0.start),\"end\":\($0.end),\"stage\":\"\(token($0.stage))\"}"
         }.joined(separator: ",") + "]"

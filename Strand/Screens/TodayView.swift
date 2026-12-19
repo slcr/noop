@@ -174,9 +174,9 @@ private struct ActiveWorkoutIndicatorCard: View {
 /// is active, so the card auto-appears/clears purely off `AppModel.activeWorkout`.
 ///
 /// Non-private so the liquid Home (`LiquidTodayView`) renders the SAME leaf — the liquid rewrite dropped this
-/// indicator (#105), and sharing one implementation keeps the two Today screens (and Android's
-/// `WorkoutInProgressCard`) from drifting. It carries its own `app`/`router` environment objects, so a caller
-/// only needs to place `ActiveWorkoutIndicatorSection()` in its body.
+/// indicator (#105), and sharing one implementation keeps the two Today screens from drifting. It carries its
+/// own `app`/`router` environment objects, so a caller only needs to place `ActiveWorkoutIndicatorSection()`
+/// in its body.
 struct ActiveWorkoutIndicatorSection: View {
     @EnvironmentObject var app: AppModel
     @EnvironmentObject var router: NavRouter
@@ -257,9 +257,8 @@ struct TodayView: View {
     // #1512: the strap family behind the steps-calibration prompt. Read through @AppStorage rather
     // than `WhoopModel.persisted` because `stepsPipelineActive` is evaluated inside `keyMetricTile`, once
     // per metric per body pass, and this body recomposes with live heart rate — that made it a
-    // UserDefaults lookup on a ~1 Hz path. Android memoises the analogous preference reads on this same
-    // body for the same reason. Also makes the value observed, so a strap-model change re-renders the
-    // tile rather than waiting on an unrelated recomposition.
+    // UserDefaults lookup on a ~1 Hz path. Also makes the value observed, so a strap-model change
+    // re-renders the tile rather than waiting on an unrelated recomposition.
     @AppStorage("selectedWhoopModel") private var selectedWhoopModelRaw = ""
     @AppStorage("today.keyMetricsDetailed") private var keyMetricsDetailed = true
     @AppStorage("today.keyMetricsWindowDays") private var keyMetricsWindowDays = 14
@@ -270,8 +269,8 @@ struct TodayView: View {
     // Resting HR). The "CUSTOMISE" link on the section header opens a local sheet (no new nav destination).
     // Persistence is display-only, these cards read the SAME values the rest of Today already loads.
     @AppStorage(DashboardCardPrefs.selectionKey) private var dashboardCardsRaw = ""
-    /// #today-hosted-cards: the ordered Trends/Sleep cards hosted in Today (empty/opt-in). Shared key
-    /// with Android; rendered by the `.addedCards` section.
+    /// #today-hosted-cards: the ordered Trends/Sleep cards hosted in Today (empty/opt-in). Rendered
+    /// by the `.addedCards` section.
     @AppStorage(HostedCardPrefs.selectionKey) private var hostedCardsRaw = ""
     @AppStorage(TodayLayoutPrefs.orderKey) private var sectionOrderRaw = ""
     @AppStorage(TodayLayoutPrefs.hiddenKey) private var hiddenSectionsRaw = ""
@@ -282,17 +281,17 @@ struct TodayView: View {
     @State private var customizationDestination: TodayCustomizationDestination?
     // Hydration tracker (opt-in, default OFF). When off the hydration dashboard card is hidden even if a
     // user had it in their saved selection, the feature owns its own gate.
-    /// The Coach master switch (`noop.coachEnabled`, shared by name with Android). Default ON. Gates the
-    /// Today launcher card here; the tab and the daily brief read the same key.
+    /// The Coach master switch (`noop.coachEnabled`). Default ON. Gates the Today launcher card here;
+    /// the tab and the daily brief read the same key.
     @AppStorage("noop.coachEnabled") private var coachEnabled = true
     @AppStorage(HydrationStore.enabledKey) private var hydrationEnabled = false
     /// Today's hydration total + goal (ml), loaded in loadAll when the feature is on. nil hides the value.
     @State private var hydrationTotalML: Double?
     @State private var hydrationGoalML: Int?
     private var enabledDashboardCards: [DashboardCard] {
-        // Opt-in gate (mirrors the Android TodayScreen filter `it != HYDRATION || hydrationEnabled`):
-        // the hydration card only renders when the feature is on AND the user has added it via CUSTOMISE.
-        // It's not in the default selection, so a fresh install never shows it until both are true.
+        // Opt-in gate: the hydration card only renders when the feature is on AND the user has added it
+        // via CUSTOMISE. It's not in the default selection, so a fresh install never shows it until both
+        // are true.
         DashboardCardPrefs.decodeEnabled(dashboardCardsRaw)
             .filter { hydrationEnabled || $0 != .hydration }
             // Coach off means the AI is off, so the launcher card goes with the tab: leaving it on
@@ -426,8 +425,8 @@ struct TodayView: View {
 
     // Day navigation, 0 = today (the logical day), 1 = yesterday, … The DayNavBar chevrons and date
     // jump drive this, and every day-scoped read-out (hero synthesis, the Key-Metrics tiles, the HR
-    // trend and Rest score) resolves to the selected day instead of always showing today. Mirrors the
-    // Android TodayScreen.selectedDayOffset. Loads re-run when this changes (see .task(id:)).
+    // trend and Rest score) resolves to the selected day instead of always showing today. Loads
+    // re-run when this changes (see.task(id:)).
     @State private var selectedDayOffset = 0
     // #762: the hero ring row's measured width, set by a zero-impact background preference reader so the
     // three rings size off the real available width without a height-clamped GeometryReader clipping the
@@ -458,8 +457,7 @@ struct TodayView: View {
     @AppStorage(TodayCardDismissal.flagKey("scoresBuilding")) private var scoresBuildingDismissed = false
     @AppStorage(TodayCardDismissal.flagKey("newHere")) private var newHereDismissed = false
     // #827: the Charge calibration countdown repeats for several consecutive nights, so it's dismissible
-    // into the inbox (restorable) like the cards above, rather than nagging a returning user every day. Same
-    // card id as Android ("calibratingBaseline") so a dismissed flag round-trips an export/import.
+    // into the inbox (restorable) like the cards above, rather than nagging a returning user every day.
     @AppStorage(TodayCardDismissal.flagKey("calibratingBaseline")) private var calibratingDismissed = false
 
     // Memoized repo-derived values that are expensive (a full-history sort + per-call
@@ -484,15 +482,14 @@ struct TodayView: View {
     @AppStorage(Self.guideCardSeenKey) private var scoringGuideCardSeen = false
     static let guideCardSeenKey = "scoringGuideCardSeen"
 
-    /// #860 item 1: the launch day-landing policy, as ONE pure decision so the rule can't drift between the
-    /// view and its test and stays byte-identical to the Kotlin twin. A FRESH-PROCESS launch ALWAYS lands on
-    /// today (offset 0), even when today has no data yet and the only banked data is N days back (that exact
-    /// case is what stranded a calibrating user on an old day after an app update, the reporter's case). A
-    /// non-fresh (in-session) call returns `savedOffset` UNCHANGED, so tabbing away to an old day and coming
-    /// back within the same process preserves the user-navigated day (#739/#614). `hasTodayData` and
+    /// #860 item 1: the launch day-landing policy. A FRESH-PROCESS launch ALWAYS lands on today (offset 0),
+    /// even when today has no data yet and the only banked data is N days back (that exact case is what
+    /// stranded a calibrating user on an old day after an app update, the reporter's case). A non-fresh
+    /// (in-session) call returns `savedOffset` UNCHANGED, so tabbing away to an old day and coming back
+    /// within the same process preserves the user-navigated day (#739/#614). `hasTodayData` and
     /// `latestDataDayBack` are accepted so the signature documents the inputs the retired auto-land consumed,
     /// but on a fresh launch they intentionally have NO effect: the old "land on the most recent data day"
-    /// behaviour (#605/#739) is retired. Mirror EXACTLY in Kotlin.
+    /// behaviour (#605/#739) is retired.
     static func launchDayOffset(isFreshLaunch: Bool,
                                 savedOffset: Int,
                                 hasTodayData: Bool,
@@ -554,7 +551,7 @@ struct TodayView: View {
 
     /// The logical day the selector resolves to: offset 0 is today's logical day (rolls at 04:00 like
     /// `repo.today`), past offsets count back from it. Presentation-only, used to pick which stored row
-    /// is on screen and to anchor the HR-trend window. Mirrors Android TodayScreen.selectedDay.
+    /// is on screen and to anchor the HR-trend window.
     private var selectedLogicalDay: Date {
         let base = Repository.logicalDay(Date())
         return Calendar.current.date(byAdding: .day, value: -selectedDayOffset, to: base) ?? base
@@ -583,7 +580,8 @@ struct TodayView: View {
     /// banked so far, it drives an honest "Calibrating, N of 4 nights" on the recovery ring,
     /// the synthesis card and the Key Metrics tile instead of a bare empty state. It self-clears
     /// the moment recovery populates, and never claims "calibrating" at/above the seed gate.
-    /// Mirrors Android TodayScreen.recoveryCalibrationNights (7b5f212). Only meaningful for today,     /// a past day with no recovery is missing data, not mid-calibration, so navigated days return nil.
+    /// Only meaningful for today,     /// a past day with no recovery is missing data, not mid-calibration, so
+    /// navigated days return nil.
     private var recoveryCalibration: Int? {
         guard selectedDayOffset == 0 else { return nil }
         if derivedKey == todayInputKey, let d = derived { return d.calibration }
@@ -626,8 +624,8 @@ struct TodayView: View {
     /// for WHOOP 4.0 the ratio-of-ratios computation may still return nil on too few samples. Only
     /// imported rows carry a calibrated percentage. A whole-row carry (`lastScoredRecoveryDay` or
     /// `lastVitalsDay`) therefore lands on a row with null `spo2Pct` and the Blood Oxygen card reads
-    /// "No Data" even though an imported row holds a real reading. Resolving SpO₂ independently (the last
-    /// strictly-prior row that HAS it) mirrors the Android `lastSpo2Row`. Only on today; today's key bounds it.
+    /// "No Data" even though an imported row holds a real reading. SpO₂ is resolved independently (the last
+    /// strictly-prior row that HAS it). Only on today; today's key bounds it.
     private var lastSpo2Day: DailyMetric? {
         guard selectedDayOffset == 0 else { return nil }
         return Repository.lastSpo2Day(days: repo.days, todayKey: displayDay?.day ?? selectedDayKey)
@@ -635,13 +633,13 @@ struct TodayView: View {
 
     /// PER-FIELD HRV carry — twin of `lastSpo2Day` for a field `lastVitalsDay`'s OR predicate checks but can
     /// still resolve nil on: it picks the freshest row with ANY vital, so a respiratory-only row blanks HRV
-    /// (#1842). Mirrors the Android `lastHrvRow`.
+    /// (#1842).
     private var lastHrvDay: DailyMetric? {
         guard selectedDayOffset == 0 else { return nil }
         return Repository.lastHrvDay(days: repo.days, todayKey: displayDay?.day ?? selectedDayKey)
     }
 
-    /// PER-FIELD resting-HR carry — twin of `lastHrvDay`. Mirrors the Android `lastRestingHrRow`.
+    /// PER-FIELD resting-HR carry — twin of `lastHrvDay`.
     private var lastRestingHrDay: DailyMetric? {
         guard selectedDayOffset == 0 else { return nil }
         return Repository.lastRestingHrDay(days: repo.days, todayKey: displayDay?.day ?? selectedDayKey)
@@ -649,7 +647,7 @@ struct TodayView: View {
 
     /// The carry for the surfaces that LEAD WITH THE ABSOLUTE (#1844): the freshest strictly-prior row
     /// holding EITHER skin-temp number, so a calibrating night — real temperature, no deviation yet — is
-    /// found instead of being skipped for an older deviation. Mirrors the Android `lastSkinTempReadingRow`.
+    /// found instead of being skipped for an older deviation.
     private var lastSkinTempReadingDay: DailyMetric? {
         guard selectedDayOffset == 0 else { return nil }
         return Repository.lastSkinTempReadingDay(days: repo.days, todayKey: displayDay?.day ?? selectedDayKey)
@@ -682,11 +680,11 @@ struct TodayView: View {
     }
 
     /// Pure carry-over selector behind `lastScoredRecoveryDay`, extracted so the gate + selection can be
-    /// unit-tested without a live view (mirrors `buildingHintCopy` / the Android `lastScoredRecoveryDay`).
-    /// Returns the freshest scored prior row to carry over, or nil. `days` is oldest→newest; the chosen
-    /// row is the last with a non-nil recovery that ISN'T today's (still-nil) key. nil unless: it's today,
-    /// today itself isn't scored, and we're not mid-calibration (calibration owns its own copy), so past
-    /// days / a scored today / a calibrating today all carry nothing and live behaviour is unchanged.
+    /// unit-tested without a live view. Returns the freshest scored prior row to carry over, or nil.
+    /// `days` is oldest→newest; the chosen row is the last with a non-nil recovery that ISN'T today's
+    /// (still-nil) key. nil unless: it's today, today itself isn't scored, and we're not mid-calibration
+    /// (calibration owns its own copy), so past days / a scored today / a calibrating today all carry
+    /// nothing and live behaviour is unchanged.
     static func lastScoredRecoveryDay(days: [DailyMetric], selectedDayKey: String,
                                       isToday: Bool, todayScored: Bool, isCalibrating: Bool) -> DailyMetric? {
         guard isToday, !todayScored, !isCalibrating else { return nil }
@@ -701,9 +699,9 @@ struct TodayView: View {
     /// #817 - day-nav swipe/arrow clamp. Pure + unit-testable so the bounds can't drift between the
     /// swipe gesture, the chevrons and the date jump. `current` is the days-back offset (0 = today),
     /// `delta` is +1 to step one day OLDER, -1 to step one day NEWER. The result is clamped to
-    /// `0 ... maxOffset`: never past today (no future day), never older than the earliest data day.
+    /// `0... maxOffset`: never past today (no future day), never older than the earliest data day.
     /// `maxOffset` is the number of whole days from today's logical day back to the earliest banked day
-    /// (0 when there's no data yet, so the only reachable day is today). Mirror EXACTLY in Kotlin.
+    /// (0 when there's no data yet, so the only reachable day is today).
     static func clampedDayOffset(current: Int, delta: Int, maxOffset: Int) -> Int {
         let upper = max(0, maxOffset)
         return min(upper, max(0, current + delta))
@@ -712,13 +710,11 @@ struct TodayView: View {
     /// #2378 - the day step a horizontal swipe of `dx` points asks for: +1 OLDER, -1 NEWER.
     ///
     /// Rightward (dx > 0) is OLDER and leftward is NEWER, which is direct manipulation — dragging the
-    /// content left brings the page to its right, the later day, into view — and the direction the
-    /// Kotlin twin already takes (`dayNavSwipeTarget`, pinned by `DayNavTest`). Apple ran the opposite
-    /// way in both shells, so the same gesture moved the day backwards here and forwards there.
+    /// content left brings the page to its right, the later day, into view. Apple ran the opposite way
+    /// in both shells, so the same gesture moved the day backwards here and forwards there.
     ///
     /// Pure and shared by both Apple shells so the direction is pinned by a test rather than living
     /// twice inside gesture closures, which is how the two platforms drifted apart unnoticed.
-    /// Mirror EXACTLY in Kotlin.
     static func daySwipeDelta(dx: CGFloat) -> Int {
         dx > 0 ? 1 : -1
     }
@@ -757,7 +753,7 @@ struct TodayView: View {
     /// True when the carried scored day is OLDER than the freshness cap (#779), which drives the "Latest
     /// sleep" relabel. Pure + unit-testable. Both keys are "yyyy-MM-dd"; an unparseable key (or non-positive gap)
     /// reads as fresh so we never over-claim staleness. `todayKey` is today's logical-day key (carry-over is
-    /// today-only). Mirror EXACTLY in Kotlin.
+    /// today-only).
     static func isCarryStale(priorDayKey: String, todayKey: String) -> Bool {
         guard let prior = dayKeyParser.date(from: priorDayKey),
               let today = dayKeyParser.date(from: todayKey) else { return false }
@@ -771,7 +767,7 @@ struct TodayView: View {
     /// `sleep_performance` point ever written) used to pin Rest to a weeks-old scored night while Charge kept
     /// advancing; gating the tail-fallback lets the Rest hero fall through to its No-Data/calibrating state
     /// instead of freezing on a stale number. The legitimate morning carry of last night's Rest (before today
-    /// scores) is preserved unchanged. Pure + unit-testable. Mirror EXACTLY in Kotlin.
+    /// scores) is preserved unchanged. Pure + unit-testable.
     static func freshRestScore(todayValue: Double?, lastDay: String?, lastValue: Double?,
                                isTodaySelected: Bool, todayKey: String) -> Double? {
         if let v = todayValue { return v }
@@ -797,7 +793,7 @@ struct TodayView: View {
     ///
     /// Only applies to TODAY (a past day's score is final — no more data is coming for it) and only when a
     /// Rest score EXISTS (pending annotates a score; it never fabricates one where there is none). Pure +
-    /// unit-testable. Mirror EXACTLY in Kotlin.
+    /// unit-testable.
     static func restPendingSync(restScore: Double?, backfilling: Bool,
                                 historyPendingSync: Bool, isTodaySelected: Bool) -> Bool {
         guard isTodaySelected, restScore != nil else { return false }
@@ -807,7 +803,7 @@ struct TodayView: View {
     /// The carried recovery caption stamp, keyed on that scored day's own date and its recency. Within the
     /// freshness cap it reads "Last night · <date>"; once the carried day is older than the cap (#779) it
     /// reads "Latest sleep · <date>" so a weeks-old import is never surfaced as "Last night". Shared by every
-    /// carried recovery read-out so the prior-day provenance reads identically. Mirror EXACTLY in Kotlin.
+    /// carried recovery read-out so the prior-day provenance reads identically.
     static func carriedCaption(priorDayKey: String, todayKey: String) -> String {
         let date = lastChargeDateFmt(priorDayKey)
         return isCarryStale(priorDayKey: priorDayKey, todayKey: todayKey)
@@ -862,7 +858,7 @@ struct TodayView: View {
     /// #205 (one-word readiness read kept on the hero: Push / Maintain / Rest). PURE mapping of the
     /// existing `ReadinessEngine.Level` so the hero keeps a glanceable verdict even though the full
     /// Readiness card folds into the Charge breakdown sheet (S4). `insufficient` returns nil (the hero then
-    /// shows no readiness word, matching the old card hiding itself). Mirror EXACTLY in Kotlin.
+    /// shows no readiness word, matching the old card hiding itself).
     static func readinessWord(_ level: ReadinessEngine.Level) -> String? {
         switch level {
         case .primed:       return String(localized: "Push")
@@ -925,8 +921,8 @@ struct TodayView: View {
     /// active strap's) reads "On-device" — matching by suffix so a computed row from a non-active strap
     /// can't fall through to `FusionSource.noopComputed`'s raw "NOOP" displayName; the imported strap source
     /// (`deviceId`, normally "my-whoop") reads "Whoop"; the Apple-Health source reads "Apple Health".
-    /// Any other real source (Mi Band, Health Connect, nutrition) keeps its `FusionSource.displayName`
-    ///, still the genuine merge winner, never a blanket claim. Mirror EXACTLY in Kotlin.
+    /// Any other real source (Mi Band) keeps its `FusionSource.displayName`, still the genuine merge winner,
+    /// never a blanket claim.
     static func provenanceDisplayLabel(rawSource: String, deviceId: String) -> String {
         if rawSource.hasPrefix(vo2MaxAttributionPrefix) {
             let raw = String(rawSource.dropFirst(vo2MaxAttributionPrefix.count))
@@ -946,7 +942,6 @@ struct TodayView: View {
         // Localize the non-brand source names here rather than exposing the analytics layer's
         // intentionally locale-free wire/display vocabulary on Home.
         switch FusionSource(rawValue: rawSource) {
-        case .healthConnect: return "Health Connect"
         case .xiaomiBand:    return "Mi Band"
         case .nutritionCsv:  return String(localized: "Nutrition")
         case .localCache:    return String(localized: "Cached")
@@ -977,14 +972,14 @@ struct TodayView: View {
     /// watch-only user's Charge/Rest). The store source stays `apple-health` so the engines and the
     /// multi-source resolver are unchanged; the friendlier "Apple Watch" label + its confidence are a
     /// Today-only presentation layer over that source. We don't touch the cross-lane
-    /// `provenanceDisplayLabel` (it's Kotlin-mirrored and feeds the Data Sources footer's "Apple Health").
+    /// `provenanceDisplayLabel`.
     private func isWatchSourced(_ metricKey: String) -> Bool {
         Self.isWatchSource(provenanceByMetric[metricKey], appleHealthSource: Repository.appleHealthSource)
     }
 
     /// PURE (unit-testable), whether a resolved raw source id is the Apple-Health/watch source. Kept
     /// separate from the cross-lane `provenanceDisplayLabel` so the Today-only "Apple Watch" relabel never
-    /// leaks into the Kotlin-mirrored footer mapping.
+    /// leaks into the footer mapping.
     static func isWatchSource(_ rawSource: String?, appleHealthSource: String) -> Bool {
         rawSource == appleHealthSource
     }
@@ -1004,7 +999,6 @@ struct TodayView: View {
         let source = sourceId.lowercased()
         switch source {
         case Repository.appleHealthSource: return "Apple Watch"
-        case Repository.healthConnectSource: return "Health Connect"
         case "oura-import", "oura-api": return "Oura"
         case "fitbit-import": return "Fitbit"
         case "garmin-import": return "Garmin"
@@ -1225,10 +1219,10 @@ struct TodayView: View {
     /// horizontal swipe or by tapping to open the picker, and the rotating hint below teaches both.
     private var dayNavDateText: String {
         // At offset 0 date off the row the resolver actually surfaces (`repo.today?.day`, same as
-        // `selectedDayKey`) so the top-bar date matches Android (which dates off `today?.day`) and the
-        // data on screen, including the pre-04:00 case where `repo.today` is still the logical day's row
-        // but raw `selectedLogicalDay` formatting could read a calendar day ahead (#15). Past offsets, and
-        // a not-yet-banked today, fall back to the logical day.
+        // `selectedDayKey`) so the top-bar date matches the data on screen, including the pre-04:00 case
+        // where `repo.today` is still the logical day's row but raw `selectedLogicalDay` formatting could
+        // read a calendar day ahead (#15). Past offsets, and a not-yet-banked today, fall back to the
+        // logical day.
         if selectedDayOffset == 0, let day = repo.today?.day, let date = Self.dayParser.date(from: day) {
             return date.formatted(date: .numeric, time: .omitted)
         }
@@ -1247,7 +1241,7 @@ struct TodayView: View {
     /// declared on the scaffold's content stack (the view the swipe gesture is attached to), so the mask's
     /// containment check compares like with like. Content-relative, so it is scroll-position independent.
     /// OUTSIDE the iOS conditional: the `.coordinateSpace` modifier and the chart's frame reader compile
-    /// on macOS too (only iOS consults the mask), so the constant must exist on both platforms.
+    /// on macOS too (only iOS consults the mask), so the constant must exist.
     private static let daySwipeSpace = "todayDaySwipeSpace"
     private static let sceneHeight: CGFloat = 600
     #if os(iOS)
@@ -1436,7 +1430,7 @@ struct TodayView: View {
                             .font(StrandFont.glyph(9, weight: .bold, design: .rounded))
                             .monospacedDigit()
                             .foregroundStyle(StrandPalette.goldDeepText)
-                            // Fixed 14pt square + Circle() = a true CIRCLE on both platforms, kept INSIDE
+                            // Fixed 14pt square + Circle() = a true CIRCLE, kept INSIDE
                             // the 34pt bell frame (offset -1,1) so the macOS toolbar (at the window's top
                             // edge) no longer clips the badge's top (2026-06-23).
                             .frame(width: 14, height: 14)
@@ -1506,9 +1500,7 @@ struct TodayView: View {
                 // and opens the in-exercise screen. Its own leaf owns the AppModel observation + per-second
                 // clock, so the live tick never re-renders TodayView.body.
                 //
-                // No Start here, the Android twin carries the reasoning (TodayScreen.kt, the same block):
-                // #2467 wanted Today's Start to arrive WITH the recording-plus-coaching merge, and only the
-                // button was built, so Today held both of the entry points the report was about.
+                // No Start here.
                 ActiveWorkoutIndicatorSection()
                 // The "still building" and "new here?" prompts are about getting today's scores going,
                 // so they stay anchored to today rather than reappearing on every navigated past day.
@@ -1539,9 +1531,9 @@ struct TodayView: View {
                 // without tinting the rest of the dashboard. The day-cycle scene wash caps at ~0.42 opacity
                 // and fades top-down with a bottom dark scrim, no glow, so the white ring numbers + labels
                 // stay crisp and high-contrast.
-                // The same full order/visibility registry as Liquid Today and Android. Every editor row maps
-                // to one real section here, so a change saved from the shared sheet immediately affects this
-                // reference implementation too.
+                // The same full order/visibility registry as Liquid Today. Every editor row maps to one real
+                // section here, so a change saved from the shared sheet immediately affects this reference
+                // implementation too.
                 ForEach(sectionOrder) { section in
                     todaySection(section)
                 }
@@ -1760,7 +1752,7 @@ struct TodayView: View {
                         }
                         // #1405: mark this as a DIFFERENT axis from the home Synthesis word (the Charge-%
                         // band). Stated where the two get compared, so "Primed" here vs "Steady" there
-                        // doesn't read as one value contradicting itself. Keep parity with Kotlin.
+                        // doesn't read as one value contradicting itself.
                         Text("A training read, separate from your Charge score.")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textTertiary)
@@ -2078,7 +2070,7 @@ struct TodayView: View {
     /// #1505: whether the SELECTED day's empty Charge is explained by the WHOOP 5 unit policy having no
     /// scorable beats for that night. Reads two device-level facts loaded once (`whoop5StrictRR`,
     /// `firstScorableRRDay`) plus fields `displayDay` already carries; the judgement itself is the pure
-    /// `Whoop5RR.legacyUnscorableNight`, shared byte for byte with Android.
+    /// `Whoop5RR.legacyUnscorableNight`.
     private var chargeLegacyRRGap: Bool {
         guard let d = displayDay, d.recovery == nil else { return false }
         return Whoop5RR.legacyUnscorableNight(strictWhoop5: whoop5StrictRR, day: d.day,
@@ -2714,7 +2706,7 @@ struct TodayView: View {
             // today-only, so this card blanked to "—" every rollover while the Key Metrics tile — which
             // has carried via `carriedVital(perField:)` all along — showed a number on the same screen.
             // Not the whole-row `lastVitalsDay`: its OR predicate resolves nil HRV on a respiratory-only
-            // row. Mirrors the Android dashboardCardValue.
+            // row.
             return withUnit((d?.avgHrv ?? lastHrvDay?.avgHrv).map { "\(Int($0.rounded()))" } ?? "—")
         case .restingHr:
             #if DEBUG
@@ -2739,11 +2731,10 @@ struct TodayView: View {
         case .bloodOxygen:
             // PER-FIELD carry: today → whole-row vitals carry → the last row that actually HAS a reading
             // (computed "-noop" rows write spo2Pct = nil), so this card agrees with the Key Metrics tile
-            // (`d?.spo2Pct ?? carriedVital(perField: lastSpo2Day)`). Mirrors the Android dashboardCardValue.
-            // #103/queue-11a: when no calibrated spo2Pct exists AND the experimental toggle is ON, fall
-            // back to the spo2_candidate sparkline tail (WHOOP `spo2_candidate_82` or Oura ceiling@100
-            // `0x6F`, device-conditional — see IntelligenceEngine) so the card shows a strap-estimate
-            // (unverified) number instead of "—".
+            // (`d?.spo2Pct ?? carriedVital(perField: lastSpo2Day)`). #103/queue-11a: when no calibrated
+            // spo2Pct exists AND the experimental toggle is ON, fall back to the spo2_candidate sparkline
+            // tail (WHOOP `spo2_candidate_82` or Oura ceiling@100 `0x6F`, device-conditional — see
+            // IntelligenceEngine) so the card shows a strap-estimate (unverified) number instead of "—".
             let calibrated = (d?.spo2Pct ?? lastVitalsDay?.spo2Pct ?? lastSpo2Day?.spo2Pct)
             if let v = calibrated { return String(format: "%.0f%%", locale: AppLanguage.activeLocale, v) }
             if PuffinExperiment.spo2CandidateDisplayEnabled, let tail = sparks["spo2_candidate"]?.last {
@@ -3184,7 +3175,7 @@ struct TodayView: View {
     /// a narrow phone nor bloats on iPad; the linear middle term divides the usable width (less the two 22pt
     /// gaps and a small margin) across the three columns. Pure + static so the clamp can be unit-tested
     /// without a live view, and so the value feeding the SELF-SIZING row (no fixed 150pt clip) is the same
-    /// one the test asserts. Mirror on Android if the hero ever moves to a measured-width sizing there.
+    /// one the test asserts.
     static func heroRingDiameter(rowWidth: CGFloat) -> CGFloat {
         min(98, max(82, (rowWidth - 56) / 3.4))
     }
@@ -3209,16 +3200,14 @@ struct TodayView: View {
             // edge, INSIDE the ring frame so it adds no stacked height, keeping the #762 self-sizing row
             // untouched). It opens the Charge breakdown sheet (the existing ChargeBreakdownSection), built
             // lazily on tap. No new badge/dot/tier sits under the ring (that would re-load the #762 stack).
-            // A ring opens the RICHEST explanation this shell has for its score, which is the rule
-            // Android states outright: "Charge keeps its breakdown sheet, which is richer than a trend and
-            // has no twin on the iOS liquid Today". That clause is why the three surfaces differ, and it
-            // is not an oversight. The Liquid Today sends Charge to the trend because it has no breakdown
-            // to offer; THIS shell has one, so its Charge ring keeps it and matches Android.
+            // A ring opens the RICHEST explanation this shell has for its score. That clause is why the
+            // three surfaces differ, and it is not an oversight. The Liquid Today sends Charge to the trend
+            // because it has no breakdown to offer; THIS shell has one, so its Charge ring keeps it.
             //
             // Effort and Rest have no breakdown on any platform, so the trend is the richest thing they
-            // have and both rings open it, exactly as Android's do. The keys are the ones
-            // `HeroRingDetailRouteTests` pins against `MetricCatalog`; `TabRoute.metric` falls back to the
-            // Health screen on an unknown key rather than failing, which is why they are pinned.
+            // have and both rings open it. The keys are the ones `HeroRingDetailRouteTests` pins against
+            // `MetricCatalog`; `TabRoute.metric` falls back to the Health screen on an unknown key rather
+            // than failing, which is why they are pinned.
             heroRingColumn(section: .charge, domain: .charge, provenanceKey: "recovery",
                            onOpenBreakdown: { showChargeBreakdown = true }) {
                 chargeRing(score: score, d: d, diameter: ring)
@@ -3245,8 +3234,7 @@ struct TodayView: View {
 
     /// The localized natural-case display word for a score domain (Charge / Effort / Rest / Stress). The
     /// hero label uppercases this via `.textCase(.uppercase)`, so the catalog only needs the title-case key.
-    /// `domain.rawValue` stays the stable styling/lookup id; this is purely the user-facing word. Mirror in
-    /// Kotlin (the Android hero already reads its label from a localized resource, not the enum name).
+    /// `domain.rawValue` stays the stable styling/lookup id; this is purely the user-facing word.
     private static func domainLabel(_ domain: DomainTheme) -> LocalizedStringKey {
         switch domain {
         case .charge: return "Charge"
@@ -3289,10 +3277,10 @@ struct TodayView: View {
     ) -> some View {
         VStack(spacing: 8) {
             // The RING opens this score's own detail, which is what the Liquid Today has done since
-            // #1995 and what Android does through its own hero keys. Here it used to be Charge alone,
-            // wired to the breakdown sheet, while Effort and Rest were not tappable at all: two of the
-            // three rings did nothing and the third went somewhere else. The chevron below keeps whatever
-            // it already opened, so this adds a destination rather than moving one.
+            // #1995. Here it used to be Charge alone, wired to the breakdown sheet, while Effort and Rest
+            // were not tappable at all: two of the three rings did nothing and the third went somewhere
+            // else. The chevron below keeps whatever it already opened, so this adds a destination rather
+            // than moving one.
             //
             // A1: the body is the ring plus a contentShape so the whole disc is hittable, and the ring
             // carries NO in-ring cue. `.plain` is load-bearing: a bare NavigationLink applies the default
@@ -3451,10 +3439,10 @@ struct TodayView: View {
                      color: StrandPalette.restColor, diameter: diameter, lineWidth: diameter * 0.10)
         } else if displayDay?.recovery != nil {
             // #898: an aggregate-import user (a daily HRV/RHR import, no in-bed session) gets a Charge from
-            // WatchRecovery but NO sleep_performance, so Rest read a bare "No data" next to a lit Charge ,
+            // WatchRecovery but NO sleep_performance, so Rest read a bare "No data" next to a lit Charge,
             // reading as broken. When a Charge IS present for the day but Rest is absent, say WHY honestly
-            // instead. We do NOT fabricate a Rest number , an aggregate genuinely has no scored night. A day
-            // with no Charge either (truly empty) still falls through to "No data". Mirrors Android.
+            // instead. We do NOT fabricate a Rest number, an aggregate genuinely has no scored night. A day
+            // with no Charge either (truly empty) still falls through to "No data".
             emptyHeroRing(diameter: diameter) { ringNeedsTrackedNight() }
         } else {
             emptyHeroRing(diameter: diameter) { ringNoData(diameter: diameter) }
@@ -3463,7 +3451,7 @@ struct TodayView: View {
 
     /// #898: the Rest ring's overlay when a Charge exists for the day but there's no scored sleep (the
     /// aggregate-import case). Says why Rest is blank instead of a bare "No data", without fabricating a
-    /// number. Mirrors Android's RingNeedsTrackedNight.
+    /// number.
     @ViewBuilder
     private func ringNeedsTrackedNight() -> some View {
         VStack(spacing: 3) {
@@ -3502,9 +3490,9 @@ struct TodayView: View {
         if let f = DemoDayHarness.active { return f.effort }
         #endif
         // The never-drop floor and the live/stored preference both live in `StrainScorer.effectiveEffort`
-        // (#1001), shared with the Kotlin twin so the two platforms cannot resolve Effort differently.
-        // `d` (displayDay) for today is ALWAYS today's row or nil, never a prior day, so the floor cannot
-        // resurrect a stale day; it only stops a read-out dropping below what today has already earned.
+        // (#1001). `d` (displayDay) for today is ALWAYS today's row or nil, never a prior day, so the
+        // floor cannot resurrect a stale day; it only stops a read-out dropping below what today has
+        // already earned.
         return StrainScorer.effectiveEffort(live: selectedDayOffset == 0 ? liveTodayStrain : nil,
                                             stored: d?.strain)
     }
@@ -3570,8 +3558,7 @@ struct TodayView: View {
     /// under two buckets. Nothing on that branch knows whether a strap is calibrating, whether it has
     /// offloaded, or whether rows sit under a source this union cannot see, and a card naming a cause it
     /// has not checked sends a reader looking in the wrong place. One stored block is not "no heart rate"
-    /// either, so it gets its own line rather than being rounded down to zero. Android twin: the `when` in
-    /// `HeartRateTrendCard`'s empty branch.
+    /// either, so it gets its own line rather than being rounded down to zero.
     private var hrEmptyTitle: String {
         if selectedDayOffset != 0 { return String(localized: "No heart rate for this day") }
         if hrPoints.count == 1 { return String(localized: "One five-minute block of heart rate today") }
@@ -3588,8 +3575,7 @@ struct TodayView: View {
     /// A full-width 24-hour heart-rate trend, plotted from 5-minute bucket means of the strap's
     /// `hrSample` history (offloaded even while the app was closed, so the day reads continuously).
     /// When there are fewer than two buckets it shows an explicit calibrating/empty card rather than
-    /// vanishing , a sparse day used to render NOTHING, which read as a frozen graph (#863). Mirrored on
-    /// Android (TodayScreen.kt HeartRateTrendCard).
+    /// vanishing, a sparse day used to render NOTHING, which read as a frozen graph (#863).
     @ViewBuilder
     private var heartRateTrendSection: some View {
         if hrPoints.count > 1 {
@@ -3650,7 +3636,7 @@ struct TodayView: View {
             // read came back with instead of leaving a blank where the chart was (which read as the graph
             // freezing). We don't silently swap in another day's curve here; the honest empty state is the
             // parity-matched fix. The wording lives in `hrEmptyTitle` / `hrEmptyDetail`, which say what was
-            // found rather than why. Mirrors the Android HeartRateTrendCard empty branch.
+            // found rather than why.
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                 SectionHeader("Heart Rate", overline: "\(selectedDayOverline)")
                 TrendEmptyCard(title: "Beats per minute", headline: "\(hrEmptyTitle)",
@@ -3890,7 +3876,7 @@ struct TodayView: View {
         // PER-FIELD carry: the whole-row carry above (`lastScoredRecoveryDay`) can land on a row whose field
         // is nil (the engine writes spo2Pct = nil on computed "-noop" rows), so fall through to the freshest
         // strictly-prior row that HAS this field, stamped with its OWN carried date. Tried after the whole-row
-        // carry so a genuine last-scored-night reading keeps its caption. Mirrors the Android per-field carry.
+        // carry so a genuine last-scored-night reading keeps its caption.
         if let pf = perField, let v = prior(pf) {
             return (format(v), carriedCaption(pf))
         }
@@ -4001,7 +3987,7 @@ struct TodayView: View {
         case .bloodOxygen:
             // PER-FIELD carry (perField: lastSpo2Day): the whole-row `lastScoredRecoveryDay` carry lands on a
             // row whose spo2Pct is nil (computed rows never bank a percentage), so the tile falls through to
-            // the last row that actually has a reading. Mirrors the Android Blood Oxygen tile's spo2CarryDay.
+            // the last row that actually has a reading.
             let spo2 = carriedVital(unit: "SpO₂", today: d?.spo2Pct,
                                     prior: { $0.spo2Pct }, perField: lastSpo2Day,
                                     format: { String(format: "%.0f%%", locale: AppLanguage.activeLocale, $0) })
@@ -4060,11 +4046,11 @@ struct TodayView: View {
             // day, show THAT number directly, not the strap estimate), then the loaded Apple-Health steps
             // sparkline tail as a last-resort recent value. Only when a day has NONE of those real sources
             // do we fall back to the on-device ESTIMATE (steps_est) a WHOOP 4.0 user gets, flagged "est."
-            // so it's never mistaken for a measured count. Mirrors Android (#276/#150).
-            // #843/#813, a day shows a REAL count only from the strap (@57) or a SAME-DAY phone import.
-            // Never the latest imported Apple-Health row (it can be days stale) or the sparkline tail (that
-            // is the most-recent value, not this day's): both froze the tile on an old import. Otherwise
-            // fall through to the on-device estimate ("est."). Mirrors Android stepsForDay (#276/#150).
+            // so it's never mistaken for a measured count. #843/#813, a day shows a REAL count only from
+            // the strap (@57) or a SAME-DAY phone import. Never the latest imported Apple-Health row (it
+            // can be days stale) or the sparkline tail (that is the most-recent value, not this day's):
+            // both froze the tile on an old import. Otherwise fall through to the on-device estimate
+            // ("est.").
             let appleStepsForDay = appleDays.last(where: { $0.day == selectedDayKey })?.steps
             let realSteps: String? = (d?.steps).map { intString(Double($0)) }
                 ?? appleStepsForDay.map { intString(Double($0)) }
@@ -4143,9 +4129,8 @@ struct TodayView: View {
 
     // MARK: (c) LAST WORKOUTS, SAME grid, uniform 104pt workout tiles.
 
-    /// Android's Today feed contract (`TodayScreen.recentCutoff`): sessions starting on or after the
-    /// start of the day 13 days back — 14 days counting today. Named rather than inlined so the window
-    /// is one thing on this platform too, and so the parity guard has something to point at.
+    /// Named rather than inlined so the window is one thing on this platform too, and so the parity
+    /// guard has something to point at.
     static func recentWorkoutsFeed(_ rows: [WorkoutRow], now: Date = Date()) -> [WorkoutRow] {
         let cal = Calendar.current
         guard let cutoff = cal.date(byAdding: .day, value: -13, to: cal.startOfDay(for: now)) else { return rows }
@@ -4161,8 +4146,8 @@ struct TodayView: View {
         let recent = Self.recentWorkoutsFeed(workouts)
         if !recent.isEmpty {
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-                // "14 days" describes the window, like Android's today_workouts_14_days. The old
-                // "\(count) total" counted every workout ever recorded while showing at most six.
+                // "14 days" describes the window. The old "\(count) total" counted every workout
+                // ever recorded while showing at most six.
                 SectionHeader("Latest Workouts", overline: "Activity",
                               trailing: String(localized: "14 days"))
                 LazyVGrid(columns: grid, alignment: .leading, spacing: NoopMetrics.gap) {
@@ -4179,8 +4164,8 @@ struct TodayView: View {
                                 deltaColor: StrandPalette.metricAmber
                             )
                         }
-                        // The Workouts list's own rows use this, not .plain: it is the iOS twin of
-                        // Android's liquidPress, so the tile settles inward on press on both platforms.
+                        // The Workouts list's own rows use this, not.plain, so the tile settles inward
+                        // on press.
                         .buttonStyle(LiquidPressStyle())
                     }
                 }
@@ -4370,7 +4355,7 @@ struct TodayView: View {
 
     /// #316 / @63, the small still/walk/run glyph on a REAL (measured) Steps tile. Maps the decoded
     /// activity-class enum (0=still, 1=walk, 2=run) to an SF Symbol, tinted with the tile's own metric
-    /// colour so it reads as part of the tile rather than an alert. Mirrors the Android DirectionsWalk/Run
+    /// colour so it reads as part of the tile rather than an alert.
     /// + AccessibilityNew icon set + semantics exactly (cross-platform parity). Subtle and optional-feeling:
     /// a day with no known class shows nothing (the caller only invokes this for a non-nil 0/1/2).
     private func stepActivityIcon(_ activityClass: Int) -> some View {
@@ -4409,9 +4394,8 @@ struct TodayView: View {
     /// `BLEManager.persistSelectedModel` the moment a strap is identified, so every real 4.0 owner has one
     /// and #1491's intent is untouched — what it excludes is the user who has never paired anything, whose
     /// unset key used to read as a 4.0 through the default and earn them a prompt to calibrate a strap
-    /// nobody has seen. Android's twin has always required the key (`?: return null` in
-    /// `stepsCalibrationPrompt`); this is the Apple side matching it — the two halves of #1512 disagreed
-    /// about the unset case from the day it landed.
+    /// nobody has seen. The key is required: the two halves of #1512 disagreed about the unset case from
+    /// the day it landed.
     ///
     /// [hasDayData] stays as the second guard: it is what keeps the prompt off a date with nothing scored
     /// on it, which is a different question from whether a strap is known.
@@ -4445,10 +4429,8 @@ struct TodayView: View {
         // and is computed independently. All this gate decides is whether a BLANK tile offers to
         // calibrate — and a strap that reports steps natively has nothing to calibrate.
         //
-        // Android has been immune by construction all along: `stepsCalibrationPrompt` returns early on
-        // `model != WhoopModel.WHOOP4.name` before reading any calibration state — and this is written the
-        // same way round, "positively identified and NOT a 4.0", rather than "is a 5". Those are the same
-        // set today because `WhoopModel` has exactly two cases, but they stop being the same the moment a
+        // Written as "positively identified and NOT a 4.0", rather than "is a 5". Those are the same set
+        // today because `WhoopModel` has exactly two cases, but they stop being the same the moment a
         // third is added, and the version that would then be wrong is the one naming a specific family.
         if let family, family != .whoop4 { return false }
         // The coefficient paths stay for everything else, and are NOT redundant with the family check: a
@@ -4477,8 +4459,7 @@ struct TodayView: View {
     /// start, which it cannot. The `stepsHasBankedMotion` flag is persisted by `IntelligenceEngine` on
     /// every analytics pass, so it tracks a fresh strap's first sync without a per-render query. When
     /// it is false, the caption says "No motion synced yet" instead — the same wording the calibration
-    /// sheet's no-motion banner uses, so the two surfaces agree. Twin of the Kotlin
-    /// `stepsCalibrationPrompt` guard (#1514).
+    /// sheet's no-motion banner uses, so the two surfaces agree.
     private var stepsCalibrationCaption: String? {
         Self.stepsCalibrationCaption(coefficient: profile.stepsCalibrationCoefficient,
                                      manualCoefficient: profile.stepsManualCoefficient,
@@ -4490,8 +4471,7 @@ struct TodayView: View {
     /// without a live view. Returns nil once a coefficient exists (a blank day is just a quiet one,
     /// not a missing input). Returns "No motion synced yet" when the strap has banked no motion —
     /// the motion half is the blocker, not the phone half, and the countdown that names only the
-    /// phone half is a lie. Otherwise returns the engine's `needsMoreDays` headline. Twin of the
-    /// Kotlin `stepsCalibrationPrompt` guard.
+    /// phone half is a lie. Otherwise returns the engine's `needsMoreDays` headline.
     static func stepsCalibrationCaption(coefficient: Double, manualCoefficient: Double,
                                         hasBankedMotion: Bool, sampleDays: Int) -> String? {
         guard coefficient <= 0, manualCoefficient <= 0 else { return nil }
@@ -4505,8 +4485,8 @@ struct TodayView: View {
     /// #760/#792: the caption under an ESTIMATED Steps tile: "est. · <status detail>", where the detail is
     /// the engine's own STATUS line (manual k, or k=… from N days + confidence tier) built from the SAME
     /// persisted calibration the estimate used. So a WHOOP 4.0 user can see WHY the number reads as it does
-    /// (and why it may look frozen at low confidence) right where they notice the "est." flag, matching
-    /// Android. Falls back to a bare "est." if no coefficient is recorded yet.
+    /// (and why it may look frozen at low confidence) right where they notice the "est." flag. Falls back
+    /// to a bare "est." if no coefficient is recorded yet.
     private var stepsEstimateCaption: String {
         let status: StepsEstimateEngine.CalibrationStatus = profile.stepsCalibrationManual
             ? .manual(coefficient: profile.stepsCalibrationCoefficient,
@@ -4601,7 +4581,7 @@ struct TodayView: View {
             return
         }
         // `timeline`, not `hours`: the half-step display series, so the curve tracks the day rather
-        // than stepping through it, matching the widget and the Android card.
+        // than stepping through it.
         let result = await StressDayCurve.today(
             repo: repo,
             personalBaseline: PuffinExperiment.stressPersonalBaselineEnabled
@@ -4663,8 +4643,8 @@ struct TodayView: View {
         // `resp_rate` via `exploreSeries` so a BLE-only WHOOP 5 user's on-device computed
         // `DailyMetric.respRateBpm` backs the trend (the engine writes the column, not a metricSeries
         // point). The old `series(… source: "apple-health")` read only Apple Health's metricSeries,
-        // which is empty without a Health import — parity bug vs Android's `DailyMetric.respRateBpm`
-        // trend. "my-whoop" covers imported WHOOP CSV (Layer 1) + computed DailyMetric (Layer 3).
+        // which is empty without a Health import. "my-whoop" covers imported WHOOP CSV (Layer 1) +
+        // computed DailyMetric (Layer 3).
         async let respRateSpark      = sparkValuesExplore("resp_rate", source: "my-whoop", window: 14)
         async let stepsAppleSpark    = sparkValues("steps", source: "apple-health", window: 14)
         async let weightSpark        = sparkValues("weight", source: "apple-health", window: 90)
@@ -5168,8 +5148,7 @@ struct TodayView: View {
     /// metricSeries only, which is empty for computed keys like `resp_rate` (the engine writes
     /// `respRateBpm` on the DailyMetric row, not a metricSeries point); `exploreSeries` Layer 3
     /// falls back to `dailyColumn` so the strap's own nightly respiratory rate fills the trend.
-    /// Mirrors the Android `rememberTrendWindow` which builds the resp spark from
-    /// `DailyMetric.respRateBpm` directly. Used for `resp_rate` (parity fix).
+    /// Used for `resp_rate` (parity fix).
     private func sparkValuesExplore(_ key: String, source: String, window: Int) async -> [Double] {
         let all = await repo.exploreSeries(key: key, source: source, days: window + 1)
         guard !all.isEmpty else { return [] }
@@ -5196,7 +5175,7 @@ struct TodayView: View {
     /// Prefers a real Apple-Health reading (today's daily, else the "weight" series' newest point so a
     /// sparse-but-recent value still renders); when neither carries a weight, falls back to the user's
     /// self-reported profile weight instead of ", " (#204). Always formatted through the shared
-    /// `UnitFormatter` so the Imperial/Metric toggle reaches this tile. Mirrors Android's `weightTile`.
+    /// `UnitFormatter` so the Imperial/Metric toggle reaches this tile.
     private func weightTile(_ appleWeightKg: Double?) -> (value: String, caption: String) {
         if let kg = appleWeightKg ?? sparks["weight"]?.last {
             return (UnitFormatter.massFromKilograms(kg, system: unitSystem), String(localized: "latest"))
@@ -5240,7 +5219,7 @@ struct TodayView: View {
         // verdict (Run down / Strained / Balanced / Primed). They must NOT share a word, or the Synthesis
         // card ("Steady") and the Charge-breakdown Readiness card ("Primed") read as the same thing
         // contradicting itself. So the [70,88) band is "Strong" (which also matches this card's own "Charge
-        // is strong" detail copy), leaving "Primed" exclusively to the readiness engine. Keep parity with Kotlin.
+        // is strong" detail copy), leaving "Primed" exclusively to the readiness engine.
         switch s {
         case ..<25:  return String(localized: "Depleted")
         case ..<50:  return String(localized: "Low")
@@ -5334,7 +5313,7 @@ struct TodayView: View {
     /// when TODAY has no value yet and there's nothing to carry over. Those vitals are measured overnight, so
     /// "After tonight's sleep" tells the user WHEN the tile fills rather than leaving a bare ", " beside a lone
     /// unit that read as broken. Returns nil off-today (a past day keeps the plain unit, it's missing data the
-    /// user can't act on now). Pure copy/gate so it can be unit-tested without a live view. Mirror in Kotlin.
+    /// user can't act on now). Pure copy/gate so it can be unit-tested without a live view.
     static func emptyVitalCaption(unit: String, isToday: Bool) -> String? {
         guard isToday else { return nil }
         return String(localized: "After tonight's sleep")
@@ -5493,16 +5472,14 @@ struct TodayDayScopedCache {
 /// `LiveState`. THREE states mean the ABSENCE of active syncing reads as "caught up", not
 /// "missing indicator" (the real #245 confusion): actively offloading → `⟳ N`; idle with a known
 /// last-sync → `✓ Xm`; a 5/MG whose history sync is experimental (live-connected, no completed offload
-/// yet) → `✓ live`. `.hidden` only on a true cold start (the building-scores note owns that case). Twin
-/// of Android `SyncStatusChip`.
+/// yet) → `✓ live`. `.hidden` only on a true cold start (the building-scores note owns that case).
 enum SyncChipState: Equatable {
     /// #689/#815 follow-up: `pagesBehind` is the strap's GET_DATA_RANGE ring backlog, sampled once at
     /// connect (`LiveState.pagesBehindAtConnect`) and never re-polled, so the copy reports it "at
     /// connect" rather than as a live figure. nil when no reply has landed this session, when the frame
     /// did not decode, AND when the backlog is zero: a chip that is actively syncing while claiming
     /// "0 pages behind" contradicts itself, and a zero sample carries nothing a reader can act on.
-    /// `resolve` applies that rule so both platforms drop the same case. Twin of Android
-    /// `SyncChipState.Syncing`.
+    /// `resolve` applies that rule so both platforms drop the same case.
     case syncing(chunks: Int, pagesBehind: Int?)
     case synced(agoText: String)
     case noNewData(checkedAgoText: String)
@@ -5524,7 +5501,7 @@ enum SyncChipState: Equatable {
                         now: TimeInterval) -> SyncChipState {
         if backfilling {
             // The zero rule above. Negative cannot come off the wire (the decoder returns a ring delta),
-            // but the bound reads the same either way. Android spells this `?.takeIf { it > 0 }`.
+            // but the bound reads the same either way.
             return .syncing(chunks: chunks, pagesBehind: pagesBehindAtConnect.flatMap { $0 > 0 ? $0 : nil })
         }
         if let ts = lastSyncedAt {
@@ -5564,9 +5541,8 @@ private struct RecordingStatusLight: View {
     @State private var pulsing = false
 
     /// This `repeatForever` ring had NO motion gate of any kind — it pulsed under system Reduce
-    /// Motion too, which was already a bug (the Android twin's ConnectionDot had the same one, fixed
-    /// in #911). It also ran precisely while the strap was offloading history, i.e. while the app was
-    /// already busy. Gated on all three quiet signals now.
+    /// Motion too, which was already a bug (#911). It also ran precisely while the strap was
+    /// offloading history, i.e. while the app was already busy. Gated on all three quiet signals now.
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ObservedObject private var motion = NoopMotionState.shared
 
@@ -5589,9 +5565,9 @@ private struct RecordingStatusLight: View {
         let state = TodayView.recordingState(live: live, selectedDayOffset: selectedDayOffset)
         // #245: while the strap is actively offloading history, surface a visible SYNC indicator right in
         // the header (users otherwise only saw progress under More → Live). This reads `live.backfilling`
-        // directly rather than adding a `RecordingState` case, so the pure mapper + its Kotlin twin stay
-        // untouched — a UI-only accent pulse, gated to today (a past day never syncs). The dot keeps its
-        // recording hue underneath; an expanding accent ring says "handing over history now".
+        // directly rather than adding a `RecordingState` case, so the pure mapper stays untouched — a
+        // UI-only accent pulse, gated to today (a past day never syncs). The dot keeps its recording hue
+        // underneath; an expanding accent ring says "handing over history now".
         let syncing = live.backfilling && selectedDayOffset == 0
         Button(action: onTap) {
             Circle().fill(StrandPalette.surfaceInset)
@@ -5785,8 +5761,7 @@ private struct StrapBatteryRow: View {
 //
 // "No bare number without a STATE, a REASON, and a NEXT STEP." Each enum carries its own
 // verbatim copy from the 2026-06-20 spec so a score/tile never renders a lone blank. These are
-// pure value types with pure mappers so they unit-test off the live view, and they mirror 1:1
-// with the Kotlin Today lane (com.noop.ui, same case names, same order, same words).
+// pure value types with pure mappers so they unit-test off the live view.
 
 /// COMPONENT 2, the explained state of one score/tile on Today. `scored` carries the real value;
 /// the other three NEVER carry a number (the honesty rule, calibrating / needsStrap show no value,
@@ -5868,15 +5843,15 @@ enum MetricTileState: Equatable {
     }
 
     /// PURE mapper (unit-testable), the honest precedence behind every Today score/tile state, given
-    /// the engine outputs already computed on the view. Mirror EXACTLY in Kotlin (same order of checks):
+    /// the engine outputs already computed on the view.
     ///   1. today's own value exists            → `.scored`
     ///   2. still mid-calibration (today only)  → `.calibrating(nightsRemaining)`
     ///   3. a prior scored day to carry (#543)  → `.carriedLastNight(date, stale)`
     ///   4. nothing banked anywhere             → `.needsStrap`
     /// `nightsRemaining` is clamped to AT LEAST 1 so a boundary count never reads "0 more nights" while
-    /// calibration is genuinely still on (the singular/plural rule then reads the clamped value). Mirror
-    /// the Kotlin `coerceAtLeast(1)` exactly. `carriedStale` (#779) relabels an out-of-cap carry to
-    /// "Latest sleep" so a weeks-old import is never passed off as "Last night".
+    /// calibration is genuinely still on (the singular/plural rule then reads the clamped value).
+    /// `carriedStale` (#779) relabels an out-of-cap carry to "Latest sleep" so a weeks-old import is
+    /// never passed off as "Last night".
     static func resolve(hasTodayValue: Bool,
                         calibratingNightsRemaining: Int?,
                         carriedDate: String?,
@@ -5889,8 +5864,7 @@ enum MetricTileState: Equatable {
 }
 
 /// COMPONENT 3, the strap's live recording status, mapped honestly from the BLE connection + last-sync.
-/// One clear chip on Today so people know it's working, or know it isn't and why. Mirrors the Kotlin
-/// Today lane 1:1 (same cases, same order, same words).
+/// One clear chip on Today so people know it's working, or know it isn't and why.
 enum RecordingState: Equatable {
     /// Connected and saving data live.
     case recording
@@ -5953,7 +5927,7 @@ enum RecordingState: Equatable {
     /// it reads `.connectedNoData` rather than the false "Strap not connected". Otherwise, if a last-sync
     /// time is known, reads "Last synced Xm ago"; else "Not recording". `lastSyncedAt` / `now` are unix
     /// seconds; the minute count clamps at >= 0 (strap-clock skew can't read negative) and uses ceil so a
-    /// 30-second-old sync reads "1m ago" rather than "0m ago". Mirror EXACTLY in Kotlin.
+    /// 30-second-old sync reads "1m ago" rather than "0m ago".
     static func resolve(connected: Bool,
                         heartRate: Int?,
                         lastSyncedAt: TimeInterval?,

@@ -21,8 +21,8 @@ import Foundation
 //
 // This engine is timezone-free by construction: it operates on pre-derived
 // `yyyy-MM-dd` day strings (the store derives the day from a reading's `takenAt`),
-// exactly like `CorrelationEngine`. That keeps the Swift engine and its Kotlin twin
-// byte-identical with no Calendar/ZoneId divergence.
+// exactly like `CorrelationEngine`. That keeps the engine free of
+// Calendar/time-zone divergence.
 //
 // NON-CLINICAL (spec §"Non-clinical"): this folds and lines up the user's own numbers.
 // It never judges a value normal/abnormal and ships no thresholds.

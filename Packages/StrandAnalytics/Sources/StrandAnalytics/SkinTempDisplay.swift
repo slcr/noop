@@ -7,8 +7,8 @@ import Foundation
 /// `VitalBands.isAbsoluteSkinTemp` (v ≥ 20) tells them apart. Deep timeline charts raw absolute
 /// samples, so a Today/Health tile that only shows −0.1 without saying "vs baseline" looks broken.
 ///
-/// Twin of `com.noop.analytics.SkinTempDisplay`. Pure — unit-tested. Localization of full titles
-/// stays in the app layer; this package only supplies kind, unit symbol, and number formatting.
+/// Pure — unit-tested. Localization of full titles stays in the app layer; this package only
+/// supplies kind, unit symbol, and number formatting.
 public enum SkinTempDisplay {
 
     public enum Kind: String, Sendable, Equatable {
@@ -69,8 +69,7 @@ public enum SkinTempDisplay {
     /// picks which number is tried FIRST; the other is still the fallback, so choosing one never blanks a
     /// card whose night only measured the other, and the unit always names the scale actually shown.
     ///
-    /// Both values must come from the SAME row; see `DailyMetric.lastSkinTempReadingDay`. Twin of the
-    /// Kotlin `SkinTempDisplay.leadReading`.
+    /// Both values must come from the SAME row; see `DailyMetric.lastSkinTempReadingDay`.
     public static func leadReading(absC: Double?, devC: Double?, prefer: Kind = .absolute) -> Reading? {
         let first = prefer == .absolute ? absC : devC
         if let f = first { return Reading(value: f, kind: prefer) }
@@ -116,7 +115,7 @@ public enum SkinTempDisplay {
         // #1842: a deviation that ROUNDS to zero must not keep its sign. `%+` prints "-0.0" for anything
         // in (-0.05, 0), and "-0.0 Δ°C" on a card reads as a fault rather than as "no change from your
         // baseline" — which is what it means. Drop the sign only when the rounded value is zero; a real
-        // -0.1 keeps it. Twin of the Kotlin numberString.
+        // -0.1 keeps it.
         if Double(signed.dropFirst()) == 0 { return String(signed.dropFirst()) }
         return signed
     }

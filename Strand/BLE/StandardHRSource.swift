@@ -351,7 +351,7 @@ extension StandardHRSource: @preconcurrency CBCentralManagerDelegate {
     /// #polar-debug: when the toggle is on and the connected strap identifies as Polar, log the model NOOP
     /// resolves it to (+ PMD/HRV capability summary) ONCE per connection. Auto-detected from the advertised
     /// name via the pure `PolarModel` helper (the same one the Test Centre uses on the paired record); a
-    /// non-Polar strap returns nil and logs nothing. Diagnostic-only. Twin of the Android StandardHrSource hook.
+    /// non-Polar strap returns nil and logs nothing. Diagnostic-only.
     private func logPolarIdentityOnce(_ peripheral: CBPeripheral) {
         guard !loggedPolarIdentity, polarDebug(),
               let line = PolarModel.debugIdentification(advertisedName: peripheral.name) else { return }

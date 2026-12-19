@@ -2,8 +2,7 @@ import XCTest
 @testable import StrandAnalytics
 import WhoopProtocol
 
-/// #1169 — the primary-session mean resting-HR definition. The oracle for the Android
-/// `PrimarySessionRestingHRTest`; keep the two in lockstep (same fixtures, same numbers).
+/// #1169 — the primary-session mean resting-HR definition.
 final class PrimarySessionRestingHRTests: XCTestCase {
     private typealias P = PrimarySessionRestingHR
     private typealias S = PrimarySessionRestingHR.Session
@@ -48,7 +47,7 @@ final class PrimarySessionRestingHRTests: XCTestCase {
     }
 
     /// Equal-duration sessions resolve to the FIRST (the documented tie rule). Locked so the selection
-    /// can't silently diverge from the Kotlin twin under a tie — the two stdlibs must agree here.
+    /// can't silently change under a tie.
     func testEqualDurationTieSelectsFirst() {
         let a = S(durationSec: 6 * 3600, bpm: Array(repeating: 60, count: 100))
         let b = S(durationSec: 6 * 3600, bpm: Array(repeating: 50, count: 100))
@@ -74,7 +73,7 @@ final class PrimarySessionRestingHRTests: XCTestCase {
         XCTAssertEqual(AnalyticsEngine.primarySessionRestingHR(sessions: [nap, night], hr: hr), 60.0)
     }
 
-    /// Half-open `[start, end)`: a sample exactly at `end` is excluded (kept identical to the Kotlin twin).
+    /// Half-open `[start, end)`: a sample exactly at `end` is excluded.
     func testPrimarySessionRestingHRExcludesEndBoundarySample() {
         let s = SleepSession(start: 0, end: 3000, efficiency: 0.9, stages: [], restingHR: nil, avgHRV: nil)
         var hr = (0..<40).map { HRSample(ts: $0 * 60, bpm: 58) }         // 0…2340, inside

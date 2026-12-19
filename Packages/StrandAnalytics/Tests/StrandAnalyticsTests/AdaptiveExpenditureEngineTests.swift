@@ -2,8 +2,7 @@ import Foundation
 import XCTest
 @testable import StrandAnalytics
 
-/// TDEE by energy balance — the twin of the Kotlin `AdaptiveExpenditureEngineTest`, asserting the same
-/// cases with the same inputs so the two cannot drift.
+/// TDEE by energy balance.
 ///
 /// The identity is `expenditure = intake - stored-energy change`. Most of what matters here is refusing
 /// to answer: the method is meaningful only over weeks, and most installs will never log enough intake.

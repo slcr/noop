@@ -83,15 +83,12 @@ final class Collector {
     /// #1118: last emit of each LIVE census line, unix seconds; 0 = never. Rate-limited — see
     /// `RrEmissionStats.shouldEmitLiveCensus`.
     ///
-    /// Lifetime DIVERGES from the Kotlin twin. These reset whenever `BLEManager.bootstrapStore()`
-    /// rebuilds the Collector (a store rebuild after unlock, among other paths), so a log can carry an
-    /// extra line after one of those. Android keeps its stamps on the process-wide `WhoopBleClient`
-    /// singleton, which a device switch mutates rather than rebuilds, so they never reset there.
-    /// Harmless either way — a rate-limit on a diagnostic, not a measurement — but a reader comparing
-    /// two logs should not have to work out why one has more lines than the other.
+    /// These reset whenever `BLEManager.bootstrapStore()` rebuilds the Collector (a store rebuild
+    /// after unlock, among other paths), so a log can carry an extra line after one of those. Harmless
+    /// either way — a rate-limit on a diagnostic, not a measurement — but a reader comparing two logs
+    /// should not have to work out why one has more lines than the other.
     ///
-    /// @MainActor isolation makes these safe without a lock; the Kotlin fields are deliberately
-    /// unsynchronized instead, since a stale read there costs one duplicate line.
+    /// @MainActor isolation makes these safe without a lock.
     private var lastStdRrCensusSec: Int = 0
     private var lastRealtimeRrCensusSec: Int = 0
 
@@ -100,8 +97,7 @@ final class Collector {
     /// Kept PER TRANSPORT because the standard 0x2A37 path and the puffin REALTIME_DATA path (#1118) fail
     /// independently — a shared counter would let one path's success reset the other's run and report a
     /// persistent failure as a string of first-failures. @MainActor isolation makes these safe without a
-    /// lock; the Kotlin twin uses AtomicInteger because its two flushes can run concurrently on the io
-    /// scope, and there the count is the load-bearing distinction between a transient and a run.
+    /// lock.
     private var stdInsertFailures = 0
     private var realtimeInsertFailures = 0
     private var lastStdInsertFailureLogMs: Int64 = 0

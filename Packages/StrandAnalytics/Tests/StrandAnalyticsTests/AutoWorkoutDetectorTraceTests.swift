@@ -4,8 +4,7 @@ import WhoopProtocol
 
 /// The Workouts & GPS test mode's pure traces. Proves the auto-detect trace returns the SAME
 /// [DetectedWorkout] detect(...) does (byte-identical) AND names why each window was offered or dropped,
-/// plus the WorkoutsTrace line formatters and the WorkoutsReadout parser. Twin of the Android
-/// AutoWorkoutDetectorTraceTest. No em-dashes.
+/// plus the WorkoutsTrace line formatters and the WorkoutsReadout parser. No em-dashes.
 final class AutoWorkoutDetectorTraceTests: XCTestCase {
 
     /// A flat 1 Hz HR block [start, start+durS) at `bpm`.
@@ -81,7 +80,7 @@ final class AutoWorkoutDetectorTraceTests: XCTestCase {
             actual.append("\(name) results=\(results.count)")
             actual += trace.filter { $0.hasPrefix("autoDetect savedOverlap ") }
         }
-        // Verbatim standalone Swift oracle output, also pinned in the Kotlin twin.
+        // Verbatim standalone oracle output.
         XCTAssertEqual(actual.joined(separator: "\n"), """
             short results=0
             autoDetect savedOverlap candidateSec=5400 savedSec=180 overlapSec=180 savedToCandidate=180/5400

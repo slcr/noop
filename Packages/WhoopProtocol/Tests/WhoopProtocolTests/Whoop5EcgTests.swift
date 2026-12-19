@@ -354,7 +354,7 @@ final class Whoop5EcgTests: XCTestCase {
 
     func testRawRejectsAWidthThatWouldOverflowTheOffsetMath() {
         // `bytesPerSample` is caller-supplied on a public API and the sample count comes off the wire.
-        // Their product must be checked: unguarded it traps in Swift and wraps NEGATIVE in Kotlin.
+        // Their product must be checked: unguarded it traps.
         let payload = header(samples: 65_535) + [UInt8](repeating: 0, count: 8)
         XCTAssertNil(Whoop5Ecg.decodeRaw(payload: payload, bytesPerSample: Int.max))
         XCTAssertNil(Whoop5Ecg.decodeRaw(payload: payload, bytesPerSample: Int.max / 2))

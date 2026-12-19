@@ -2,8 +2,8 @@ import Combine
 import Foundation
 import WhoopStore
 
-/// Persistent, user-controlled 5/MG capture sessions. This is the iOS/macOS twin of Android's
-/// GroundTruthCollector: it records bounded raw-data windows with optional comments.
+/// Persistent, user-controlled 5/MG capture sessions. Records bounded raw-data windows with
+/// optional comments.
 @MainActor
 final class RawDataSessionStore: ObservableObject {
     struct Event: Codable, Identifiable, Equatable {

@@ -30,8 +30,7 @@ enum PuffinExperiment {
 
     /// Opt-in "Broadcast heart rate": enables the family's reversible direct-broadcast control so the
     /// strap advertises the standard Heart Rate Service (0x180D), pairable by a Garmin/Zwift/gym HR
-    /// client. Default off; driven by `BLEManager.setBroadcastHr(_:)`. Mirrors the Android
-    /// `PuffinExperiment.KEY_BROADCAST_HR`. (#181)
+    /// client. Default off; driven by `BLEManager.setBroadcastHr(_:)`. (#181)
     static let broadcastHrKey = "noopBroadcastHr"
 
     static var broadcastHrEnabled: Bool { UserDefaults.standard.bool(forKey: broadcastHrKey) }
@@ -47,8 +46,7 @@ enum PuffinExperiment {
     ///
     /// Reversible in one tap, default OFF, and additionally gated on `Whoop5Variant.isMG` at the call site
     /// — a plain 5.0 has no electrodes. Driven only by `BLEManager.setEcgRawDataGate(_:)`, which always
-    /// follows the write with a `GET_DEVICE_CONFIG_VALUE(121)` read-back. Mirrors the Android
-    /// `PuffinExperiment.KEY_ECG_RAW_DATA`.
+    /// follows the write with a `GET_DEVICE_CONFIG_VALUE(121)` read-back.
     static let ecgRawDataKey = "noopEcgRawDataGate"
 
     static var ecgRawDataEnabled: Bool { UserDefaults.standard.bool(forKey: ecgRawDataKey) }
@@ -70,7 +68,7 @@ enum PuffinExperiment {
     ///
     /// Display-only: writes nothing to the strap. The engine writes the resolved mean to metricSeries as
     /// "spo2_candidate" under the "-noop" computed device ID; the UI reads it only while this toggle is
-    /// ON. Mirrors the Android `NoopPrefs.KEY_SPO2_CANDIDATE_DISPLAY`.
+    /// ON.
     static let spo2CandidateDisplayKey = "noopSpo2CandidateDisplay"
 
     static var spo2CandidateDisplayEnabled: Bool { UserDefaults.standard.bool(forKey: spo2CandidateDisplayKey) }
@@ -80,8 +78,7 @@ enum PuffinExperiment {
     /// hours (`.dayRelative`, the default). Default OFF — the validated r≈0.6 HR-only margin is so far
     /// SINGLE-SUBJECT (see `DaytimeStress.baselineRelativeHighMarginBPM`), so this stays a chooseable lens,
     /// not a silent default, until it is validated on more subjects. When OFF, `StressView` /
-    /// `StressScreen` pass no mode and the read is byte-identical to before. Mirrors the Android
-    /// `NoopPrefs.KEY_STRESS_PERSONAL_BASELINE`.
+    /// `StressScreen` pass no mode and the read is byte-identical to before.
     static let stressPersonalBaselineKey = "noopStressPersonalBaseline"
 
     static var stressPersonalBaselineEnabled: Bool { UserDefaults.standard.bool(forKey: stressPersonalBaselineKey) }
@@ -99,7 +96,7 @@ enum PuffinExperiment {
     /// the window against a different recipe, so flipping it silently would move a headline metric's
     /// whole history. Each method maps a theoretical maximum day to exactly 100 via its own log
     /// denominator (`StrainScorer.logMapDenominator`), so the two are on the same axis and switching does
-    /// not rescale the axis under the user. Mirrors the Android `NoopPrefs.KEY_BANISTER_EFFORT`.
+    /// not rescale the axis under the user.
     static let banisterEffortKey = "noopBanisterEffort"
 
     static var banisterEffortEnabled: Bool { UserDefaults.standard.bool(forKey: banisterEffortKey) }
@@ -110,8 +107,8 @@ enum PuffinExperiment {
     /// Opt-in "Continuous HRV capture": hold the dense realtime HR stream armed even with no Live screen
     /// open, so the strap banks beat-to-beat R-R intervals 24/7 for far better overnight HRV/recovery/
     /// sleep (vs the sparse history offload). Uses more battery (continuous HR streaming). Default OFF;
-    /// applied on launch + each (re)bond and driven by `BLEManager.setKeepRealtimeForData(_:)`. Mirrors
-    /// the Android `NoopPrefs.KEY_CONTINUOUS_HRV`. Works on WHOOP 4 and 5/MG (both emit 0x2A37 R-R).
+    /// applied on launch + each (re)bond and driven by `BLEManager.setKeepRealtimeForData(_:)`. Works on
+    /// WHOOP 4 and 5/MG (both emit 0x2A37 R-R).
     static let keepRealtimeForDataKey = "noopContinuousHrv"
 
     static var keepRealtimeForDataEnabled: Bool { UserDefaults.standard.bool(forKey: keepRealtimeForDataKey) }
@@ -122,8 +119,7 @@ enum PuffinExperiment {
     /// cost. Composed with the base toggle so existing users need no migration: base on + this off reads
     /// ALWAYS (the pre-#927 behaviour). Defaults ON for fresh installs, OFF once Continuous HRV has been
     /// used (#1008) — see below. Read by BLEManager at EVERY arm site (re-derived at
-    /// arm time, never precomputed; see ContinuousHrvSchedule). Mirrors the Android
-    /// `NoopPrefs.KEY_CONTINUOUS_HRV_OVERNIGHT`.
+    /// arm time, never precomputed; see ContinuousHrvSchedule).
     static let continuousHrvOvernightOnlyKey = "noopContinuousHrvOvernightOnly"
 
     /// Defaults to ON for anyone who has never touched Continuous HRV, and to OFF for anyone who has
@@ -135,8 +131,7 @@ enum PuffinExperiment {
     /// `UserDefaults.bool(forKey:)` cannot express this on its own: it returns `false` for a missing key,
     /// which is indistinguishable from an explicit off. The unset case is therefore resolved from whether
     /// `keepRealtimeForDataKey` exists, rather than by writing a migration — the only thing that must not
-    /// happen is silently narrowing capture for someone already relying on it. Twin of the Android
-    /// `NoopPrefs.continuousHrvOvernight`.
+    /// happen is silently narrowing capture for someone already relying on it.
     static var continuousHrvOvernightOnlyEnabled: Bool {
         UserDefaults.standard.object(forKey: continuousHrvOvernightOnlyKey) as? Bool ?? true
     }
@@ -158,7 +153,6 @@ enum PuffinExperiment {
     /// BEFORE the handler runs, so by then a first-ever toggle is indistinguishable from any other.
     ///
     /// Idempotent: writes only when the overnight key is absent and the base key is present.
-    /// Twin of the Android `NoopPrefs.migrateContinuousHrvOvernightDefault`.
     static func migrateContinuousHrvOvernightDefault() {
         let defaults = UserDefaults.standard
         guard shouldPinLegacyOvernightDefault(
@@ -167,8 +161,7 @@ enum PuffinExperiment {
         defaults.set(false, forKey: continuousHrvOvernightOnlyKey)
     }
 
-    /// The migration's decision, lifted out so it is testable without touching `UserDefaults`. Twin of
-    /// the Android `NoopPrefs.shouldPinLegacyOvernightDefault`.
+    /// The migration's decision, lifted out so it is testable without touching `UserDefaults`.
     ///
     /// Pin the OLD default only for an install that has used Continuous HRV and never chose an overnight
     /// setting. Everything else is left alone.
@@ -182,7 +175,7 @@ enum PuffinExperiment {
         !hasOvernightChoice && hasUsedContinuousHrv
     }
 
-    // MARK: - Power saving (#477), parity with Android NoopPrefs
+    // MARK: - Power saving (#477).
 
     /// "Power saving" master: battery-adaptive strap-sync cadence. Default off. */
     static let powerSavingKey = "noopPowerSaving"
@@ -213,11 +206,11 @@ enum PuffinExperiment {
     /// ON**: V2 was promoted to the default staging engine after a 44-subject cross-subject benchmark (AAUWSS
     /// + Walch sleep-accel, leave-one-subject-out) showed V2 strictly dominates V1 (kappa 0.35 vs 0.03, deep
     /// recall 55 % vs 1 %) — the multi-subject validation this recipe originally lacked. V1 remains available.
-    /// Read at the staging call site (Repository). Mirrors the Android `PuffinExperiment.KEY_EXPERIMENTAL_SLEEP_V2`.
+    /// Read at the staging call site (Repository).
     static let experimentalSleepV2Key = "noopExperimentalSleepV2"
 
-    /// Default ON when the key is unset (mirrors the Android `getBoolean(KEY, true)`): a `bool(forKey:)` alone
-    /// reads a missing key as false, so an absent preference must resolve to the promoted V2 default explicitly.
+    /// Default ON when the key is unset: a `bool(forKey:)` alone reads a missing key as false, so an absent
+    /// preference must resolve to the promoted V2 default explicitly.
     static var experimentalSleepV2Enabled: Bool {
         UserDefaults.standard.object(forKey: experimentalSleepV2Key) == nil
             ? true
@@ -230,7 +223,7 @@ enum PuffinExperiment {
     /// OFF is byte-identical to the integer-lag estimate, and it only ever fills seconds the strap never
     /// reported an HR for (it NEVER overrides a WHOOP-stored HR). The pure `PpgHr` package cannot read prefs,
     /// so the app-layer call site (the Backfiller / archive replay) reads this flag and threads it into the
-    /// estimator. Mirrors the Android `PuffinExperiment.KEY_PPG_HR_SUBLAG_INTERP`.
+    /// estimator.
     static let ppgHrSubLagInterpKey = "noopPpgHrSubLagInterp"
 
     static var ppgHrSubLagInterpEnabled: Bool { UserDefaults.standard.bool(forKey: ppgHrSubLagInterpKey) }
@@ -239,23 +232,23 @@ enum PuffinExperiment {
     /// readout of the SWC log-HRV tier (`HRVReadiness`). It changes NOTHING downstream — the Charge ring stays
     /// byte-identical whether on or off; it only surfaces the tier + baseline band in the Experimental
     /// algorithms card. Rough / early (n=1, not yet validated against varying real data). Read directly by the
-    /// Test Centre view via @AppStorage on this key. Mirrors the Android `PuffinExperiment.KEY_HRV_READINESS`.
+    /// Test Centre view via @AppStorage on this key.
     static let hrvReadinessKey = "noopHrvReadiness"
 
     /// Opt-in "Auto-detect workouts": after a sync / on Today appear, scan the last day or two of HR for a
     /// SUSTAINED-ELEVATED window (resting HR + 30 bpm held ≥ 12 min) that doesn't overlap a saved workout,
     /// and surface ONE dismissible Today card offering to save it as a manual-style workout. Pure read +
     /// suggestion: nothing is ever created without the user tapping Save, and turning this OFF stops all
-    /// detection and hides the card. Default OFF. Mirrors the Android `NoopPrefs.KEY_AUTO_DETECT_WORKOUTS`.
+    /// detection and hides the card. Default OFF.
     static let autoDetectWorkoutsKey = "noopAutoDetectWorkouts"
 
     static var autoDetectWorkoutsEnabled: Bool { UserDefaults.standard.bool(forKey: autoDetectWorkoutsKey) }
 
     /// "Journal reminder" (#627). When ON, Today shows a persistent journal widget (a last-7-days
     /// completion strip that taps through to the journal) and nudges when today isn't logged yet.
-    /// Default ON — gates both the widget and (on Android) the morning sleep sheet. Mirrors the Android
-    /// `NoopPrefs.KEY_JOURNAL_REMINDER_ENABLED`. Default-true, so a bare `bool(forKey:)` can't be used to
-    /// read it (that defaults false); read it through @AppStorage(...) = true or `object(forKey:)`.
+    /// Default ON — gates both the widget and the morning sleep sheet. Default-true, so a bare
+    /// `bool(forKey:)` can't be used to read it (that defaults false); read it through @AppStorage(...) =
+    /// true or `object(forKey:)`.
     static let journalReminderKey = "noopJournalReminder"
 
     static var journalReminderEnabled: Bool {
@@ -274,7 +267,7 @@ enum PuffinExperiment {
     /// beneficiary. Pure analysis switch — it only ever SHRINKS an already-scored wake segment, never
     /// invents wake time; detection and the V1/V2 staging engines are untouched either way. Read at the
     /// staging call sites (`Repository.restageFromRaw`, `IntelligenceEngine`, threaded through
-    /// `AnalyticsEngine.analyzeDay`). Mirrors the Android `PuffinExperiment.KEY_MOTION_AWARE_WAKE`.
+    /// `AnalyticsEngine.analyzeDay`).
     static let motionAwareWakeKey = "noopMotionAwareWake"
 
     static var motionAwareWakeEnabled: Bool { UserDefaults.standard.bool(forKey: motionAwareWakeKey) }
@@ -292,20 +285,17 @@ enum PuffinExperiment {
 
     static var ecgEnabled: Bool { UserDefaults.standard.bool(forKey: ecgKey) }
 
-    /// Every 5/MG-only probe key, in ONE place — the twin of Kotlin's `FIVE_MG_GATED_KEYS`.
+    /// Every 5/MG-only probe key, in ONE place.
     ///
     /// The capture flag deliberately appears here even though it is declared on `PuffinFrameRecorder`
-    /// rather than on this type, and under a DIFFERENT string (`noopPuffinCapture` vs Kotlin's
-    /// `noopWhoop5Capture`). That split is exactly why it was missed when this reset first shipped:
-    /// grepping this file for a capture key found nothing, and grepping for the Kotlin key name found
-    /// nothing either. Add new gated probes here, not inline in the reset.
+    /// rather than on this type, and under a DIFFERENT string. That split is exactly why it was
+    /// missed when this reset first shipped: grepping this file for a capture key found nothing. Add
+    /// new gated probes here, not inline in the reset.
     static let fiveMGGatedKeys: [String] = [
         defaultsKey,                     // protocol probes
         deepDataKey,                     // R22 deep-data strap write
         broadcastHrKey,                  // broadcast-HR write
-        // MG ECG (Labrador) probe — writes ECG control commands. Swift-only for now: the Android client
-        // takes the ECG decoder but has no ECG app layer, so Kotlin's FIVE_MG_GATED_KEYS has no twin
-        // entry to add. Add one there in the same change that adds an Android probe.
+        // MG ECG (Labrador) probe — writes ECG control commands. Swift-only for now.
         ecgKey,
         ecgRawDataKey,                   // enable_raw_data_w_ecg strap write (#891)
         PuffinFrameRecorder.enabledKey,  // raw frame capture — declared on PuffinFrameRecorder
@@ -314,8 +304,7 @@ enum PuffinExperiment {
     /// Turn OFF every key in [fiveMGGatedKeys] on a strap FAMILY switch (WHOOP 4.0 ↔ 5/MG), so a
     /// 5/MG-only option cannot linger enabled and get applied to a strap that does not support it.
     /// The line is "does it SEND something to the strap" — model-agnostic analysis toggles (continuous
-    /// HRV, experimental sleep V2, auto-detect workouts) are deliberately left alone. Mirrors the
-    /// Android `PuffinExperiment.resetFiveMGGatedProbes`.
+    /// HRV, experimental sleep V2, auto-detect workouts) are deliberately left alone.
     static func resetFiveMGGatedProbes() {
         for key in fiveMGGatedKeys { UserDefaults.standard.set(false, forKey: key) }
     }

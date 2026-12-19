@@ -1,10 +1,10 @@
 import SwiftUI
 import StrandDesign
 
-/// Backup & Sync (folder destination). The Apple mirror of the Android `BackupSyncScreen`: pick a
-/// folder, turn on daily auto-backup (an on-launch catch-up), back up now, or restore from a snapshot
-/// already in that folder. Snapshots are the existing `.noopbak` whole-DB format. Point the folder at
-/// Google Drive / iCloud / Dropbox for off-device sync with no in-app cloud account.
+/// Backup & Sync (folder destination). Pick a folder, turn on daily auto-backup (an on-launch
+/// catch-up), back up now, or restore from a snapshot already in that folder. Snapshots are the
+/// existing `.noopbak` whole-DB format. Point the folder at Google Drive / iCloud / Dropbox for
+/// off-device sync with no in-app cloud account.
 struct BackupSyncView: View {
     @EnvironmentObject var model: AppModel
 

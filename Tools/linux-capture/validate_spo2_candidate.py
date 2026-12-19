@@ -328,7 +328,7 @@ def unpack_v18_aux(blob: bytes) -> Dict[str, int]:
 
     Absence is first-class — a clear bit means "the strap did not report this field", never 0 — so the
     returned dict simply omits it. A malformed, truncated or unknown-version blob yields `{}` rather than
-    raising, matching the Swift/Kotlin readers: a census over durable rows must not die on one bad row.
+    raising, matching the Swift readers: a census over durable rows must not die on one bad row.
     """
     if len(blob) < V18_AUX_HEADER_BYTES or blob[0] != V18_AUX_FORMAT_VERSION:
         return {}
@@ -429,8 +429,8 @@ def load_frame_records(path: str, *, device_id: int = 2) -> List[dict]:
     The JSON path is what hci_extract / whoop_capture produce. The SQLite path reads the `frames`
     table that `whoop_sync.py` writes (`captures/whoop.db`) and `whoop_activity.py` reads.
 
-    NOTE: this is the CAPTURE TOOLING's database, not the app's. Neither shipped app has a `frames`
-    table — Android uses Room, iOS/macOS uses GRDB — so this cannot be pointed at a phone's store or
+    NOTE: this is the CAPTURE TOOLING's database, not the app's. The shipped app has no `frames`
+    table, so this cannot be pointed at a phone's store or
     a `.noopbak`. It exists because `whoop_sync.py` writes `.db` while this tool read only `.json`,
     forcing a `whoop_sync.py export --only-type 47` round-trip between two tools in the same
     directory.

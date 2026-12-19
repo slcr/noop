@@ -229,8 +229,7 @@ for (n, rec) in records.enumerated() {
     // 1550 bytes an opaque payload, which is exactly how a banked reading stayed invisible for three
     // months. This says whether the record actually carried a waveform. Counts and flags only, never
     // samples: a decode dump of someone's ECG is their cardiac data. Appended to `head` rather than
-    // bound to a new local, because this target has no Kotlin twin and every constant in it is
-    // unpaired by construction.
+    // bound to a new local.
     head += Whoop5Ecg.r16SummaryLine(frame).map { " | \($0)" } ?? ""
     print(head)
     for f in parsed.fields {

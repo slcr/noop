@@ -47,9 +47,7 @@ public struct WorkoutRow: Equatable, Codable {
     /// nothing in the read path able to tell "never had steps" from "had steps, then lost them".
     /// Requiring every field makes each call site state its intent and turns the next added column into
     /// a compile error instead of silent data loss. Keep it that way: add a field WITHOUT a default and
-    /// fix the call sites the compiler points at. (Kotlin needs no equivalent rule because `copy()`
-    /// carries unmentioned fields — but note that only protects a rebuild whose receiver IS the stored
-    /// row, which is why the Android edit sheet lost `steps` anyway.)
+    /// fix the call sites the compiler points at.
     public init(startTs: Int, endTs: Int, sport: String, source: String, durationS: Double?,
                 energyKcal: Double?, avgHr: Int?, maxHr: Int?, strain: Double?, distanceM: Double?,
                 zonesJSON: String?, notes: String?, steps: Int?) {
@@ -181,7 +179,7 @@ extension WhoopStore {
 
     /// Delete one source's workouts of a given sport whose startTs is in [from, to]. Automatic
     /// detected-workout reconciliation no longer calls this; explicit edit/dismiss paths still do.
-    /// Returns rows deleted. Port of Android WhoopDao.deleteWorkoutsBySport (#78/#2187).
+    /// Returns rows deleted.
     @discardableResult
     public func deleteWorkouts(deviceId: String, sport: String, from: Int, to: Int) async throws -> Int {
         try syncWrite { db in

@@ -1,10 +1,6 @@
 import XCTest
 
-/// Swift twin of the Kotlin `HrTraceTest` (#1957).
-///
-/// These exist to keep the two platforms reading the same heart, not merely to check Swift. Every case
-/// below has a Kotlin counterpart asserting the same thing, so a change to the retention rule, the tick
-/// choices or the normalisation that lands on one side alone fails here.
+/// These exist to keep the two platforms reading the same heart, not merely to check Swift.
 ///
 /// The degenerate cases carry the weight, because they are ordinary on a home screen rather than exotic:
 /// a widget added mid-afternoon has one point, and a resting arm holds one bpm for minutes.
@@ -141,8 +137,8 @@ final class HrTraceTests: XCTestCase {
 
     // MARK: the age rule on the headline number
 
-    /// Twin of the Kotlin `HrDisplay`. Without it the card contradicted itself once the trace began
-    /// pruning: an empty chart under a confident number, from a reading hours old.
+    /// Without it the card contradicted itself once the trace began pruning: an empty chart under a
+    /// confident number, from a reading hours old.
     func testAFreshReadingIsShownAndNotDimmed() {
         let now = Date(timeIntervalSince1970: 1_000_000)
         let r = HrDisplay.resolve(bpm: 70, newestPointTs: Int64(now.timeIntervalSince1970) - 30, now: now)

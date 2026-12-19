@@ -6,8 +6,7 @@ import StrandAnalytics
 
 /// `dailyMetric.efficiency` and `sleepSession.efficiency` hold the 0–1 fraction the native pipeline writes.
 /// The Oura-export / Fitbit / Garmin and Mi Band importers wrote a percentage into them, and `Rest` clamps
-/// efficiency to 0–1, so every such night scored a perfect efficiency component. Twin of the Kotlin
-/// `ImportedEfficiencyUnitTest`: same exports, same literals.
+/// efficiency to 0–1, so every such night scored a perfect efficiency component.
 final class ImportedEfficiencyUnitTests: XCTestCase {
 
     private func importExport(_ json: String, named name: String) async throws -> WhoopStore {

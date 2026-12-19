@@ -4,8 +4,7 @@ import XCTest
 /// The day-owner probe short-circuits: it asks candidates in priority order and stops at the first with
 /// data, instead of probing every candidate and then selecting. That is only safe while it agrees with
 /// `DayOwnerResolver.resolve` on every input, so this asserts the agreement exhaustively rather than
-/// leaving it to the argument in the comment. Mirrored by the Kotlin
-/// `DayOwnerResolverEquivalenceTest`.
+/// leaving it to the argument in the comment.
 ///
 /// The saving is one query per candidate per day. On the 60-day steps-calibration window with two straps
 /// that is 120 probes a pass, and the active strap usually answers on the first.
@@ -44,12 +43,11 @@ final class DayOwnerResolverEquivalenceTests: XCTestCase {
     }
 
     /// TIED priorities, which two non-active straps have: both are priority 1. The answer must be the
-    /// FIRST of them in list order, deterministically, on both platforms.
+    /// FIRST of them in list order, deterministically.
     ///
     /// This is the case the short-circuit could have got wrong. Swift's `sorted` is not stable by
-    /// contract, so ordering on priority alone left a tie free to come back either way, while Kotlin's
-    /// `sortedBy` is stable and its resolver takes the first minimum. The probe therefore sorts on
-    /// (priority, original index), which is a total order and agrees with Kotlin by construction.
+    /// contract, so ordering on priority alone left a tie free to come back either way. The probe
+    /// therefore sorts on (priority, original index), which is a total order.
     func testTiedPrioritiesResolveToTheFirstInListOrder() {
         let tied: [(id: String, priority: Int)] = [("strapA", 1), ("strapB", 1)]
         XCTAssertEqual(shortCircuit(tied, ["strapA": true, "strapB": true]), "strapA")

@@ -29,8 +29,7 @@ struct MetricDescriptor: Identifiable, Hashable {
     }
 
     /// True for the Effort metric (#268). Its stored value is 0–100; the effort-scale toggle converts
-    /// the DISPLAYED number + unit onto WHOOP's 0–21 axis. Mirrors the Android `MetricSpec.whoopEffort`
-    /// gate (`key == "strain"`) — the only value-converting metric in the catalog.
+    /// the DISPLAYED number + unit onto WHOOP's 0–21 axis.
     private var isEffort: Bool { key == "strain" }
 
     /// #111: the skin_temp metric's stored value is EITHER an absolute skin temperature (WHOOP export gives
@@ -38,8 +37,7 @@ struct MetricDescriptor: Identifiable, Hashable {
     /// `VitalBands.isAbsoluteSkinTemp(v)` (v >= 20 °C) tells them apart per value. A DEVIATION must convert
     /// to °F by ×9/5 with NO +32 offset; adding +32 to a deviation produced nonsense ONLY in Fahrenheit
     /// (a −4.2 °C deviation rendered as "24.4 °F" — the bug), while Celsius appended the raw deviation and
-    /// looked fine. An ABSOLUTE reading still uses the full C→F (×9/5 + 32). Key-based, mirroring `isEffort`
-    /// and the Android HealthScreen per-value branch.
+    /// looked fine. An ABSOLUTE reading still uses the full C→F (×9/5 + 32). Key-based, like `isEffort`.
     private var isSkinTemp: Bool { key == "skin_temp" }
 
     func format(_ v: Double) -> String {
@@ -105,7 +103,7 @@ struct MetricDescriptor: Identifiable, Hashable {
     }
 
     /// The Effort metric's unit LABEL on the selected scale — "/100" or "/21" (#268). Non-Effort metrics
-    /// return their stored label unchanged. Mirrors the Android `MetricSpec.displayUnit` swap.
+    /// return their stored label unchanged.
     func displayUnit(effortScale: EffortScale) -> String {
         guard isEffort else { return unit }
         return "/" + UnitFormatter.effortScaleMax(effortScale)
@@ -223,9 +221,9 @@ enum MetricCatalog {
     }
 
     /// The source the Today steps tile taps through to, matching the value it displays. Precedence
-    /// mirrors Android's `TodayScreen` (#377): the measured WHOOP 5.0 / MG count, else the imported
-    /// Apple Health count, else the WHOOP 4.0 motion estimate. `hasImportedSteps` defaults false so
-    /// existing callers keep the measured-or-estimate behaviour unchanged.
+    /// (#377): the measured WHOOP 5.0 / MG count, else the imported Apple Health count, else the
+    /// WHOOP 4.0 motion estimate. `hasImportedSteps` defaults false so existing callers keep the
+    /// measured-or-estimate behaviour unchanged.
     static func todayStepsMetric(hasMeasuredSteps: Bool, hasImportedSteps: Bool = false) -> MetricDescriptor? {
         if hasMeasuredSteps { return metric(key: "steps", source: "my-whoop") }
         if hasImportedSteps { return metric(key: "steps", source: "apple-health") }
@@ -233,9 +231,9 @@ enum MetricCatalog {
     }
 
     /// #616: the calorie twin of `todayStepsMetric` — route the tapped detail to the source that MATCHES
-    /// the value the tile shows (imported-first, like Android). The imported Apple-Health detail
-    /// (`active_kcal` / apple-health) when the day has an imported value, else NOOP's on-device HR-estimate
-    /// detail (`energy_kcal` / my-whoop, which `exploreSeries` fuses from `activeKcalEst`). Without this the
+    /// the value the tile shows (imported-first). The imported Apple-Health detail (`active_kcal` /
+    /// apple-health) when the day has an imported value, else NOOP's on-device HR-estimate detail
+    /// (`energy_kcal` / my-whoop, which `exploreSeries` fuses from `activeKcalEst`). Without this the
     /// Calories card always opened the imported-only detail, so an on-device (WHOOP 5.0) user with no import
     /// saw an empty/disagreeing chart. Defaults to the on-device detail when no import is present.
     static func todayCaloriesMetric(hasImportedKcal: Bool, hasOnDeviceKcal: Bool = false) -> MetricDescriptor? {

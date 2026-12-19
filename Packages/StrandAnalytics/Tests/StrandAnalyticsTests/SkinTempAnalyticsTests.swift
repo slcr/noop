@@ -2,8 +2,8 @@ import XCTest
 @testable import StrandAnalytics
 import WhoopProtocol
 
-/// Unit tests for the WHOOP 5.0/MG skin-temperature pipeline in AnalyticsEngine
-/// (macOS parity with the Android SkinTempAnalyticsTest).
+/// Unit tests for the WHOOP 5.0/MG skin-temperature pipeline in
+/// AnalyticsEngine.
 ///
 /// Two parts:
 ///  1. `AnalyticsEngine.wornNightlySkinTempC` — the wear-gated nightly-mean logic (the part
@@ -12,13 +12,13 @@ import WhoopProtocol
 ///     standard `skin_temp` config — pinning the honest cold-start gate (<4 nights ⇒ no
 ///     skinTempDevC) and that a real elevation surfaces as a positive deviation once seeded.
 ///
-/// SCALE NOTE: the firmware stores CENTIDEGREES in skin_temp_raw@73 — °C = raw/100, matching
-/// the Android decoder/tests. (The earlier /128 "AS6221-native" assumption was disproven by the
-/// real captures in Whoop5HistoricalTests: worn raw 3057 / off-wrist 2247 are 30.6 °C skin and
-/// 22.5 °C room ambient under /100, but an impossible 23.9 °C "skin" under /128 — below the worn
-/// gate, silently dropping every real night. PR #97 review / #166.) Worn nightly values on real
-/// hardware are ~30–35 °C, off-wrist/charging ~22–27 °C — exactly the contamination the
-/// wear-gate excludes. All values APPROXIMATE.
+/// SCALE NOTE: the firmware stores CENTIDEGREES in skin_temp_raw@73 — °C = raw/100. (The earlier
+/// /128 "AS6221-native" assumption was disproven by the real captures in Whoop5HistoricalTests:
+/// worn raw 3057 / off-wrist 2247 are 30.6 °C skin and 22.5 °C room ambient under /100, but an
+/// impossible 23.9 °C "skin" under /128 — below the worn gate, silently dropping every real
+/// night. PR #97 review / #166.) Worn nightly values on real hardware are ~30–35 °C,
+/// off-wrist/charging ~22–27 °C — exactly the contamination the wear-gate excludes. All values
+/// APPROXIMATE.
 final class SkinTempAnalyticsTests: XCTestCase {
 
     private func session(start: Int, durSec: Int) -> SleepSession {
@@ -350,7 +350,7 @@ final class SkinTempAnalyticsTests: XCTestCase {
     }
 
     /// #skin-diag: WHOOP 4.0 raw-band visibility. A worn @76 night whose raws sit at 330 surfaces the raw
-    /// band and is kept at 33 °C. Twin of Kotlin funnelSurfacesRawBandAndResolvedAnchorWhoop4.
+    /// band and is kept at 33 °C.
     func testFunnelSurfacesRawBandAndResolvedAnchorWhoop4() {
         let start = 10_000_000
         let sess = [session(start: start, durSec: 600)]

@@ -9,8 +9,6 @@ import WhoopProtocol
 /// took the default. For a fit wearer (resting well under 60) that widens the true heart-rate reserve,
 /// so every sample sits LOWER in the zone table than it should — the workout under-scores relative to
 /// the very day it sits in, which is the incomparability #950 reports.
-///
-/// Twin of Kotlin `ManualWorkoutRescoreRestingHrTest` — same fixtures, same expectations.
 final class ManualWorkoutRescoreRestingHrTests: XCTestCase {
 
     private let profile = UserProfile(weightKg: 70, heightCm: 175, age: 35, sex: "male")

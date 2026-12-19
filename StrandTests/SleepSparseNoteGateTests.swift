@@ -2,7 +2,7 @@ import XCTest
 @testable import Strand
 
 /// The #345 "May be incomplete" gate: sparse motion is necessary, a short total is what makes it worth
-/// saying. Twin of Kotlin `SleepSparseNoteGateTest`.
+/// saying.
 ///
 /// The numbers here are the shape of the false positive this closes: nights of 10.5h, 12h and 12.75h that
 /// carried the sparse flag and were captioned as possibly reading short.

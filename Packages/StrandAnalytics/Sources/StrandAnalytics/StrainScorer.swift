@@ -67,10 +67,10 @@ public enum StrainScorer {
     /// Map any value on WHOOP's 0–21 Day Strain axis onto NOOP's current 0–`maxStrain` Effort axis.
     /// This is deliberately a value conversion, not a one-off threshold constant: callers carrying
     /// any range boundary from the 0–21 scale must pass it through the same mapping.
-    /// Kotlin twin: `StrainScorer.effortValueFromWhoopStrain`. Multiplies by the pre-divided ratio so
-    /// the result is bit-identical to the importers' existing rescale of the same fact
-    /// (`WhoopExportImporter.dayStrainToEffortScale`, `WhoopCsvImporter.DAY_STRAIN_TO_EFFORT_SCALE`);
-    /// `value * maxStrain / whoopMaxStrain` disagrees with them by an ULP on about a quarter of inputs.
+    /// Multiplies by the pre-divided ratio so the result is bit-identical to the importers' existing
+    /// rescale of the same fact (`WhoopExportImporter.dayStrainToEffortScale`,
+    /// `WhoopCsvImporter.DAY_STRAIN_TO_EFFORT_SCALE`); `value * maxStrain / whoopMaxStrain` disagrees
+    /// with them by an ULP on about a quarter of inputs.
     public static func effortValue(fromWhoopStrain value: Double) -> Double {
         value * (maxStrain / whoopMaxStrain)
     }
@@ -173,9 +173,8 @@ public enum StrainScorer {
     }
 
     /// The four published numbers, kept as named constants because the parity ledger inventories
-    /// literal constants and pairs them across the two languages. These four names are what holds Swift
-    /// and Kotlin to the SAME four numbers, and coefficients are exactly the kind of thing worth
-    /// pinning, this issue being the evidence.
+    /// literal constants and pairs them across the two languages. Coefficients are exactly the kind of
+    /// thing worth pinning, this issue being the evidence.
     ///
     /// `banisterScale` KEEPS ITS NAME, which is the one awkward part and is worth stating plainly. It is
     /// the men's multiplier and always was; the defect was that women read it too. The parity ratchet
@@ -192,8 +191,6 @@ public enum StrainScorer {
 
     /// The published pair for this wearer. `sexF` is the single bit the recipe reads, so "female", "f"
     /// and "F" all land here together.
-    ///
-    /// Kotlin twin: `banisterCoefficients`.
     public static func banisterCoefficients(sexF: Bool) -> BanisterCoefficients {
         sexF ? BanisterCoefficients(scale: banisterScaleWomen, b: banisterBWomen)
              : BanisterCoefficients(scale: banisterScale, b: banisterBMen)
@@ -316,8 +313,7 @@ public enum StrainScorer {
     /// comparable, which is what the report was about.
     ///
     /// For a UNIFORMLY spaced series every gap is the same, so this returns the old value for every sample
-    /// and the resulting TRIMP is unchanged — which is why no existing test moves. Byte-parity twin of
-    /// Kotlin `sampleDurationsMinutes`.
+    /// and the resulting TRIMP is unchanged — which is why no existing test moves.
     static func sampleDurationsMinutes(_ hr: [HRSample]) -> [Double] {
         if hr.isEmpty { return [] }
         if hr.count == 1 { return [fallbackSampleMin] }
@@ -358,8 +354,6 @@ public enum StrainScorer {
     ///
     /// The caller must pass `hrReserve > 0`: `zoneWeight` divides by it, and the refusal path reaches this
     /// line with a reserve that can be zero or negative.
-    ///
-    /// Byte-identical to the Kotlin twin `StrainScorer.zoneMinutes`.
     static func zoneMinutes(_ hr: [HRSample], restingHR: Double, hrReserve: Double,
                             durations: [Double]) -> [Double] {
         var out = [Double](repeating: 0.0, count: 6)
@@ -405,8 +399,8 @@ public enum StrainScorer {
         if trimp <= 0 { return 0 }
         // D ≤ 1 (and NaN) is outside the map's domain: ln(1) = 0 divides to ±∞, ln(D) < 0 below 1
         // flips the sign, and ln(D) is NaN at or below 0. Out-of-domain D is no score, like
-        // TRIMP ≤ 0 — before this guard D = 1 returned +Inf here and a saturated 9.2e16 on Android
-        // for the same input (the denominator-domain fix). The default 7201 is unaffected.
+        // TRIMP ≤ 0 — before this guard D = 1 returned +Inf here (the denominator-domain fix). The
+        // default 7201 is unaffected.
         guard denominator > 1 else { return 0 }
         let value = maxStrain * log(trimp + 1.0) / log(denominator)
         return (value * 100).rounded() / 100
@@ -481,7 +475,7 @@ public enum StrainScorer {
         // live-HR tick with no sink, so by the time the scoring pass asks with one the answer is already
         // cached — and a cache hit never reaches the code that emits, so the line would simply never
         // appear. Recomputing one day per pass to be able to report it is the trade, and it is a cheap
-        // one. Kotlin has no memo here and always emits; this keeps the two behaving the same.
+        // one.
         guard diag == nil else {
             return strainUncached(hr, maxHR: maxHR, restingHR: restingHR, method: method, sex: sex,
                                   denominator: resolvedDenominator, diag: diag, day: day)
@@ -513,7 +507,7 @@ public enum StrainScorer {
     /// Changes no score. `hrmaxSource` is the branch the CALLER took, because the branch is only visible
     /// there — `strain` receives an HRmax with its provenance already discarded.
     ///
-    /// No PII: a day key and four bpm values. Byte-identical to the Kotlin twin `dayCalibrationLine`.
+    /// No PII: a day key and four bpm values.
     public static func dayCalibrationLine(day: String, hrmax: Double?, hrmaxSource: String,
                                           tanaka: Double?, observedPeak: Double?,
                                           restingHR: Double) -> String {
@@ -530,8 +524,6 @@ public enum StrainScorer {
     /// consecutive samples (`sustainedPeak`), so a run of lines shows how much of each day's `peak` was a
     /// single sample. Its own function, appended by the caller, so the calibration line's existing
     /// contract stays as it is. Same formatter as the fields before it; nil renders as `nil`, not 0.
-    ///
-    /// Byte-identical to the Kotlin twin `sustainedPeakField`.
     public static func sustainedPeakField(_ sustainedPeak: Double?) -> String {
         " sustained=\(WorkoutDetector.round0(sustainedPeak))"
     }
@@ -553,14 +545,12 @@ public enum StrainScorer {
     /// The minimum over each run, not its mean: one spike inside five ordinary samples must not lift the
     /// value, which is the whole point of the field. nil rather than a fallback to the raw peak, so a sparse
     /// day reads as "not measured" and not as "held".
-    ///
-    /// Byte-identical to the Kotlin twin `sustainedPeak`.
     public static func sustainedPeak(_ hr: [HRSample],
                                      samples: Int = sustainedPeakSamples,
                                      windowS: Int = sustainedPeakWindowS) -> Double? {
         guard samples > 0, hr.count >= samples else { return nil }
-        // Ordered by (ts, bpm), not ts alone: Swift's sort is not stable and Kotlin's is, so two samples
-        // sharing a second could otherwise form different runs on the two platforms.
+        // Ordered by (ts, bpm), not ts alone: Swift's sort is not stable, so two samples sharing a
+        // second could otherwise form different runs.
         let sorted = hr.sorted { ($0.ts, $0.bpm) < ($1.ts, $1.bpm) }
         var best: Int?
         for i in 0 ... (sorted.count - samples) {
@@ -575,8 +565,6 @@ public enum StrainScorer {
     /// The ` span=` field appended after `sustained=`: how many seconds the run behind that value covered
     /// (`sustainedPeakSpan`). Its own function, appended by the caller, like `sustainedPeakField`. nil
     /// renders as `nil`, not 0.
-    ///
-    /// Byte-identical to the Kotlin twin `sustainedPeakSpanField`.
     public static func sustainedPeakSpanField(_ spanS: Int?) -> String {
         " span=\(spanS.map(String.init) ?? "nil")"
     }
@@ -591,8 +579,6 @@ public enum StrainScorer {
     /// When several runs reach the same value, the longest span among them: the strongest evidence that
     /// the value was held. Same rule and same ordering as `sustainedPeak`, so the two fields always
     /// describe the same run.
-    ///
-    /// Byte-identical to the Kotlin twin `sustainedPeakSpan`.
     public static func sustainedPeakSpan(_ hr: [HRSample],
                                          samples: Int = sustainedPeakSamples,
                                          windowS: Int = sustainedPeakWindowS) -> Int? {
@@ -620,10 +606,6 @@ public enum StrainScorer {
     ///
     /// `enough` is the `strain` gate spelled out: dense (>= minReadings) OR sparse-but-sustained. `trimp`
     /// and `strain` are absent when the gate refused, which is exactly the case a bare 0 hides.
-    /// Kotlin twin: `StrainScorer.scoreFunnelLine`. Phrased with the word "twin" deliberately:
-    /// the scanner's claim patterns require it, so the previous "Byte-identical to the Kotlin ..."
-    /// read as a twin claim to a human and was invisible to the ledger, which is why adding an
-    /// argument here orphaned both identities instead of re-forming the pair at the new arity.
     public static func scoreFunnelLine(day: String, hrSamples: Int, enough: Bool,
                                        maxHR: Double, maxHRProvided: Bool, restingHR: Double,
                                        method: Method, trimp: Double?, strain: Double?,
@@ -638,9 +620,8 @@ public enum StrainScorer {
         var out = "effort score day=\(day) hr=\(hrSamples) enough=\(enough)"
         out += " hrMax=\(r1(maxHR))(\(src))"
         out += " rhr=\(r1(restingHR)) reserve=\(r1(maxHR - restingHR))"
-        // Method carries no raw value here; interpolating the case yields "edwards"/"banister", which
-        // is exactly what Kotlin's `method.name.lowercase()` produces. The two lines must match byte for
-        // byte, so this is the one spelling that keeps them equal.
+        // Method carries no raw value here; interpolating the case yields "edwards"/"banister". The two
+        // lines must match byte for byte, so this is the one spelling that keeps them equal.
         out += " method=\(method)"
         out += " trimp=\(trimpText) strain=\(strainText)"
         // Per-zone minutes, appended last so every field before this one keeps its position and the

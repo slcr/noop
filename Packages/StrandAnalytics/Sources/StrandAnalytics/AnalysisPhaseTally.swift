@@ -20,11 +20,9 @@ public enum AnalysisPhaseTally {
     /// is still unmeasured.
     ///
     /// `scope` names WHAT was bracketed, and it is a parameter rather than a constant because the two
-    /// platforms can afford to measure different amounts: Android's `analyzeRecentOnCpu` sits under a
-    /// JaCoCo method-size ratchet that leaves no room for the marks, so it brackets only its persist
-    /// helper. A line that said `postLoop` while timing part of the post-loop would misreport its own
-    /// total, which is the one thing a cost line must not do. Byte-identical to the Kotlin
-    /// `AnalysisPhaseTally.logLine`.
+    /// platforms can afford to measure different amounts. A line that said `postLoop` while timing
+    /// part of the post-loop would misreport its own total, which is the one thing a cost line must
+    /// not do.
     public static func logLine(scope: String, _ phases: [(name: String, seconds: Double)]) -> String {
         let parts = phases.map { "\($0.name)=\(millis($0.seconds))ms" }
         let total = phases.reduce(0.0) { $0 + $1.seconds }
@@ -35,10 +33,9 @@ public enum AnalysisPhaseTally {
     /// Seconds to whole milliseconds, floored at zero.
     ///
     /// The clamp is the parity contract, not defensive habit. These are `Date()` differences, and a wall
-    /// clock that steps backwards mid-pass (an NTP correction is enough) yields a negative interval — the
-    /// one input where Swift's round-half-away-from-zero and Kotlin's round-half-up disagree, at exactly
-    /// -0.5 ms. Clamping first makes both sides provably identical instead of identical only while the
-    /// clock behaves. A phase cannot take less than no time, so nothing true is lost.
+    /// clock that steps backwards mid-pass (an NTP correction is enough) yields a negative interval.
+    /// Clamping first makes both sides provably identical instead of identical only while the clock
+    /// behaves. A phase cannot take less than no time, so nothing true is lost.
     private static func millis(_ seconds: Double) -> Int {
         guard seconds.isFinite, seconds > 0 else { return 0 }
         return Int((seconds * 1000).rounded())

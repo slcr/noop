@@ -166,8 +166,8 @@ enum TestBundleAssembler {
     // MARK: - assemble (the entrypoint behind the Report button, the Group D integration seam)
 
     /// The build channel string for meta.json. Sideloaded iOS reads "sideload" with `signed=false`; an
-    /// App Store / TestFlight iOS install reads "App Store"; macOS and Android are fixed per flavour. We
-    /// never fabricate: the iOS read derives from IOSDiagnostics.isSideloaded.
+    /// App Store / TestFlight iOS install reads "App Store"; macOS is fixed. We never fabricate: the iOS
+    /// read derives from IOSDiagnostics.isSideloaded.
     private static func buildProvenance() -> TestBundleMeta.Build {
         #if os(iOS)
         let sideloaded = IOSDiagnostics.capture().isSideloaded ?? true
@@ -338,10 +338,9 @@ enum TestBundleAssembler {
     /// so the line is unit-testable without a live clock.
     /// The universal R-R transport line (#2117): what the device banked versus what its unit policy can
     /// score. nil when nothing has been resolved this session, or for a device the policy does not govern.
-    /// The judgement is `UniversalTrace.rrTransportLine`, shared byte for byte with Android; this is the
-    /// hand-off.
-    /// #2252: one `[universal]` line when the Oura sidecars disagree about where the ring's clock started,
-    /// or nil when they agree, which is the healthy case and the common one.
+    /// The judgement is `UniversalTrace.rrTransportLine`; this is the hand-off. #2252: one `[universal]` line
+    /// when the Oura sidecars disagree about where the ring's clock started, or nil when they agree, which is
+    /// the healthy case and the common one.
     ///
     /// The ticks×10 defect (#2239) filed whole sessions in the past, and the store keeps no ring-time, so
     /// nothing in it can say which rows those were. The decoded sidecars keep both axes, so the epoch each
@@ -370,10 +369,7 @@ enum TestBundleAssembler {
     /// Pull `(ringTs, utc)` out of a decoded Oura sidecar's JSONL text.
     ///
     /// App-layer rather than beside `OuraRingEpochScan` in WhoopStore, which is where the epoch
-    /// MATHEMATICS lives and is kept in lockstep with Android. Reading these files is not shared work:
-    /// Android's own `TestBundleAssembler` collects no Oura sidecars, so a twin of this would be dead code
-    /// on that side, and dead code in a twin is worse than platform-local parsing that can be twinned the
-    /// day Android grows the same surface.
+    /// MATHEMATICS lives. Reading these files is not shared work.
     ///
     /// Scans for the two fields rather than decoding each line as JSON: the sidecars are megabytes of
     /// hand-built objects, and a line that is truncated or from an unknown schema is skipped rather than

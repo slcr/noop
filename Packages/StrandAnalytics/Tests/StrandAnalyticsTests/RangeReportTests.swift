@@ -2,8 +2,7 @@ import XCTest
 @testable import StrandAnalytics
 
 /// RangeReportEngine — the data model for a shareable offline trends report over a date
-/// range. The oracle for the Android RangeReportTest; keep the two in lockstep (same
-/// fixtures, same assertions — cross-platform parity is the contract).
+/// range.
 final class RangeReportTests: XCTestCase {
 
     // A clean +10/day recovery ramp across four days.

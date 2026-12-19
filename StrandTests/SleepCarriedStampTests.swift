@@ -4,8 +4,7 @@ import WhoopStore
 
 /// #1946: a carried prior-night metric value must be stamped with its day so it is not passed off
 /// as tonight's read. The `SleepModel.Metric` tuple now carries `latestDay` alongside `latest`, and
-/// `carriedMetricCaption` returns "Carried · <date>" when the value is from a prior day. Byte-parity
-/// twin of Kotlin `SleepCarriedStampTest`.
+/// `carriedMetricCaption` returns "Carried · <date>" when the value is from a prior day.
 final class SleepCarriedStampTests: XCTestCase {
 
     private func day(_ d: String, resp: Double? = nil, eff: Double? = nil) -> DailyMetric {

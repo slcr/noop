@@ -4,8 +4,6 @@ import XCTest
 /// #2252: the ticks×10 defect (#2239) filed whole sessions in the past, and the store keeps no
 /// ring-time, so nothing there can say which rows they were. The decoded sidecars keep both axes, so
 /// the epoch each row implies (`utc - ringTs/10`) separates a mis-anchored session from an honest one.
-///
-/// Kotlin twin: `OuraRingEpochScanTest.kt`.
 final class OuraRingEpochScanTests: XCTestCase {
 
     /// The ring really runs at 9.94 to 10.25 ticks per second, so a correctly anchored session's implied
@@ -86,9 +84,9 @@ final class OuraRingEpochScanTests: XCTestCase {
         XCTAssertEqual(OuraRingEpochScan.cluster(mixed).map(\.rows), [1])
     }
 
-    /// Two clusters sharing a median epoch must come back in the SAME order on both platforms. Swift's
-    /// `sorted(by:)` is not stable and Kotlin's `sortedByDescending` is, so ordering on the epoch alone
-    /// would let the two disagree about which cluster `summaryLine` calls "newest".
+    /// Two clusters sharing a median epoch must come back in the SAME order. Swift's
+    /// `sorted(by:)` is not stable, so ordering on the epoch alone would leave which cluster
+    /// `summaryLine` calls "newest" undefined.
     func testClustersWithTheSameEpochAreOrderedDeterministically() {
         // Two runs far enough apart to be separate clusters, contrived to share a median epoch.
         var rows: [(ringTs: UInt32, utc: Int)] = []

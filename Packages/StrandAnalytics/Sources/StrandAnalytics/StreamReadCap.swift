@@ -102,7 +102,6 @@ public enum StreamReadCap {
     /// global reporter anchor while Today showed the scored night, so on a strap whose learned anchor
     /// differs the two readouts of one night disagreed by `(learned - 826) * 0.05` °C, ~15 °F in the field.
     /// Learning over the chart's own visible window instead would leave them disagreeing slightly.
-    /// Twin of the Kotlin `StreamReadCap.skinAnchorScanRange`.
     public static func skinAnchorScanRange(nowLocalMidnight: Int,
                                            maxDays: Int = routineScoringDays) -> (from: Int, to: Int) {
         (nowLocalMidnight - (maxDays - 1) * 86_400 - lookbackSeconds, nowLocalMidnight + 18 * 3_600)

@@ -212,7 +212,7 @@ final class LiftingImporterTests: XCTestCase {
         XCTAssertEqual(LiftingImporter.detectFormat(data: Data("title,start_time\n".utf8)), .hevyCsv)
     }
 
-    func testVolumeLoadNoteMatchesKotlinForTitledAndUntitledSessions() {
+    func testVolumeLoadNoteForTitledAndUntitledSessions() {
         func session(title: String?) -> LiftingSession {
             LiftingSession(start: Date(timeIntervalSince1970: 0), end: Date(timeIntervalSince1970: 0),
                            volumeLoadKg: 12400, setCount: 18, exerciseCount: 5, totalReps: 120,
@@ -229,9 +229,8 @@ final class LiftingImporterTests: XCTestCase {
     // MARK: - Hevy API (draft)
 
     /// A weight is narrowed nowhere, so nothing traps — but `Double("1e9999")` is infinity, and an
-    /// infinite top set rides out to the session note while poisoning the volume total. Kotlin always
-    /// dropped it at the parse; Swift did not, which meant the same hostile CSV imported differently
-    /// depending on the phone. The set still counts as work done, it just carries no weight.
+    /// infinite top set rides out to the session note while poisoning the volume total. The set still
+    /// counts as work done, it just carries no weight.
     func testHevyCSVRejectsANonFiniteWeight() {
         let csv = """
         title,start_time,exercise_title,set_type,weight_kg,reps
@@ -359,7 +358,7 @@ final class LiftingImporterTests: XCTestCase {
         let s = LiftingImporter.parseHevyAPI(data: apiPage(mixed)).sessions[0]
         XCTAssertEqual(s.setCount, 3, "warmup excluded; dropset and failure are working sets")
         // 20×10 + 15×8 + 12×6 = 200 + 120 + 72; pre-summed because the literal arithmetic blows the
-        // Swift type-check budget. Kotlin's twin computes it inline, which is what caught this sum.
+        // Swift type-check budget.
         XCTAssertEqual(s.volumeLoadKg, 392, accuracy: 0.001)
         XCTAssertEqual(s.totalReps, 24)
     }

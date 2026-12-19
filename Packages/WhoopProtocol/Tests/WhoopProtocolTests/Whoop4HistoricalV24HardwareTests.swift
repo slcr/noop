@@ -73,10 +73,9 @@ final class Whoop4HistoricalV24HardwareTests: XCTestCase {
 
     func testUnmappedVersionFallsBackToV24WhenPhysicallyValid() {
         // The same real record, but with its version byte (frame[5]) relabeled to one the schema does
-        // NOT map (99 — matching the Android HistoricalFallbackTest stand-in; 25 is now a real mapped
-        // layout, see Whoop4HistoricalV25Tests). Because firmware versions overwhelmingly share the v24
-        // DSP layout, the fallback should decode it via that layout — and accept it, since the result is
-        // physically valid (|gravity| ≈ 1 g, HR plausible). Without this, the record yields no gravity → no sleep.
+        // NOT map. Because firmware versions overwhelmingly share the v24 DSP layout, the fallback should decode
+        // it via that layout — and accept it, since the result is physically valid (|gravity| ≈ 1 g, HR
+        // plausible). Without this, the record yields no gravity → no sleep.
         var f = bytes(realV24Hex)
         f[5] = 99
         let p = parseFrame(f).parsed

@@ -37,9 +37,9 @@ import WhoopStore
 /// joints instead — does the shipping stager stage the night, and does a staged night yield a composite.
 ///
 /// The display half (whether Today shows a stale carried value or falls through to its no-data state) is
-/// #977's `freshRestScore` + `isCarryStale`, which live in the app target and are covered there and by
-/// Android's `RestFreshnessTest`. This package pins only what it owns, and says so at the bottom of the
-/// file rather than keeping a test that re-simulates a rule it cannot import.
+/// #977's `freshRestScore` + `isCarryStale`, which live in the app target and are covered there. This
+/// package pins only what it owns, and says so at the bottom of the file rather than keeping a test that
+/// re-simulates a rule it cannot import.
 final class Live5NoGravityRestChainTests: XCTestCase {
 
     private func hrStream(start: Int, durationS: Int, bpm: Int) -> [HRSample] {
@@ -121,10 +121,10 @@ final class Live5NoGravityRestChainTests: XCTestCase {
 
     // MARK: - Stage 3: the display-side freeze this produces
 
-    /// Reproduces the Today resolver's tail fallback (iOS LiquidTodayView.swift line 777 /
-    /// Android TodayScreen.kt line 689): when today has no `sleep_performance` row, both
-    /// platforms fall back to the latest value in the series. If new nights never write a row,
-    /// that latest value is pinned to the last night that WAS scored — 93 — forever.
+    /// Reproduces the Today resolver's tail fallback: when today has no `sleep_performance`
+    /// row, both platforms fall back to the latest value in the series. If new nights never
+    /// write a row, that latest value is pinned to the last night that WAS scored — 93 —
+    /// forever.
     // The downstream joint - a STAGED night yields a composite - deliberately has no test here either.
     // `Rest.composite` is exercised in `RestWiringImpactTests`, `RestSubScoreTraceTests`,
     // `SleepStageTotalsTests` and `AnalyticsEngineTests`; a fifth assertion that a complete row scores
@@ -136,6 +136,5 @@ final class Live5NoGravityRestChainTests: XCTestCase {
     // reads like coverage. Since #977 the rule it meant to describe is `freshRestScore` + `isCarryStale`:
     // today's own value wins, the carry applies only on today and only inside the freshness window, and
     // otherwise the read-out falls through to its no-data state instead of freezing on a weeks-old number.
-    // Those live in the app target and in Android's `TodayScoring.freshRestScore`, covered by
-    // `RestFreshnessTest`. This package pins what it owns and points at the rest.
+    // Those live in the app target. This package pins what it owns and points at the rest.
 }

@@ -2,9 +2,7 @@ import XCTest
 @testable import StrandAnalytics
 
 /// `AnalyzeRecentDayCache.cacheKey` — the per-day reuse identity for `analyzeRecent`'s pass-1 loop.
-/// Oracle for the Android `AnalyzeRecentDayCacheTest`; keep the two in lockstep on the invalidation rules
-/// (the exact key STRING may differ across platforms — the cache is in-memory and per-platform — but the
-/// set of changes that must / must not invalidate a reused day is a shared contract).
+/// Pins the invalidation rules: the set of changes that must / must not invalidate a reused day.
 final class AnalyzeRecentDayCacheTests: XCTestCase {
     /// A settled night's other-stream witness (`WhoopStore.dayStreamFingerprint`) — opaque to the key, so
     /// these tests only need two values that differ.
@@ -43,8 +41,6 @@ final class AnalyzeRecentDayCacheTests: XCTestCase {
     /// replaying the detail would break the cache's whole promise, that a reused night is indistinguishable
     /// from a freshly-scored one. Folding the flag into the key costs one day's re-score per rollover, and
     /// only while a trace mode is on.
-    ///
-    /// Byte-parity twin of Kotlin `theHrvDetailDayIsNotReusedAsAnOrdinaryNight`.
     func testTheHrvDetailDayIsNotReusedAsAnOrdinaryNight() {
         let detail = AnalyzeRecentDayCache.cacheKey(owner: "dev1", hrCount: 178_000,
                                                     hrMaxTs: 1_700_000_000,
@@ -62,8 +58,6 @@ final class AnalyzeRecentDayCacheTests: XCTestCase {
     /// respiration, SpO2, gravity, steps, skin temp, events, or a PPG-derived HR second — with this night's
     /// `hrCount`/`hrMaxTs` completely unmoved. Keyed on HR alone that said "reuse" and re-served the
     /// HRV-less scan for the rest of the session, force refreshes included.
-    ///
-    /// Byte-parity twin of Kotlin `aStreamArrivingAfterHrInvalidatesTheReusedNight`.
     func testAStreamArrivingAfterHrInvalidatesTheReusedNight() {
         // Same night, same HR rows — only the other-stream witness moved.
         let hrOnly = AnalyzeRecentDayCache.cacheKey(

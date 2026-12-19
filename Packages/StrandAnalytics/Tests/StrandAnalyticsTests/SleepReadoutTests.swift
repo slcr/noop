@@ -48,7 +48,7 @@ final class SleepReadoutTests: XCTestCase {
     }
 }
 
-/// The Recovery / HRV live-readout parsers (Test Centre Group G). Twin of the Android TestReadout tests.
+/// The Recovery / HRV live-readout parsers (Test Centre Group G).
 final class TestReadoutTests: XCTestCase {
     func testLastChargeBreakdownParsesScoreAndBand() {
         let tail = [

@@ -7,7 +7,6 @@ import StrandAnalytics
 /// The Insights "Rest" outcome covers strap-only nights. Both Insights screens read the imported
 /// `sleep_performance` series alone, so a Bluetooth-only wearer had no Rest effects, no Rest ↔ Charge
 /// relationship and no Rest experiments, while Today and Trends showed a Rest score for the same nights.
-/// Same fixture shape as the Kotlin `InsightsRestOutcomeTest`.
 final class InsightsRestOutcomeTests: XCTestCase {
 
     private let canonical = "my-whoop"
@@ -89,7 +88,7 @@ final class InsightsRestOutcomeTests: XCTestCase {
         try await store.upsertDevice(id: canonical, mac: nil, name: "WHOOP")
 
         // Irregular yes days, so lag 0 is the best lag on its own; Rest sits 20 points lower on them (± 1 so
-        // the two groups have variance). Same layout as the Kotlin test.
+        // the two groups have variance).
         let yesDays: Set<Int> = [1, 4, 5, 8, 11, 12, 13, 17, 18, 20]
         var points: [MetricPoint] = [], journal: [JournalEntry] = [], days: [DailyMetric] = []
         var yesCount = 0, noCount = 0

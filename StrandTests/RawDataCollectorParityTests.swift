@@ -1,15 +1,15 @@
 import XCTest
 @testable import Strand
 
-/// Feature-level parity guard for the Android and Apple raw-data collectors. The shared oracle lists
-/// every user-visible/session-lifecycle capability and source markers on both implementations.
+/// Feature-level guard for the raw-data collector. The fixture lists every
+/// user-visible/session-lifecycle capability and its source markers.
 final class RawDataCollectorParityTests: XCTestCase {
     private struct Oracle: Decodable {
         let schemaVersion: Int
         let capabilities: [String: Capability]
         enum CodingKeys: String, CodingKey { case schemaVersion = "schema_version", capabilities }
     }
-    private struct Capability: Decodable { let swift: [String]; let kotlin: [String] }
+    private struct Capability: Decodable { let swift: [String] }
 
     private var repoRoot: URL {
         URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()

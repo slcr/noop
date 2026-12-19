@@ -1,13 +1,11 @@
 import XCTest
 @testable import StrandDesign
 
-/// The Swift half of a tier table written twice, in two languages: `chartTimeTicks` here and
-/// `chartTimeTicks` in Kotlin `Charts.kt`, pinned there by `ChartTimeTicksTest`. Eight thresholds
-/// duplicated across platforms is exactly the shape that drifts, and a drift is invisible in a build.
+/// Eight thresholds duplicated across platforms is exactly the shape that drifts, and a drift is
+/// invisible in a build.
 ///
-/// Only POSITIONS are compared, because only positions are shared: Swift draws its labels with
-/// `AxisValueLabel()` in the viewer's locale while Kotlin formats "HH:mm" itself, so the function
-/// returns dates and never formats a string.
+/// Only POSITIONS are compared: the labels are drawn with `AxisValueLabel()` in the viewer's
+/// locale, so the function returns dates and never formats a string.
 final class ChartTimeTicksTests: XCTestCase {
 
     private let calendar: Calendar = {

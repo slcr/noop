@@ -117,8 +117,8 @@ final class BackupSyncRoundTripTests: XCTestCase {
     }
 
     func testSettingsAreNotAppliedWhenTheRestoreIsRejected() throws {
-        // A foreign (Room) DB zipped together WITH a settings payload: the origin gate refuses the
-        // restore, so the settings must not leak through either ("apply AFTER the DB swap succeeds").
+        // A foreign DB zipped together WITH a settings payload: the origin gate refuses the restore,
+        // so the settings must not leak through either ("apply AFTER the DB swap succeeds").
         let foreign = tmp.appendingPathComponent("foreign.sqlite")
         try makeForeignDatabase(at: foreign)
         let backup = tmp.appendingPathComponent("foreign.noopbak")
@@ -141,7 +141,7 @@ final class BackupSyncRoundTripTests: XCTestCase {
     // MARK: - Foreign SQLite is rejected, live DB untouched
 
     func testForeignSqliteIsRejectedAndLiveDbIntact() throws {
-        // A Room/Android-flavoured DB: valid SQLite, but no `grdb_migrations`. It DOES hold a `device`
+        // A foreign-flavoured DB: valid SQLite, but no `grdb_migrations`. It DOES hold a `device`
         // table, so the origin gate must refuse it (would otherwise strand the GRDB migrator).
         let foreign = tmp.appendingPathComponent("foreign.sqlite")
         try makeForeignDatabase(at: foreign)
@@ -387,7 +387,7 @@ final class BackupSyncRoundTripTests: XCTestCase {
         defer { sqlite3_close(db) }
         try exec(db, "CREATE TABLE room_master_table (id INTEGER PRIMARY KEY, identity_hash TEXT)")
         try exec(db, "CREATE TABLE device (id TEXT NOT NULL PRIMARY KEY)")
-        try exec(db, "INSERT INTO device (id) VALUES ('android-strap')")
+        try exec(db, "INSERT INTO device (id) VALUES ('foreign-strap')")
     }
 
     private func deviceRows(in url: URL, readWrite: Bool = false) throws -> [String] {

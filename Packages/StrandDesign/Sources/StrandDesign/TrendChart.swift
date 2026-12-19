@@ -42,8 +42,6 @@ public func hrGapRuns(segments: [String]) -> [ClosedRange<Int>] {
 /// A step of exactly one bucket is contiguous. Anything longer means at least one bucket held nothing,
 /// and that is the break. No tolerance for "just one missing": a five-minute hole is still five minutes
 /// of invention, and the stress trace made the same call when it stopped drawing through unscored hours.
-///
-/// Byte-identical twin of the Kotlin `hrGapSegmentIds`.
 public func hrGapSegments(bucketTs: [Int], bucketSeconds: Int) -> [String] {
     var segment = 0
     return bucketTs.enumerated().map { i, ts in
@@ -427,8 +425,8 @@ public struct TrendChart: View {
         // its value when 0 is in the domain. The LINE uses a data-FITTED domain (often non-zero — e.g. an
         // RHR window of ~48…61) to show variation; reusing that for bars would float every bar near full
         // height with the real differences squashed into the top. So in bar mode we drop the floor to 0
-        // (or below, should a caller ever plot negatives), matching Android's zero-based BarChart. The
-        // upper bound (with the caller's headroom) is unchanged, so the line's domain is untouched.
+        // (or below, should a caller ever plot negatives). The upper bound (with the caller's headroom)
+        // is unchanged, so the line's domain is untouched.
         .chartYScale(domain: plotYDomain)
         // Clip the plot to its own bounds. catmullRom interpolation overshoots past the data extremes
         // on sharp turns, and the AreaMark gradient is drawn UNCLIPPED — so on a spiky HR curve the

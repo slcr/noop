@@ -6,8 +6,7 @@ import XCTest
 /// field on exactly this classification, which makes it load-bearing rather than cosmetic: widen it and
 /// a rate limit starts demanding a new key, narrow it and the trap comes back.
 ///
-/// The same table is asserted in Kotlin `AiKeyRejectionTest`, so the two platforms cannot start
-/// disagreeing about which failures are the wearer's to fix. Pure logic, no network.
+/// Pure logic, no network.
 final class AIKeyRejectionTests: XCTestCase {
 
     func testIsKeyRejection() {

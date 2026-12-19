@@ -6,14 +6,14 @@ import WhoopStore
 ///
 /// The defect these pin: the imported vendor history was folded in full while the wearer's own nights
 /// entered only from the scan window, so the import kept about a third of the weight however long NOOP had
-/// been worn. Byte-identical twin: Kotlin `ChargeBaselinesTest` (same cases, same oracle literal).
+/// been worn. Byte-identical twin.
 final class ChargeBaselinesTests: XCTestCase {
 
     private let hrvCfg = Baselines.hrvCfg
     private let rhrCfg = Baselines.restingHRCfg
 
     /// `yyyy-MM-dd` for a day count from 1970-01-01 (Howard Hinnant's civil-from-days), so the cases need no
-    /// calendar or time zone. The Kotlin twin uses `LocalDate.ofEpochDay`, which yields the same keys.
+    /// calendar or time zone.
     private static func dayKey(_ epochDay: Int) -> String {
         let z = epochDay + 719_468
         let era = (z >= 0 ? z : z - 146_096) / 146_097
@@ -265,10 +265,9 @@ final class ChargeBaselinesTests: XCTestCase {
                        "charge baseline anchor=2026-09-30 window=21d hrv=own/45 rhr=seed/9+40 resp=own/45 skin=own/45")
     }
 
-    // MARK: - Oracle (shared with Kotlin)
+    // MARK: - Oracle
 
-    /// A deterministic spread of imported/own histories, anchors and epochs. The same generator runs in the
-    /// Kotlin twin and both assert the same literal, so either side drifting fails its own suite.
+    /// A deterministic spread of imported/own histories, anchors and epochs.
     static func oracleLines() -> [String] {
         var s: UInt64 = 2525
         func next() -> Int {
