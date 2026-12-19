@@ -24,8 +24,9 @@ device, and works out recovery, strain, HRV and sleep there.
 
 > **This is a personal, modified fork for Apple platforms.** It is based on
 > [`ryanbr/noop`](https://github.com/ryanbr/noop), with a redesigned interface and the Android app
-> removed. For Android, ready-made downloads or community support, go to that project. This fork
-> has no releases of its own, so you build it from source.
+> removed. For Android or community support, go to that project. For iPhone, this fork publishes an
+> `.ipa` for Sideloadly or AltStore under [Releases](https://github.com/slcr/noop/releases). Build
+> the Mac and Watch apps from source.
 
 > **Not affiliated with WHOOP, and not a medical device.** NOOP is an unofficial interoperability
 > project, not endorsed by or connected to WHOOP, Inc. Use it only with a strap you own. Every score

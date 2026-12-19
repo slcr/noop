@@ -61,6 +61,17 @@ xcodebuild -project Strand.xcodeproj -scheme NOOPWatch \
   -destination 'generic/platform=watchOS' CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO build
 ```
 
+### iPhone releases (always)
+
+Whenever a finished change is committed, or the user asks for an `.ipa`, publish it as a GitHub release on `slcr/noop`:
+
+```bash
+Tools/release-ios.sh               # build, tag v<version>-b<commit count>, upload the .ipa
+Tools/release-ios.sh --no-publish  # only build/release/NOOP-…-ios.ipa, also works with uncommitted changes
+```
+
+The `.ipa` is for Sideloadly / AltStore / SideStore. The script pushes only the tag, not the branch. `Tools/release.sh` is the old upstream publisher: do not use it.
+
 Important build notes:
 - **Run `xcodebuild` sequentially** against `Strand.xcodeproj` — concurrent runs race on the shared SPM package cache (`grdb.swift`).
 - **Package tests do not compile app targets.** When changing app-target Swift under `Strand/`, `StrandiOS*/`, or `NOOPWatch*/`, build both `Strand` (macOS) and `NOOPiOS` (iOS) — shared files (`TodayView`, `LiquidTodayView`, `Repository`, etc.) must compile for both.
