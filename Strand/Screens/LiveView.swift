@@ -79,13 +79,6 @@ struct LiveView: View {
     /// is tested first.
     private var activeConnection: Bool { activeIsWhoop && live.connected && live.bonded }
 
-    /// A non-WHOOP live source (the Oura ring) that is connected and actively streaming live HR. It
-    /// authenticates and streams but never reaches a WHOOP encrypted bond, so `bonded` stays false and
-    /// `activeConnection` never trips — which left the console reading "stream not yet trusted" for a
-    /// perfectly good ring stream. The status copy below treats this as a trusted live stream; the
-    /// bond-only feature gates (buzz, alarm, HRV snapshot) keep keying off `activeConnection`. (#69 twin.)
-    private var ringStreaming: Bool { live.connected && live.streamingLiveHR }
-
     /// Single source for the pill and the offline Connect callout, so they cannot contradict.
     /// Same resolver as `LiveState.connectionStatus`, but with this view's registry-derived `activeIsWhoop`
     /// (#2075), which can lead the published `live.activeIsWhoop` for a frame on a device switch.
@@ -130,11 +123,9 @@ struct LiveView: View {
                 // also appears in Settings). A 5/MG strap still bonded to the WHOOP app refuses pairing
                 // with "Encryption is insufficient" — this tells the user to free it and re-pair.
                 if let hint = live.pairingHint { pairingHintBanner(hint) }
-                // Primary Connect affordance, surfaced ABOVE the fold whenever there's no link. The real
-                // Scan & Connect control otherwise lives in `controls` (below the Signal Trust grid), so
-                // an offline user saw only inert copy up top. Gated purely on `!live.connected`, so it
-                // disappears the instant the radio connects. Shared with macOS — it reuses `scanButton`,
-                // which the wide layout already renders in `controls`.
+                // Primary Connect affordance, surfaced ABOVE the fold whenever there's no link, so an
+                // offline user is not left with inert copy up top. It disappears the instant the radio
+                // connects, and the strap list below carries Re-scan from then on.
                 // WHOOP only (#2305): under a ring this card named the ring over a button that ran a
                 // WHOOP scan — the #2303 reporter's Re-scan ran a full 5/MG handshake with the ring active.
                 if offlineCalloutShown { offlineConnectCallout }
@@ -150,23 +141,8 @@ struct LiveView: View {
                     standardHRNote(live.standardHRMode ?? "")
                 }
                 sessionConsole
-                // Show the strap picker whenever we're not actively streaming, so a user with both a
-                // WHOOP 4 and a 5/MG can switch between them. (It used to hide once `bonded`, which is
-                // sticky across disconnects — so after the first pairing the picker vanished for good.)
-                // WHOOP only (#2305): `activeConnection` is false for a ring BY CONSTRUCTION, so without
-                // the brand gate the WHOOP picker was shown MORE readily under a ring than under a strap.
-                if activeIsWhoop, !activeConnection { modelPicker }
-                // Scan / Buzz / Disconnect are the WHOOP path (`model.scan` → `BLEManager.connect`, the
-                // explicit user-connect that bypasses the #1881 active-device gate on purpose). A ring
-                // gets its own row; any other brand keeps the Devices row alone.
-                if activeIsWhoop {
-                    controls
-                } else if activeIsOura {
-                    ringControls
-                }
-                manageDevicesRow
-                DisclosureGroup("Signal quality") { signalTrustRail }
-                DisclosureGroup("Strap log and diagnostics") { LiveLogCard() }
+                strapSection
+                diagnosticsSection
             }
         }
         .onAppear { refreshLiveSession(); consumeActiveWorkoutRequest() }
@@ -220,84 +196,68 @@ struct LiveView: View {
 
     // MARK: - Console header
 
-    /// The console's top band: the connection pill + a connection-mode badge (+ a live SYNCING badge
-    /// while a history offload runs), with battery / worn / last-sync stats pushed to the trailing edge.
-    /// The high-frequency stats (battery / worn / sync) live in the `LiveHeaderStats` leaf so their
+    /// The console's top card: the active device and its connection state, then battery / worn / synced.
+    /// The connection line is `connectionStatus.label`, the one status every surface reads, so there is
+    /// no second badge restating it. The high-frequency stats live in the `LiveHeaderStats` leaf so their
     /// notifies don't re-render the whole screen.
     private var consoleHeader: some View {
         card {
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .center, spacing: 12) {
-                    connectionPill
-                    if showsModeBadge {
-                        SourceBadge(connectionModeBadge, tint: connectionModeColor)
+            VStack(alignment: .leading, spacing: NoopMetrics.space4) {
+                HStack(spacing: NoopMetrics.space3) {
+                    IconTile(symbol: "applewatch.side.right", tint: statusColor)
+                    VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+                        Text(activeDeviceName)
+                            .font(StrandFont.headline)
+                            .foregroundStyle(StrandPalette.textPrimary)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                        // Distinguishes a GENUINE encrypted bond from the 5/MG live-HR shortcut that flips
+                        // `bonded` over the unbonded standard profile (#69): "Bonded · streaming" only with
+                        // encryptedBond, "Live HR (not fully paired)" otherwise.
+                        HStack(spacing: 6) {
+                            Circle().fill(statusColor).frame(width: 7, height: 7)
+                                .accessibilityHidden(true)
+                            Text(connectionStatus.label)
+                                .font(StrandFont.footnote)
+                                .foregroundStyle(StrandPalette.textSecondary)
+                                .lineLimit(1)
+                        }
                     }
+                    Spacer(minLength: NoopMetrics.space2)
                     if live.backfilling {
                         SourceBadge("SYNCING \(live.syncChunksThisSession)", tint: StrandPalette.metricCyan)
                     }
-                    Spacer(minLength: 8)
-                    LiveHeaderStats(activeConnection: activeConnection, activeIsWhoop: activeIsWhoop,
-                                    deviceName: activeDeviceName)
                 }
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack(spacing: 12) {
-                        connectionPill
-                        if showsModeBadge {
-                            SourceBadge(connectionModeBadge, tint: connectionModeColor)
-                        }
-                        if live.backfilling {
-                            SourceBadge("SYNCING \(live.syncChunksThisSession)", tint: StrandPalette.metricCyan)
-                        }
-                        Spacer(minLength: 0)
-                    }
-                    LiveHeaderStats(activeConnection: activeConnection, activeIsWhoop: activeIsWhoop,
-                                    deviceName: activeDeviceName)
-                }
+                .accessibilityElement(children: .combine)
+                Divider().overlay(StrandPalette.hairline)
+                LiveHeaderStats(activeConnection: activeConnection, activeIsWhoop: activeIsWhoop)
             }
         }
     }
 
-    private var connectionModeBadge: LocalizedStringKey {
-        if activeConnection && live.encryptedBond { return "FULL BOND" }
-        if activeConnection { return "LIVE HR ONLY" }
-        if ringStreaming { return "STREAMING" }
-        if live.connected { return "CONNECTING" }
-        if live.encryptedBond { return "PAIRED" }
-        return "OFFLINE"
-    }
-
-    /// Whether to render the connection-mode SourceBadge. When fully offline the `connectionPill`
-    /// already reads "● Disconnected" in metricRose, so the duplicate rose "OFFLINE" badge is pure
-    /// redundancy — suppress it. We keep the badge for every informative state (FULL BOND / LIVE HR
-    /// ONLY / CONNECTING / PAIRED), where it adds signal beyond the pill. The gate matches exactly the
-    /// branch where `connectionModeBadge` would return "OFFLINE".
-    private var showsModeBadge: Bool {
-        !(!activeConnection && !live.connected && !live.encryptedBond)
-    }
-
-    private var connectionModeColor: Color {
-        if (activeConnection && live.encryptedBond) || ringStreaming { return StrandPalette.accent }
-        if activeConnection || live.connected { return StrandPalette.statusWarning }
-        return StrandPalette.metricRose
-    }
-
-    private var connectionPill: some View {
-        // Distinguish a GENUINE encrypted bond from the 5/MG live-HR shortcut that flips `bonded` true
-        // over the unbonded standard profile (#69): green "Bonded · streaming" only when encryptedBond,
-        // amber "Live HR (not fully paired)" otherwise. The pairingHintBanner below gives the how-to.
-        let label = connectionStatus.label
-        let color: Color = switch connectionStatus {
+    private var statusColor: Color {
+        switch connectionStatus {
         case .bondedStreaming, .ringStreaming: StrandPalette.accent
         case .liveNotPaired, .connected, .pairedIdle: StrandPalette.statusWarning
         case .disconnected: StrandPalette.metricRose
         }
-        return HStack(spacing: 8) {
-            Circle().fill(color).frame(width: 9, height: 9)
-            Text(label).font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-        }
-        .padding(.horizontal, 14).padding(.vertical, 8)
-        .background(StrandPalette.surfaceInset, in: Capsule())
-        .overlay(Capsule().strokeBorder(StrandPalette.hairline, lineWidth: 1))
+    }
+
+    /// A plain section title, the same treatment as the Settings groups.
+    private func groupTitle(_ title: LocalizedStringKey) -> some View {
+        Text(title)
+            .font(StrandFont.headline)
+            .foregroundStyle(StrandPalette.textPrimary)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// A card of full-width rows, edge to edge, on the same frosted surface as `card {}`.
+    private func rowCard<V: View>(@ViewBuilder _ content: () -> V) -> some View {
+        VStack(spacing: 0) { content() }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // Clip the rows (their press highlight), not the surface, which keeps its shadow.
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .background(NoopPanelSurface(cornerRadius: 22, surfaceOpacity: cardOpacity))
     }
 
     // MARK: - Body console (live BPM ring + live physiology)
@@ -316,7 +276,7 @@ struct LiveView: View {
                     LivePhysiology(activeIsWhoop: activeIsWhoop)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space5) {
                     LiveHeartReadout(activeIsWhoop: activeIsWhoop, activeIsOura: activeIsOura, hrMax: model.profile.hrMax)
                     Divider().overlay(StrandPalette.hairline)
                     LivePhysiology(activeIsWhoop: activeIsWhoop)
@@ -325,36 +285,26 @@ struct LiveView: View {
         }
     }
 
-    // MARK: - Signal trust
-
-    /// The "Signal Trust" rail — one tile per signal that has to be current for the console to be
-    /// trustworthy (HR, R-R, connection, history sync, battery, wear). The whole rail is a leaf that
-    /// owns LiveState so its 1 Hz value refresh doesn't re-render the parent screen.
-    private var signalTrustRail: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Signal Trust", overline: "Proof that the console is current")
-            LiveSignalTrustRail(activeConnection: activeConnection, activeIsWhoop: activeIsWhoop)
-        }
-    }
-
     // MARK: - Session console (record / inspect the current stream)
 
     @ViewBuilder private var sessionConsole: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Session", overline: "Record or inspect the current stream")
+        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+            groupTitle("Session")
             if let w = model.activeWorkout {
                 activeWorkoutCard(w)
             } else {
                 card {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(alignment: .center, spacing: 14) {
-                            sessionPrompt
-                            Spacer(minLength: 12)
-                            sessionActions
-                        }
-                        VStack(alignment: .leading, spacing: 14) {
-                            sessionPrompt
-                            sessionActions
+                    VStack(alignment: .leading, spacing: NoopMetrics.space4) {
+                        Text(activeConnection
+                             ? "Record a workout from the live stream, or take a 60-second HRV reading while sitting still."
+                             : "Connect the strap to record a workout or take an HRV reading.")
+                            .font(StrandFont.subhead)
+                            .foregroundStyle(StrandPalette.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        // Side by side when both labels fit, stacked otherwise, so neither truncates.
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: NoopMetrics.rowSpacing) { sessionActions }
+                            VStack(spacing: NoopMetrics.rowSpacing) { sessionActions }
                         }
                     }
                 }
@@ -365,46 +315,22 @@ struct LiveView: View {
         }
     }
 
-    private var sessionPrompt: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Ready for a marked effort.")
-                .font(StrandFont.headline)
-                .foregroundStyle(StrandPalette.textPrimary)
-            Text(activeConnection
-                 ? "Start a workout when the stream matters. NOOP records the interval, HR, peak, average and effort from the same live feed."
-                 : "Connect the strap first, then mark a workout from the live stream.")
-                .font(StrandFont.subhead)
-                .foregroundStyle(StrandPalette.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
+    @ViewBuilder private var sessionActions: some View {
+        NoopButton("Start workout", systemImage: "figure.run", kind: .primary, fullWidth: true) {
+            showStartSport = true
         }
-    }
+        .disabled(!activeConnection)
+        .help("Track a workout manually. Records heart rate and effort until you end it.")
 
-    private var sessionActions: some View {
-        HStack(spacing: NoopMetrics.rowSpacing) {
-            // All three routed through the unified button system: a filled primary for the lead
-            // action, secondary surfaces for the supporting two — sentence-case, single line, 48pt.
-            NoopButton("Start workout", systemImage: "figure.run", kind: .primary) {
-                showStartSport = true
-            }
-            .disabled(!activeConnection)
-            .help("Track a workout manually. Records heart rate and effort until you end it.")
-
-            NoopButton("Refresh", systemImage: "arrow.clockwise", kind: .secondary) {
-                model.getBattery()
-            }
-            .disabled(!activeConnection)
-            .help("Refresh strap battery and connection state.")
-
-            // Manual HRV snapshot (#127) — a still, seated 60s R-R reading. Needs the live R-R
-            // stream, so it's gated on a bonded connection just like the workout/refresh actions.
-            NoopButton("HRV reading", systemImage: "waveform.path.ecg", kind: .secondary) {
-                showHRVSnapshot = true
-            }
-            .disabled(!activeConnection)
-            .help(activeConnection
-                  ? "Take a 60-second seated HRV reading from the live R-R stream."
-                  : "Connect your strap first. The reading needs the live R-R stream.")
+        // Manual HRV snapshot (#127) — a still, seated 60s R-R reading. Needs the live R-R
+        // stream, so it's gated on a bonded connection just like the workout action.
+        NoopButton("HRV reading", systemImage: "waveform.path.ecg", kind: .secondary, fullWidth: true) {
+            showHRVSnapshot = true
         }
+        .disabled(!activeConnection)
+        .help(activeConnection
+              ? "Take a 60-second seated HRV reading from the live R-R stream."
+              : "Connect your strap first. The reading needs the live R-R stream.")
     }
 
     private func activeWorkoutCard(_ w: AppModel.ActiveWorkout) -> some View {
@@ -592,19 +518,14 @@ struct LiveView: View {
 
     // MARK: - Offline connect callout
 
-    /// The above-the-fold primary Connect affordance, shown only while `!live.connected`. Promotes the
-    /// formerly-inert "Scan and connect…" caption into a frosted card with a real, full-width
-    /// `scanButton` (the same one `controls` renders below), so the offline state has an obvious action
-    /// up top instead of burying it past the Signal Trust grid. Shared with macOS — the wide layout
-    /// shows it stacked above the console, and `scanButton` already styles full-width.
+    /// The above-the-fold primary Connect affordance, shown only while the strap is offline, so the
+    /// offline state has an obvious action up top. The strap list below drops its own Scan row meanwhile.
     @ViewBuilder private var offlineConnectCallout: some View {
         card {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 10) {
-                    Image(icon: "antenna.radiowaves.left.and.right")
-                        .foregroundStyle(StrandPalette.accent)
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space4) {
+                HStack(alignment: .top, spacing: NoopMetrics.space3) {
+                    IconTile(symbol: "antenna.radiowaves.left.and.right")
+                    VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                         Text("Start a live stream")
                             .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
@@ -620,94 +541,115 @@ struct LiveView: View {
                 scanButton
             }
         }
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
-            .strokeBorder(StrandPalette.accent.opacity(0.30), lineWidth: 1))
     }
 
-    // MARK: - Manage devices link
+    // MARK: - Strap controls
 
-    /// A persistent "where to pair / switch bands" row beneath the Scan / Disconnect controls. It sends
-    /// the user to the first-class Devices manager and stays one tap away in every connection state,
-    /// naming the active band so the link reads in context. The shell routes the request via `NavRouter` —
-    /// macOS selects the Devices sidebar item, iOS presents the Devices screen.
-    private var manageDevicesRow: some View {
-        Button { router.openDevices() } label: {
-            HStack(spacing: 12) {
-                Image(icon: "badge.plus.radiowaves.right")
-                    .font(StrandFont.headline)
-                    .foregroundStyle(StrandPalette.accent)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Manage devices")
-                        .font(StrandFont.subhead)
-                        .foregroundStyle(StrandPalette.textPrimary)
-                    Text(manageDevicesDetail)
-                        .font(StrandFont.footnote)
-                        .foregroundStyle(StrandPalette.textSecondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+    /// The strap's actions as one list: connect, buzz, battery, devices, and Disconnect last so the
+    /// destructive row never sits between routine ones.
+    ///
+    /// Scan / Buzz / Disconnect are the WHOOP path (`model.scan` → `BLEManager.connect`, the explicit
+    /// user-connect that bypasses the #1881 active-device gate on purpose). A ring gets its own reconnect
+    /// row; any other brand keeps the Devices row alone.
+    private var strapSection: some View {
+        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+            groupTitle(activeIsOura ? "Ring" : "Strap")
+            // Show the strap picker whenever we're not actively streaming, so a user with both a
+            // WHOOP 4 and a 5/MG can switch between them. (It used to hide once `bonded`, which is
+            // sticky across disconnects — so after the first pairing the picker vanished for good.)
+            // WHOOP only (#2305): `activeConnection` is false for a ring BY CONSTRUCTION, so without
+            // the brand gate the WHOOP picker was shown MORE readily under a ring than under a strap.
+            if activeIsWhoop, !activeConnection { card { modelPicker } }
+            rowCard {
+                if activeIsWhoop {
+                    // Board UI fix 5: while the offline callout above the fold carries Scan & connect,
+                    // this list drops its copy, so the screen has exactly one connect action.
+                    if !offlineCalloutShown {
+                        LiveRow(live.connected ? "Re-scan" : "Scan & connect",
+                                icon: "antenna.radiowaves.left.and.right") {
+                            model.scan(model: selectedModel)
+                        }
+                        LiveRowDivider()
+                    }
+                    LiveRow("Buzz strap", icon: "waveform.path") {
+                        // #921: the confirmed one-shot sequence (pattern + RUN_ALARM, acked). A bare
+                        // pattern write here was the same silent no-buzz path the Siri shortcut hit on a
+                        // WHOOP 4.0.
+                        model.buzzStrapOnce()
+                    }
+                    .disabled(!activeConnection)
+                    .help("Fire a test haptic buzz on the strap (requires an active strap connection)")
+                    LiveRowDivider()
+                    LiveRow("Refresh battery", icon: "battery.75percent") {
+                        model.getBattery()
+                    }
+                    .disabled(!activeConnection)
+                    LiveRowDivider()
+                } else if activeIsOura, ringPhase == .authenticated {
+                    // Before `auth OK` the callout above carries the reconnect, so it is not offered twice.
+                    // No Buzz (the ring has no haptic) and no Disconnect (a stopped ring source would not
+                    // reconnect for the night; Devices is where a ring is deactivated).
+                    LiveRow("Reconnect ring", icon: "arrow.clockwise") { model.reconnectOuraRing() }
+                    LiveRowDivider()
                 }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textTertiary)
-                    .accessibilityHidden(true)
-            }
-            .padding(NoopMetrics.space3)
-            .background(NoopPanelSurface(cornerRadius: 18))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(LiquidPressStyle())
-        .accessibilityLabel("Manage devices")
-        .accessibilityHint("Opens the Devices screen, where you pair and switch bands.")
-    }
-
-    /// One-line subtitle for the Manage-devices row — names the active band and reads correctly whether
-    /// it's the live link ("Connected to …") or just the band Scan would target ("… is your active band").
-    private var manageDevicesDetail: String {
-        activeConnection
-            ? String(localized: "Connected to \(activeDeviceName). Pair or switch bands in Devices.")
-            : String(localized: "\(activeDeviceName) is your active band. Pair or switch bands in Devices.")
-    }
-
-    // MARK: - Controls
-
-    private var controls: some View {
-        // Three equal thirds can't hold all three labels at a legible size on a phone — the longest
-        // ("Scan & Connect") truncates to "Scan &…" even after shrink-to-fit (#175). So on iOS the
-        // primary action takes a full-width row and the two secondary actions share the row beneath;
-        // macOS keeps the single three-up row, where the window is always wide enough. (#175)
-        // Board UI fix 5: while the offline callout above the fold carries Scan & connect, this row
-        // drops its copy, so the panel state has exactly one primary.
-        #if os(iOS)
-        VStack(spacing: NoopMetrics.rowSpacing) {
-            if !offlineCalloutShown { scanButton }
-            HStack(spacing: NoopMetrics.rowSpacing) {
-                buzzButton
-                disconnectButton
+                // Where to pair / switch bands, one tap away in every connection state. The shell routes
+                // it via `NavRouter`: macOS selects the Devices sidebar item, iOS presents Devices.
+                LiveRow("Manage devices", icon: "badge.plus.radiowaves.right",
+                        detail: String(localized: "Pair or switch bands."), showsChevron: true) {
+                    router.openDevices()
+                }
+                .accessibilityHint("Opens the Devices screen, where you pair and switch bands.")
+                if activeIsWhoop {
+                    LiveRowDivider()
+                    LiveRow("Disconnect", icon: "antenna.radiowaves.left.and.right.slash",
+                            tint: StrandPalette.metricRose, titleTint: StrandPalette.metricRose) {
+                        model.disconnect()
+                    }
+                    .disabled(!live.connected)
+                }
             }
         }
-        #else
-        HStack(spacing: NoopMetrics.rowSpacing) {
-            if !offlineCalloutShown { scanButton }
-            buzzButton
-            disconnectButton
+    }
+
+    // MARK: - Diagnostics
+
+    /// Signal quality and the strap log, each on its own page so the console stays about the live
+    /// readout. Users look on Live first when something's wrong (#507/#509), so both stay one tap away.
+    private var diagnosticsSection: some View {
+        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+            groupTitle("Diagnostics")
+            rowCard {
+                NavigationLink {
+                    LiveSignalQualityPage(activeIsWhoop: activeIsWhoop)
+                } label: {
+                    LiveRowLabel("Signal quality", icon: "lock.shield",
+                                 detail: String(localized: "Whether each live reading is current."),
+                                 showsChevron: true)
+                }
+                .buttonStyle(LiquidPressStyle())
+                LiveRowDivider()
+                NavigationLink {
+                    LiveStrapLogPage()
+                } label: {
+                    LiveRowLabel("Strap log", icon: "list.bullet.rectangle",
+                                 detail: String(localized: "Copy or save it for a bug report."),
+                                 showsChevron: true)
+                }
+                .buttonStyle(LiquidPressStyle())
+            }
         }
-        #endif
     }
 
     // MARK: - Ring controls (#2305)
 
     /// The ring's above-the-fold card while it is not yet authenticated: the honest phase line and the
-    /// only ring reconnect in the app. Same slot and shape as `offlineConnectCallout`, which is WHOOP-only.
+    /// ring reconnect. Same slot and shape as `offlineConnectCallout`, which is WHOOP-only.
     @ViewBuilder private var ringConnectCallout: some View {
         card {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 10) {
-                    Image(icon: "antenna.radiowaves.left.and.right")
-                        .foregroundStyle(StrandPalette.accent)
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space4) {
+                HStack(alignment: .top, spacing: NoopMetrics.space3) {
+                    IconTile(symbol: "antenna.radiowaves.left.and.right")
+                    VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                         Text(LiveRingCopy.status(ringPhase, streaming: false))
                             .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
@@ -718,64 +660,23 @@ struct LiveView: View {
                     }
                     Spacer(minLength: 0)
                 }
-                ringReconnectButton
+                // Enabled in every phase: a ring parked in `.authenticating` (#2303) is exactly the case
+                // this exists for. `OuraLiveSource.reconnect()` through the coordinator, so it can only
+                // reach the ring that is the live source.
+                NoopButton("Reconnect ring", systemImage: "arrow.clockwise",
+                           kind: .primary, fullWidth: true) {
+                    model.reconnectOuraRing()
+                }
             }
         }
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
-            .strokeBorder(StrandPalette.accent.opacity(0.30), lineWidth: 1))
     }
 
-    /// The ring's row in the `controls` slot: one primary action. No Buzz (the ring has no haptic) and no
-    /// Disconnect (a stopped ring source would not reconnect for the night; Devices is where a ring is
-    /// deactivated).
-    private var ringControls: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) {
-            Text(LiveRingCopy.status(ringPhase, streaming: ringStreaming))
-                .font(StrandFont.footnote)
-                .foregroundStyle(StrandPalette.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-            ringReconnectButton
-        }
-    }
-
-    /// Drops the current ring link, if any, and connects again — `OuraLiveSource.reconnect()` through the
-    /// coordinator, so it can only reach the ring that is the live source. Enabled in every phase: a ring
-    /// parked in `.authenticating` (#2303) is exactly the case this exists for.
-    private var ringReconnectButton: some View {
-        NoopButton("Reconnect ring", systemImage: "arrow.clockwise",
-                   kind: .primary, fullWidth: true) {
-            model.reconnectOuraRing()
-        }
-    }
-
-    // The connect / buzz / disconnect controls, all routed through the unified NOOP button system:
-    // a filled primary for the lead Scan action, a secondary surface for Buzz, and the destructive
-    // role for Disconnect — sentence-case, single line, optical-centred at controlHeight.
     private var scanButton: some View {
         NoopButton(live.connected ? "Re-scan" : "Scan & connect",
                    systemImage: "antenna.radiowaves.left.and.right",
                    kind: .primary, fullWidth: true) {
             model.scan(model: selectedModel)
         }
-    }
-
-    private var buzzButton: some View {
-        NoopButton("Buzz strap", systemImage: "waveform.path",
-                   kind: .secondary, fullWidth: true) {
-            // #921: the confirmed one-shot sequence (pattern + RUN_ALARM, acked). A bare pattern
-            // write here was the same silent no-buzz path the Siri shortcut hit on a WHOOP 4.0.
-            model.buzzStrapOnce()
-        }
-        .disabled(!activeConnection)
-        .help("Fire a test haptic buzz on the strap (requires an active strap connection)")
-    }
-
-    private var disconnectButton: some View {
-        NoopButton("Disconnect", systemImage: "xmark.circle",
-                   kind: .destructive, fullWidth: true) {
-            model.disconnect()
-        }
-        .disabled(!live.connected)
     }
 
     /// Live tab appeared: take a ref-count on the realtime stream (arms it on the 0→1 edge) and pull a
@@ -816,7 +717,6 @@ private struct LiveHeaderStats: View {
     let activeConnection: Bool
     /// Resolved by the parent (#2075), so the charge below can belong to the device being named.
     let activeIsWhoop: Bool
-    let deviceName: String
     /// #218: an Oura ring streams live HR WITHOUT a WHOOP bond, so `activeConnection` (which needs the bond)
     /// is false for it and the wear stat read "—" mid-stream. A live HR stream is itself the wear signal
     /// (Oura only emits PPG HR while worn). `streamingLiveHR` is Oura-only, so this never widens WHOOP.
@@ -845,25 +745,27 @@ private struct LiveHeaderStats: View {
     }
 
     var body: some View {
-        HStack(spacing: 16) {
-            stat(String(localized: "Device"), deviceName)
+        HStack(alignment: .top, spacing: NoopMetrics.space3) {
             stat(String(localized: "Battery"), batteryLabel)
             stat(String(localized: "Worn"), liveLink ? (wornNow ? String(localized: "Yes") : String(localized: "No")) : "—")
-            stat(String(localized: "Last sync"), lastSyncLabel)
+            stat(String(localized: "Synced"), lastSyncLabel)
         }
     }
 
     private func stat(_ title: String, _ value: String) -> some View {
-        VStack(alignment: .trailing, spacing: 1) {
-            Text(title.uppercased())
-                .font(StrandFont.footnote)
+        VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+            Text(title)
+                .font(StrandFont.caption)
                 .foregroundStyle(StrandPalette.textTertiary)
+                .lineLimit(1)
             Text(value)
-                .font(StrandFont.captionNumber)
-                .foregroundStyle(StrandPalette.textSecondary)
+                .font(StrandFont.number(17))
+                .foregroundStyle(StrandPalette.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 
     private var lastSyncLabel: String { LiveSyncFormat.lastSyncLabel(live.lastSyncedAt) }
@@ -922,7 +824,6 @@ private struct LiveHeartReadout: View {
                     if displayHR != nil {
                         CountUpNumber(value: shown, font: StrandFont.rounded(68, weight: .semibold))
                             .foregroundStyle(tint)
-                            .shadow(color: .black.opacity(0.4), radius: 6, y: 1)
                     } else {
                         Text("—")
                             .font(StrandFont.rounded(68, weight: .semibold))
@@ -944,11 +845,13 @@ private struct LiveHeartReadout: View {
             .frame(width: 210, height: 210)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(displayHR.map { "Heart rate \($0) beats per minute" } ?? "Heart rate not available")
-            Text(signalTrustSummary)
-                .font(StrandFont.footnote)
-                .foregroundStyle(StrandPalette.textTertiary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
+            if let summary = signalTrustSummary {
+                Text(summary)
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .frame(maxWidth: .infinity)
         .onAppear { rollTo(displayHR) }
@@ -961,13 +864,18 @@ private struct LiveHeartReadout: View {
         withAnimation(.easeOut(duration: 0.6)) { shown = Double(v) }
     }
 
-    private var signalTrustSummary: String {
-        if activeConnection && live.encryptedBond { return String(localized: "Encrypted stream: deep controls and history sync available.") }
+    /// What the readout is waiting on, or nil once the stream is fully up and the number speaks for itself.
+    private var signalTrustSummary: String? {
+        if activeConnection && live.encryptedBond { return nil }
         if activeConnection { return String(localized: "Live heart rate is flowing; full strap controls need an encrypted bond.") }
         // A ring reads its OWN phase (#2305, #2304): `live.connected` here is whichever source last
         // wrote it, and under a ring parked in the nonce handshake it read "Connected, waiting for a
         // streaming state" for an hour (#2303). The ring's phase is what the console should say.
-        if activeIsOura { return LiveRingCopy.status(model.ouraLinkPhase, streaming: live.connected && live.streamingLiveHR) }
+        if activeIsOura {
+            let streaming = live.connected && live.streamingLiveHR
+            if model.ouraLinkPhase == .authenticated, streaming { return nil }
+            return LiveRingCopy.status(model.ouraLinkPhase, streaming: streaming)
+        }
         if live.connected { return String(localized: "Connected, waiting for a streaming state.") }
         // The actionable "Scan and connect…" CTA now lives in `offlineConnectCallout` above the fold, so
         // this caption stays a calm empty-state descriptor rather than a second, competing CTA.
@@ -975,103 +883,70 @@ private struct LiveHeartReadout: View {
     }
 }
 
-/// The console centrepiece's physiology half: the live R-R thread/tube, rolling RMSSD, and the
-/// R-R / Frame / Event proof tiles. Owns LiveState so the ~1 Hz R-R / frame notifies re-render only
-/// this leaf, never the whole console.
+/// The console centrepiece's physiology half: rolling RMSSD and the latest R-R interval over the live
+/// R-R thread. Owns LiveState so the ~1 Hz R-R notifies re-render only this leaf, never the whole
+/// console. The raw frame / event proof lives on the Signal quality page.
 private struct LivePhysiology: View {
     @EnvironmentObject private var live: LiveState
     /// Resolved by the parent (#2075). Passed rather than observed so this leaf keeps owning only
-    /// LiveState, which is what makes the ~1 Hz R-R / frame notifies re-render it alone.
+    /// LiveState, which is what makes the ~1 Hz R-R notifies re-render it alone.
     let activeIsWhoop: Bool
 
     private var activeConnection: Bool { activeIsWhoop && live.connected && live.bonded }
-    /// Oura ring actively streaming live HR — trusted stream without a WHOOP bond (see LiveView.ringStreaming).
-    private var ringStreaming: Bool { live.connected && live.streamingLiveHR }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space4) {
-            HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("LIVE PHYSIOLOGY")
-                        .font(StrandFont.overline)
-                        .tracking(StrandFont.overlineTracking)
-                        .foregroundStyle(StrandPalette.textSecondary)
-                    Text(connectionModeDetail)
-                        .font(StrandFont.headline)
-                        .foregroundStyle(StrandPalette.textPrimary)
-                }
-                Spacer()
-                if let rmssd = rollingRMSSD {
-                    VStack(alignment: .trailing, spacing: 2) {
-                        Text("RMSSD")
-                            .font(StrandFont.footnote)
-                            .foregroundStyle(StrandPalette.textTertiary)
-                        Text("\(Int(rmssd.rounded())) ms")
-                            .font(StrandFont.number(24))
-                            .foregroundStyle(StrandPalette.metricCyan)
-                    }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityLabel("Rolling RMSSD \(Int(rmssd.rounded())) milliseconds")
-                }
+        VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+            HStack(alignment: .top, spacing: NoopMetrics.space3) {
+                readout("RMSSD", rollingRMSSD.map { Int($0.rounded()) }, tint: StrandPalette.metricCyan,
+                        spoken: "Rolling RMSSD")
+                // The last interval only on a live strap link; the buffer is not cleared the instant
+                // the link drops, and a stale number here would read as live.
+                readout("R-R", activeConnection ? live.rr.last : nil,
+                        tint: StrandPalette.textPrimary, spoken: "Last R-R interval")
             }
             rrTrace
-            HStack(spacing: NoopMetrics.gap) {
-                // Offline: show a muted "Offline" word (dimmed to textTertiary) instead of three bare
-                // accent-coloured em-dashes that read as broken live readouts. Once there's an active
-                // stream the real values (and their cyan/green/amber accents) return.
-                proofMetric("R-R", activeConnection ? rrSummary : String(localized: "Offline"),
-                            StrandPalette.metricCyan, offline: !activeConnection)
-                proofMetric(String(localized: "Frame"), activeConnection ? (live.lastFrameType ?? "—") : String(localized: "Offline"),
-                            StrandPalette.accent, offline: !activeConnection)
-                proofMetric(String(localized: "Event"), activeConnection ? (live.lastEvent ?? "—") : String(localized: "Offline"),
-                            StrandPalette.statusWarning, offline: !activeConnection)
-            }
         }
     }
 
     /// The recent R-R buffer as a liquid thread — the proof the console is genuinely live (a single HR
     /// number can look frozen; a moving trace can't). Empty state shows a calm caption.
-    private var rrTrace: some View {
+    @ViewBuilder private var rrTrace: some View {
         let values = Array(live.rrRecent.suffix(18)).map(Double.init)
-        return VStack(alignment: .leading, spacing: 8) {
-            if values.count >= 2 {
-                // The liquid HR thread, tinted cyan for R-R — matches the Today live-HR trace.
-                LiquidThread(bpm: values, tint: StrandPalette.metricCyan, height: 44, animated: true)
-                    .accessibilityHidden(true)
-            } else {
-                // Empty: a muted static tube so the strip reads as "waiting", not broken.
+        if values.count >= 2 {
+            // The liquid HR thread, tinted cyan for R-R — matches the Today live-HR trace.
+            LiquidThread(bpm: values, tint: StrandPalette.metricCyan, height: 44, animated: true)
+                .accessibilityHidden(true)
+        } else {
+            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+                // A muted static tube so the strip reads as "waiting", not broken.
                 LiquidTube(frac: 0, tint: StrandPalette.metricCyan, height: 12, animated: false)
                     .accessibilityHidden(true)
+                Text("Waiting for R-R intervals.")
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textTertiary)
             }
-            Text(values.isEmpty
-                 ? String(localized: "Waiting for R-R intervals.")
-                 : String(localized: "Recent intervals: \(values.suffix(5).map { String(Int($0)) }.joined(separator: " · ")) ms"))
-                .font(StrandFont.footnote)
-                .foregroundStyle(StrandPalette.textTertiary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
         }
     }
 
-    /// One R-R / Frame / Event proof tile. When `offline` is true the value is dimmed to textTertiary
-    /// (regardless of the passed accent) so an idle tile reads as a muted empty state rather than a
-    /// broken live readout. The callers pass a word ("Offline") instead of a bare em-dash in that case.
-    private func proofMetric(_ label: String, _ value: String, _ tint: Color, offline: Bool = false) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(label.uppercased())
-                .font(StrandFont.footnote)
+    private func readout(_ label: String, _ value: Int?, tint: Color, spoken: String) -> some View {
+        VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+            Text(verbatim: label)
+                .font(StrandFont.caption)
                 .foregroundStyle(StrandPalette.textTertiary)
-            Text(value)
-                .font(StrandFont.captionNumber)
-                .foregroundStyle(offline ? StrandPalette.textTertiary : tint)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text(value.map(String.init) ?? "—")
+                    .font(StrandFont.number(24))
+                    .foregroundStyle(value == nil ? StrandPalette.textTertiary : tint)
+                if value != nil {
+                    Text("ms")
+                        .font(StrandFont.caption)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                }
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(NoopMetrics.rowSpacing)
-        .background(NoopPanelSurface(cornerRadius: 14))
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(label): \(value)")
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(value.map { "\(spoken) \($0) milliseconds" } ?? "\(spoken) not available")
     }
 
     /// A "feel" RMSSD over the recent R-R buffer — time-gap-unaware on purpose (a live indicator, not a
@@ -1082,18 +957,6 @@ private struct LivePhysiology: View {
         let diffs = zip(values.dropFirst(), values).map { $0 - $1 }
         let meanSquare = diffs.map { $0 * $0 }.reduce(0, +) / Double(diffs.count)
         return sqrt(meanSquare)
-    }
-
-    private var rrSummary: String {
-        guard let last = live.rr.last else { return "—" }
-        return "\(last) ms"
-    }
-
-    private var connectionModeDetail: String {
-        if activeConnection && live.encryptedBond { return String(localized: "Full strap stream is active.") }
-        if activeConnection || ringStreaming { return String(localized: "Heart rate stream is active.") }
-        if live.connected { return String(localized: "Radio connected, stream not yet trusted.") }
-        return String(localized: "No live stream.")
     }
 }
 
@@ -1113,7 +976,7 @@ private struct LiveSignalTrustRail: View {
     }
 
     private var displayHR: Int? { model.bpm }
-    /// Oura ring actively streaming live HR — trusted stream without a WHOOP bond (see LiveView.ringStreaming).
+    /// Oura ring actively streaming live HR — trusted stream without a WHOOP bond, so `bonded` stays false.
     private var ringStreaming: Bool { live.connected && live.streamingLiveHR }
     /// #218: a live link for the wear stat = a WHOOP bond OR an Oura HR stream. Oura streams only while worn
     /// (PPG needs skin contact) and stops when removed, so `ringStreaming` doubles as its wear signal.
@@ -1214,7 +1077,14 @@ private struct LiveSignalTrustRail: View {
                   detail: liveLink ? (wornNow ? String(localized: "Eligible for live physiology") : String(localized: "Wear the strap for scoring")) : String(localized: "Connect to read wear state"),
                   icon: "sensor.tag.radiowaves.forward",
                   tint: !liveLink ? StrandPalette.textTertiary : wornNow ? StrandPalette.accent : StrandPalette.statusWarning,
-                  frac: !liveLink ? nil : (wornNow ? 1 : 0.25))
+                  frac: !liveLink ? nil : (wornNow ? 1 : 0.25)),
+            // The raw proof the stream is moving: the last frame type and strap event decoded.
+            .init(title: String(localized: "Last frame"),
+                  value: activeConnection ? (live.lastFrameType ?? "—") : String(localized: "Offline"),
+                  detail: live.lastEvent.map { String(localized: "Event: \($0)") } ?? String(localized: "No events yet"),
+                  icon: "dot.radiowaves.left.and.right",
+                  tint: activeConnection && live.lastFrameType != nil ? StrandPalette.accent : StrandPalette.textTertiary,
+                  frac: activeConnection && live.lastFrameType != nil ? 1 : nil)
         ]
     }
 }
@@ -1269,6 +1139,9 @@ private struct LiveLogCard: View {
     /// while it was not even frontmost.
     private static let renderedTailLines = 200
 
+    /// The log viewport's height: a peek in a card, most of the screen on the Strap log page.
+    var logHeight: CGFloat = 200
+
     @EnvironmentObject private var live: LiveState
     @EnvironmentObject private var model: AppModel
     /// Backgrounded, nothing is on screen to keep current, and a `LiveState` publish still re-evaluates this
@@ -1303,7 +1176,7 @@ private struct LiveLogCard: View {
             }
             if scenePhase == .background {
                 // Same height so returning to the app does not shift the card's layout.
-                Color.clear.frame(height: 200)
+                Color.clear.frame(height: logHeight)
             } else {
                 logScroller
             }
@@ -1359,7 +1232,7 @@ private struct LiveLogCard: View {
             #if os(iOS)
             .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
             #endif
-            .frame(height: 200)
+            .frame(height: logHeight)
             // On `logRevision`, not `log.count` (#2547). The revision is monotonic and ticks exactly once per
             // coalesced publish; the count plateaus while the ring trims, so it can stay equal across an
             // append and skip a scroll.
@@ -1472,6 +1345,122 @@ enum LiveRingCopy {
             return streaming
                 ? String(localized: "Live heart rate is flowing from the ring.")
                 : String(localized: "Connected, waiting for live heart rate.")
+        }
+    }
+}
+
+// MARK: - List rows and pages
+
+/// One row of a Live list: icon tile, title, optional detail, optional chevron. Shared by the action
+/// rows (`LiveRow`) and the navigation rows, so both read identically.
+private struct LiveRowLabel: View {
+    @Environment(\.isEnabled) private var isEnabled
+    let title: LocalizedStringKey
+    let icon: String
+    var detail: String? = nil
+    var tint: Color = StrandPalette.accent
+    var titleTint: Color = StrandPalette.textPrimary
+    var showsChevron = false
+
+    init(_ title: LocalizedStringKey, icon: String, detail: String? = nil,
+         tint: Color = StrandPalette.accent, titleTint: Color = StrandPalette.textPrimary,
+         showsChevron: Bool = false) {
+        self.title = title; self.icon = icon; self.detail = detail
+        self.tint = tint; self.titleTint = titleTint; self.showsChevron = showsChevron
+    }
+
+    var body: some View {
+        HStack(spacing: NoopMetrics.space3) {
+            IconTile(symbol: icon, tint: tint)
+            VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+                Text(title)
+                    .font(StrandFont.body)
+                    .foregroundStyle(titleTint)
+                if let detail {
+                    Text(detail)
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: NoopMetrics.space2)
+            if showsChevron {
+                Image(systemName: "chevron.right")
+                    .font(StrandFont.glyph(12, weight: .semibold))
+                    .foregroundStyle(StrandPalette.textTertiary)
+                    .accessibilityHidden(true)
+            }
+        }
+        .padding(.horizontal, NoopMetrics.space4)
+        .padding(.vertical, NoopMetrics.space3)
+        .frame(minHeight: 56)
+        .contentShape(Rectangle())
+        .opacity(isEnabled ? 1 : 0.4)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A tappable `LiveRowLabel`.
+private struct LiveRow: View {
+    let label: LiveRowLabel
+    let action: () -> Void
+
+    init(_ title: LocalizedStringKey, icon: String, detail: String? = nil,
+         tint: Color = StrandPalette.accent, titleTint: Color = StrandPalette.textPrimary,
+         showsChevron: Bool = false, action: @escaping () -> Void) {
+        label = LiveRowLabel(title, icon: icon, detail: detail, tint: tint, titleTint: titleTint,
+                             showsChevron: showsChevron)
+        self.action = action
+    }
+
+    var body: some View {
+        Button(action: action) { label }
+            .buttonStyle(LiquidPressStyle())
+    }
+}
+
+/// Starts under the row titles, not the icons.
+private struct LiveRowDivider: View {
+    var body: some View {
+        Divider().overlay(StrandPalette.hairline)
+            .padding(.leading, NoopMetrics.space4 + NoopMetrics.compactControlSize + NoopMetrics.space3)
+    }
+}
+
+/// The Signal quality page: one tile per signal that has to be current for the console to be trusted.
+///
+/// Pushing it makes `LiveView` disappear, which releases its realtime ref-count, so this page takes its
+/// own while it is up; otherwise the R-R and frame tiles would freeze the moment it opened.
+private struct LiveSignalQualityPage: View {
+    @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var live: LiveState
+    let activeIsWhoop: Bool
+    @State private var holdsStream = false
+
+    private var activeConnection: Bool { activeIsWhoop && live.connected && live.bonded }
+
+    var body: some View {
+        ScreenScaffold(title: "Signal quality") {
+            LiveSignalTrustRail(activeConnection: activeConnection, activeIsWhoop: activeIsWhoop)
+        }
+        .onAppear {
+            guard activeConnection, !holdsStream else { return }
+            model.startRealtimeHR()
+            holdsStream = true
+        }
+        .onDisappear {
+            guard holdsStream else { return }
+            model.stopRealtimeHR()
+            holdsStream = false
+        }
+    }
+}
+
+/// The Strap log page: the log at full height, its export controls and the Test Centre link.
+private struct LiveStrapLogPage: View {
+    var body: some View {
+        ScreenScaffold(title: "Strap log") {
+            LiveLogCard(logHeight: 440)
         }
     }
 }
