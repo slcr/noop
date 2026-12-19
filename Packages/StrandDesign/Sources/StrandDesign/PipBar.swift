@@ -35,19 +35,22 @@ public struct PipBar: View {
     public var tint: Color
     /// Bar height in points.
     public var height: CGFloat
+    public var gradient: Gradient?
 
     public init(
         value: Double,
         range: ClosedRange<Double> = 0...100,
         segments: Int = 24,
         tint: Color,
-        height: CGFloat = 10
+        height: CGFloat = 10,
+        gradient: Gradient? = nil
     ) {
         self.value = value
         self.range = range
         self.segments = segments
         self.tint = tint
         self.height = height
+        self.gradient = gradient
     }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -139,7 +142,12 @@ public struct PipBar: View {
         // is nudged a touch brighter for a crisp leading highlight. Flat — no glow. (`leadBase` is the
         // brightened tint, precomputed once in `body`.)
         let isLeadEdge = targetFraction > segStart && targetFraction <= segEnd
-        let base = isLeadEdge ? leadBase : tint
+        let base: Color
+        if let gradient {
+            base = StrandPalette.sample(stops: gradient.stops, at: segStart / max(targetFraction, 0.001))
+        } else {
+            base = isLeadEdge ? leadBase : tint
+        }
 
         // Partially-covered pip (the moving front of the cascade): blend track → fill by coverage so the
         // sweep edge is smooth, not stepped. Fully covered pips are the solid fill.

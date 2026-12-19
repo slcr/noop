@@ -251,7 +251,7 @@ struct HRVSnapshotView: View {
             Button {
                 phase == .capturing ? cancel() : start()
             } label: {
-                Label(primaryLabel, systemImage: primaryIcon)
+                Label(primaryLabel, icon: primaryIcon)
                     .font(StrandFont.headline)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
@@ -267,7 +267,7 @@ struct HRVSnapshotView: View {
                 Button {
                     save(r)
                 } label: {
-                    Label(saved ? "Saved" : "Save", systemImage: saved ? "checkmark.circle.fill" : "square.and.arrow.down")
+                    Label(saved ? "Saved" : "Save", icon: saved ? "checkmark.circle.fill" : "square.and.arrow.down")
                         .font(StrandFont.body)
                         .padding(.vertical, 12)
                         .padding(.horizontal, 8)
@@ -300,7 +300,7 @@ struct HRVSnapshotView: View {
 
                 if result.rmssd == nil {
                     HStack(spacing: 10) {
-                        Image(systemName: "exclamationmark.triangle.fill")
+                        Image(icon: "exclamationmark.triangle.fill")
                             .foregroundStyle(StrandPalette.statusWarning)
                             .accessibilityHidden(true)
                         Text("Not enough clean beats. Sit still and try again. \(result.nClean) of \(result.nInput) beats survived filtering (need \(HRVAnalyzer.minBeats)).")
@@ -366,7 +366,7 @@ struct HRVSnapshotView: View {
 
     private var notBondedHint: some View {
         HStack(spacing: 10) {
-            Image(systemName: "applewatch.radiowaves.left.and.right")
+            Image(icon: "applewatch.radiowaves.left.and.right")
                 .foregroundStyle(StrandPalette.statusWarning)
                 .accessibilityHidden(true)
             Text("An HRV reading needs the live R-R stream. Open the Live screen and connect your strap, then come back.")

@@ -297,7 +297,7 @@ struct InsightsView: View {
         Button { router.openInsightsHub() } label: {
             NoopCard(tint: StrandPalette.chargeColor) {
                 HStack(spacing: 12) {
-                    Image(systemName: "wand.and.sparkles")
+                    Image(icon: "wand.and.sparkles")
                         .font(StrandFont.glyph(16, weight: .semibold))
                         .foregroundStyle(StrandPalette.accent)
                         .frame(width: 30, height: 30)

@@ -14,7 +14,7 @@ struct HealthAlertBanner: View {
             // The amber wash + a glyph in a soft amber chip read as an early-warning without a hard rule.
             NoopCard(padding: 14, tint: StrandPalette.statusWarning) {
                 HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: "exclamationmark.triangle.fill")
+                    Image(icon: "exclamationmark.triangle.fill")
                         .font(StrandFont.glyph(15, weight: .semibold))
                         .foregroundStyle(StrandPalette.statusWarning)
                         .frame(width: 30, height: 30)

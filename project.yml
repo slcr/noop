@@ -255,13 +255,25 @@ targets:
         LSApplicationCategoryType: public.app-category.healthcare-fitness
         UILaunchScreen: {}
         # Alternate app icons (v3 "Titanium & Gold"). The primary icon stays the asset-catalog
-        # AppIcon (machined titanium); the alternate "AppIcon-Navy" (blued titanium) is declared
-        # here so UIApplication.setAlternateIconName("AppIcon-Navy") can switch to it at runtime.
+        # AppIcon; the alternates are declared here so UIApplication.setAlternateIconName can switch
+        # to them at runtime. Each also needs an entry in `AppIconChoice` (SettingsPreviews.swift).
         # CFBundleIconFiles is intentionally empty — the artwork lives in the asset catalog, shipped
         # via ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS, so no loose PNGs are listed here.
         CFBundleIcons:
           CFBundleAlternateIcons:
             AppIcon-Navy:
+              CFBundleIconFiles: []
+              UIPrerenderedIcon: false
+            AppIcon-Sky:
+              CFBundleIconFiles: []
+              UIPrerenderedIcon: false
+            AppIcon-Glass:
+              CFBundleIconFiles: []
+              UIPrerenderedIcon: false
+            AppIcon-Sunset:
+              CFBundleIconFiles: []
+              UIPrerenderedIcon: false
+            AppIcon-Night:
               CFBundleIconFiles: []
               UIPrerenderedIcon: false
         NSSupportsLiveActivities: true

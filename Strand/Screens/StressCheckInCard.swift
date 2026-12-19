@@ -51,7 +51,7 @@ struct StressCheckInCard: View {
             StrandCard(tint: StrandPalette.restColor) {
                 VStack(alignment: .leading, spacing: NoopMetrics.cardInnerSpacing) {
                     HStack(spacing: NoopMetrics.space2) {
-                        Image(systemName: "wind")
+                        Image(icon: "wind")
                             .font(StrandFont.glyph(14, weight: .semibold))
                             .foregroundStyle(StrandPalette.restBright)
                             .accessibilityHidden(true)

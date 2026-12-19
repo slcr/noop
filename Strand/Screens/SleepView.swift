@@ -168,10 +168,9 @@ struct SleepView: View {
         // Title lives inside the immersive night hero (Bevel-style composition). Omit the scaffold
         // header + generic sky so the Rest world owns the upper band and everything below returns to
         // the normal Sleep canvas. Empty state still gets a plain scaffold title for orientation.
-        // Night scene is a FIXED ScrollView topBackground (Home sky pattern): edge-to-edge under the
-        // status bar and stable on overscroll — pulling to the top reveals the scene, not surfaceBase.
+        // The night scene scrolls with the hero, so cards and headings never pass over the photo. It
+        // stretches on overscroll — pulling to the top reveals the scene, not surfaceBase.
         ScreenScaffold(title: resolved == nil ? "Sleep" : nil,
-                       subtitle: resolved == nil ? "Last night, read in two seconds." : nil,
                        // PERF (scroll): lazy column — byte-identical layout (LazyVStack == eager VStack
                        // alignment/spacing/header), builds trailing trend/ledger cards on demand. Combined
                        // with dropping the top-level LiveState observation (the sleep-mark card + the
@@ -179,9 +178,9 @@ struct SleepView: View {
                        // re-evaluates this heavy body.
                        onRefresh: { await repo.refresh() },
                        lazy: true,
-                       topBackground: resolved == nil ? nil : AnyView(sleepNightTopBackground)) {
+                       topBackground: resolved == nil ? nil : AnyView(sleepNightTopBackground),
+                       topBackgroundScrollHeight: resolved == nil ? nil : 440) {
             Group {
-                selectedNightRecalculationCard
                 if let resolved {
                     // Each top-level section fades + rises in sequence on first appear (Reduce-Motion safe).
                     VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
@@ -194,7 +193,7 @@ struct SleepView: View {
                                             symbol: "checkmark.circle")
                         }
                         // Bleed past ScreenScaffold's 16/24 gutters so the hero column is edge-to-edge
-                        // in the upper band; the night scene itself is the fixed topBackground.
+                        // in the upper band; the night scene itself is the topBackground.
                         // Customize sits at the end of the hero (not floating in a blank band).
                         restHero(resolved)
                             .padding(.horizontal, -16)
@@ -215,8 +214,8 @@ struct SleepView: View {
                     emptyState
                     alarmsEntry
                 }
+                selectedNightRecalculationCard
             }
-            // LiquidScoreGauge owns its own count-up animation (same as Home heroes).
             // Persist the freshly-built model so subsequent renders with the same inputs hit
             // the cache. Writing State during body is not allowed, so commit it after layout;
             // `resolved` already drives THIS frame, so there is no flash and no extra rebuild.
@@ -359,7 +358,7 @@ struct SleepView: View {
         Button { router.openAlarms() } label: {
             NoopCard(tint: StrandPalette.restColor) {
                 HStack(spacing: NoopMetrics.gap) {
-                    Image(systemName: "alarm.fill")
+                    Image(icon: "alarm.fill")
                         .foregroundStyle(StrandPalette.restColor)
                         .accessibilityHidden(true)
                     Text("Alarms")
@@ -433,7 +432,7 @@ struct SleepView: View {
             ? String(localized: "Sleep deleted.")
             : String(localized: "Sleep deleted. NOOP won't detect sleep between \(clockTime(banner.displayStart)) and \(clockTime(banner.windowEnd)) again.")
         HStack(alignment: .center, spacing: 10) {
-            Image(systemName: "moon.zzz")
+            Image(icon: "moon.zzz")
                 .font(StrandFont.glyph(14, weight: .semibold))
                 .foregroundStyle(StrandPalette.restColor)
                 .accessibilityHidden(true)
@@ -664,17 +663,20 @@ struct SleepView: View {
             Button {
                 showSleepCustomize = true
             } label: {
-                Label("Customize", systemImage: "slider.horizontal.3")
+                Label("Customize", icon: "slider.horizontal.3")
                     .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textTertiary)
+                    .padding(.horizontal, NoopMetrics.space3)
+                    .frame(minHeight: 38)
+                    .dashboardGlass(in: Capsule())
+                    .environment(\.colorScheme, .dark)
             }
             .buttonStyle(.plain)
         }
     }
 
-    /// Immersive Rest-world hero: compact Bevel-like hierarchy — centered "Sleep", muted circular
+    /// Immersive Rest-world hero: compact Bevel-like hierarchy — centered "Sleep", circular
     /// performance ring, state word, source badge. Night scene lives on ScreenScaffold.topBackground
-    /// (fixed under the status bar); this column only owns the readable content. Presentation-only.
+    /// (scrolling with it); this column only owns the readable content. Presentation-only.
     @ViewBuilder
     private func restHero(_ model: SleepModel) -> some View {
         let night = heroNight(model)
@@ -682,42 +684,38 @@ struct SleepView: View {
         VStack(spacing: 0) {
             Text("Sleep")
                 .font(StrandFont.rounded(24, weight: .semibold))
-                .foregroundStyle(StrandPalette.onDark.opacity(0.96))
+                .foregroundStyle(sleepHeroInk.opacity(0.96))
                 .shadow(color: .black.opacity(0.35), radius: 5, y: 1)
                 .padding(.top, 6)
                 .accessibilityAddTraits(.isHeader)
 
             if let score {
-                // Same LiquidVessel gauge as Home (`LiquidTodayView` / `HeroScoreCell`).
-                VStack(spacing: 8) {
-                    LiquidScoreGauge(
-                        score: score,
-                        tint: StrandPalette.restColor,
-                        diameter: 184,
-                        animated: true,
-                        captionText: String(localized: "of 100"),
-                        numberColor: StrandPalette.onDark.opacity(0.98),
-                        captionColor: StrandPalette.onDark.opacity(0.52)
-                    )
+                VStack(spacing: NoopMetrics.space2) {
+                    ScoreRing(value: String(Int(score.rounded())), fraction: score / 100,
+                              ramp: .rest, prominent: true, ink: sleepHeroInk)
+                    Text(durationText(night.stages.asleep))
+                        .font(StrandFont.title2)
+                        .foregroundStyle(sleepHeroInk)
                     Text(sleepScoreWord(score))
                         .font(StrandFont.subhead.weight(.semibold))
-                        .foregroundStyle(StrandPalette.onDark.opacity(0.90))
+                        .foregroundStyle(sleepHeroInk.opacity(0.90))
                         .shadow(color: .black.opacity(0.30), radius: 2, y: 1)
                 }
                 .padding(.top, 8)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(String(localized: "Sleep performance \(Int(score.rounded())) of 100, \(sleepScoreWord(score))"))
+                .accessibilityValue(durationText(night.stages.asleep))
             } else {
                 VStack(spacing: NoopMetrics.space1) {
                     CountUpText(
                         value: night.stages.asleep,
                         format: { durationText($0) },
                         font: StrandFont.number(42),
-                        color: StrandPalette.onDark.opacity(0.96)
+                        color: sleepHeroInk.opacity(0.96)
                     )
                     Text("asleep last night")
                         .font(StrandFont.subhead)
-                        .foregroundStyle(StrandPalette.onDark.opacity(0.72))
+                        .foregroundStyle(sleepHeroInk.opacity(0.72))
                 }
                 .padding(.top, 14)
                 .padding(.bottom, 4)
@@ -726,7 +724,7 @@ struct SleepView: View {
 
             SourceBadge(
                 score != nil ? heroSource(for: night) : (repo.activeDeviceIsOura ? "Oura" : "On-device"),
-                tint: StrandPalette.restColor
+                tint: sleepHeroInk
             )
             .padding(.top, 8)
 
@@ -739,12 +737,12 @@ struct SleepView: View {
         .frame(maxWidth: .infinity)
     }
 
-    /// Fixed night-scene band behind Sleep scroll content — same ScreenScaffold.topBackground pattern
-    /// as Home's sky. Tall enough for safe-area + hero; fades to surfaceBase before the first card.
+    /// The hero text sits on the night photo in light and dark mode alike.
+    private var sleepHeroInk: Color { StrandPalette.onDarkPrimary }
+
+    /// Night-scene band behind the Sleep hero, sized by the scaffold. Tall enough for safe-area + hero; fades to surfaceBase before the first card.
     private var sleepNightTopBackground: some View {
         SleepPerformanceNightScene()
-            .frame(maxWidth: .infinity)
-            .frame(height: 440, alignment: .top)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }
@@ -923,7 +921,7 @@ struct SleepView: View {
     private func napRow(_ nap: CachedSleepSession) -> some View {
         let isEdited = nap.userEdited
         HStack(spacing: 10) {
-            Image(systemName: "powersleep")
+            Image(icon: "powersleep")
                 .font(StrandFont.headline)
                 .foregroundStyle(StrandPalette.restColor)
                 .accessibilityHidden(true)
@@ -937,7 +935,7 @@ struct SleepView: View {
             // main block is logged as a nap, with the Edit next-step. Keyed by the nap's stable startTs so
             // one popover shows at a time across several nap rows. (spec 2026-06-20)
             Button { napWhyStartTs = (napWhyStartTs == nap.startTs) ? nil : nap.startTs } label: {
-                Image(systemName: "info.circle")
+                Image(icon: "info.circle")
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.restColor)
                     .frame(minWidth: 44, minHeight: 44)
@@ -958,7 +956,7 @@ struct SleepView: View {
                                     stagesJSON: nap.stagesJSON,
                                     userEdited: true)   // a nap row is always manually added → no tombstone on delete
             } label: {
-                Image(systemName: isEdited ? "pencil.circle.fill" : "pencil.circle")
+                Image(icon: isEdited ? "pencil.circle.fill" : "pencil.circle")
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.restColor)
                     .frame(minWidth: 44, minHeight: 44)
@@ -1368,7 +1366,7 @@ struct SleepView: View {
             if mainSleepReasonText(night) != nil {
                 Button { showMainSleepWhy.toggle() } label: {
                     HStack(spacing: 5) {
-                        Image(systemName: "info.circle")
+                        Image(icon: "info.circle")
                         Text("Why this sleep?")
                     }
                     .font(StrandFont.footnote)
@@ -1396,7 +1394,7 @@ struct SleepView: View {
     private func whyPopover(text: String, napSuffix: Bool) -> some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space2) {
             HStack(spacing: NoopMetrics.space2) {
-                Image(systemName: "moon.stars.fill")
+                Image(icon: "moon.stars.fill")
                     .foregroundStyle(StrandPalette.restColor)
                     .accessibilityHidden(true)
                 Text(napSuffix ? "About this nap" : "About your main sleep")
@@ -1424,7 +1422,7 @@ struct SleepView: View {
 
     private func sleepTime(icon: String, label: LocalizedStringKey, value: String) -> some View {
         HStack(spacing: 10) {
-            Image(systemName: icon)
+            Image(icon: icon)
                 .font(StrandFont.headline)
                 .foregroundStyle(StrandPalette.restColor)
                 .accessibilityHidden(true)
@@ -1458,7 +1456,7 @@ struct SleepView: View {
                                     stagesJSON: target.stagesJSON,
                                     userEdited: isEdited)
             } label: {
-                Image(systemName: isEdited ? "pencil.circle.fill" : "pencil.circle")
+                Image(icon: isEdited ? "pencil.circle.fill" : "pencil.circle")
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.restColor)
             }
@@ -2407,7 +2405,7 @@ struct SleepView: View {
 }
 
 /// Original atmospheric night hero — photographic moonlit lake plus lightweight static depth layers.
-/// Drawn as ScreenScaffold.topBackground (fixed under the status bar / overscroll); bottom fades into
+/// Drawn as ScreenScaffold.topBackground (scrolls with the hero); bottom fades into
 /// `surfaceBase` before the first card. No TimelineView, no animation loops.
 /// Cheap: one Image + static Canvas/shapes.
 private struct SleepPerformanceNightScene: View {
@@ -2444,18 +2442,8 @@ private struct SleepPerformanceNightScene: View {
         .init(x: 0.70, y: 0.31, size: 0.6, opacity: 0.18)
     ]
 
-    /// #1319: honour the Settings "Day-cycle background" toggle on the Sleep tab too. The bundled
-    /// moonlit-lake scene used to draw unconditionally here, so an iOS user who turned the toggle off
-    /// still saw it on Sleep — while Home/Today (and the Android Sleep screen) already went plain.
-    @AppStorage(SceneBackgroundPrefs.enabledKey) private var showDayCycleBackground = true
-
+    // Not gated on the "Day-cycle background" setting: that one is about the sky behind Today.
     var body: some View {
-        if showDayCycleBackground { nightScene } else { StrandPalette.surfaceBase }
-    }
-
-    /// The bundled night scene (moonlit lake + procedural fallback). Shown only when the day-cycle
-    /// background is enabled; off swaps it for the plain surfaceBase canvas, parity with Home/Today.
-    private var nightScene: some View {
         GeometryReader { geo in
             let w = geo.size.width
             let h = geo.size.height
@@ -2470,7 +2458,8 @@ private struct SleepPerformanceNightScene: View {
                             .resizable()
                             .scaledToFill()
                     } else {
-                        Color.clear
+                        pineSilhouette(width: w, height: h)
+                            .fill(StrandPalette.scrimDark.opacity(0.34))
                     }
                 }
                 .frame(width: w, height: h, alignment: .center)
@@ -2516,11 +2505,6 @@ private struct SleepPerformanceNightScene: View {
                     }
                 }
                 .allowsHitTesting(false)
-
-                // Near-shore pine silhouettes — original, not Yosemite peaks.
-                pineSilhouette(width: w, height: h)
-                    .fill(StrandPalette.scrimDark.opacity(0.34))
-                    .allowsHitTesting(false)
 
                 // Soft haze near the waterline / mid-band.
                 LinearGradient(
@@ -2703,7 +2687,7 @@ private struct SleepPerformanceNightScene: View {
 // the hero hypnogram, the stage chart, the metric grid or the trends. They render byte-for-byte what
 // the inline code did before the extraction (mirrors the Today leaf-scoping pattern).
 
-/// The "going to sleep / I'm awake" sleep-mark card (#461, Phase 1). Tapping logs a timestamped mark —
+/// The "going to sleep / I'm awake" sleep-mark card (#461, Phase 1). Tapping asks, then logs a timestamped mark —
 /// persisted to the `sleep_mark` metric series AND appended to the shareable strap log — then confirms
 /// with a haptic and a transient line. LOGGING ONLY: a mark never touches the sleep detector or the
 /// night boundaries. Owns `live` (it appends to the strap log) + `repo` (the metric-series write) and
@@ -2719,26 +2703,32 @@ struct SleepMarkCard: View {
     /// two buttons. Drives the SwiftUI haptic landing too. LOGGING-ONLY: a mark never feeds the sleep
     /// detector — it's persisted to the metric series + strap log. (#461)
     @State private var lastMark: SleepMark?
+    /// The tapped mark awaiting confirmation. Captured at the tap, so the time asked about is the time
+    /// logged. Kept after dismissal so the alert title doesn't change while it animates out.
+    @State private var pendingMark: SleepMark?
+    @State private var confirmingMark = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Sleep marks", overline: "Tap to log")
+            SectionHeader("Sleep marks")
             NoopCard(tint: StrandPalette.restColor) {
                 VStack(alignment: .leading, spacing: NoopMetrics.cardInnerSpacing) {
-                    Text("Tap when you're heading to bed or when you wake. Each tap is logged with the time. It doesn't change tonight's detected sleep.")
+                    Text("Logging a time leaves detected sleep unchanged.")
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
-                    HStack(spacing: NoopMetrics.gap) {
-                        // Routed through the unified NoopButton system so the two marks sit identically
-                        // (sentence-case label, leading icon at 8pt, controlHeight=48, no glow).
-                        NoopButton("Going to sleep", systemImage: "moon.zzz.fill",
-                                   kind: .secondary, fullWidth: true) { logMark(.bedtime) }
-                            .accessibilityLabel("Log going to sleep")
-
-                        NoopButton("I'm awake", systemImage: "sun.max.fill",
-                                   kind: .secondary, fullWidth: true) { logMark(.wake) }
-                            .accessibilityLabel("Log waking up")
+                    // Side by side only when BOTH labels fit an equal half; otherwise stacked, so a longer
+                    // translation or larger text size never truncates. The hidden twin makes each half's
+                    // ideal width that of the wider button, which is what ViewThatFits measures.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: NoopMetrics.gap) {
+                            ZStack { wakeButton.hidden(); bedtimeButton }
+                            ZStack { bedtimeButton.hidden(); wakeButton }
+                        }
+                        VStack(spacing: NoopMetrics.gap) {
+                            bedtimeButton
+                            wakeButton
+                        }
                     }
                     if let lastMark {
                         Text(lastMark.confirmation)
@@ -2753,14 +2743,36 @@ struct SleepMarkCard: View {
         // A success haptic lands when a new mark is captured (value-driven, not per-tap), matching the
         // app's sparse tactile vocabulary. No-op on macOS.
         .strandHaptic(.success, trigger: lastMark?.tsMs ?? 0)
+        .alert(pendingMark?.question ?? "", isPresented: $confirmingMark, presenting: pendingMark) { mark in
+            Button("Save") { logMark(mark) }
+            Button("Cancel", role: .cancel) {}
+        }
     }
 
-    /// Persist + log a tapped mark. Optimistically shows the confirmation immediately, fires the
+    // Routed through the unified NoopButton system so the two marks sit identically
+    // (sentence-case label, leading icon at 8pt, controlHeight=48, no glow).
+    private var bedtimeButton: some View {
+        NoopButton("Bedtime", systemImage: "moon.zzz.fill",
+                   kind: .secondary, fullWidth: true) { askToLog(.bedtime) }
+            .accessibilityLabel("Log going to sleep")
+    }
+
+    private var wakeButton: some View {
+        NoopButton("I'm awake", systemImage: "sun.max.fill",
+                   kind: .secondary, fullWidth: true) { askToLog(.wake) }
+            .accessibilityLabel("Log waking up")
+    }
+
+    private func askToLog(_ type: SleepMarkType) {
+        pendingMark = SleepMark(type: type)
+        confirmingMark = true
+    }
+
+    /// Persist + log a confirmed mark. Optimistically shows the confirmation immediately, fires the
     /// haptic via `lastMark`, appends the human-readable strap-log line, then writes the metric-series
     /// row through the repo's live store handle (no new Repository API, no schema change). The write is
     /// idempotent by (deviceId, day, key). (#461)
-    private func logMark(_ type: SleepMarkType) {
-        let mark = SleepMark(type: type)
+    private func logMark(_ mark: SleepMark) {
         withAnimation(.easeOut(duration: 0.2)) { lastMark = mark }
         // The shareable strap log is the human-readable surface that lands in a debug export.
         live.append(log: mark.logLine)
@@ -3049,7 +3061,7 @@ private struct SleepTimeEditor: View {
             // pickers, visually separated from the primary Save action.
             if onDelete != nil {
                 Button(role: .destructive) { confirmingDelete = true } label: {
-                    Label(deleteLabel, systemImage: "trash")
+                    Label(deleteLabel, icon: "trash")
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.statusCritical)
                 }

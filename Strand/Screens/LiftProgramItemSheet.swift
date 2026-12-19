@@ -151,7 +151,7 @@ struct LiftProgramItemSheet: View {
                                     Button(role: .destructive) {
                                         forgetting = row
                                     } label: {
-                                        Image(systemName: "trash")
+                                        Image(icon: "trash")
                                             .font(StrandFont.glyph(12, weight: .semibold))
                                             .foregroundStyle(StrandPalette.textTertiary)
                                     }

@@ -361,7 +361,7 @@ private struct WhatItDoesStep: View {
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
                             .fill(slide.tint.opacity(0.14))
                             .frame(width: 46, height: 46)
-                        Image(systemName: slide.icon)
+                        Image(icon: slide.icon)
                             .font(.system(size: 20, weight: .semibold))
                             .foregroundStyle(slide.tint)
                     }
@@ -396,7 +396,7 @@ private struct ExpectationsStep: View {
             VStack(spacing: 12) {
                 ForEach(Array(AppChangelog.expectations.enumerated()), id: \.element.id) { index, e in
                     HStack(alignment: .top, spacing: 14) {
-                        Image(systemName: e.icon)
+                        Image(icon: e.icon)
                             .font(.system(size: 18, weight: .medium))
                             .foregroundStyle(StrandPalette.accent)
                             .frame(width: 26)
@@ -439,7 +439,7 @@ private struct ExpectationsStep: View {
     /// identical to the rest of the list.
     private func expectationRow(icon: String, title: String, body: String) -> some View {
         HStack(alignment: .top, spacing: 14) {
-            Image(systemName: icon)
+            Image(icon: icon)
                 .font(.system(size: 18, weight: .medium))
                 .foregroundStyle(StrandPalette.accent)
                 .frame(width: 26)
@@ -517,7 +517,7 @@ private struct WearStep: View {
                         .fill(StrandPalette.accent.opacity(0.16))
                         .frame(width: 130, height: 130)
                         .blur(radius: 24)
-                    Image(systemName: "applewatch.side.right")
+                    Image(icon: "applewatch.side.right")
                         .font(.system(size: 58, weight: .regular))
                         .foregroundStyle(StrandPalette.textPrimary)
                 }
@@ -583,7 +583,7 @@ private struct ScanStep: View {
                     }
 
                     Button(action: { startScan() }) {
-                        Label(scanning ? "Scanning…" : "Scan", systemImage: "dot.radiowaves.left.and.right")
+                        Label(scanning ? "Scanning…" : "Scan", icon: "dot.radiowaves.left.and.right")
                     }
                     .buttonStyle(SecondaryButtonStyle())
                     .disabled(scanning)
@@ -647,7 +647,7 @@ private struct ScanStep: View {
         StrandCard {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 10) {
-                    Image(systemName: "info.circle.fill")
+                    Image(icon: "info.circle.fill")
                         .foregroundStyle(StrandPalette.statusWarning)
                     Text("Don't see it? That's normal.")
                         .font(StrandFont.headline)
@@ -668,7 +668,7 @@ private struct ScanStep: View {
                 }
 
                 Button(action: retry) {
-                    Label("Try again", systemImage: "arrow.clockwise")
+                    Label("Try again", icon: "arrow.clockwise")
                 }
                 .buttonStyle(SecondaryButtonStyle())
                 .padding(.top, 2)
@@ -832,7 +832,7 @@ private struct ProfileStep: View {
                 }
 
                 HStack(spacing: 8) {
-                    Image(systemName: "bolt.heart")
+                    Image(icon: "bolt.heart")
                         .foregroundStyle(StrandPalette.accent)
                     Text("Estimated max heart rate · \(profile.hrMax) bpm")
                         .font(StrandFont.footnote)
@@ -858,7 +858,7 @@ private struct ImportStep: View {
                     Circle()
                         .fill(StrandPalette.accentMuted.opacity(0.45))
                         .frame(width: 96, height: 96)
-                    Image(systemName: "square.and.arrow.down")
+                    Image(icon: "square.and.arrow.down")
                         .font(.system(size: 40, weight: .regular))
                         .foregroundStyle(StrandPalette.accent)
                 }
@@ -995,7 +995,7 @@ private struct NotificationsStep: View {
                     Circle()
                         .fill(StrandPalette.accentMuted.opacity(0.5))
                         .frame(width: 86, height: 86)
-                    Image(systemName: "bell.badge")
+                    Image(icon: "bell.badge")
                         .font(.system(size: 32, weight: .semibold))
                         .foregroundStyle(StrandPalette.accent)
                 }
@@ -1284,7 +1284,7 @@ private struct InfoCard: View {
                     RoundedRectangle(cornerRadius: 11, style: .continuous)
                         .fill(tint.opacity(0.14))
                         .frame(width: 40, height: 40)
-                    Image(systemName: icon)
+                    Image(icon: icon)
                         .font(.system(size: 18, weight: .semibold))
                         .foregroundStyle(tint)
                 }
@@ -1362,7 +1362,7 @@ private struct ImportActionButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 10) {
-                Image(systemName: systemImage)
+                Image(icon: systemImage)
                     .font(.system(size: 14, weight: .semibold))
                     .frame(width: 18)
                 Text(title)
@@ -1391,7 +1391,7 @@ private struct PrimaryButton: View {
             HStack(spacing: 8) {
                 Text(title).font(StrandFont.headline)
                 if let systemImage {
-                    Image(systemName: systemImage).font(.system(size: 14, weight: .semibold))
+                    Image(icon: systemImage).font(.system(size: 14, weight: .semibold))
                 }
             }
         }

@@ -47,7 +47,7 @@ struct IntelligenceView: View {
             } else if let note = intelligence.note {
                 NoopCard(padding: 20, tint: StrandPalette.chargeColor) {
                     HStack(alignment: .top, spacing: NoopMetrics.rowSpacing) {
-                        Image(systemName: "moon.zzz.fill").foregroundStyle(StrandPalette.chargeColor)
+                        Image(icon: "moon.zzz.fill").foregroundStyle(StrandPalette.chargeColor)
                             .accessibilityHidden(true)
                         Text(note).font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -96,7 +96,7 @@ struct IntelligenceView: View {
         .toolbar {
             ToolbarItem {
                 Button { Task { await intelligence.analyzeRecent() } } label: {
-                    Label("Recompute", systemImage: "arrow.clockwise")
+                    Label("Recompute", icon: "arrow.clockwise")
                 }
                 .disabled(intelligence.computing)
             }
@@ -199,7 +199,7 @@ struct IntelligenceView: View {
         NoopCard(padding: 20, tint: StrandPalette.chargeColor) {
             VStack(alignment: .leading, spacing: NoopMetrics.space4) {
                 HStack(spacing: NoopMetrics.rowSpacing) {
-                    Image(systemName: "brain.head.profile").foregroundStyle(StrandPalette.chargeColor)
+                    Image(icon: "brain.head.profile").foregroundStyle(StrandPalette.chargeColor)
                         .accessibilityHidden(true)
                     Text("How this works").font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                 }

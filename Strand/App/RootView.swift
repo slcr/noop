@@ -119,14 +119,14 @@ enum NavItem: String, CaseIterable, Identifiable, Hashable {
 
     var icon: String {
         switch self {
-        case .today: return "circle.hexagongrid.fill"
+        case .today: return "house.fill"
         case .intelligence: return "brain.head.profile"
         case .insightsHub: return "wand.and.sparkles"
         case .coach: return "sparkles"
         case .live: return "waveform.path.ecg"
         case .breathe: return "lungs.fill"
         case .intervals: return "timer"
-        case .explore: return "square.grid.2x2.fill"
+        case .explore: return "safari"
         case .compare: return "chart.line.uptrend.xyaxis"
         case .insights: return "lightbulb.fill"
         case .sleep: return "moon.stars.fill"
@@ -164,12 +164,11 @@ struct NavGroup: Identifiable {
     let id: String
     let items: [NavItem]
 
-    /// The 5 sidebar sections, in order, mirroring the iOS More-tab grouping idiom (Insights / Body /
-    /// Data & App) plus Today + Sleep as their own top sections. Devices/pairing sits at the TOP of the
-    /// Data & App group so the first thing a new user reaches for stays near the surface. Every one of the
-    /// 27 `NavItem` cases appears exactly once across these groups (asserted by the M5 routability test).
+    /// Keep the three daily destinations in iPhone tab order. Every other
+    /// destination belongs to one searchable, collapsible group.
     static let all: [NavGroup] = [
         NavGroup(title: "Today", id: "today", items: [.today]),
+        NavGroup(title: "Trends", id: "trends", items: [.trends]),
         NavGroup(title: "Sleep", id: "sleep", items: [.sleep]),
         NavGroup(title: "Body", id: "body", items: [
             .workouts, .live, .health, .stress, .intervals, .breathe,
@@ -178,7 +177,7 @@ struct NavGroup: Identifiable {
         // all collapse under this single Insights group rather than scattering across the flat list.
         NavGroup(title: "Insights", id: "insights", items: [
             .intelligence, .insightsHub, .coach, .explore, .compare, .insights,
-            .labBook, .rhythm, .trends,
+            .labBook, .rhythm,
         ]),
         NavGroup(title: "Data & App", id: "data_app", items: [
             .devices, .noopLimitations, .dataSources, .appleHealth, .xiaomi, .backupSync, .fusedRecord,
@@ -205,12 +204,15 @@ struct RootView: View {
     /// The Coach master switch (`noop.coachEnabled`, shared by name with Android and iOS). Default ON.
     @AppStorage("noop.coachEnabled") private var coachEnabled = true
 
-    @State private var selection: NavItem? = .today
+    @State private var selection: NavItem? = SettingsReturn.page == nil ? .today : .settings
     /// Which sidebar groups are expanded (S1, #805). Default = the group owning the launch selection
-    /// (`.today`). The single-item Today/Sleep sections always read expanded so their one row shows; the
+    /// (`.today`). The single-item Today/Trends/Sleep sections always read expanded so their one row shows; the
     /// multi-item groups (Body / Insights / Data & App) collapse to just their header until tapped.
-    @State private var expandedGroups: Set<String> = Self.initialExpandedGroups(for: .today)
-    /// Sidebar filter text (#915). Since the collapsible sections landed (S1), 27 of the 28
+    @State private var expandedGroups: Set<String> = Self.initialExpandedGroups(
+        for: SettingsReturn.page == nil ? .today : .settings)
+    /// A new accent or chart style rebuilds this shell from inside Settings; this reopens that page.
+    @State private var settingsPath: [SettingsPage] = SettingsReturn.page.map { [$0] } ?? []
+    /// Sidebar filter text (#915). Since the collapsible sections landed (S1), most
     /// destinations sit inside collapsed groups; typing here filters every group by its localized row
     /// title so any screen is reachable without knowing which section owns it.
     @State private var searchQuery = ""
@@ -236,7 +238,7 @@ struct RootView: View {
                 // (transparent) lockup floated over the scrolling rows and overlapped "Intelligence".
                 brand
                 // S1 (#805): collapsible sections instead of 28 flat rows. Each multi-item group is a
-                // DisclosureGroup bound to `expandedGroups`; single-item groups (Today / Sleep) render
+                // DisclosureGroup bound to `expandedGroups`; single-item groups (Today / Trends / Sleep) render
                 // their one row directly so there's nothing to expand into. The `NavItem` enum is
                 // unchanged (M5 gate): only this layout that consumes it changed.
                 List(selection: $selection) {
@@ -244,7 +246,7 @@ struct RootView: View {
                     // separate loops: ordering must survive future group additions). While a search is
                     // active each group shows only its matching rows; the bare-row vs DisclosureGroup
                     // shape keys on the group's FULL size, so a section narrowed to one hit keeps its
-                    // header for context and Today/Sleep stay bare rows that simply drop out on a miss.
+                    // header for context and Today/Trends/Sleep stay bare rows that simply drop out on a miss.
                     ForEach(NavGroup.all) { group in
                         let visible = visibleItems(in: group)
                         if group.items.count == 1 {
@@ -268,11 +270,7 @@ struct RootView: View {
                 .scrollContentBackground(.hidden)
                 // Sidebar filter (#915, reimplemented): native .searchable on the sidebar column,
                 // which macOS renders as a system search field in the sidebar's toolbar area with
-                // focus, clear and Escape handling for free (macOS 12+, safely under our 13.0
-                // target), so no hand-rolled TextField and no custom chrome. macOS-only BY DESIGN,
-                // not a parity gap: iOS ships RootTabView, where the tab bar plus the More list
-                // already puts every destination within a couple of taps, so there is no iOS
-                // equivalent to add.
+                // focus, clear and Escape handling. iOS searches from the More tab.
                 .searchable(text: $searchQuery, placement: .sidebar, prompt: "Search")
 
                 Divider().overlay(StrandPalette.hairline)
@@ -383,7 +381,7 @@ struct RootView: View {
     /// A group's rows under the current filter: all of them when no search is active, otherwise the
     /// ones whose LOCALIZED title contains the query. `localizedStandardContains` gives the standard
     /// user-search semantics (case-insensitive, diacritic-insensitive, locale-aware) in one call.
-    /// ALL groups filter, including single-item Today/Sleep; a group with no hits disappears entirely.
+    /// ALL groups filter, including single-item Today/Trends/Sleep; a group with no hits disappears entirely.
     private func visibleItems(in group: NavGroup) -> [NavItem] {
         // Coach is dropped here, at the RENDER site, rather than out of `NavGroup.all`. That catalogue is
         // asserted complete -- every NavItem appears in it exactly once (the M5 routability test) -- so
@@ -398,7 +396,7 @@ struct RootView: View {
 
     /// One selectable destination row (same Label styling the flat list used), tagged for selection.
     private func sidebarRow(_ item: NavItem) -> some View {
-        Label(item.titleKey, systemImage: item.icon)
+        Label(item.titleKey, icon: item.icon)
             .font(StrandFont.rounded(13, weight: .medium))
             .tag(item)
     }
@@ -491,7 +489,10 @@ struct RootView: View {
     // own NavigationStack so the Test Centre push gets Back chrome. iOS already wraps each tab.
     @ViewBuilder private var settingsDetail: some View {
         #if os(macOS)
-        NavigationStack { SettingsView() }
+        NavigationStack(path: $settingsPath) {
+            SettingsView()
+                .navigationDestination(for: SettingsPage.self) { SettingsView(page: $0) }
+        }
         #else
         SettingsView()
         #endif

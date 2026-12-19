@@ -212,7 +212,7 @@ struct ScoringGuideView: View {
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 8) {
                         HStack(spacing: 8) {
-                            Image(systemName: section.icon)
+                            Image(icon: section.icon)
                                 .font(StrandFont.glyph(16))
                                 .foregroundStyle(section.accent)
                                 .accessibilityHidden(true)

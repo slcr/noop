@@ -2,13 +2,9 @@ import SwiftUI
 
 // MARK: - Native Liquid Glass search field
 //
-// Shared search chrome for every in-app filter/search bar. iOS 26 uses the platform
-// `glassEffect` capsule; macOS and older iOS keep a solid elevated pill (not a
-// hand-rolled blur stack). Liquid Glass is intentionally iOS-only — macOS stays on
-// the standard surface. Clear control, magnifying-glass glyph, and accessibility
-// wiring stay identical across call sites.
+// Native search chrome on iOS and macOS 26. Earlier systems keep the elevated pill.
 
-/// Full-width rounded search field with native Liquid Glass on iOS 26+.
+/// A full-width search field with native Liquid Glass where available.
 public struct NoopLiquidGlassSearchField: View {
     @Binding private var text: String
     private let prompt: String
@@ -28,7 +24,7 @@ public struct NoopLiquidGlassSearchField: View {
 
     public var body: some View {
         HStack(spacing: NoopMetrics.space2) {
-            Image(systemName: "magnifyingglass")
+            Image(icon: "magnifyingglass")
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(StrandPalette.textSecondary)
                 .accessibilityHidden(true)
@@ -69,13 +65,11 @@ public struct NoopLiquidGlassSearchField: View {
 }
 
 public extension View {
-    /// Capsule Liquid Glass search chrome. iOS 26 uses interactive `glassEffect`; macOS and older
-    /// iOS use the shared elevated pill surface. Glass APIs stay behind `#if os(iOS)` so macOS
-    /// (deployment 13) never type-checks or applies Liquid Glass.
+    /// Capsule Liquid Glass search chrome. Older systems use the shared elevated pill surface.
     @ViewBuilder
     func nativeLiquidGlassSearchChrome() -> some View {
-        #if os(iOS)
-        if #available(iOS 26.0, *) {
+        #if os(iOS) || os(macOS)
+        if #available(iOS 26.0, macOS 26.0, *) {
             self.glassEffect(.regular.interactive(), in: Capsule())
         } else {
             self.noopStandardSearchChrome()
@@ -86,7 +80,7 @@ public extension View {
     }
 
     /// Circular / capsule interactive Liquid Glass button chrome (Home header, live-workout controls,
-    /// workout-selection close/chips). iOS 26 only; every other platform keeps the caller's
+    /// workout-selection close/chips). iOS and macOS 26. Every other platform keeps the caller's
     /// `fallback` (standard material / press style) unchanged.
     @ViewBuilder
     func nativeLiquidGlassButtonChrome<Fallback: View>(
@@ -94,8 +88,8 @@ public extension View {
         capsule: Bool = false,
         @ViewBuilder fallback: () -> Fallback
     ) -> some View {
-        #if os(iOS)
-        if #available(iOS 26.0, *) {
+        #if os(iOS) || os(macOS)
+        if #available(iOS 26.0, macOS 26.0, *) {
             self
                 .buttonStyle(.glass)
                 .buttonBorderShape(capsule ? .capsule : .circle)
@@ -109,11 +103,11 @@ public extension View {
     }
 
     /// Interactive circular `glassEffect` finish layer (e.g. Home profile photo over glass).
-    /// No-op outside iOS 26 so macOS never imports the glass path.
+    /// Earlier OS versions keep the original photo.
     @ViewBuilder
     func nativeLiquidGlassCircleFinish() -> some View {
-        #if os(iOS)
-        if #available(iOS 26.0, *) {
+        #if os(iOS) || os(macOS)
+        if #available(iOS 26.0, macOS 26.0, *) {
             self.glassEffect(.regular.interactive(), in: Circle())
         } else {
             self

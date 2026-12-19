@@ -260,7 +260,7 @@ struct BodyClockDialCard: View {
     /// renders an SF Symbol at its intrinsic size, which follows the environment font and would not match
     /// the Kotlin twin's fixed 14 dp glyph.
     private func drawOnset(_ ctx: GraphicsContext, _ g: DialGeometry) {
-        var bed = ctx.resolve(Image(systemName: "bed.double.fill"))
+        var bed = ctx.resolve(Image(icon: "bed.double.fill"))
         bed.shading = .color(hue)
         let onset: Double = angle(actualBedHour).radians
         // INSIDE the night arc, not on it. Centred on the arc itself the bed covered the very onset it

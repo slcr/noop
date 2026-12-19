@@ -339,7 +339,7 @@ struct WeeklyDigestContent: View {
 
     private func focalRow(_ line: String) -> some View {
         HStack(alignment: .top, spacing: 8) {
-            Image(systemName: "sparkles")
+            Image(icon: "sparkles")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.accent)
                 .accessibilityHidden(true)
@@ -384,7 +384,7 @@ struct WeeklyDigestContent: View {
         let tone = chipTone(s)
         let arrow = s.wowDelta > 0 ? "arrow.up" : (s.wowDelta < 0 ? "arrow.down" : "minus")
         return HStack(spacing: 3) {
-            Image(systemName: arrow)
+            Image(icon: arrow)
                 .font(StrandFont.glyph(9, weight: .bold))
                 .accessibilityHidden(true)
             Text(deltaText(s))

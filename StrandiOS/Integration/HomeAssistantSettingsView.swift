@@ -32,7 +32,7 @@ struct HomeAssistantSettingsView: View {
     private var connectionCard: some View {
         StrandCard(padding: 20) {
             VStack(alignment: .leading, spacing: 12) {
-                Label("Connection", systemImage: "house.fill")
+                Label("Connection", icon: "house.fill")
                     .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                 TextField("https://homeassistant.example.com", text: $endpoint)
                     .textInputAutocapitalization(.never)
@@ -86,7 +86,7 @@ struct HomeAssistantSettingsView: View {
     private var exportCard: some View {
         StrandCard(padding: 20) {
             VStack(alignment: .leading, spacing: 10) {
-                Label("NOOP sensors", systemImage: "waveform.path.ecg")
+                Label("NOOP sensors", icon: "waveform.path.ecg")
                     .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                 Toggle(isOn: $automaticExport) {
                     Text("Automatically push in background & after sync")

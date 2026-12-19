@@ -222,7 +222,7 @@ struct JournalLogCard: View {
             let next = max(0, symbol == "plus" ? base + 1 : base - 1)
             commitNumeric(q, value: next)
         } label: {
-            Image(systemName: "\(symbol).circle")
+            Image(icon: "\(symbol).circle")
                 .font(StrandFont.body)
                 .foregroundStyle(StrandPalette.textSecondary)
         }
@@ -257,7 +257,7 @@ struct JournalLogCard: View {
                         Button("Change to Number") { catalog.setKind(item.canonical, to: .numeric(unitLabel: nil)) }
                     }
                 } label: {
-                    Image(systemName: "slider.horizontal.3")
+                    Image(icon: "slider.horizontal.3")
                         .font(StrandFont.body)
                         .foregroundStyle(StrandPalette.textSecondary)
                 }

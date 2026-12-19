@@ -48,7 +48,7 @@ struct LiftHeartRate: View {
         switch style {
         case .compact:
             HStack(spacing: 3) {
-                Image(systemName: "heart.fill")
+                Image(icon: "heart.fill")
                     .font(StrandFont.glyph(10, weight: .semibold))
                 value.font(StrandFont.captionNumber)
             }

@@ -73,7 +73,7 @@ struct LiftLogView: View {
         NoopCard(tint: StrandPalette.effortColor) {
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                 HStack(spacing: NoopMetrics.rowSpacing) {
-                    Image(systemName: "dumbbell.fill")
+                    Image(icon: "dumbbell.fill")
                         .font(StrandFont.glyph(16, weight: .semibold))
                         .foregroundStyle(StrandPalette.effortColor)
                         .frame(width: 30, height: 30)

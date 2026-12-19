@@ -78,3 +78,81 @@ public struct GlowRing: View {
         Circle().trim(from: 0, to: max(0.0001, filled)).rotation(.degrees(-90))
     }
 }
+
+/// The same track and rounded progress stroke at both dashboard sizes.
+/// An empty reading has no arc. The enclosing row owns taps and accessibility.
+public struct MetricRing: View {
+    private let fraction: Double?
+    private let ramp: ScoreRamp
+    private let stroke: CGFloat
+    private let track: Color
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    public init(fraction: Double?, ramp: ScoreRamp, stroke: CGFloat = 3.5,
+                track: Color = StrandPalette.textPrimary.opacity(0.08)) {
+        self.fraction = fraction
+        self.ramp = ramp
+        self.stroke = stroke
+        self.track = track
+    }
+
+    public var body: some View {
+        ZStack {
+            Circle().strokeBorder(track, lineWidth: stroke)
+                .shadow(color: NoopVisualStyle.shadow.opacity(0.12), radius: 2, y: 1)
+            if let fraction, fraction > 0 {
+                let progress = min(1, fraction)
+                let gradient = AngularGradient(colors: ramp.colors, center: .center,
+                                               startAngle: .zero, endAngle: .degrees(progress * 360))
+                Circle().inset(by: stroke / 2)
+                    .trim(from: 0, to: progress)
+                    .stroke(gradient, style: StrokeStyle(lineWidth: stroke, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .shadow(color: ramp.tip.opacity(0.26), radius: stroke * 0.42, y: 1)
+            }
+        }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: fraction)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// A score ring shared by the daily overview and the night report.
+/// Callers format the number in the selected units. Missing readings leave the track empty.
+public struct ScoreRing: View {
+    private let value: String
+    private let fraction: Double?
+    private let ramp: ScoreRamp
+    private let showsPercent: Bool
+    private let prominent: Bool
+    private let ink: Color
+
+    public init(value: String, fraction: Double?, ramp: ScoreRamp, showsPercent: Bool = true,
+                prominent: Bool = false, ink: Color = StrandPalette.textPrimary) {
+        self.value = value
+        self.fraction = fraction
+        self.ramp = ramp
+        self.showsPercent = showsPercent
+        self.prominent = prominent
+        self.ink = ink
+    }
+
+    public var body: some View {
+        let stroke = prominent ? 14 : NoopVisualStyle.scoreStroke
+        ZStack {
+            MetricRing(fraction: fraction, ramp: ramp, stroke: stroke,
+                       track: ink.opacity(prominent ? 0.15 : 0.06))
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                Text(value).font(StrandFont.number(prominent ? 44 : 23, weight: .bold))
+                if fraction != nil && showsPercent {
+                    Text("%").font(prominent ? StrandFont.title2 : StrandFont.caption.weight(.semibold))
+                }
+            }
+            .lineLimit(1).minimumScaleFactor(0.6)
+            .padding(.horizontal, stroke + NoopMetrics.space1)
+            .foregroundStyle(ink)
+        }
+        .aspectRatio(1, contentMode: .fit)
+        .frame(maxWidth: prominent ? 156 : NoopVisualStyle.scoreDiameter)
+    }
+}

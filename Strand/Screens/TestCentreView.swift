@@ -236,7 +236,7 @@ struct TestCentreView: View {
                 NavigationLink {
                     RawDataCollectorView()
                 } label: {
-                    Label("Open raw-data collector", systemImage: "waveform.path.ecg")
+                    Label("Open raw-data collector", icon: "waveform.path.ecg")
                 }
                 .buttonStyle(NoopButtonStyle(.primary, fullWidth: true))
                 Text(live.connected ? "WHOOP 5/MG connected." : "Connect your WHOOP 5/MG to start a raw-data session.")
@@ -644,7 +644,7 @@ struct TestCentreView: View {
                     Button {
                         PlatformPasteboard.copy(reportText)
                     } label: {
-                        Label("Copy report.txt", systemImage: "doc.on.clipboard")
+                        Label("Copy report.txt", icon: "doc.on.clipboard")
                             .font(StrandFont.subhead)
                     }
                     .buttonStyle(.bordered)
@@ -913,7 +913,7 @@ private struct TestModeRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 12) {
-                Image(systemName: mode.icon)
+                Image(icon: mode.icon)
                     .foregroundStyle(StrandPalette.accent).frame(width: 24)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(mode.title).font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)

@@ -6,20 +6,6 @@ import StrandDesign
 /// natural analogue is a `TabView` with the most-used screens as tabs and everything else under a
 /// "More" list. Every screen is the same `StrandDesign`-built view the macOS app uses.
 struct RootTabView: View {
-    /// #1841: shared with Android by NAME and meaning, not by storage — the two platforms keep their own
-    /// stores, exactly as the Clock format setting does.
-    ///
-    /// Default FALSE here while Android defaults true, and the divergence is deliberate. Apple's forums
-    /// report `.tabBarMinimizeBehavior(.onScrollDown)` failing to trigger in tabs built on
-    /// `NavigationStack(path:)` — which is every primary tab in this file, bound deliberately so a tab
-    /// root can pop and re-scroll. So this may well be inert on our structure, and defaulting ON would
-    /// advertise a behaviour that never happens. Off until someone confirms it on an iOS 26 device.
-    /// The Coach master switch, under the same `noop.` key Android writes. Default ON, so every install
-    /// that shipped with the tab is unchanged.
-    ///
-    /// Not tab chrome: with this off the AI is off. The tab goes, the Today launcher card goes, and the
-    /// daily brief is cancelled, because the brief calls a provider from the BACKGROUND with no UI
-    /// attached and would otherwise keep posting AI notifications for a feature the wearer switched off.
     @AppStorage("noop.coachEnabled") private var coachEnabled = true
     @AppStorage("noop.bottomBarAutoHide") private var bottomBarAutoHide = false
 
@@ -46,20 +32,33 @@ struct RootTabView: View {
     /// A routed v5 pillar screen (Insights hub / Lab Book / fused record / Rhythm) presented as a sheet
     /// when a hub row deep-links to it via NavRouter. nil = closed.
     @State private var routedPillar: NavRouter.Destination?
-    /// Selected tab — bound so tab switches can crossfade (README §Motion: ~240ms opacity swap
-    /// between tab roots, calm easing). Defaults to Today.
-    @State private var selectedTab: Int = 0
+    @State private var selectedTab: MainTab = SettingsReturn.page == nil ? .today : .more
+    @State private var coachBounce = 0
+    @State private var showCoach = false
+    @EnvironmentObject private var coach: AICoachEngine
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var moreSearch = ""
+    @FocusState private var searching: Bool
     /// One `NavigationPath` per tab, indexed by tab tag. Re-tapping the already-active tab pops
     /// that tab's stack to its root (#135) by clearing its path — an animated pop that leaves the
     /// root view alive, so an at-root re-tap keeps scroll position and never re-runs `.task`
     /// (#198; the #197 resetID/`.id()` rebuild reset both). Requires the tab roots' first-hop
     /// links to push `TabRoute`/`MoreDestination` VALUES — closure-destination links bypass the path.
-    @State private var tabPaths: [NavigationPath] = Array(repeating: NavigationPath(), count: 5)
+    @State private var tabPaths: [NavigationPath] = {
+        var paths = Array(repeating: NavigationPath(), count: MainTab.allCases.count)
+        // A new accent or chart style has just rebuilt this shell from inside Settings: reopen that page.
+        if let page = SettingsReturn.page {
+            paths[MainTab.more.rawValue].append(MoreDestination.settings)
+            paths[MainTab.more.rawValue].append(page)
+        }
+        return paths
+    }()
     /// One scroll-to-top token per tab. Bumped when the user re-taps the active tab while it's ALREADY
     /// at its root — the other half of the iOS convention #197/#198 left unserved (an at-root re-tap was
     /// a no-op). Threaded into each tab's root via `\.scrollToTopSignal`; ScreenScaffold / LiquidTodayView
     /// scroll to their top anchor when their tab's token changes.
-    @State private var scrollTop: [Int] = Array(repeating: 0, count: 5)
+    @State private var scrollTop: [Int] = Array(repeating: 0, count: MainTab.allCases.count)
     /// Which More-tab groups are expanded (S2). Insights + Body stay open at rest; Data + App collapse to
     /// just their header until tapped. Persisted (#860 item 2): the user's open/closed choice must SURVIVE
     /// leaving and re-entering the More tab (and relaunch), not reset to the seed every visit. Backed by an
@@ -80,11 +79,13 @@ struct RootTabView: View {
     /// Native tab selection binding. SwiftUI sends taps on the already-selected item through the
     /// setter, which lets the system tab bar retain the app's refresh / pop-to-root / scroll-to-top
     /// convention without placing a custom hit-testing layer over the platform bar.
-    private var nativeTabSelection: Binding<Int> {
+    private var nativeTabSelection: Binding<MainTab> {
         Binding(
             get: { selectedTab },
             set: { tag in
-                if tag == selectedTab {
+                if tag == .coach {
+                    presentCoach()
+                } else if tag == selectedTab {
                     reselectTab(tag)
                 } else {
                     selectedTab = tag
@@ -93,7 +94,19 @@ struct RootTabView: View {
         )
     }
 
-    private func reselectTab(_ tag: Int) {
+    /// Each tab has its own hue. An accent picked in Settings applies to all of them.
+    private var tabTint: Color {
+        guard StrandPalette.accentChoice == .mint else { return StrandPalette.accent }
+        switch selectedTab {
+        case .today, .coach: return NoopVisualStyle.iconOrange
+        case .trends: return NoopVisualStyle.iconBlue
+        case .sleep: return NoopVisualStyle.iconViolet
+        case .more: return NoopVisualStyle.iconPink
+        }
+    }
+
+    private func reselectTab(_ tab: MainTab) {
+        let tag = tab.rawValue
         Task { await repo.refresh() }
         if !tabPaths[tag].isEmpty {
             tabPaths[tag] = NavigationPath()
@@ -102,10 +115,8 @@ struct RootTabView: View {
         }
     }
 
-    /// Whether the anywhere-swipe may switch tabs from the current tab: off on Today (tag 0) and Coach
-    /// (tag 3), whose own content takes horizontal drags. Read by both the recognizer mask and the
-    /// action, so a drag on those tabs never reaches the tab switch.
-    private var tabSwipeEnabled: Bool { selectedTab != 0 && selectedTab != 3 }
+    // Leave day swipes and text selection to their local controls.
+    private var tabSwipeEnabled: Bool { selectedTab != .today && !searching }
 
     /// Automatic Home Assistant delivery is driven by completed local repository refreshes. It is a
     /// separate task, so network latency can never sit on the BLE offload/write path. Background wakes
@@ -128,21 +139,13 @@ struct RootTabView: View {
     /// rebuild the tab roots underneath it. The same class of rebuild is what #197 caused with an
     /// `.id()` reset and #198 had to undo — it lost scroll position and re-ran `.task`.
     ///
-    /// Only a decisive horizontal flick switches tabs. Today is carved out because it uses horizontal
-    /// swipe to change DAYS, and Coach because its suggestion row scrolls sideways and its composer
-    /// takes drags for text selection: a simultaneous ancestor drag read both as tab switches. Both
-    /// thresholds are unchanged from the original gesture.
-    ///
-    /// The step walks the VISIBLE tabs (`TabSwipe`): stepping the raw tag landed on tag 3 whenever the
-    /// Coach tab was switched off, which no tab claims, so a swipe from Sleep showed a blank tab.
     private var tabSwipeGesture: some Gesture {
         DragGesture(minimumDistance: 24)
             .onEnded { v in
                 guard tabSwipeEnabled else { return }
                 let dx = v.translation.width, dy = v.translation.height
                 guard abs(dx) > 60, abs(dx) > abs(dy) * 1.6 else { return }
-                let next = TabSwipe.target(from: selectedTab, forward: dx < 0,
-                                           visible: TabSwipe.visibleTags(coachShown: coachEnabled))
+                let next = selectedTab.adjacent(forward: dx < 0)
                 if next != selectedTab {
                     withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = next }
                 }
@@ -154,27 +157,22 @@ struct RootTabView: View {
         // its dynamic interaction with scrolling content automatically; older supported releases use
         // the corresponding system material and safe-area behaviour from the same TabView.
         TabView(selection: nativeTabSelection) {
-            tab(todayTabRoot, "Today", "square.grid.2x2", path: $tabPaths[0], scrollSignal: scrollTop[0]).tag(0)
-            tab(TrendsView(), "Trends", "chart.line.uptrend.xyaxis", path: $tabPaths[1], scrollSignal: scrollTop[1]).tag(1)
-            tab(SleepView(), "Sleep", "bed.double", path: $tabPaths[2], scrollSignal: scrollTop[2]).tag(2)
-            // K3: Coach promoted to a top-level tab (was behind the More list). The sparkles icon
-            // matches the More-tab row and the macOS sidebar entry.
-            // Conditional on the master switch. The tags stay LITERAL rather than being renumbered when
-            // Coach is absent: `tabPaths` and `scrollTop` are indexed by tag, and More stays tag 4 in both
-            // shapes, so a wearer's More tab keeps its identity, its navigation path and its scroll
-            // position across a flip instead of inheriting Coach's.
-            if coachEnabled {
-                tab(CoachView(), "Coach", "sparkles", path: $tabPaths[3], scrollSignal: scrollTop[3]).tag(3)
-            }
-            moreTab(path: $tabPaths[4], scrollSignal: scrollTop[4]).tag(4)
+            tab(todayTabRoot, "Today", "house", .today)
+            tab(TrendsView(), "Trends", "chart.xyaxis.line", .trends)
+            if coachEnabled { coachTab }
+            tab(SleepView(), "Sleep", "moon.stars", .sleep)
+            moreTab(path: $tabPaths[MainTab.more.rawValue], scrollSignal: scrollTop[MainTab.more.rawValue])
+                .tag(MainTab.more)
         }
-        .tint(StrandPalette.accent)
-        // Switching Coach off while STANDING on it leaves `selectedTab` pointing at a tag no tab claims
-        // any more, which renders as an empty tab rather than as an error. Send that wearer to Today, and
-        // only in that case, so a flip made from anywhere else does not move them.
-        .onChangeCompat(of: coachEnabled) { enabled in
-            if !enabled && selectedTab == 3 { selectedTab = 0 }
+        .tint(tabTint)
+        .overlay {
+            if floatsCoach { floatingCoach }
         }
+        .fullScreenCover(isPresented: $showCoach) {
+            CoachView { showCoach = false }
+                .tint(StrandPalette.accent)
+        }
+        .onChange(of: selectedTab) { searching = false }
         .onChangeCompat(of: repo.refreshSeq) { _ in
             exportToHomeAssistantIfEnabled()
         }
@@ -205,7 +203,7 @@ struct RootTabView: View {
             // the subview hierarchy TOO, which on a pushed screen would take out scrolling, taps and the
             // interactive-pop itself: far worse than the bug being fixed.
             .simultaneousGesture(tabSwipeGesture,
-                                 including: tabSwipeEnabled && tabPaths[selectedTab].isEmpty ? .all : .subviews)
+                                 including: tabSwipeEnabled && tabPaths[selectedTab.rawValue].isEmpty ? .all : .subviews)
         .task {
             await repo.refresh()
             // Backup & Sync: on-launch catch-up (see RootView). Detached + utility priority so a
@@ -242,23 +240,12 @@ struct RootTabView: View {
                 routedPillar = dest
                 router.requestedDestination = nil
             case .coach:
-                // K3: Coach is now a top-level tab (tag 3) — switch to it directly instead of
-                // presenting it as a pillar sheet.
-                //
-                // Guarded on the master switch, because this route is reachable with Coach OFF. A brief
-                // notification already sitting in Notification Centre still calls `openCoach()` when it is
-                // tapped (StrandApp wires `onCoachBriefTapped` to it), and with no tab claiming tag 3 the
-                // wearer would land on a BLANK tab. Dropping the request leaves them where they were, which
-                // is the honest answer for a feature that is switched off.
-                guard coachEnabled else {
-                    router.requestedDestination = nil
-                    break
-                }
-                withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = 3 }
+                // Brief notifications can outlive the Coach preference.
+                if coachEnabled { presentCoach() }
                 router.requestedDestination = nil
             case .trends:
                 // Trends is a primary tab on iPhone (not a pillar sheet) — switch to it.
-                withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = 1 }
+                withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = .trends }
                 router.requestedDestination = nil
             case .activeWorkout:
                 // The Today active-workout indicator opens Live through the quick-action Live sheet; once
@@ -269,7 +256,7 @@ struct RootTabView: View {
             case .liveSession:
                 // Live Sessions is presented from Today's own Start entry (a cover, not a routed sheet),
                 // so a deep-link lands on the Today tab where that entry lives.
-                withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = 0 }
+                withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = .today }
                 router.requestedDestination = nil
             case .journal:
                 // The #627 Today journal widget opens the journal through the quick-action Journal sheet
@@ -387,10 +374,6 @@ struct RootTabView: View {
                 // .journal opens through the quick-action Journal sheet (handled above); this keeps the
                 // switch exhaustive and falls back to the journal's Insights host if it ever reaches here.
                 case .journal: InsightsView()
-                // .coach switches to the Coach tab (handled above — the morning-brief tap-through and the
-                // #1862 launcher both arrive that way, the launcher's question riding on
-                // `AICoachEngine.pendingPrompt`); this keeps the switch exhaustive and falls back to Coach if
-                // it ever reaches the host.
                 case .coach: CoachView()
                 case .alarms: SmartAlarmView()
                 }
@@ -488,8 +471,75 @@ struct RootTabView: View {
         }
     }
 
+    /// The avatar floats over the bar only where the bar sits still at the bottom: compact width, and
+    /// not while the bar collapses on scroll.
+    private var floatsCoach: Bool {
+        coachEnabled && horizontalSizeClass == .compact && !bottomBarAutoHide
+    }
+
+    /// Holds the middle slot in the bar. Selecting it opens the coach instead (`nativeTabSelection`).
+    private var coachTab: some View {
+        Color.clear
+            .tabItem {
+                if floatsCoach {
+                    Image(uiImage: Self.emptyTabImage).accessibilityLabel("Coach")
+                } else {
+                    Label("Coach", icon: "sparkles")
+                }
+            }
+            .tag(MainTab.coach)
+    }
+
+    private func presentCoach() {
+        searching = false
+        quickAction = nil
+        showDevices = false
+        routedPillar = nil
+        coachBounce += 1
+        Task { @MainActor in
+            // Today's launcher asks for the coach while its own sheet is still closing, and UIKit drops
+            // a presentation that starts then.
+            for _ in 0..<20 where Self.isPresentingSheet {
+                try? await Task.sleep(nanoseconds: 50_000_000)
+            }
+            showCoach = true
+        }
+    }
+
+    private static var isPresentingSheet: Bool {
+        UIApplication.shared.connectedScenes
+            .compactMap { ($0 as? UIWindowScene)?.keyWindow?.rootViewController }
+            .contains { $0.presentedViewController != nil }
+    }
+
+    private static let emptyTabImage = UIGraphicsImageRenderer(size: CGSize(width: 30, height: 30)).image { _ in }
+
+    private var floatingCoach: some View {
+        // The clear layer spans the whole screen, keyboard area included, so the avatar stays on the bar.
+        Color.clear
+            .allowsHitTesting(false)
+            .overlay(alignment: .bottom) {
+                Button(action: presentCoach) {
+                    CoachAvatar(size: 58, animated: !showCoach, thinking: coach.sending)
+                        .keyframeAnimator(initialValue: 1.0, trigger: coachBounce) { view, scale in
+                            view.scaleEffect(reduceMotion ? 1 : scale)
+                        } keyframes: { _ in
+                            SpringKeyframe(0.9, duration: 0.1)
+                            SpringKeyframe(1.1, duration: 0.16)
+                            SpringKeyframe(1.0, duration: 0.3)
+                        }
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                // The tab underneath is the VoiceOver element.
+                .accessibilityHidden(true)
+                .padding(.bottom, 30)
+            }
+            .ignoresSafeArea()
+    }
+
     private func tab<V: View>(_ view: V, _ title: LocalizedStringKey, _ icon: String,
-                              path: Binding<NavigationPath>, scrollSignal: Int) -> some View {
+                              _ tab: MainTab) -> some View {
         // Each primary tab gets its OWN NavigationStack so the in-content NavigationLinks (e.g. the Today
         // dashboard card rows) both navigate AND render opaque. An ORPHANED NavigationLink (no
         // NavigationStack ancestor) renders its whole label in a disabled/translucent state — that was
@@ -498,7 +548,7 @@ struct RootTabView: View {
         // detail screens get their own nav bar + back button. The stack is bound to the tab's path so a
         // re-tap of the active tab can pop it to the root (#135/#198); the roots' first-hop links push
         // TabRoute values, registered here ONCE per stack (a double registration double-pushes, #38).
-        NavigationStack(path: path) {
+        NavigationStack(path: $tabPaths[tab.rawValue]) {
             view
                 .background(StrandPalette.surfaceBase.ignoresSafeArea())
                 .toolbar(.hidden, for: .navigationBar)
@@ -506,76 +556,24 @@ struct RootTabView: View {
         }
         // Drive this tab's root scroll-to-top on an at-root re-tap (#198 follow-up); read by ScreenScaffold
         // / LiquidTodayView inside. Only THIS tab's token changes on its reselect, so the others don't scroll.
-        .environment(\.scrollToTopSignal, scrollSignal)
-        .tabItem { Label(title, systemImage: icon) }
+        .environment(\.scrollToTopSignal, scrollTop[tab.rawValue])
+        // The bar's per-tab tint stays on the bar.
+        .tint(StrandPalette.accent)
+        .tabItem { Label(title, icon: icon) }
+        .tag(tab)
     }
 
-    // The "More" tab is the app's catch-all index. It was a plain SwiftUI `List` with system large-title
-    // + system title-case section headers, so it didn't match any other page (which all use ScreenScaffold
-    // + SectionHeader's UPPERCASE overline + the 28pt section rhythm). Rebuilt on the shared page chrome:
-    // ScreenScaffold for the title1 "More" + subtitle, a `SectionHeader` overline per group, and the group's
-    // rows in a single grouped NoopCard with hairline dividers — the same row idiom Settings/Health use.
     private func moreTab(path: Binding<NavigationPath>, scrollSignal: Int) -> some View {
         NavigationStack(path: path) {
-            ScreenScaffold(title: "More", subtitle: "Everything else, one tap away",
-                           onRefresh: { await repo.refresh() },
+            ScreenScaffold(title: "More", onRefresh: { await repo.refresh() },
                            topBackground: liquidScaffoldSky()) {
-                moreSection("Insights") {
-                    MoreRow("What Moves You", "wand.and.sparkles", .insightsHub)
-                    MoreRow("Intelligence", "brain.head.profile", .intelligence)
-                    // K3: Coach promoted to a top-level tab — no longer listed under More.
-                    MoreRow("Insights", "lightbulb.fill", .insights)
-                    MoreRow("Explore", "square.grid.2x2.fill", .explore)
-                    MoreRow("Compare", "rectangle.split.2x1.fill", .compare)
-                }
-                moreSection("Body") {
-                    MoreRow("Live", "waveform.path.ecg", .live)
-                    MoreRow("Workouts", "figure.run", .workouts)
-                    MoreRow("Lift Log", "dumbbell.fill", .liftLog)
-                    MoreRow("Health", "heart.text.square.fill", .health)
-                    MoreRow("Lab Book", "books.vertical.fill", .labBook)
-                    MoreRow("Stress", "bolt.heart.fill", .stress)
-                    MoreRow("Breathe", "wind", .breathe)
-                    MoreRow("Intervals", "timer", .intervals)
-                    // Experimental beat-to-beat regularity visualization — self-gates on its own consent.
-                    MoreRow("Rhythm", "waveform.path", .rhythm)
-                }
-                moreSection("Data") {
-                    MoreRow("Your Data, Fused", "square.stack.3d.up.fill", .fusedRecord)
-                    MoreRow("Apple Health", "heart.fill", .appleHealth)
-                    MoreRow("Mi Band", "figure.walk.motion", .miBand)
-                    MoreRow("Data Sources", "externaldrive.fill", .dataSources)
-                    MoreRow("Backup & Sync", "externaldrive.fill.badge.icloud", .backupSync)
-                    // #155: HealthKit-free Apple Health path for sideloaded installs (Siri Shortcut
-                    // reads the opt-in Documents/noop_sync.txt drop file).
-                    MoreRow("Shortcuts Export", "square.and.arrow.up.fill", .shortcutsExport)
-                    MoreRow("Home Assistant", "house.fill", .homeAssistant)
-                    // The plain 4.0 vs 5.0/MG capability grid — what NOOP reads live off each strap.
-                    MoreRow("NOOP Limitations", "list.bullet.rectangle", .noopLimitations)
-                }
-                moreSection("App") {
-                    // #805/#811: the v7.3.1 #766 alarm consolidation moved Smart Alarm under a single
-                    // "Alarms" sidebar entry (RootView .smartAlarm) but the regression dropped the row
-                    // from the iPhone More list, leaving Alarms unreachable on iPhone. Restore it here
-                    // (route to SmartAlarmView, the cross-platform iOS/macOS surface).
-                    //
-                    // Notifications (RootView .notifications) is deliberately NOT added: that screen is
-                    // macOS-only (it picks which Mac apps tap your wrist via NSWorkspace, imports AppKit,
-                    // and project.yml excludes Screens/NotificationSettingsView.swift from the iOS target),
-                    // so it can't compile or apply on iPhone. iPhone's wrist-alert controls live on the
-                    // Automations screen instead. Its absence from the iPhone More list is correct.
-                    MoreRow("Alarms", "alarm.fill", .alarms)
-                    MoreRow("Automations", "wand.and.stars", .automations)
-                    // The Test Centre (the diagnostics + bug-report hub) gets a first-class home here, not
-                    // just buried in Settings, so the feedback loop is one tap from the More tab.
-                    MoreRow("Test Centre", "stethoscope", .testCentre)
-                    MoreRow("Siri & Shortcuts", "mic.fill", .siriShortcuts)
-                    // #477 lives here rather than inside Settings: the strap-battery levers are the
-                    // ones people reach for when a strap is running down, so they get their own row.
-                    MoreRow("Power saving", "battery.25", .powerSaving)
-                    MoreRow("Settings", "gearshape.fill", .settings)
-                }
+                moreContent
             }
+            .scrollDismissesKeyboard(.interactively)
+            .onChange(of: path.wrappedValue.count) { _, depth in
+                if depth > 0 { searching = false }
+            }
+            .toolbar(.hidden, for: .navigationBar)
             // The rows push MoreDestination VALUES so a re-tap of the More tab can pop them off the
             // bound path (#135/#198). Each destination keeps the per-screen wrapper the rows used to
             // apply inline (surfaceBase background, inline title bar, hidden bar background):
@@ -589,61 +587,120 @@ struct RootTabView: View {
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbarBackground(.hidden, for: .navigationBar)
             }
+            .navigationDestination(for: SettingsPage.self) { page in
+                SettingsView(page: page)
+                    .background(StrandPalette.surfaceBase.ignoresSafeArea())
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbarBackground(.hidden, for: .navigationBar)
+            }
         }
         // Scroll the More index to the top on an at-root re-tap (#198 follow-up); read by its ScreenScaffold.
         .environment(\.scrollToTopSignal, scrollSignal)
-        .tabItem { Label("More", systemImage: "ellipsis") }
+        // The bar's per-tab tint stays on the bar.
+        .tint(StrandPalette.accent)
+        .tabItem { Label("More", icon: "square.grid.2x2") }
     }
 
-    /// One titled, COLLAPSIBLE group in the More index (S2): the app's overline (UPPERCASE) becomes a
-    /// tappable header with a disclosure chevron; tapping it expands/collapses the grouped rows card.
-    /// Insights + Body default open, Data + App default collapsed (the `expandedMoreSections` seed) so the
-    /// list is shorter at rest without dropping a single row. The grouped card is unchanged: a single
-    /// `NoopCard` holding a `VStack(spacing: 0)` whose `MoreRow`s draw their own hairlines, clipped to the
-    /// card's rounded shape so the last divider is trimmed inside the corners. Same idiom Settings/Health use.
-    @ViewBuilder
-    private func moreSection<Rows: View>(_ title: String,
-                                         @ViewBuilder rows: @escaping () -> Rows) -> some View {
+    private var moreContent: some View {
+        let shortcuts: [MoreDestination] = [.live, .workouts, .alarms, .health]
+        let groups: [(String, [MoreDestination])] = [
+            ("Body", [.health, .liftLog, .stress, .breathe, .intervals, .labBook, .rhythm]),
+            ("Insights", [.explore, .insights, .compare, .insightsHub, .intelligence]),
+            ("App", [.settings, .devices, .automations, .powerSaving, .siriShortcuts, .testCentre]),
+            ("Data", [.dataSources, .appleHealth, .fusedRecord, .miBand, .backupSync,
+                      .shortcutsExport, .homeAssistant, .noopLimitations])
+        ]
+        let query = moreSearch.trimmingCharacters(in: .whitespacesAndNewlines)
+        return VStack(spacing: NoopMetrics.space4) {
+            HStack(spacing: NoopMetrics.space2) {
+                Image(icon: "magnifyingglass").accessibilityHidden(true)
+                TextField("Search", text: $moreSearch)
+                    .focused($searching)
+                    .foregroundStyle(StrandPalette.textPrimary)
+                    .autocorrectionDisabled()
+                    .submitLabel(.done)
+                if !moreSearch.isEmpty {
+                    Button { moreSearch = "" } label: {
+                        Image(systemName: "xmark.circle.fill").frame(width: 44, height: 44)
+                    }
+                        .accessibilityLabel("Clear")
+                }
+            }
+            .font(StrandFont.body)
+            .foregroundStyle(StrandPalette.textSecondary)
+            .padding(.horizontal, NoopMetrics.space4)
+            .frame(minHeight: 48)
+            .dashboardGlass(in: Capsule())
+
+            if query.isEmpty {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: NoopMetrics.space3)],
+                          spacing: NoopMetrics.space3) {
+                    ForEach(shortcuts, id: \.self) { route in
+                        NavigationLink(value: route) {
+                            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                                Image(icon: route.item.icon)
+                                    .font(StrandFont.title2)
+                                    .foregroundStyle(route.tint)
+                                Text(route.item.title).font(StrandFont.headline)
+                                    .foregroundStyle(StrandPalette.textPrimary)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(NoopMetrics.space4)
+                            .dashboardGlass(in: RoundedRectangle(cornerRadius: NoopVisualStyle.cardRadius, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .dashboardGlassGroup(spacing: NoopMetrics.space2)
+                ForEach(groups, id: \.0) { title, routes in
+                    moreSection(title, routes: routes.filter { !shortcuts.contains($0) })
+                }
+            } else {
+                let matches = MoreDestination.allCases.filter {
+                    ($0 != .coach || coachEnabled) && $0.item.title.localizedStandardContains(query)
+                }
+                if matches.isEmpty {
+                    ContentUnavailableView.search(text: query)
+                } else {
+                    moreRows(matches)
+                }
+            }
+        }
+    }
+
+    private func moreSection(_ title: String, routes: [MoreDestination]) -> some View {
         let isOpen = expandedMoreSections.contains(title)
-        VStack(alignment: .leading, spacing: 10) {
-            // Tappable overline header: the same ALL-CAPS tracked label as before, now with a trailing
-            // chevron that rotates open. A plain Button (not a SwiftUI DisclosureGroup) so the header keeps
-            // the exact strandOverline styling and the card layout below stays identical to before.
+        return VStack(spacing: 0) {
             Button {
-                withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) {
-                    // Persist the toggle via the CSV-backed @AppStorage so the choice survives leaving and
-                    // re-entering the More tab and relaunch (#860 item 2). MoreSectionPrefs owns encode/decode.
+                withAnimation(.easeInOut(duration: 0.2)) {
                     var open = expandedMoreSections
                     if isOpen { open.remove(title) } else { open.insert(title) }
                     expandedMoreSectionsCSV = MoreSectionPrefs.encode(open)
                 }
             } label: {
-                HStack(spacing: 6) {
-                    Text(title).strandOverline()
-                    Spacer(minLength: 8)
+                HStack {
+                    Text(LocalizedStringKey(title)).font(StrandFont.headline)
+                    Spacer()
                     Image(systemName: "chevron.down")
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(StrandPalette.textTertiary)
+                        .font(StrandFont.caption.weight(.bold))
                         .rotationEffect(.degrees(isOpen ? 0 : -90))
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .foregroundStyle(StrandPalette.textPrimary)
+                .frame(minHeight: 44)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(Text(title))
             .accessibilityValue(Text(isOpen ? String(localized: "Expanded") : String(localized: "Collapsed")))
-            .accessibilityHint(Text(isOpen ? String(localized: "Double tap to collapse") : String(localized: "Double tap to expand")))
+            if isOpen { moreRows(routes) }
+        }
+    }
 
-            if isOpen {
-                // Zero internal padding so each MoreRow owns its own comfortable insets + height; the rows
-                // supply their own hairline separators (drawn at the bottom of every row but the last via the
-                // divider overlay) so the group reads as one continuous grouped list, matching Settings/Health.
-                NoopCard(padding: 0) {
-                    VStack(spacing: 0) { rows() }
-                        // Clip the rows column to the card's rounded shape so the last row's bottom hairline is
-                        // trimmed inside the corners (the card draws its surface in the BACKGROUND and doesn't
-                        // clip content itself, so without this the final divider would run past the rounded edge).
-                        .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
+    private func moreRows(_ routes: [MoreDestination]) -> some View {
+        NoopCard(padding: 0) {
+            VStack(spacing: 0) {
+                ForEach(routes, id: \.self) { route in
+                    MoreRow(route: route)
+                    if route != routes.last { Divider().padding(.leading, 56) }
                 }
             }
         }
@@ -654,16 +711,64 @@ struct RootTabView: View {
 /// (#198): a closure-destination push would bypass the path and be un-poppable on tab re-tap. The
 /// per-screen chrome the old inline links applied lives at the single `navigationDestination(for:)`
 /// registration in `moreTab`.
-private enum MoreDestination: Hashable {
+private enum MoreDestination: Hashable, CaseIterable {
     case insightsHub, intelligence, coach, insights, explore, compare
     case live, workouts, liftLog, health, labBook, stress, breathe, intervals, rhythm
     case fusedRecord, appleHealth, miBand, dataSources, backupSync, shortcutsExport, homeAssistant, noopLimitations
-    case alarms, automations, testCentre, siriShortcuts, powerSaving, settings
+    case alarms, automations, testCentre, siriShortcuts, powerSaving, settings, devices
+
+    var tint: Color {
+        switch self {
+        case .live, .health, .appleHealth: NoopVisualStyle.iconRed
+        case .workouts, .liftLog, .intervals, .miBand, .automations: NoopVisualStyle.iconOrange
+        case .alarms, .fusedRecord, .shortcutsExport, .powerSaving: NoopVisualStyle.iconGreen
+        case .breathe, .homeAssistant, .devices, .dataSources: NoopVisualStyle.iconCyan
+        case .explore, .labBook, .backupSync, .settings: NoopVisualStyle.iconBlue
+        case .coach, .intelligence, .insightsHub, .rhythm, .testCentre: NoopVisualStyle.iconViolet
+        case .stress, .insights, .compare, .siriShortcuts, .noopLimitations: NoopVisualStyle.iconPink
+        }
+    }
+
+    var item: (title: String, icon: String) {
+        switch self {
+        case .insightsHub: (String(localized: "What Moves You"), "wand.and.sparkles")
+        case .intelligence: (String(localized: "Intelligence"), "brain.head.profile")
+        case .insights: (String(localized: "Insights"), "lightbulb.fill")
+        case .explore: (String(localized: "Explore"), "safari")
+        case .compare: (String(localized: "Compare"), "rectangle.split.2x1.fill")
+        case .live: (String(localized: "Live"), "waveform.path.ecg")
+        case .workouts: (String(localized: "Workouts"), "figure.run")
+        case .liftLog: (String(localized: "Lift Log"), "dumbbell.fill")
+        case .health: (String(localized: "Health"), "heart.text.square.fill")
+        case .labBook: (String(localized: "Lab Book"), "books.vertical.fill")
+        case .stress: (String(localized: "Stress"), "bolt.heart.fill")
+        case .breathe: (String(localized: "Breathe"), "wind")
+        case .intervals: (String(localized: "Intervals"), "timer")
+        case .rhythm: (String(localized: "Rhythm"), "waveform.path")
+        case .fusedRecord: (String(localized: "Your Data, Fused"), "square.stack.3d.up.fill")
+        case .appleHealth: (String(localized: "Apple Health"), "heart.fill")
+        case .miBand: (String(localized: "Mi Band"), "figure.walk.motion")
+        case .dataSources: (String(localized: "Data Sources"), "externaldrive.fill")
+        case .backupSync: (String(localized: "Backup & Sync"), "externaldrive.fill.badge.icloud")
+        case .shortcutsExport: (String(localized: "Shortcuts Export"), "square.and.arrow.up.fill")
+        case .homeAssistant: (String(localized: "Home Assistant"), "house.fill")
+        case .noopLimitations: (String(localized: "NOOP Limitations"), "list.bullet.rectangle")
+        case .alarms: (String(localized: "Alarms"), "alarm.fill")
+        case .automations: (String(localized: "Automations"), "wand.and.stars")
+        case .testCentre: (String(localized: "Test Centre"), "stethoscope")
+        case .siriShortcuts: (String(localized: "Siri & Shortcuts"), "mic.fill")
+        case .powerSaving: (String(localized: "Power saving"), "battery.25")
+        case .devices: (String(localized: "Devices"), "badge.plus.radiowaves.right")
+        case .settings: (String(localized: "Settings"), "gearshape.fill")
+        case .coach: (String(localized: "Coach"), "sparkles")
+        }
+    }
 
     @ViewBuilder var destination: some View {
         switch self {
         case .insightsHub:     InsightsHubView()
         case .intelligence:    IntelligenceView()
+        // `MoreRow` opens Coach full screen instead of pushing it; this keeps the switch exhaustive.
         case .coach:           CoachView()
         case .insights:        InsightsView()
         case .explore:         MetricExplorerView()
@@ -690,6 +795,7 @@ private enum MoreDestination: Hashable {
         case .testCentre:      TestCentreView()
         case .siriShortcuts:   SiriShortcutsSettingsView()
         case .powerSaving:     PowerSavingView()
+        case .devices:         DevicesView()
         case .settings:        SettingsView()
         }
     }
@@ -697,50 +803,45 @@ private enum MoreDestination: Hashable {
 
 
 /// One tappable destination row in the More index. A `NavigationLink` whose label is the standard app row:
-/// the SF Symbol icon tinted `StrandPalette.accent`, the title in the body text colour, a `Spacer`, and a
+/// the SF Symbol icon in its destination tint, the title in the body text colour, a `Spacer`, and a
 /// trailing `chevron.right` in `textTertiary`. ~44pt min height + the card's row insets keep the whole row a
 /// comfortable tap target.
 private struct MoreRow: View {
-    let title: LocalizedStringKey
-    let icon: String
     let route: MoreDestination
-
-    init(_ title: LocalizedStringKey, _ icon: String, _ route: MoreDestination) {
-        self.title = title; self.icon = icon; self.route = route
-    }
+    @EnvironmentObject private var router: NavRouter
 
     var body: some View {
-        NavigationLink(value: route) {
-            HStack(spacing: 14) {
-                // Pin the icon to the accent explicitly. A plain inherited tint gets re-resolved by iOS to
-                // its default blue a beat after first render — so the icons flashed green→blue (#184). The
-                // explicit foregroundStyle on the image overrides that; the title keeps the primary colour.
-                Image(systemName: icon)
-                    .font(.system(size: 17, weight: .regular))
-                    .foregroundStyle(StrandPalette.accent)
-                    .frame(width: 26, alignment: .center)
-                Text(title)
-                    .font(StrandFont.body)
-                    .foregroundStyle(StrandPalette.textPrimary)
-                Spacer(minLength: 8)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(StrandPalette.textTertiary)
-            }
-            .padding(.horizontal, 16)
-            .frame(minHeight: 44)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-            // Hairline under every row; the grouped container clips the last one's overflow so the bottom
-            // edge stays clean (the divider sits inside the card's rounded corners).
-            .overlay(alignment: .bottom) {
-                Rectangle()
-                    .fill(StrandPalette.hairline)
-                    .frame(height: 1)
-                    .padding(.leading, 16)
+        Group {
+            if route == .coach {
+                Button(action: router.openCoach) { label }
+            } else {
+                NavigationLink(value: route) { label }
             }
         }
         .buttonStyle(.plain)
+    }
+
+    private var label: some View {
+        HStack(spacing: 14) {
+            // Pin the icon colour explicitly. A plain inherited tint gets re-resolved by iOS to
+            // its default blue a beat after first render — so the icons flashed green→blue (#184). The
+            // explicit foregroundStyle on the image overrides that; the title keeps the primary colour.
+            Image(icon: route.item.icon)
+                .font(.system(size: 17, weight: .regular))
+                .foregroundStyle(route.tint)
+                .frame(width: 26, alignment: .center)
+            Text(route.item.title)
+                .font(StrandFont.body)
+                .foregroundStyle(StrandPalette.textPrimary)
+            Spacer(minLength: 8)
+            Image(systemName: "chevron.right")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(StrandPalette.textTertiary)
+        }
+        .padding(.horizontal, 16)
+        .frame(minHeight: 50)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
     }
 }
 
@@ -777,10 +878,10 @@ private struct QuickActionSheet: View {
                 .padding(.bottom, 10)
 
             VStack(spacing: 8) {
-                row("Live HR", icon: "waveform.path.ecg", tint: StrandPalette.metricRose) { onPick(.live) }
-                row("Start workout", icon: "figure.run", tint: StrandPalette.effortColor) { onPick(.workout) }
-                row("Log journal", icon: "square.and.pencil", tint: StrandPalette.accent) { onPick(.journal) }
-                row("Breathe", icon: "wind", tint: StrandPalette.restColor) { onPick(.breathe) }
+                row("Live HR", icon: "waveform.path.ecg", tint: NoopVisualStyle.iconRed) { onPick(.live) }
+                row("Start workout", icon: "figure.run", tint: NoopVisualStyle.iconOrange) { onPick(.workout) }
+                row("Log journal", icon: "square.and.pencil", tint: NoopVisualStyle.iconBlue) { onPick(.journal) }
+                row("Breathe", icon: "wind", tint: NoopVisualStyle.iconCyan) { onPick(.breathe) }
             }
             .padding(.horizontal, 16)
 
@@ -803,7 +904,7 @@ private struct QuickActionSheet: View {
     private func row(_ title: LocalizedStringKey, icon: String, tint: Color, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 13) {
-                Image(systemName: icon)
+                Image(icon: icon)
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(tint)
                     .frame(width: 38, height: 38)

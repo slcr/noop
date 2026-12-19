@@ -311,7 +311,7 @@ struct WorkoutDetailView: View {
                 Button {
                     showRouteExport = true
                 } label: {
-                    Label("Export route", systemImage: "square.and.arrow.up")
+                    Label("Export route", icon: "square.and.arrow.up")
                 }
                 .buttonStyle(NoopButtonStyle(.secondary, fullWidth: true))
                 .confirmationDialog("Export route", isPresented: $showRouteExport, titleVisibility: .visible) {

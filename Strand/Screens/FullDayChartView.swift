@@ -139,7 +139,7 @@ struct FullDayChartView: View {
 
     @ViewBuilder private var sourcePill: some View {
         HStack(spacing: NoopMetrics.rowSpacing) {
-            Image(systemName: "dot.radiowaves.left.and.right")
+            Image(icon: "dot.radiowaves.left.and.right")
                 .font(StrandFont.footnote.weight(.medium))
                 .foregroundStyle(StrandPalette.textTertiary)
             Group {

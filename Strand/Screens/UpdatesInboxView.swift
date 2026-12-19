@@ -110,7 +110,7 @@ struct UpdatesInboxView: View {
     private var emptyState: some View {
         VStack(spacing: 12) {
             Spacer(minLength: 40)
-            Image(systemName: "bell.slash")
+            Image(icon: "bell.slash")
                 .font(StrandFont.glyph(34, weight: .light))
                 .foregroundStyle(StrandPalette.textTertiary)
                 .accessibilityHidden(true)
@@ -136,7 +136,7 @@ struct UpdatesInboxView: View {
                 StrandHaptic.selection.play()
                 withAnimation(StrandMotion.interactive) { updateStore.clearAll() }
             } label: {
-                Label("Clear all", systemImage: "trash")
+                Label("Clear all", icon: "trash")
                     .font(StrandFont.subhead)
             }
             .buttonStyle(.plain)
@@ -195,7 +195,7 @@ private struct UpdateRow: View {
         NoopCard(tint: item.read ? nil : tint) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: symbol)
+                    Image(icon: symbol)
                         .font(StrandFont.headline)
                         .foregroundStyle(tint)
                         .frame(width: 24)

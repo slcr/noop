@@ -42,12 +42,14 @@ private func longDate(_ d: Date) -> String {
 /// The category accent (colour communicates category only — never decoration).
 private func metricAccent(_ m: MetricDescriptor) -> Color {
     switch m.key {
-    case "recovery", "sleep_performance", "hours_vs_needed_pct", "sleep_consistency",
+    case "recovery": return StrandPalette.chargeColor
+    case "sleep_performance": return StrandPalette.restColor
+    case "hours_vs_needed_pct", "sleep_consistency",
          "restorative_pct", "restorative_min", "sleep_efficiency", "sleep_total_min",
          "sleep_deep_min", "sleep_rem_min":
         return StrandPalette.accent
     case "strain", "hr_zones45_min", "hr_zones_all_min", "strength_min", "hr_zones13_min":
-        return StrandPalette.strainColor(14)              // mid-strain hue
+        return StrandPalette.effortColor
     case "hrv", "vo2max", "lean_mass":
         return StrandPalette.metricPurple
     case "rhr", "stress", "sleep_debt_min", "body_fat", "max_hr":
@@ -97,7 +99,7 @@ private func metricDomain(_ m: MetricDescriptor) -> DomainTheme {
 /// headline number). Recovery / Rest / Blood-oxygen sit on a clean 0–100 axis.
 private func metricGaugeFraction(_ m: MetricDescriptor, value: Double) -> Double? {
     switch m.key {
-    case "recovery", "sleep_performance", "spo2", "hours_vs_needed_pct",
+    case "strain", "recovery", "sleep_performance", "spo2", "hours_vs_needed_pct",
          "sleep_consistency", "restorative_pct", "sleep_efficiency":
         return min(max(value / 100.0, 0), 1)
     default:
@@ -590,7 +592,7 @@ struct MetricExplorerView: View {
                 ZStack {
                     RoundedRectangle(cornerRadius: 11, style: .continuous)
                         .fill(StrandPalette.metricRose.opacity(0.16))
-                    Image(systemName: "waveform.path.ecg")
+                    Image(icon: "waveform.path.ecg")
                         .font(StrandFont.glyph(18, weight: .semibold))
                         .foregroundStyle(StrandPalette.metricRose)
                 }
@@ -665,7 +667,7 @@ private struct MetricRow: View {
             ZStack {
                 RoundedRectangle(cornerRadius: 9, style: .continuous)
                     .fill(StrandPalette.surfaceInset)
-                Image(systemName: metric.icon)
+                Image(icon: metric.icon)
                     .font(StrandFont.glyph(15, weight: .medium))
                     .foregroundStyle(metricAccent(metric))
             }
@@ -763,9 +765,6 @@ struct MetricDetailView: View {
     }
 
     @State private var range: ExploreRange = .month
-    /// Draw-in fraction for the hero ring gauge (0–100 scores). Set to the real fraction
-    /// in `.onAppear` with a soft ease, exactly as TodayView animates its rings.
-    @State private var heroAnimatedFraction: Double = 0
     /// Full ascending series for this metric — ALL history.
     @State private var series: [(day: String, value: Double)] = []
     /// day → the RAW source id that supplied that day's value (task #8). Loaded from `resolvedSeries`
@@ -994,7 +993,7 @@ struct MetricDetailView: View {
                                         refreshing = false
                                     }
                                 } label: {
-                                    Label("Refresh Fitness Age", systemImage: "arrow.clockwise")
+                                    Label("Refresh Fitness Age", icon: "arrow.clockwise")
                                         .font(StrandFont.subhead)
                                         .foregroundStyle(StrandPalette.accent)
                                 }
@@ -1008,10 +1007,8 @@ struct MetricDetailView: View {
                     rangeBar(effectiveRange: effRange, windowed: win, windowFellBack: fellBack)
                     ComingSoon(what: "Reading your \(metric.title.lowercased())…")
                 } else {
-                    // Scenic hero: the metric's current value as a layered ring gauge (0–100
-                    // scores) or a big SF-Rounded headline, floated over the domain's starfield,
-                    // with the range pill. Then the frosted chart / stat tiles / correlations.
-                    heroHeader(effectiveRange: effRange, windowed: win, windowFellBack: fellBack)
+                    // Keep the latest value and its date together above the selected window.
+                    heroHeader(effectiveRange: effRange, windowed: win)
                     heroChart(effectiveRange: effRange, windowed: win, windowFellBack: fellBack)
                     // #1848: the skin-temp explorer's explanatory note (nil for every other metric and
                     // for a skin-temp screen that needs no explanation). Sits between the chart and the
@@ -1019,7 +1016,7 @@ struct MetricDetailView: View {
                     if let note = skinTempNote {
                         NoopCard {
                             HStack(alignment: .top, spacing: 10) {
-                                Image(systemName: "info.circle")
+                                Image(icon: "info.circle")
                                     .font(StrandFont.glyph(14, weight: .medium))
                                     .foregroundStyle(StrandPalette.textTertiary)
                                     .accessibilityHidden(true)
@@ -1069,6 +1066,9 @@ struct MetricDetailView: View {
             .ignoresSafeArea()
         }
         .navigationTitle(metric.title)
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
         .task(id: loadTaskID) { await load() }
         // Range changes the window, hence the correlation inputs — recompute the
         // cached scan rather than letting `correlationCard` run it inside body.
@@ -1261,17 +1261,12 @@ struct MetricDetailView: View {
         recomputeCorrelations()
     }
 
-    // MARK: Scenic hero
+    // MARK: Metric summary
 
-    /// The detail's opening hero: the metric's latest value as either the signature liquid
-    /// LiquidVessel gauge (for 0–100 scores, filled to the score with the number counting up over
-    /// it) or a big count-up headline number, floated over a domain-tinted ScenicHeroBackground,
-    /// with the category overline, the "as of" line, and the range pill. Mirrors TodayView's
-    /// liquid score-hero idiom (and Health's Fitness-Age / Vitality vessels).
+    /// Keep the latest reading and its date next to the window selector.
     @ViewBuilder
     private func heroHeader(effectiveRange: ExploreRange,
-                            windowed: [(day: String, value: Double)],
-                            windowFellBack: Bool) -> some View {
+                            windowed: [(day: String, value: Double)]) -> some View {
         let domain = metricDomain(metric)
         let latestPoint = latest(in: windowed)
         let value = latestPoint?.value
@@ -1287,117 +1282,114 @@ struct MetricDetailView: View {
         }()
         let fraction = value.flatMap { metricGaugeFraction(metric, value: $0) }
 
-        // Gap fix (2026-07-02): draw the starfield as the content's BACKGROUND, not as a
-        // stretching ZStack sibling — an unconstrained ScenicHeroBackground inside a ScrollView filled
-        // the whole viewport and left a huge blank band above the chart. As a .background it sizes to
-        // the hero content, so the number/ring sits directly under the range pill.
+        let needsPanel = fraction == nil || backgroundStore.isActive
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-                // Category + title on their OWN full-width row so a long title ("Heart Rate Variability")
-                // is never crushed into a letter-per-line column by the range pill (2026-07-02).
-                if !isStepsDetail { VStack(alignment: .leading, spacing: 2) {
-                    Text(MetricCatalog.categoryDisplayName(metric.category).uppercased()).strandOverline()
-                    Text(metric.title)
-                        .font(StrandFont.title2)
-                        .foregroundStyle(StrandPalette.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                } }
-                // Range control on its own row beneath the title.
-                SegmentedPillControl(ExploreRange.allCases, selection: selectionBinding,
-                                     adaptsToAvailableWidth: true,
-                                     isEnabled: isUnlocked) { $0.label }
+            SegmentedPillControl(ExploreRange.allCases, selection: selectionBinding,
+                                 adaptsToAvailableWidth: true,
+                                 isEnabled: isUnlocked) { $0.label }
 
-                // The headline read-out in the liquid language: for a 0–100 score, the signature
-                // LiquidVessel gauge filled to the score (the same hero idiom as Today's rings / Health's
-                // Fitness-Age + Vitality heroes), with the integer counting up over it and the unit + "as
-                // of" line beneath. For a non-score metric, a big count-up number. The vessel fills from 0
-                // to its fraction on appear (`heroAnimatedFraction`), so it settles once like TodayView's
-                // rings; the number ticks itself. A liquid accent on the ONE headline value, where it reads
-                // well — never over the chart below.
-                HStack {
-                    Spacer(minLength: 0)
-                    if let fraction, let v = value {
-                        VStack(spacing: 10) {
-                            ZStack {
-                                // The big hero vessel stays live (animated) — the one sloshing gauge on the
-                                // screen, exactly like the hero gauges on Today.
-                                LiquidVessel(value: heroAnimatedFraction, tint: domain.bright, animated: true)
-                                    .frame(width: 188, height: 188)
-                                    .accessibilityHidden(true)
-                                VStack(spacing: 2) {
-                                    CountUpNumber(value: v, font: StrandFont.rounded(48))
-                                        .foregroundStyle(.white)
-                                        .shadow(color: .black.opacity(0.5), radius: 6, y: 1)
-                                    if !metric.unit.isEmpty {
-                                        Text(metric.unit)
-                                            .font(StrandFont.footnote)
-                                            .foregroundStyle(.white.opacity(0.85))
-                                            .shadow(color: .black.opacity(0.5), radius: 4, y: 1)
-                                    }
-                                }
-                                .allowsHitTesting(false)
-                            }
-                            Text(asOf)
-                                .font(StrandFont.footnote)
-                                .foregroundStyle(StrandPalette.textTertiary)
-                        }
-                        // One VoiceOver stop for the hero read-out (the vessel is decorative above).
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("\(heroValue), \(asOf)")
-                    } else if let v = value {
-                        VStack(spacing: 6) {
-                            CountUpText(value: v, format: { fmt($0) },
-                                        font: StrandFont.number(54),
-                                        color: StrandPalette.textPrimary)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.5)
-                            Text(asOf)
-                                .font(StrandFont.footnote)
-                                .foregroundStyle(StrandPalette.textTertiary)
-                        }
-                        .padding(.vertical, 18)
-                    } else {
-                        VStack(spacing: 6) {
-                            Text(heroValue)
-                                .font(StrandFont.number(54))
-                                .foregroundStyle(StrandPalette.textPrimary)
-                            Text(asOf)
-                                .font(StrandFont.footnote)
-                                .foregroundStyle(StrandPalette.textTertiary)
-                        }
-                        .padding(.vertical, 18)
+            HStack {
+                Spacer(minLength: 0)
+                if let fraction, let v = value {
+                    VStack(spacing: NoopMetrics.space3) {
+                        let effort = metric.key == "strain"
+                        let number = effort ? UnitFormatter.effortDisplay(v, scale: effortScale)
+                                            : String(Int(v.rounded()))
+                        ScoreRing(value: number, fraction: fraction, ramp: scoreRamp(v),
+                                  showsPercent: !effort, prominent: true)
+                            .padding(NoopMetrics.space2)
+                            .background(StrandPalette.surfaceRaised, in: Circle())
+                            .shadow(color: NoopVisualStyle.shadow.opacity(0.2), radius: 14, y: 7)
+                            .frame(maxWidth: .infinity)
+                            .background { scoreBackdrop }
+                        let scale = String(localized: "of \(UnitFormatter.effortScaleMax(effortScale))")
+                        Text(effort ? "\(scale) · \(asOf)" : asOf)
+                            .font(StrandFont.subhead.weight(.medium))
+                            .foregroundStyle(StrandPalette.textPrimary)
                     }
-                    Spacer(minLength: 0)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(heroValue), \(asOf)")
+                } else if let v = value {
+                    VStack(spacing: 6) {
+                        CountUpText(value: v, format: { fmt($0) },
+                                    font: StrandFont.number(54),
+                                    color: StrandPalette.textPrimary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.5)
+                        Text(asOf)
+                            .font(StrandFont.footnote)
+                            .foregroundStyle(StrandPalette.textTertiary)
+                    }
+                    .padding(.vertical, 18)
+                } else {
+                    VStack(spacing: 6) {
+                        Text(heroValue)
+                            .font(StrandFont.number(54))
+                            .foregroundStyle(StrandPalette.textPrimary)
+                        Text(asOf)
+                            .font(StrandFont.footnote)
+                            .foregroundStyle(StrandPalette.textTertiary)
+                    }
+                    .padding(.vertical, 18)
                 }
+                Spacer(minLength: 0)
+            }
 
-                // The "N readings · range" caption (auto-widen flagged when it happens).
-                Text(rangeCaption(effectiveRange: effectiveRange,
-                                  windowed: windowed,
-                                  windowFellBack: windowFellBack))
+            if hasLockedRanges {
+                Text("Longer ranges unlock as more history builds.")
                     .font(StrandFont.footnote)
-                    .foregroundStyle(windowFellBack ? StrandPalette.statusWarning : StrandPalette.textTertiary)
-                    .accessibilityLabel(rangeCaption(effectiveRange: effectiveRange,
-                                                     windowed: windowed,
-                                                     windowFellBack: windowFellBack))
-                // The subtle reason the dimmed chips exist (#943); shown only while some are locked.
-                // Byte-identical wording to the Android HealthScreen's unlock hint.
-                if hasLockedRanges {
-                    Text("Longer ranges unlock as more history builds.")
-                        .font(StrandFont.footnote)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                }
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .frame(maxWidth: .infinity)
             }
-        .padding(NoopMetrics.cardPadding)
-        .background {
-            NoopPanelSurface(tint: domain.color,
-                             cornerRadius: NoopMetrics.cardRadius,
-                             elevated: true)
         }
-        // The hero shows the LATEST available point (range-independent), so the vessel fills once on
-        // appear (0 → its fraction) and settles — like TodayView's rings.
-        .onAppear {
-            withAnimation(.easeOut(duration: 0.9)) {
-                heroAnimatedFraction = fraction ?? 0
+        .padding(.horizontal, needsPanel ? NoopMetrics.cardPadding : 0)
+        .padding(.vertical, needsPanel ? NoopMetrics.cardPadding : NoopMetrics.space1)
+        .background {
+            if needsPanel {
+                NoopPanelSurface(tint: domain.color, cornerRadius: NoopMetrics.cardRadius, elevated: true)
             }
+        }
+    }
+
+    private var scorePhoto: String? {
+        switch metric.key {
+        case "recovery": return "scoreCharge"
+        case "strain": return "scoreEffort"
+        case "sleep_performance": return "scoreRest"
+        default: return nil
+        }
+    }
+
+    /// Limit the photograph to the ring, keeping the date and range controls on the canvas.
+    @ViewBuilder private var scoreBackdrop: some View {
+        if !backgroundStore.isActive, let scorePhoto {
+            GeometryReader { proxy in
+                Image(scorePhoto)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: proxy.size.width, height: proxy.size.height,
+                           alignment: metric.key == "sleep_performance" ? .bottom : .center)
+                    .clipped()
+                    .mask(LinearGradient(stops: [
+                        .init(color: .clear, location: 0),
+                        .init(color: .white, location: 0.30),
+                        .init(color: .white, location: 0.78),
+                        .init(color: .clear, location: 1)
+                    ], startPoint: .top, endPoint: .bottom))
+            }
+            .padding(.horizontal, -NoopMetrics.screenPadding)
+            .padding(.vertical, -NoopMetrics.space3)
+            .accessibilityHidden(true)
+            .allowsHitTesting(false)
+        }
+    }
+
+    private func scoreRamp(_ value: Double) -> ScoreRamp {
+        switch metric.key {
+        case "recovery": return .charge(value)
+        case "strain": return .effort
+        case "spo2": return ScoreRamp(tint: StrandPalette.metricCyan)
+        default: return .rest
         }
     }
 
@@ -1453,42 +1445,19 @@ struct MetricDetailView: View {
 
     // MARK: Hero chart
 
+    @ViewBuilder
     private func heroChart(effectiveRange: ExploreRange,
                            windowed: [(day: String, value: Double)],
                            windowFellBack: Bool) -> some View {
-        let latestPoint = latest(in: windowed)
-        let asOf: String = {
-            guard let day = latestPoint?.day else { return "—" }
-            if isStepsDetail {
-                return MetricDetailSteps.periodLabel(
-                    day: day, resolution: MetricDetailSteps.resolution(for: effectiveRange))
-            }
-            guard let d = parseDay(day) else { return "—" }
-            return String(localized: "as of \(longDate(d))")
-        }()
-        let heroValue = latestPoint.map { fmt($0.value) } ?? "—"
-        let subtitle: String = {
-            if isStepsDetail {
-                let name = windowFellBack
-                    ? String(localized: "sparse, widened to \(effectiveRange.name)")
-                    : effectiveRange.name
-                return MetricDetailSteps.countCaption(
-                    count: windowed.count,
-                    resolution: MetricDetailSteps.resolution(for: effectiveRange),
-                    rangeName: name)
-            }
-            return windowFellBack
-                ? String(localized: "Sparse, widened to \(effectiveRange.name) · \(windowed.count) readings")
-                : String(localized: "\(windowed.count) readings · \(range.name)")
-        }()
+        let subtitle = rangeCaption(effectiveRange: effectiveRange, windowed: windowed,
+                                    windowFellBack: windowFellBack)
         let stepsAccessibility = isStepsDetail
             ? MetricDetailSteps.presentation(readings: series, range: effectiveRange).accessibilitySummary
             : nil
         let stepsResolution = MetricDetailSteps.resolution(for: effectiveRange)
-        return ChartCard(
-            title: isStepsDetail ? LocalizedStringKey("Historical trend") : LocalizedStringKey("\(metric.title)"),
+        ChartCard(
+            title: "Historical trend",
             subtitle: subtitle,
-            trailing: "\(heroValue) · \(asOf)",
             height: NoopMetrics.chartHeight + (isStepsDetail ? 70 : 0),
             tint: metricDomain(metric).color
         ) {
@@ -1521,32 +1490,13 @@ struct MetricDetailView: View {
                 showsBarValues: isStepsDetail && (effectiveRange == .week || effectiveRange == .twoWeeks),
                 largeSelection: isStepsDetail
             )
-        } footer: {
-            // #1662: the VO₂max line is SPLIT on purpose wherever the estimator changes, so two
-            // non-adjacent Nes runs are never joined across an incompatible Uth stretch. Nothing said so,
-            // and a silent gap in a trend is indistinguishable from a rendering fault — it was reported
-            // as "something weird with a broken line". Shown only when a break actually exists, so it
-            // explains the chart in front of the reader rather than a behaviour they cannot see.
-            //
-            // In the FOOTER, not beside the chart: `ChartCard` applies `chart().frame(height:)` to that
-            // whole closure, so a caption in there would be squeezed into the chart's fixed height and
-            // steal space from the line it is explaining. The footer is the only full-height slot under
-            // the chart. Android places it directly under the plot because its card has no such frame -
-            // feature parity, not pixel parity.
-            VStack(alignment: .leading, spacing: 8) {
-                if metric.key == "vo2max_est",
-                   vo2MaxTrendHasBreak(days: windowed.map(\.day), sourceByDay: sourceByDay) {
-                    Text("The line breaks where the estimation method changed or was not recorded.")
-                        .font(StrandFont.footnote)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                ChartFooter([
-                    ("Window", effectiveRange.label),
-                    ("Points", "\(windowed.count)"),
-                    ("Latest", heroValue),
-                ])
-            }
+        }
+        // Explain an actual change of estimator below the fixed-height plot.
+        if metric.key == "vo2max_est",
+           vo2MaxTrendHasBreak(days: windowed.map(\.day), sourceByDay: sourceByDay) {
+            Text("The line breaks where the estimation method changed or was not recorded.")
+                .font(StrandFont.footnote)
+                .foregroundStyle(StrandPalette.textSecondary)
         }
     }
 
@@ -1820,7 +1770,7 @@ struct MetricDetailView: View {
     private func correlationRowView(_ row: CorrRow) -> some View {
         let color = correlationColor(row.r)
         HStack(spacing: 12) {
-            Image(systemName: row.metric.icon)
+            Image(icon: row.metric.icon)
                 .font(StrandFont.glyph(14, weight: .medium))
                 .foregroundStyle(StrandPalette.textSecondary)
                 .frame(width: 22)

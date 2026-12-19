@@ -171,7 +171,7 @@ struct SmartAlarmView: View {
         if behavior.smartAlarmEnabled && alarmRejectStreak >= 2 {
             StrandCard(padding: 20) {
                 HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: "exclamationmark.triangle.fill")
+                    Image(icon: "exclamationmark.triangle.fill")
                         .foregroundStyle(StrandPalette.statusWarning)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 6) {
@@ -194,7 +194,7 @@ struct SmartAlarmView: View {
     private var honestyCard: some View {
         StrandCard(padding: 20) {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "bell.slash")
+                Image(icon: "bell.slash")
                     .foregroundStyle(StrandPalette.statusWarning)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 6) {
@@ -221,7 +221,7 @@ struct SmartAlarmView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Morning").strandOverline()
                     HStack(spacing: 10) {
-                        Image(systemName: "alarm.fill")
+                        Image(icon: "alarm.fill")
                             .foregroundStyle(StrandPalette.accent)
                             .accessibilityHidden(true)
                         Text("Strap wake-alarm")
@@ -321,7 +321,7 @@ struct SmartAlarmView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Schedule").strandOverline()
                     HStack(spacing: 10) {
-                        Image(systemName: "sunrise.fill")
+                        Image(icon: "sunrise.fill")
                             .foregroundStyle(StrandPalette.restBright)
                             .accessibilityHidden(true)
                         Text("Wake time")
@@ -367,7 +367,7 @@ struct SmartAlarmView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Evening").strandOverline()
                     HStack(spacing: 10) {
-                        Image(systemName: "moon.zzz.fill")
+                        Image(icon: "moon.zzz.fill")
                             .foregroundStyle(StrandPalette.restColor)
                             .accessibilityHidden(true)
                         Text("Wind-down nudge")
@@ -647,7 +647,7 @@ struct SmartAlarmView: View {
                     // on the strap alarm + backup notification too, not just the wind-down nudge.
                     rearmStrapAlarmIfOn()
                 } label: {
-                    Image(systemName: "arrow.uturn.backward")
+                    Image(icon: "arrow.uturn.backward")
                         .font(StrandFont.glyph(12, weight: .semibold))
                         .foregroundStyle(StrandPalette.textTertiary)
                         .padding(6)

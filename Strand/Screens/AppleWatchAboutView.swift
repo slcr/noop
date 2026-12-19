@@ -121,7 +121,7 @@ struct AppleWatchAboutView: View {
         NoopCard(tint: StrandPalette.accent) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 10) {
-                    Image(systemName: "applewatch")
+                    Image(icon: "applewatch")
                         .font(StrandFont.glyph(18, weight: .semibold))
                         .foregroundStyle(StrandPalette.accent)
                         .frame(width: 34, height: 34)
@@ -176,7 +176,7 @@ struct AppleWatchAboutView: View {
     private func metricRow(_ item: WatchMetric) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 10) {
-                Image(systemName: item.icon)
+                Image(icon: item.icon)
                     .font(StrandFont.glyph(15, weight: .semibold))
                     .foregroundStyle(item.confidence.accent)
                     .frame(width: 22)
@@ -205,7 +205,7 @@ struct AppleWatchAboutView: View {
         NoopCard(tint: StrandPalette.chargeColor) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 10) {
-                    Image(systemName: "waveform.path.ecg")
+                    Image(icon: "waveform.path.ecg")
                         .font(StrandFont.glyph(16, weight: .semibold))
                         .foregroundStyle(StrandPalette.chargeColor)
                         .accessibilityHidden(true)
@@ -233,7 +233,7 @@ struct AppleWatchAboutView: View {
         NoopCard {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 10) {
-                    Image(systemName: "drop.degreesign")
+                    Image(icon: "drop.degreesign")
                         .font(StrandFont.glyph(16, weight: .semibold))
                         .foregroundStyle(StrandPalette.metricCyan)
                         .accessibilityHidden(true)
@@ -268,7 +268,7 @@ struct AppleWatchAboutView: View {
                     .foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
                 Button(action: start) {
-                    Label("Set up Apple Watch", systemImage: "applewatch")
+                    Label("Set up Apple Watch", icon: "applewatch")
                 }
                 .buttonStyle(NoopButtonStyle(.primary, fullWidth: true))
                 .accessibilityHint("Opens the Apple Watch setup and Health permission")

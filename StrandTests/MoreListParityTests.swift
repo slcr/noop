@@ -82,6 +82,8 @@ final class MoreListParityTests: XCTestCase {
         XCTAssertTrue(open.contains("today"))
         // Single-item groups are expanded so their lone row is visible.
         XCTAssertTrue(open.contains("sleep"))
+        XCTAssertTrue(open.contains("trends"))
+        XCTAssertEqual(NavGroup.all.prefix(3).map(\.items), [[.today], [.trends], [.sleep]])
         // A heavy group the user hasn't entered stays collapsed at rest.
         XCTAssertFalse(open.contains("data_app"))
     }

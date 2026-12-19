@@ -297,7 +297,7 @@ public struct TrendChip: View {
     }
     public var body: some View {
         HStack(spacing: 3) {
-            if let symbol { Image(systemName: symbol).font(.system(size: 8, weight: .bold)) }
+            if let symbol { Image(icon: symbol).font(.system(size: 8, weight: .bold)) }
             // One line, always: a long chip (e.g. a workout's kcal) truncates rather than wraps, so
             // the pill never grows a tile past its floor. Matches Android's unconditional ellipsize (#934).
             Text(text).font(StrandFont.captionNumber).lineLimit(1)
@@ -439,7 +439,7 @@ public struct SegmentedPillControl<T: Hashable>: View {
     }
     @ViewBuilder
     public var body: some View {
-        if fillsAvailableWidth {
+        if fillsAvailableWidth && !(adaptsToAvailableWidth && dynamicTypeSize > .large) {
             track(equalWidth: true)
         } else if adaptsToAvailableWidth {
             if dynamicTypeSize > .large {
@@ -485,22 +485,9 @@ public struct SegmentedPillControl<T: Hashable>: View {
                         .padding(.horizontal, equalWidth ? NoopMetrics.space1 : 9)
                         .background {
                             if sel {
-                                let selectedShape = RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                selectedShape
-                                    .fill(
-                                        LinearGradient(
-                                            colors: [NoopVisualStyle.surfaceTop, NoopVisualStyle.surface],
-                                            startPoint: .top,
-                                            endPoint: .bottom
-                                        )
-                                    )
-                                    .overlay(
-                                        selectedShape.strokeBorder(
-                                            NoopVisualStyle.borderHighlight.opacity(0.62),
-                                            lineWidth: 0.75
-                                        )
-                                    )
-                                    .shadow(color: .black.opacity(0.20), radius: 4, x: 0, y: 2)
+                                Capsule()
+                                    .fill(NoopVisualStyle.surface)
+                                    .shadow(color: NoopVisualStyle.shadow.opacity(0.14), radius: 3, y: 1)
                             }
                         }
                         .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -515,27 +502,7 @@ public struct SegmentedPillControl<T: Hashable>: View {
         }
         .padding(3)
         .frame(maxWidth: equalWidth ? .infinity : nil)
-        .background {
-            let trackShape = RoundedRectangle(cornerRadius: 13, style: .continuous)
-            trackShape
-                .fill(
-                    LinearGradient(
-                        colors: [NoopVisualStyle.inset, NoopVisualStyle.canvas.opacity(0.78)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
-                .overlay(
-                    trackShape.strokeBorder(
-                        LinearGradient(
-                            colors: [NoopVisualStyle.borderHighlight.opacity(0.48), NoopVisualStyle.border],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        ),
-                        lineWidth: 0.8
-                    )
-                )
-        }
+        .dashboardGlass(in: Capsule())
     }
 }
 

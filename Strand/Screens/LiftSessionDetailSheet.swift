@@ -95,7 +95,7 @@ struct LiftSessionDetailSheet: View {
         Button(role: .destructive) {
             confirmingDelete = true
         } label: {
-            Label("Delete session", systemImage: "trash")
+            Label("Delete session", icon: "trash")
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.plain)

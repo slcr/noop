@@ -59,7 +59,7 @@ struct NotificationSettingsView: View {
                     Button {
                         model.buzz(loops: 2)
                     } label: {
-                        Label("Test buzz", systemImage: "waveform.path")
+                        Label("Test buzz", icon: "waveform.path")
                     }
                     .buttonStyle(NoopButtonStyle(.secondary))
                     .disabled(!live.bonded)
@@ -74,7 +74,7 @@ struct NotificationSettingsView: View {
 
     private var deliveryNote: some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "info.circle.fill")
+            Image(icon: "info.circle.fill")
                 .foregroundStyle(StrandPalette.accent)
                 .font(StrandFont.glyph(13))
                 .accessibilityHidden(true)
@@ -172,7 +172,7 @@ struct NotificationSettingsView: View {
             } else {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .fill(StrandPalette.surfaceInset)
-                    .overlay(Image(systemName: app.fallbackSymbol)
+                    .overlay(Image(icon: app.fallbackSymbol)
                         .foregroundStyle(StrandPalette.textSecondary))
             }
         }
@@ -195,7 +195,7 @@ struct NotificationSettingsView: View {
             }
         } label: {
             HStack(spacing: 5) {
-                Image(systemName: "waveform.path").font(StrandFont.glyph(11))
+                Image(icon: "waveform.path").font(StrandFont.glyph(11))
                 Text(store.pattern(app.id).label).font(StrandFont.caption)
             }
             .padding(.horizontal, 10)
@@ -213,7 +213,7 @@ struct NotificationSettingsView: View {
         Button {
             model.buzz(loops: store.pattern(app.id).loops)
         } label: {
-            Image(systemName: "play.fill")
+            Image(icon: "play.fill")
                 .font(StrandFont.glyph(11))
                 .frame(width: 24, height: 24)
         }
@@ -308,7 +308,7 @@ private struct AlertSection<Content: View>: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(overline)").strandOverline()
                     HStack(spacing: NoopMetrics.space2 + 2) {
-                        Image(systemName: icon)
+                        Image(icon: icon)
                             .foregroundStyle(StrandPalette.accent)
                             .accessibilityHidden(true)
                         Text(title)

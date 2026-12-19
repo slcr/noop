@@ -181,7 +181,7 @@ private struct EditableLayoutRow: View {
                 .fill(StrandPalette.surfaceInset)
                 .frame(width: NoopMetrics.space8, height: NoopMetrics.space8)
                 .overlay {
-                    Image(systemName: icon)
+                    Image(icon: icon)
                         .font(StrandFont.subhead.weight(.semibold))
                         .foregroundStyle(isVisible ? tint : StrandPalette.textTertiary)
                 }

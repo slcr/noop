@@ -31,7 +31,7 @@ struct LiftSessionBar: View {
                 // stacks over the clock, so the words get the width (Utku, 21 Sep 2026, with a screenshot
                 // of the bar: "more place for writings"). Same sizes as before.
                 HStack(spacing: 10) {
-                    Image(systemName: "dumbbell.fill")
+                    Image(icon: "dumbbell.fill")
                         .font(StrandFont.glyph(14, weight: .semibold))
                         .foregroundStyle(tint(engine))
                         .accessibilityHidden(true)

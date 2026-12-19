@@ -292,13 +292,13 @@ public struct ChargeSyncIndicator: View {
                 .font(StrandFont.number(SyncRing.numberSize, weight: .bold))
                 .foregroundStyle(StrandPalette.textPrimary.opacity(SyncRing.numberOpacity))
             if charging {
-                Image(systemName: "bolt.fill")
+                Image(icon: "bolt.fill")
                     .font(StrandFont.number(SyncRing.boltSize, weight: .bold))
                     .foregroundStyle(StrandPalette.chargeColor)
                     .offset(y: SyncRing.boltOffset)
             }
         case .pending(let charging):
-            Image(systemName: charging ? "bolt.fill" : "ellipsis")
+            Image(icon: charging ? "bolt.fill" : "ellipsis")
                 .font(
                     StrandFont.number(
                         charging ? SyncRing.symbolGlyphSize : SyncRing.ellipsisGlyphSize,
@@ -311,7 +311,7 @@ public struct ChargeSyncIndicator: View {
                         : StrandPalette.textPrimary.opacity(SyncRing.dimGlyphOpacity)
                 )
         case .offline:
-            Image(systemName: "bolt.slash")
+            Image(icon: "bolt.slash")
                 .font(StrandFont.number(SyncRing.symbolGlyphSize))
                 .foregroundStyle(StrandPalette.textPrimary.opacity(SyncRing.dimGlyphOpacity))
         }
@@ -833,7 +833,7 @@ private struct ChargeSyncMorph: View, Animatable {
             .scaleEffect(SyncRing.numberScale(opacity: opacity))
             .opacity(opacity)
         if charging {
-            Image(systemName: "bolt.fill")
+            Image(icon: "bolt.fill")
                 .font(StrandFont.number(SyncRing.boltSize, weight: .bold))
                 .foregroundStyle(StrandPalette.chargeColor)
                 .offset(y: SyncRing.boltOffset)

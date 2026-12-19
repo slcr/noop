@@ -313,7 +313,7 @@ private struct BreathingContent: View {
                     Button {
                         showEdu = true
                     } label: {
-                        Image(systemName: "info.circle")
+                        Image(icon: "info.circle")
                             .font(StrandFont.glyph(16, weight: .semibold))
                             .foregroundStyle(StrandPalette.textSecondary)
                     }
@@ -356,7 +356,7 @@ private struct BreathingContent: View {
     /// Default off; flipping it primes/tears down the tone engine via the onChange hook above.
     private var audioCueToggle: some View {
         HStack(spacing: 10) {
-            Image(systemName: audioCues ? "speaker.wave.2.fill" : "speaker.slash.fill")
+            Image(icon: audioCues ? "speaker.wave.2.fill" : "speaker.slash.fill")
                 .font(StrandFont.glyph(13, weight: .semibold))
                 .foregroundStyle(audioCues ? StrandPalette.restBright : StrandPalette.textTertiary)
                 .accessibilityHidden(true)
@@ -545,7 +545,7 @@ private struct BreathingContent: View {
     private func outcomeCard(_ line: String) -> some View {
         StrandCard(padding: 14, tint: StrandPalette.restColor) {
             HStack(spacing: 10) {
-                Image(systemName: "wind")
+                Image(icon: "wind")
                     .font(StrandFont.glyph(14, weight: .semibold))
                     .foregroundStyle(StrandPalette.restBright)
                     .accessibilityHidden(true)
@@ -698,7 +698,7 @@ private struct BreathingContent: View {
 
     private var hapticHint: some View {
         HStack(spacing: 10) {
-            Image(systemName: "applewatch.radiowaves.left.and.right")
+            Image(icon: "applewatch.radiowaves.left.and.right")
                 .foregroundStyle(StrandPalette.statusWarning)
             Text("Connect your strap for haptic guidance. You'll feel one pulse on the inhale, two on the exhale, so you can breathe with your eyes closed.")
                 .font(StrandFont.footnote)
@@ -1218,7 +1218,7 @@ private struct ResonanceModeView: View {
 
     private var connectHint: some View {
         HStack(spacing: 10) {
-            Image(systemName: "applewatch.radiowaves.left.and.right")
+            Image(icon: "applewatch.radiowaves.left.and.right")
                 .foregroundStyle(StrandPalette.statusWarning)
             Text("Connect your strap for the felt cue. The sweep paces you with one buzz on the inhale, two on the exhale.")
                 .font(StrandFont.footnote)

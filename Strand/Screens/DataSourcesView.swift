@@ -146,7 +146,7 @@ struct DataSourcesView: View {
                     presentImporter(.whoop)
                 } label: {
                     Label(importingWhoop ? "Importing…" : "Choose export…",
-                          systemImage: "tray.and.arrow.down")
+                          icon: "tray.and.arrow.down")
                 }
                 .buttonStyle(NoopButtonStyle(.primary))
                 .disabled(model.hasActiveImport || nutritionImporting || liftingImporting || activityFileImporting)
@@ -168,7 +168,7 @@ struct DataSourcesView: View {
             let importingAppleHealth = model.isImporting(.appleHealth)
             HStack(spacing: NoopMetrics.space3) {
                 Button { presentImporter(.appleHealth) } label: {
-                    Label(importingAppleHealth ? "Working…" : "Choose export.zip…", systemImage: "tray.and.arrow.down")
+                    Label(importingAppleHealth ? "Working…" : "Choose export.zip…", icon: "tray.and.arrow.down")
                 }
                 .buttonStyle(NoopButtonStyle(.primary))
                 .disabled(model.hasActiveImport || nutritionImporting || liftingImporting || activityFileImporting || appleHealthDeleting)
@@ -186,7 +186,7 @@ struct DataSourcesView: View {
                 Button(role: .destructive) {
                     confirmDeleteAppleHealth = true
                 } label: {
-                    Label(appleHealthDeleting ? "Removing…" : "Remove imported data", systemImage: "trash")
+                    Label(appleHealthDeleting ? "Removing…" : "Remove imported data", icon: "trash")
                 }
                 .buttonStyle(NoopButtonStyle(.destructive))
                 .disabled(model.hasActiveImport || appleHealthDeleting)
@@ -207,7 +207,7 @@ struct DataSourcesView: View {
             let importingXiaomi = model.isImporting(.xiaomi)
             HStack(spacing: NoopMetrics.space3) {
                 Button { presentImporter(.xiaomi) } label: {
-                    Label(importingXiaomi ? "Importing…" : "Choose Mi Fitness export…", systemImage: "tray.and.arrow.down")
+                    Label(importingXiaomi ? "Importing…" : "Choose Mi Fitness export…", icon: "tray.and.arrow.down")
                 }
                 .buttonStyle(NoopButtonStyle(.primary))
                 .disabled(model.hasActiveImport || nutritionImporting || liftingImporting || activityFileImporting)
@@ -226,7 +226,7 @@ struct DataSourcesView: View {
              subtitle: String(localized: "Import daily nutrition totals from a Cronometer or MacroFactor CSV export: calories in, protein, carbs, fat (and weight if present). Other trackers work too if the file has a date column and daily totals.")) {
             HStack(spacing: NoopMetrics.space3) {
                 Button { presentImporter(.nutrition) } label: {
-                    Label(nutritionImporting ? "Importing…" : "Choose .csv…", systemImage: "tray.and.arrow.down")
+                    Label(nutritionImporting ? "Importing…" : "Choose .csv…", icon: "tray.and.arrow.down")
                 }
                 .buttonStyle(NoopButtonStyle(.primary))
                 .disabled(model.hasActiveImport || nutritionImporting || liftingImporting || activityFileImporting)
@@ -245,7 +245,7 @@ struct DataSourcesView: View {
              subtitle: String(localized: "Import your strength-training history from a Hevy CSV export or a Liftosaur JSON export. Each workout becomes a Strength session with a training-volume estimate (weight × reps). It's a volume figure, not a measured strain. It never changes your Effort.")) {
             HStack(spacing: NoopMetrics.space3) {
                 Button { presentImporter(.lifting) } label: {
-                    Label(liftingImporting ? "Importing…" : "Choose export…", systemImage: "tray.and.arrow.down")
+                    Label(liftingImporting ? "Importing…" : "Choose export…", icon: "tray.and.arrow.down")
                 }
                 .buttonStyle(NoopButtonStyle(.primary))
                 .disabled(model.hasActiveImport || nutritionImporting || liftingImporting || activityFileImporting)
@@ -264,7 +264,7 @@ struct DataSourcesView: View {
              subtitle: String(localized: "Import a single exported workout file from any brand (Garmin, Coros, Suunto, Wahoo, Polar, Strava, Apple) straight off your device. GPS route, distance, heart rate and calories come in where the file has them. Fully offline; nothing leaves \(Platform.deviceNounPhrase).")) {
             HStack(spacing: NoopMetrics.space3) {
                 Button { presentImporter(.activityFile) } label: {
-                    Label(activityFileImporting ? "Importing…" : "Choose .gpx / .tcx / .fit…", systemImage: "tray.and.arrow.down")
+                    Label(activityFileImporting ? "Importing…" : "Choose .gpx / .tcx / .fit…", icon: "tray.and.arrow.down")
                 }
                 .buttonStyle(NoopButtonStyle(.primary))
                 .disabled(model.hasActiveImport || nutritionImporting || liftingImporting || activityFileImporting)
@@ -283,7 +283,7 @@ struct DataSourcesView: View {
              subtitle: String(localized: "Import your own data export from Oura, Fitbit or Garmin: sleep, resting heart rate, HRV, steps and more, where the export has them. Download it from the brand's app (Oura: Account → Export Data; Fitbit: Google Takeout; Garmin: Export Your Data), then choose the file here. Fully offline; nothing leaves \(Platform.deviceNounPhrase). Each brand's own readiness or sleep score is kept for reference only. Your scores stay yours.")) {
             HStack(spacing: NoopMetrics.space3) {
                 Button { presentImporter(.wearable) } label: {
-                    Label(wearableImporting ? "Importing…" : "Choose export…", systemImage: "tray.and.arrow.down")
+                    Label(wearableImporting ? "Importing…" : "Choose export…", icon: "tray.and.arrow.down")
                 }
                 .buttonStyle(NoopButtonStyle(.primary))
                 .disabled(model.hasActiveImport || nutritionImporting || liftingImporting || activityFileImporting || wearableImporting)
@@ -308,14 +308,14 @@ struct DataSourcesView: View {
             VStack(alignment: .leading, spacing: 8) {
                 if oura.isConnected {
                     HStack {
-                        Button { oura.connectAndImport(repo: repo) } label: { Label("Import again", systemImage: "arrow.clockwise") }
+                        Button { oura.connectAndImport(repo: repo) } label: { Label("Import again", icon: "arrow.clockwise") }
                             .buttonStyle(NoopButtonStyle(.primary))
                         Button(role: .destructive) { oura.disconnect(repo: repo) } label: { Label("Forget Oura access", systemImage: "xmark.circle") }
                             .buttonStyle(NoopButtonStyle(.destructive))
                     }.disabled(oura.busy)
                 } else {
                     Button { oura.connectAndImport(repo: repo) } label: {
-                        Label(oura.busy ? "Working…" : "Import your Oura history", systemImage: "square.and.arrow.down")
+                        Label(oura.busy ? "Working…" : "Import your Oura history", icon: "square.and.arrow.down")
                     }
                     .buttonStyle(NoopButtonStyle(.primary))
                     .disabled(oura.busy || !oura.isConfigured)
@@ -963,7 +963,7 @@ struct DataSourcesView: View {
         NoopCard(padding: 18, tint: tint) {
             VStack(alignment: .leading, spacing: NoopMetrics.cardInnerSpacing) {
                 HStack(spacing: NoopMetrics.space2 + 2) {
-                    Image(systemName: icon)
+                    Image(icon: icon)
                         .font(StrandFont.glyph(16, weight: .semibold))
                         .foregroundStyle(tint)
                         .frame(width: 30, height: 30)

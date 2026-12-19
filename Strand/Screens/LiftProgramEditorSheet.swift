@@ -178,7 +178,7 @@ struct LiftProgramEditorSheet: View {
                     Button(role: .destructive) {
                         items.removeAll { $0.id == item.id }
                     } label: {
-                        Image(systemName: "trash")
+                        Image(icon: "trash")
                     }
                     .accessibilityLabel("Remove exercise")
                 }
@@ -218,7 +218,7 @@ struct LiftProgramEditorSheet: View {
             Button(role: .destructive) {
                 confirmingDelete = true
             } label: {
-                Label("Delete program", systemImage: "trash")
+                Label("Delete program", icon: "trash")
             }
             .buttonStyle(NoopButtonStyle(.secondary))
             .confirmationDialog("Delete this program?",

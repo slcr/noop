@@ -152,7 +152,7 @@ struct HydrationView: View {
                 }
                 .accessibilityLabel("Log custom \(customSizeML) millilitres")
                 Button { showCustomSizeSheet = true } label: {
-                    Image(systemName: "pencil")
+                    Image(icon: "pencil")
                         .font(StrandFont.glyph(15, weight: .semibold))
                         .foregroundStyle(StrandPalette.accent)
                         .frame(width: 44, height: 44)
@@ -217,7 +217,7 @@ struct HydrationView: View {
     /// straight back. Removing it for real means removing it in the app that logged it.
     @ViewBuilder private var importedRow: some View {
         HStack(spacing: 10) {
-            Image(systemName: "heart.text.square")
+            Image(icon: "heart.text.square")
                 .font(StrandFont.glyph(13, weight: .semibold))
                 .foregroundStyle(StrandPalette.textSecondary)
                 .accessibilityHidden(true)
@@ -241,7 +241,7 @@ struct HydrationView: View {
         HStack(spacing: 10) {
             Button { editingEntry = entry } label: {
                 HStack(spacing: 10) {
-                    Image(systemName: "drop.fill")
+                    Image(icon: "drop.fill")
                         .font(StrandFont.glyph(13, weight: .semibold))
                         .foregroundStyle(StrandPalette.accent)
                         .accessibilityHidden(true)
@@ -263,7 +263,7 @@ struct HydrationView: View {
             Button(role: .destructive) {
                 Task { await deleteEntry(entry) }
             } label: {
-                Image(systemName: "trash")
+                Image(icon: "trash")
                     .font(StrandFont.glyph(13, weight: .semibold))
                     .foregroundStyle(StrandPalette.textTertiary)
                     .frame(width: 36, height: 36)
@@ -338,7 +338,7 @@ struct HydrationView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     HStack(spacing: 10) {
-                        Image(systemName: "drop.fill")
+                        Image(icon: "drop.fill")
                             .font(StrandFont.glyph(15, weight: .semibold))
                             .foregroundStyle(StrandPalette.accent)
                             .accessibilityHidden(true)

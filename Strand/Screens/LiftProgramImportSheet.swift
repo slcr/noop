@@ -99,7 +99,7 @@ struct LiftProgramImportSheet: View {
                 failure = nil
                 picking = true
             } label: {
-                Label("Choose a file", systemImage: "doc.badge.plus")
+                Label("Choose a file", icon: "doc.badge.plus")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.noopPrimary)
@@ -161,7 +161,7 @@ struct LiftProgramImportSheet: View {
                 parsed = nil
                 picking = true
             } label: {
-                Label("Choose a different file", systemImage: "arrow.triangle.2.circlepath")
+                Label("Choose a different file", icon: "arrow.triangle.2.circlepath")
             }
             .buttonStyle(NoopButtonStyle(.secondary))
         }

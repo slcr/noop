@@ -472,7 +472,7 @@ struct LiveView: View {
 
     private func reconnectGuideBanner(_ guide: String) -> some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "exclamationmark.triangle.fill")
+            Image(icon: "exclamationmark.triangle.fill")
                 .foregroundStyle(StrandPalette.statusWarning)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
@@ -494,7 +494,7 @@ struct LiveView: View {
 
     private func pairingHintBanner(_ hint: String) -> some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "exclamationmark.triangle.fill")
+            Image(icon: "exclamationmark.triangle.fill")
                 .foregroundStyle(StrandPalette.statusWarning)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
@@ -528,7 +528,7 @@ struct LiveView: View {
     /// glyph. Mirrors the banner layout (icon + headline + one-line explanation) for visual consistency.
     private func standardHRNote(_ detail: String) -> some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "antenna.radiowaves.left.and.right")
+            Image(icon: "antenna.radiowaves.left.and.right")
                 .foregroundStyle(StrandPalette.accent)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
@@ -584,7 +584,7 @@ struct LiveView: View {
 
     private var whoop5PairingNote: some View {
         HStack(alignment: .top, spacing: 8) {
-            Image(systemName: "info.circle").foregroundStyle(StrandPalette.accent)
+            Image(icon: "info.circle").foregroundStyle(StrandPalette.accent)
             Text("WHOOP 5.0/MG pairs with one app at a time. If a scan finds nothing, unpair it in the official WHOOP app and fully close that app, then Scan again.")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textSecondary)
@@ -603,7 +603,7 @@ struct LiveView: View {
         card {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 10) {
-                    Image(systemName: "antenna.radiowaves.left.and.right")
+                    Image(icon: "antenna.radiowaves.left.and.right")
                         .foregroundStyle(StrandPalette.accent)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
@@ -635,7 +635,7 @@ struct LiveView: View {
     private var manageDevicesRow: some View {
         Button { router.openDevices() } label: {
             HStack(spacing: 12) {
-                Image(systemName: "badge.plus.radiowaves.right")
+                Image(icon: "badge.plus.radiowaves.right")
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.accent)
                     .accessibilityHidden(true)
@@ -706,7 +706,7 @@ struct LiveView: View {
         card {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 10) {
-                    Image(systemName: "antenna.radiowaves.left.and.right")
+                    Image(icon: "antenna.radiowaves.left.and.right")
                         .foregroundStyle(StrandPalette.accent)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
@@ -1316,7 +1316,7 @@ private struct LiveLogCard: View {
             Divider().overlay(StrandPalette.hairline)
             NavigationLink(destination: TestCentreView()) {
                 HStack(spacing: 8) {
-                    Image(systemName: "testtube.2").foregroundStyle(StrandPalette.accent)
+                    Image(icon: "testtube.2").foregroundStyle(StrandPalette.accent)
                     Text("Open Test Centre to report a bug").font(StrandFont.mono)
                         .foregroundStyle(StrandPalette.accent)
                     Spacer()

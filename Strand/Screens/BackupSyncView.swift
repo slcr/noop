@@ -79,7 +79,7 @@ struct BackupSyncView: View {
                 // a cloud sync app (per the tip above) also uploads that readable file there. Say so
                 // plainly next to the folder picker, before anyone turns auto-backup on.
                 HStack(alignment: .top, spacing: 8) {
-                    Image(systemName: "exclamationmark.triangle.fill")
+                    Image(icon: "exclamationmark.triangle.fill")
                         .foregroundStyle(StrandPalette.statusWarning)
                         .font(StrandFont.glyph(12))
                         .accessibilityHidden(true)
@@ -148,7 +148,7 @@ struct BackupSyncView: View {
                    BackupSync.isBackupStale(lastBackupMs: lastMs,
                                             nowMs: Int(Date().timeIntervalSince1970 * 1000.0)) {
                     HStack(alignment: .top, spacing: 8) {
-                        Image(systemName: "exclamationmark.triangle.fill")
+                        Image(icon: "exclamationmark.triangle.fill")
                             .foregroundStyle(StrandPalette.statusWarning)
                             .font(StrandFont.glyph(12))
                             .accessibilityHidden(true)

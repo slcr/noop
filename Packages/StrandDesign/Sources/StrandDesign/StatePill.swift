@@ -139,7 +139,7 @@ public struct ConnectionDot: View {
         }
         // mimic the sidebar strap-status footer chip
         HStack(spacing: 10) {
-            Image(systemName: "applewatch")
+            Image(icon: "applewatch")
                 .foregroundStyle(StrandPalette.textSecondary)
             VStack(alignment: .leading, spacing: 1) {
                 Text("Whoop 4.0").font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)

@@ -103,11 +103,10 @@ public struct Sparkline: View {
                             )
                     }
                     if showsHead, let head = pts.last {
-                        // Design Reset (WHOOP): a crisp solid leading dot, no blurred bloom halo.
-                        // The line colour reads as the head ring; a small core sits inside it.
-                        Circle().fill(headColor).frame(width: lineWidth * 2.2, height: lineWidth * 2.2)
-                            .position(head)
-                        Circle().fill(StrandPalette.tipCore).frame(width: lineWidth * 1.0, height: lineWidth * 1.0)
+                        Circle().fill(headColor)
+                            .frame(width: lineWidth * 3.6, height: lineWidth * 3.6)
+                            .overlay(Circle().strokeBorder(StrandPalette.surfaceRaised, lineWidth: 1.3))
+                            .shadow(color: headColor.opacity(0.45), radius: 3)
                             .position(head)
                     }
                 }

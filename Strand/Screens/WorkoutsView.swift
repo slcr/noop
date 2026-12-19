@@ -426,7 +426,7 @@ struct WorkoutsView: View {
     /// The transient "personal pattern" caption — an Effort-tinted frosted strip with a chart glyph.
     private func postLogBanner(_ text: String) -> some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "chart.line.uptrend.xyaxis")
+            Image(icon: "chart.line.uptrend.xyaxis")
                 .font(StrandFont.glyph(14, weight: .semibold))
                 .foregroundStyle(StrandPalette.effortColor)
                 .accessibilityHidden(true)
@@ -1289,7 +1289,7 @@ struct WorkoutsView: View {
                 selectionMode = false; selected.removeAll()
                 Task { await repo.bulkDeleteWorkouts(toDelete); await reload() }
             } label: {
-                Label(String(localized: "Delete (\(chosen.count))"), systemImage: "trash")
+                Label(String(localized: "Delete (\(chosen.count))"), icon: "trash")
                     .font(StrandFont.subhead)
             }
             .disabled(chosen.isEmpty)
@@ -1566,7 +1566,7 @@ struct WorkoutsView: View {
                 .foregroundStyle(isSelected ? StrandPalette.effortColor : StrandPalette.textTertiary)
                 .accessibilityHidden(true)
         } else {
-            Image(systemName: "lock.fill")
+            Image(icon: "lock.fill")
                 .font(StrandFont.glyph(14, weight: .regular))
                 .foregroundStyle(StrandPalette.textTertiary.opacity(0.6))
                 .frame(width: 20)

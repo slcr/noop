@@ -112,7 +112,7 @@ struct LabBookView: View {
         NoopCard(tint: StrandPalette.metricCyan) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 10) {
-                    Image(systemName: "books.vertical.fill")
+                    Image(icon: "books.vertical.fill")
                         .font(StrandFont.glyph(16, weight: .semibold))
                         .foregroundStyle(StrandPalette.metricCyan)
                         .frame(width: 30, height: 30)
@@ -127,7 +127,7 @@ struct LabBookView: View {
                     Button {
                         showingDisclaimer = true
                     } label: {
-                        Image(systemName: "info.circle")
+                        Image(icon: "info.circle")
                             .font(StrandFont.glyph(16, weight: .regular))
                             .foregroundStyle(StrandPalette.textTertiary)
                     }
@@ -171,7 +171,7 @@ struct LabBookView: View {
         NoopCard(padding: 18, tint: StrandPalette.metricAmber) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 10) {
-                    Image(systemName: "tray.and.arrow.down.fill")
+                    Image(icon: "tray.and.arrow.down.fill")
                         .font(StrandFont.glyph(16, weight: .semibold))
                         .foregroundStyle(StrandPalette.metricAmber)
                         .frame(width: 30, height: 30)
@@ -188,7 +188,7 @@ struct LabBookView: View {
                     Button {
                         presentCsvImporter()
                     } label: {
-                        Label(csvImporting ? "Importing…" : "Choose CSV…", systemImage: "tray.and.arrow.down")
+                        Label(csvImporting ? "Importing…" : "Choose CSV…", icon: "tray.and.arrow.down")
                     }
                     .buttonStyle(.noopPrimary)
                     .disabled(csvImporting)
@@ -318,7 +318,7 @@ struct LabBookView: View {
     private var emptyState: some View {
         NoopCard {
             VStack(alignment: .leading, spacing: 10) {
-                Image(systemName: "square.and.pencil")
+                Image(icon: "square.and.pencil")
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.metricCyan)
                     .accessibilityHidden(true)
@@ -874,7 +874,7 @@ private struct MarkerDetailView: View {
             Button(role: .destructive) {
                 Task { await onDelete(row.id) }
             } label: {
-                Image(systemName: "trash")
+                Image(icon: "trash")
                     .font(StrandFont.glyph(13))
                     .foregroundStyle(StrandPalette.statusCritical)
             }

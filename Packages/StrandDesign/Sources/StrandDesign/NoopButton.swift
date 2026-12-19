@@ -191,7 +191,7 @@ public struct NoopButton: View {
             // no icon the HStack holds a single Text, so the word sits dead-centre with no phantom gap.
             HStack(spacing: NoopButtonMetrics.iconSpacing) {
                 if let systemImage {
-                    Image(systemName: systemImage)
+                    Image(icon: systemImage)
                         .imageScale(.medium)  // optically centres to the cap height of the label
                 }
                 Text(title)

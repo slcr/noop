@@ -115,7 +115,7 @@ struct StorageView: View {
     private func row(icon: String, label: LocalizedStringKey, bytes: Int64?,
                      tint: Color, note: LocalizedStringKey? = nil) -> some View {
         HStack(spacing: NoopMetrics.space3) {
-            Image(systemName: icon)
+            Image(icon: icon)
                 .font(StrandFont.headline)
                 .foregroundStyle(tint)
                 .frame(width: 24)

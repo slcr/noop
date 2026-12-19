@@ -373,7 +373,7 @@ struct AppleHealthView: View {
         StrandCard(padding: 20, tint: StrandPalette.metricCyan) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 10) {
-                    Image(systemName: "heart.text.square.fill")
+                    Image(icon: "heart.text.square.fill")
                         .font(StrandFont.glyph(16, weight: .semibold))
                         .foregroundStyle(StrandPalette.metricCyan)
                         .frame(width: 30, height: 30)
@@ -429,7 +429,7 @@ struct AppleHealthView: View {
                             await load()
                         }
                     } label: {
-                        Label("Enable Apple Health", systemImage: "heart.fill")
+                        Label("Enable Apple Health", icon: "heart.fill")
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(StrandPalette.metricCyan)
@@ -462,7 +462,7 @@ struct AppleHealthView: View {
                             await load()
                         }
                     } label: {
-                        Label("Sync now", systemImage: "arrow.triangle.2.circlepath")
+                        Label("Sync now", icon: "arrow.triangle.2.circlepath")
                     }
                     .buttonStyle(.bordered)
                     .tint(StrandPalette.metricCyan)

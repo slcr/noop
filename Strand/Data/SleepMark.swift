@@ -92,6 +92,14 @@ struct SleepMark: Equatable, Sendable {
             : String(localized: "Logged wake-up at \(clock).")
     }
 
+    /// The question asked before a tapped mark is logged, e.g. "Log bedtime at 23:42?"
+    var question: String {
+        let clock = SleepMark.clockFormatter.string(from: date)
+        return type == .bedtime
+            ? String(localized: "Log bedtime at \(clock)?")
+            : String(localized: "Log wake-up at \(clock)?")
+    }
+
     // MARK: - Constants / formatters
 
     /// The metric-series key all sleep marks share.

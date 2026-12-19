@@ -540,7 +540,7 @@ struct LiftSessionView: View {
                 heartRate()
                 Spacer(minLength: 0)
                 Button { session.undo() } label: {
-                    Image(systemName: "arrow.uturn.backward")
+                    Image(icon: "arrow.uturn.backward")
                         .font(StrandFont.glyph(15, weight: .semibold))
                 }
                 .buttonStyle(.plain)
@@ -678,7 +678,7 @@ struct LiftSessionView: View {
                 Button(role: .destructive) {
                     confirmingDiscard = true
                 } label: {
-                    Label("Discard session", systemImage: "trash")
+                    Label("Discard session", icon: "trash")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.plain)

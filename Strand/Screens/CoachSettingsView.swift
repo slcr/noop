@@ -89,7 +89,7 @@ struct CoachSettingsView: View {
                     Button {
                         Task { await coach.refreshModels() }
                     } label: {
-                        Label("Refresh models", systemImage: "arrow.clockwise")
+                        Label("Refresh models", icon: "arrow.clockwise")
                             .font(StrandFont.footnote)
                             .labelStyle(.titleAndIcon)
                     }
@@ -158,7 +158,7 @@ struct CoachSettingsView: View {
     private var consentBar: some View {
         NoopCard(padding: 14, tint: StrandPalette.chargeColor) {
             HStack(spacing: 10) {
-                Image(systemName: coach.dataConsent ? "lock.open.fill" : "lock.fill")
+                Image(icon: coach.dataConsent ? "lock.open.fill" : "lock.fill")
                     .foregroundStyle(coach.dataConsent ? StrandPalette.accent : StrandPalette.textTertiary)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
@@ -187,7 +187,7 @@ struct CoachSettingsView: View {
     private var onDeviceSignalsBar: some View {
         NoopCard(padding: 14, tint: StrandPalette.chargeColor) {
             HStack(spacing: 10) {
-                Image(systemName: coach.includeOnDeviceSignals ? "checklist.checked" : "checklist")
+                Image(icon: coach.includeOnDeviceSignals ? "checklist.checked" : "checklist")
                     .foregroundStyle(coach.includeOnDeviceSignals ? StrandPalette.accent : StrandPalette.textTertiary)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
@@ -288,7 +288,7 @@ struct CoachSettingsView: View {
                             coach.resetSystemPrompt()
                             promptDraft = coach.customSystemPrompt
                         } label: {
-                            Label("Reset to default", systemImage: "arrow.uturn.backward")
+                            Label("Reset to default", icon: "arrow.uturn.backward")
                                 .font(StrandFont.footnote)
                                 .labelStyle(.titleAndIcon)
                         }
@@ -308,7 +308,7 @@ struct CoachSettingsView: View {
         NoopCard(padding: 14, tint: StrandPalette.chargeColor) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 10) {
-                    Image(systemName: briefEnabled ? "sunrise.fill" : "sunrise")
+                    Image(icon: briefEnabled ? "sunrise.fill" : "sunrise")
                         .foregroundStyle(briefEnabled ? StrandPalette.accent : StrandPalette.textTertiary)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 1) {
@@ -447,7 +447,7 @@ private struct CoachModelPickerSheet: View {
     /// scroll management, and that is exactly what must not touch the offset while the user browses.
     private var searchField: some View {
         HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass")
+            Image(icon: "magnifyingglass")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .accessibilityHidden(true)

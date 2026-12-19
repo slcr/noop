@@ -571,7 +571,7 @@ struct CoupledView: View {
                         ScoringGuideView(initialSection: .charge, onClose: { showChargeBreakdown = false })
                     } label: {
                         HStack(spacing: 10) {
-                            Image(systemName: "function")
+                            Image(icon: "function")
                                 .font(StrandFont.glyph(14, weight: .semibold))
                                 .foregroundStyle(StrandPalette.chargeColor)
                             VStack(alignment: .leading, spacing: 1) {
@@ -629,7 +629,7 @@ struct CoupledView: View {
         let progress = ChargeBreakdownFormat.calibrationProgress(banked: banked, seed: Baselines.minNightsSeed)
         return NoopCard(padding: 14, tint: StrandPalette.chargeColor) {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "gauge.with.dots.needle.bottom.50percent")
+                Image(icon: "gauge.with.dots.needle.bottom.50percent")
                     .font(StrandFont.glyph(16, weight: .semibold))
                     .foregroundStyle(StrandPalette.chargeColor)
                     .accessibilityHidden(true)

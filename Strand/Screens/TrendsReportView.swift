@@ -259,7 +259,7 @@ struct TrendsReportPage: View {
                 SectionHeader("What changed", overline: "Summary")
                 ForEach(Array(report.headlines.enumerated()), id: \.offset) { _, line in
                     HStack(alignment: .top, spacing: NoopMetrics.space2) {
-                        Image(systemName: "sparkles")
+                        Image(icon: "sparkles")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.accent)
                         Text(line)
@@ -353,7 +353,7 @@ struct TrendsReportPage: View {
     private var emptyState: some View {
         NoopCard {
             HStack(alignment: .top, spacing: NoopMetrics.space3) {
-                Image(systemName: "calendar.badge.exclamationmark")
+                Image(icon: "calendar.badge.exclamationmark")
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.accent)
                 VStack(alignment: .leading, spacing: NoopMetrics.space2) {

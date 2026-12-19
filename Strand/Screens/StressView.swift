@@ -389,7 +389,7 @@ struct StressView: View {
         NoopCard(tint: StressRamp.calm) {
             VStack(alignment: .leading, spacing: NoopMetrics.cardInnerSpacing) {
                 HStack(spacing: NoopMetrics.rowSpacing) {
-                    Image(systemName: "lungs.fill")
+                    Image(icon: "lungs.fill")
                         .foregroundStyle(StressRamp.calm)
                     Text("Sustained high stress").strandOverline()
                     Spacer()

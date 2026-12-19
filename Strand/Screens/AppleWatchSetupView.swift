@@ -146,7 +146,7 @@ struct AppleWatchSetupView: View {
             NoopCard(tint: StrandPalette.accent) {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 10) {
-                        Image(systemName: "applewatch")
+                        Image(icon: "applewatch")
                             .font(StrandFont.glyph(18, weight: .semibold))
                             .foregroundStyle(StrandPalette.accent)
                             .frame(width: 34, height: 34)
@@ -211,7 +211,7 @@ struct AppleWatchSetupView: View {
 
     private func bullet(_ icon: String, _ title: String, _ detail: String) -> some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: icon)
+            Image(icon: icon)
                 .font(StrandFont.glyph(15, weight: .semibold))
                 .foregroundStyle(StrandPalette.textSecondary)
                 .frame(width: 22)
@@ -238,7 +238,7 @@ struct AppleWatchSetupView: View {
         NoopCard(tint: StrandPalette.metricCyan) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 10) {
-                    Image(systemName: "heart.text.square.fill")
+                    Image(icon: "heart.text.square.fill")
                         .font(StrandFont.glyph(16, weight: .semibold))
                         .foregroundStyle(StrandPalette.metricCyan)
                         .frame(width: 30, height: 30)
@@ -286,7 +286,7 @@ struct AppleWatchSetupView: View {
                         // arming continuous live ingestion once granted. We just trigger it.
                         Task { await health.requestAuthorization() }
                     } label: {
-                        Label("Allow Apple Health access", systemImage: "heart.fill")
+                        Label("Allow Apple Health access", icon: "heart.fill")
                     }
                     .buttonStyle(NoopButtonStyle(.primary, fullWidth: true))
                     .accessibilityHint("Shows the Apple Health permission sheet")
@@ -322,7 +322,7 @@ struct AppleWatchSetupView: View {
         NoopCard(tint: StrandPalette.metricCyan) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 10) {
-                    Image(systemName: "iphone")
+                    Image(icon: "iphone")
                         .font(StrandFont.glyph(16, weight: .semibold))
                         .foregroundStyle(StrandPalette.metricCyan)
                         .accessibilityHidden(true)

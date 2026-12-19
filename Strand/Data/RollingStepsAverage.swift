@@ -60,7 +60,7 @@ struct RollingStepsAverageCard: View {
         let current = resultDay == day ? result : nil
         NavigationLink(value: TabRoute.metricSourced(key: "steps", source: MetricCatalog.combinedStepsSource)) {
             HStack(spacing: 12) {
-                Image(systemName: DashboardCard.stepsAverage30.icon)
+                Image(icon: DashboardCard.stepsAverage30.icon)
                     .foregroundStyle(StrandPalette.metricCyan)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(DashboardCard.stepsAverage30.title)

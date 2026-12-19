@@ -164,19 +164,11 @@ struct TrainingLoadCard: View {
 
     // Honest empty state: name exactly how many consecutive Effort days are still needed.
     private func unavailableCard(contiguousDays: Int) -> some View {
-        ChartCard(
+        TrendEmptyCard(
             title: "Training Load",
-            subtitle: String(localized: "Chronic vs acute load"),
-            chart: {
-                VStack(spacing: NoopMetrics.space2) {
-                    Text("Needs \(Self.minimum)+ consecutive days of Effort to begin. \(contiguousDays) so far.")
-                        .font(StrandFont.subhead)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                        .multilineTextAlignment(.center)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-            },
-            footer: { EmptyView() }
-        )
+            headline: "Building your training load",
+            message: "Needs \(Self.minimum) days in a row with Effort. Then it compares your fitness with recent fatigue.",
+            tint: StrandPalette.effortColor,
+            progress: .init(have: contiguousDays, need: Self.minimum, unit: .days))
     }
 }

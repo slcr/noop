@@ -321,7 +321,7 @@ struct ManualWorkoutSheet: View {
     private var header: some View {
         HStack(alignment: .top, spacing: 12) {
             // A small Effort-world glyph so the sheet reads as part of the workouts (amber) world.
-            Image(systemName: "figure.run")
+            Image(icon: "figure.run")
                 .font(StrandFont.glyph(18, weight: .semibold))
                 .foregroundStyle(StrandPalette.effortColor)
                 .frame(width: 30, height: 30)

@@ -794,7 +794,7 @@ private struct FitnessAgeSection: View {
                 case .trend:
                     if let m = fitnessAgeMetric { MetricDetailView(metric: m) }
                 case .settings:
-                    SettingsView()
+                    SettingsView(page: .profile)
                 }
             }
             #if os(macOS)
@@ -882,7 +882,7 @@ private struct FitnessAgeSection: View {
     private var vo2maxSharpenPrompt: some View {
         Button { fitnessSheet = .settings } label: {
             HStack(spacing: 8) {
-                Image(systemName: "lungs.fill")
+                Image(icon: "lungs.fill")
                     .font(StrandFont.glyph(13, weight: .semibold))
                     .foregroundStyle(StrandPalette.metricCyan)
                 Text("Add your waist for a more accurate VO₂max")
@@ -982,7 +982,7 @@ private struct FitnessAgeSection: View {
                 withAnimation(StrandMotion.interactive) { showReadiness.toggle() }
             } label: {
                 HStack(spacing: NoopMetrics.space2) {
-                    Image(systemName: "info.circle")
+                    Image(icon: "info.circle")
                         .foregroundStyle(StrandPalette.accent)
                         .accessibilityHidden(true)
                     Text("How accurate is this?")
@@ -1084,7 +1084,7 @@ private struct ReadinessChecklistCard: View {
                             ProgressView().controlSize(.small).tint(StrandPalette.accent)
                         } else {
                             Button(action: onRefresh) {
-                                Image(systemName: "arrow.clockwise")
+                                Image(icon: "arrow.clockwise")
                                     .font(StrandFont.subhead)
                                     .foregroundStyle(StrandPalette.accent)
                             }
@@ -1138,7 +1138,7 @@ private struct ReadinessChecklistCard: View {
         let fixable = item.status != .satisfied
             && (item.key == "age" || item.key == "sex" || item.key == "bodyMetrics" || item.key == "waist")
         let row = HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Image(systemName: statusIcon(item.status))
+            Image(icon: statusIcon(item.status))
                 .font(StrandFont.glyph(14, weight: .semibold))
                 .foregroundStyle(statusColor(item.status))
                 .frame(width: 18)
@@ -1589,7 +1589,7 @@ private struct HealthHubLinksSection: View {
         Button(action: action) {
             NoopCard {
                 HStack(spacing: 12) {
-                    Image(systemName: symbol)
+                    Image(icon: symbol)
                         .font(StrandFont.glyph(16, weight: .semibold))
                         .foregroundStyle(tint)
                         .frame(width: 30, height: 30)

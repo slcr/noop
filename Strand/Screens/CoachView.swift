@@ -13,6 +13,9 @@ import StrandDesign
 /// contract): `hasKey`, `provider` / `provider.modelOptions`, `model`, `messages`,
 /// `sending`, `errorText`, `setKey(_:)`, `clearKey()`, and `send(_:)`.
 struct CoachView: View {
+    /// Set when the screen covers the app, which then needs its own way out.
+    var onClose: (() -> Void)?
+
     @EnvironmentObject var coach: AICoachEngine
     /// K8: used by "Save to Journal" — saves the coach advice as a journal entry with the text
     /// in the notes field, so it appears alongside other journal entries in Insights.
@@ -42,6 +45,8 @@ struct CoachView: View {
     /// #2243: the coach settings, presented as a sheet. See `CoachSettingsView` for why a sheet
     /// rather than a push.
     @State private var showSettings = false
+    @State private var showPersonality = false
+    @AppStorage(CoachPersonality.storageKey) private var personality = CoachPersonality.standard
 
     // K4: on-device voice input for the composer (iOS only). macOS gets a no-op stub via
     // `#if os(iOS)` guards — the shared file keeps compiling for both targets.
@@ -59,37 +64,8 @@ struct CoachView: View {
     private var suggestions: [String] { coach.suggestions }
 
     var body: some View {
-        ScreenScaffold(title: "Coach",
-                       subtitle: "Ask about your charge, effort, rest and workouts, grounded in your own numbers.",
-                       // Liquid finish: the same full-bleed day-of-sky backdrop Today + the other liquid
-                       // tabs carry, so Coach sits in one atmosphere. Static + non-interactive; the frosted
-                       // message/setup cards below sit on the opaque canvas and stay legible.
-                       topBackground: liquidScaffoldSky()) {
-            if coach.isConfigured {
-                connectedHeader
-                transcript
-                if let error = coach.errorText, !error.isEmpty {
-                    errorBanner(error)
-                }
-                if coach.keyRejected || showKeyEditor { keyRepairPanel }
-                // K7: show follow-up chips after each assistant reply (when the transcript is
-                // non-empty and the last message is from the assistant and not mid-send);
-                // otherwise show the initial contextual chips.
-                if showFollowUpChips {
-                    followUpChips
-                } else {
-                    suggestionChips
-                }
-                composer
-                // K12: show a rough token estimate when the draft is non-empty.
-                if !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                   let tokens = coach.estimatedTokens(forDraft: draft) {
-                    tokenEstimateBar(tokens)
-                }
-                privacyFootnote
-            } else {
-                setupCard
-            }
+        Group {
+            if coach.isConfigured { chat } else { setup }
         }
         // The composer is the only field, and a tap outside it or a drag on the page puts the keyboard
         // away. Without this the keyboard stayed up until a message was sent.
@@ -107,7 +83,7 @@ struct CoachView: View {
                     Button {
                         toggleKeyEditor()
                     } label: {
-                        Label("Update key", systemImage: "key.fill")
+                        Label("Update key", icon: "key.fill")
                     }
                 }
                 // K2: wipe the persisted + in-memory conversation. Confirmed, since it's destructive.
@@ -115,7 +91,7 @@ struct CoachView: View {
                     Button(role: .destructive) {
                         showClearConfirm = true
                     } label: {
-                        Label("Clear conversation", systemImage: "trash")
+                        Label("Clear conversation", icon: "trash")
                     }
                     .help("Clear the saved conversation")
                     .accessibilityLabel("Clear conversation")
@@ -126,7 +102,7 @@ struct CoachView: View {
                         coach.disconnect()
                         keyDraft = ""
                     } label: {
-                        Label("Disconnect", systemImage: "gearshape")
+                        Label("Disconnect", icon: "gearshape")
                     }
                     .help("Forget the saved key and disconnect")
                     .accessibilityLabel("Disconnect provider")
@@ -141,6 +117,7 @@ struct CoachView: View {
                 .environmentObject(coach)
                 .environmentObject(repo)
         }
+        .sheet(isPresented: $showPersonality) { CoachPersonalityPicker() }
         .confirmationDialog(
             "Clear conversation?",
             isPresented: $showClearConfirm,
@@ -198,15 +175,152 @@ struct CoachView: View {
         }
     }
 
+    // MARK: - Layout
+
+    private var setup: some View {
+        ScreenScaffold(title: "Coach",
+                       subtitle: "Ask about your charge, effort, rest and workouts, grounded in your own numbers.",
+                       topBackground: AnyView(backdrop),
+                       trailing: { closeButton }) {
+            setupCard
+        }
+    }
+
+    private var chat: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                // Lazy so off-screen messages aren't all laid out at once; the `maxStoredMessages` cap
+                // already bounds the transcript.
+                LazyVStack(alignment: .leading, spacing: 20) {
+                    if coach.messages.isEmpty && !coach.sending { greeting }
+                    // A reply starts as an empty message; it shows once its first words arrive.
+                    ForEach(coach.messages.filter { !$0.text.isEmpty }) { message in
+                        CoachBubble(message: message,
+                                    streaming: coach.sending && message.id == coach.messages.last?.id,
+                                    onSave: saveAdvice)
+                            .equatable().id(message.id)
+                    }
+                    if coach.sending { Color.clear.frame(height: 1).accessibilityHidden(true).id("typing") }
+                    if let error = coach.errorText, !error.isEmpty { errorBanner(error) }
+                    if coach.keyRejected || showKeyEditor { keyRepairPanel }
+                    // K7: follow-ups after a reply, otherwise the contextual starters.
+                    if !coach.sending {
+                        promptList(showFollowUpChips ? AICoachEngine.followUpSuggestions : suggestions)
+                    }
+                    privacyFootnote
+                }
+                .padding(.horizontal, NoopMetrics.space5)
+                .padding(.vertical, NoopMetrics.space3)
+                .frame(maxWidth: 700)
+                .frame(maxWidth: .infinity)
+            }
+            #if os(iOS)
+            // #697 parity: no sideways rubber-band on a vertical scroll.
+            .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+            .scrollDismissesKeyboard(.interactively)
+            #endif
+            .onChangeCompat(of: coach.messages.count) { _ in scrollToEnd(proxy) }
+            .onChangeCompat(of: coach.sending) { _ in scrollToEnd(proxy) }
+        }
+        .safeAreaInset(edge: .top, spacing: 0) { chatHeader }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: NoopMetrics.space1) {
+                // K12: show a rough token estimate when the draft is non-empty.
+                if !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                   let tokens = coach.estimatedTokens(forDraft: draft) {
+                    tokenEstimateBar(tokens)
+                }
+                composer
+            }
+            .frame(maxWidth: 700)
+            .padding(.horizontal, NoopMetrics.space4)
+            .padding(.top, NoopMetrics.space4)
+            .padding(.bottom, NoopMetrics.space2)
+            .frame(maxWidth: .infinity)
+            .background {
+                LinearGradient(stops: [.init(color: StrandPalette.surfaceBase.opacity(0), location: 0),
+                                       .init(color: StrandPalette.surfaceBase, location: 0.35)],
+                               startPoint: .top, endPoint: .bottom)
+                    .ignoresSafeArea()
+            }
+        }
+        .background { chatBackground.ignoresSafeArea() }
+    }
+
+    private var chatBackground: some View {
+        StrandPalette.surfaceBase.overlay(alignment: .top) { backdrop }
+    }
+
+    private var backdrop: some View {
+        LinearGradient(colors: [NoopVisualStyle.iconViolet.opacity(0.26), NoopVisualStyle.iconBlue.opacity(0.08),
+                                .clear],
+                       startPoint: .top, endPoint: .bottom)
+            .frame(height: 360)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
+    private var chatHeader: some View {
+        HStack(alignment: .top) {
+            connectionMenu
+            Spacer()
+            VStack(spacing: -NoopMetrics.space2) {
+                avatarButton(size: 56, thinking: coach.sending)
+                Text(coach.sending ? "Coach is thinking…" : personality.name)
+                    .font(StrandFont.subhead.weight(.semibold))
+                    .foregroundStyle(StrandPalette.textPrimary)
+                    .lineLimit(1)
+                    .padding(.horizontal, NoopMetrics.space3)
+                    .frame(minHeight: 30)
+                    .dashboardGlass(in: Capsule())
+            }
+            Spacer()
+            if onClose == nil { Color.clear.frame(width: 44, height: 44) } else { closeButton }
+        }
+        .padding(.horizontal, NoopMetrics.space4)
+        .padding(.bottom, NoopMetrics.space4)
+        // The page's own background again, so messages fade out before they reach the avatar.
+        .background {
+            chatBackground
+                .mask(LinearGradient(stops: [.init(color: .black, location: 0.8), .init(color: .clear, location: 1)],
+                                     startPoint: .top, endPoint: .bottom))
+                .ignoresSafeArea(edges: .top)
+        }
+    }
+
+    /// Tapping the coach opens its personalities.
+    private func avatarButton(size: CGFloat, thinking: Bool = false) -> some View {
+        Button { showPersonality = true } label: {
+            CoachAvatar(size: size, animated: !showPersonality, thinking: thinking).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Personality")
+    }
+
+    @ViewBuilder private var closeButton: some View {
+        if let onClose {
+            Button(action: onClose) { headerGlyph("xmark") }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Close")
+        }
+    }
+
+    private func headerGlyph(_ name: String) -> some View {
+        Image(icon: name)
+            .font(StrandFont.headline)
+            .foregroundStyle(StrandPalette.textPrimary)
+            .frame(width: 44, height: 44)
+            .contentShape(Circle())
+            .dashboardGlass(in: Circle())
+    }
+
     // MARK: - Setup (no key yet)
 
     private var setupCard: some View {
         StrandCard(padding: 20) {
             VStack(alignment: .leading, spacing: 16) {
-                HStack(spacing: 10) {
-                    Image(systemName: "sparkles")
-                        .foregroundStyle(StrandPalette.accent)
-                        .accessibilityHidden(true)
+                HStack(spacing: 12) {
+                    avatarButton(size: 52)
                     Text("Connect a provider")
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -344,7 +458,7 @@ struct CoachView: View {
                 Button {
                     Task { await coach.refreshModels() }
                 } label: {
-                    Label("Refresh models", systemImage: "arrow.clockwise")
+                    Label("Refresh models", icon: "arrow.clockwise")
                         .font(StrandFont.footnote)
                         .labelStyle(.titleAndIcon)
                 }
@@ -419,49 +533,9 @@ struct CoachView: View {
 
     // MARK: - Connected state
 
-    private var connectedHeader: some View {
-        HStack(spacing: 10) {
-            StatePill("\(coach.provider.displayName) · \(coach.modelChoice.displayName)", tone: .accent, showsDot: true)
-            Spacer()
-            if coach.sending {
-                StatePill("Thinking", tone: .accent, pulsing: true)
-            }
-            // #2243: the way through to what used to be stacked under this header.
-            Button {
-                showSettings = true
-            } label: {
-                Image(systemName: "slider.horizontal.3")
-                    .font(StrandFont.glyph(14, weight: .semibold))
-                    .foregroundStyle(StrandPalette.textSecondary)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(String(localized: "Coach settings"))
-            #if os(iOS)
-            connectionMenu
-            #endif
-        }
-    }
-
-    #if os(iOS)
-    /// #2206: the same connection actions the toolbar above carries, drawn where iPhone can reach them.
-    ///
-    /// `RootTabView.tab(...)` wraps every primary tab root in a NavigationStack and applies
-    /// `.toolbar(.hidden, for: .navigationBar)`, because each screen draws its own in-content header.
-    /// So Clear conversation and Disconnect were being placed into a bar this platform never shows, and
-    /// rendered nowhere. At the time, Disconnect was the only route back to the setup card: `isConfigured`
-    /// gates that card away the moment a key is saved. The
-    /// result was a key that could be set once and then never changed, with reinstalling the app the
-    /// only way out, which on an offline-first app costs the wearer their entire history.
-    ///
-    /// macOS keeps the toolbar and does not get this, so its behaviour is untouched. On iOS the toolbar
-    /// route is withdrawn rather than kept alongside: CoachView is presented twice on this platform, as
-    /// a primary tab whose bar is hidden and as a pillar sheet whose bar is NOT (it draws a Done button
-    /// and only hides the bar's background). Keeping both would render nothing on the tab and two of
-    /// everything in the sheet. One control, reachable in both presentations.
-    ///
-    /// A menu rather than a bare button because it needs two taps to reach a destructive action,
-    /// matching the protection the toolbar's separation gives, and because both actions belong to the
-    /// same connection.
+    /// #2206: settings and the connection actions. They live in the screen rather than in a navigation
+    /// bar because iOS hides that bar here, and Disconnect is the only route back to the setup card.
+    /// macOS also keeps its toolbar.
     ///
     /// Worth knowing before changing `disconnect()`: neither `hasKey` nor `isConfigured` is published,
     /// since `hasKey` reads the Keychain on each evaluation. The setup card reappears because
@@ -472,107 +546,60 @@ struct CoachView: View {
     private var connectionMenu: some View {
         Menu {
             Button {
+                showSettings = true
+            } label: {
+                Label("Coach settings", icon: "slider.horizontal.3")
+            }
+            Button {
+                showPersonality = true
+            } label: {
+                Label("Personality", icon: "face.smiling")
+            }
+            #if os(iOS)
+            Button {
                 toggleKeyEditor()
             } label: {
-                Label("Update key", systemImage: "key.fill")
+                Label("Update key", icon: "key.fill")
             }
             Button {
                 showClearConfirm = true
             } label: {
-                Label("Clear conversation", systemImage: "trash")
+                Label("Clear conversation", icon: "trash")
             }
             .disabled(coach.messages.isEmpty)
             Button(role: .destructive) {
                 coach.disconnect()
                 keyDraft = ""
             } label: {
-                Label("Disconnect", systemImage: "gearshape")
+                Label("Disconnect", icon: "gearshape")
             }
+            #endif
         } label: {
-            // Same affordance DevicesView uses for its per-device menu, headline size included. The
-            // size is not decoration here: the report this came from was that the option could not be
-            // FOUND, so a control that matches the one the wearer has already learned, at a size worth
-            // aiming at, is doing part of the work.
-            Image(systemName: "ellipsis.circle")
-                .font(StrandFont.headline)
-                .foregroundStyle(StrandPalette.textSecondary)
+            headerGlyph("slider.horizontal.3")
         }
-        .accessibilityLabel("Connection")
-    }
-    #endif
-
-    private var transcript: some View {
-        StrandCard(padding: 16) {
-            if coach.messages.isEmpty {
-                emptyTranscript
-            } else {
-                ScrollViewReader { proxy in
-                    ScrollView {
-                        // Lazy so off-screen bubbles aren't all resident/laid-out at once; with the
-                        // `maxStoredMessages` cap the transcript is already bounded, this keeps render cost flat.
-                        LazyVStack(alignment: .leading, spacing: 12) {
-                            ForEach(coach.messages) { message in
-                                CoachBubble(message: message, onSave: saveAdvice).equatable().id(message.id)
-                            }
-                            if coach.sending {
-                                typingIndicator.id("typing")
-                            }
-                        }
-                        .padding(.vertical, 2)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    // #697 parity: this screen builds its OWN ScrollView rather than going through
-                    // ScreenScaffold, so it never inherited the scaffold's horizontal-bounce suppression and
-                    // could still rubber-band left-right on a purely vertical scroll. Same modifier, same
-                    // guard. `.basedOnSize` permits horizontal bounce only when content genuinely overflows
-                    // the width, so nothing that is meant to scroll sideways is affected. (#1532 follow-up)
-                    #if os(iOS)
-                    .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
-                    #endif
-                    .frame(minHeight: 220, maxHeight: 460)
-                    .onChangeCompat(of: coach.messages.count) { _ in
-                        scrollToEnd(proxy)
-                    }
-                    .onChangeCompat(of: coach.sending) { _ in
-                        scrollToEnd(proxy)
-                    }
-                }
-            }
-        }
+        .menuIndicator(.hidden)
+        .buttonStyle(.plain)
+        .fixedSize()
+        .accessibilityLabel("Coach settings")
     }
 
-    private var emptyTranscript: some View {
-        VStack(alignment: .leading, spacing: 8) {
+    private var greeting: some View {
+        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
             Text("Ask your first question")
-                .font(StrandFont.headline)
+                .font(StrandFont.title2)
                 .foregroundStyle(StrandPalette.textPrimary)
             Text("Coach reads a summary of your last two weeks plus 30-day averages and recent workouts, then answers in plain language. Try a suggestion below.")
-                .font(StrandFont.subhead)
+                .font(StrandFont.body)
                 .foregroundStyle(StrandPalette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity, minHeight: 180, alignment: .topLeading)
-    }
-
-    private var typingIndicator: some View {
-        HStack(spacing: 8) {
-            ProgressView().controlSize(.small).tint(StrandPalette.accent)
-            Text("Coach is thinking…")
-                .font(StrandFont.subhead)
-                .foregroundStyle(StrandPalette.textSecondary)
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 11)
-        .frostedCardSurface(tint: StrandPalette.chargeColor, cornerRadius: 16)
-        .frame(maxWidth: 320, alignment: .leading)
-        .accessibilityLabel("Coach is thinking")
+        .padding(.top, NoopMetrics.space6)
     }
 
     private func errorBanner(_ message: String) -> some View {
         StrandCard(padding: 14) {
             HStack(alignment: .top, spacing: 10) {
-                Image(systemName: "exclamationmark.triangle.fill")
+                Image(icon: "exclamationmark.triangle.fill")
                     .foregroundStyle(StrandPalette.statusCritical)
                     .accessibilityHidden(true)
                 Text(message)
@@ -640,29 +667,30 @@ struct CoachView: View {
         if !showKeyEditor { keyFix = "" }
     }
 
-    private var suggestionChips: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(suggestions, id: \.self) { prompt in
-                    Button {
-                        send(prompt)
-                    } label: {
+    private func promptList(_ prompts: [String]) -> some View {
+        VStack(spacing: 0) {
+            ForEach(prompts, id: \.self) { prompt in
+                Button {
+                    send(prompt)
+                } label: {
+                    HStack(spacing: NoopMetrics.space4) {
+                        Image(systemName: "arrow.turn.down.right")
+                            .font(StrandFont.subhead)
+                            .foregroundStyle(StrandPalette.textTertiary)
+                            .accessibilityHidden(true)
                         Text(prompt)
-                            .font(StrandFont.captionNumber)
-                            .foregroundStyle(StrandPalette.textSecondary)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 7)
-                            .background(StrandPalette.surfaceInset, in: Capsule(style: .continuous))
-                            .overlay(Capsule(style: .continuous).strokeBorder(StrandPalette.hairline, lineWidth: 1))
+                            .font(StrandFont.headline)
+                            .foregroundStyle(StrandPalette.textPrimary)
+                            .multilineTextAlignment(.leading)
+                        Spacer(minLength: 0)
                     }
-                    // Liquid tap response: the physical settle-inward every tappable liquid
-                    // affordance gets, replacing the flat `.plain` press.
-                    .buttonStyle(LiquidPressStyle())
-                    .disabled(coach.sending)
-                    .accessibilityLabel("Suggested prompt: \(prompt)")
+                    .padding(.vertical, NoopMetrics.space4)
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(LiquidPressStyle())
+                .accessibilityLabel("Suggested prompt: \(prompt)")
+                if prompt != prompts.last { Divider().overlay(StrandPalette.hairline) }
             }
-            .padding(.vertical, 1)
         }
     }
 
@@ -672,32 +700,6 @@ struct CoachView: View {
     private var showFollowUpChips: Bool {
         guard let last = coach.messages.last, !coach.sending else { return false }
         return last.role == .assistant
-    }
-
-    /// K7: Follow-up suggestion chips shown after each assistant reply, so the user can dig
-    /// deeper without typing. Uses the static `AICoachEngine.followUpSuggestions` list.
-    private var followUpChips: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(AICoachEngine.followUpSuggestions, id: \.self) { prompt in
-                    Button {
-                        send(prompt)
-                    } label: {
-                        Text(prompt)
-                            .font(StrandFont.captionNumber)
-                            .foregroundStyle(StrandPalette.textSecondary)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 7)
-                            .background(StrandPalette.surfaceInset, in: Capsule(style: .continuous))
-                            .overlay(Capsule(style: .continuous).strokeBorder(StrandPalette.hairline, lineWidth: 1))
-                    }
-                    .buttonStyle(LiquidPressStyle())
-                    .disabled(coach.sending)
-                    .accessibilityLabel("Follow-up prompt: \(prompt)")
-                }
-            }
-            .padding(.vertical, 1)
-        }
     }
 
     /// K12: A subtle token estimate shown below the composer when the draft is non-empty.
@@ -719,21 +721,17 @@ struct CoachView: View {
         .padding(.top, 2)
     }
 
-    /// The input bar, a frosted overlay surface holding the field + Send, so the composer reads as a
-    /// distinct docked surface above the canvas rather than two floating controls.
+    /// The floating input bar: field, microphone and Send on one piece of glass.
     private var composer: some View {
-        HStack(alignment: .bottom, spacing: 10) {
+        HStack(alignment: .bottom, spacing: NoopMetrics.space1) {
             TextField("Ask Coach about your data…", text: $draft, axis: .vertical)
                 .textFieldStyle(.plain)
                 .font(StrandFont.body)
                 .foregroundStyle(StrandPalette.textPrimary)
                 .lineLimit(1...5)
                 .focused($composerFocused)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 9)
-                .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .strokeBorder(composerFocused ? StrandPalette.focusRing : StrandPalette.hairline, lineWidth: 1))
+                .padding(.leading, NoopMetrics.space3)
+                .padding(.vertical, NoopMetrics.space3)
                 .onSubmit { send(draft) }
                 .accessibilityLabel("Question")
 
@@ -742,33 +740,30 @@ struct CoachView: View {
             micButton
             #endif
 
-            // Docked icon-only send affordance: a crisp accent-filled square sized to the
-            // composer row (not the full 48pt control height), so it routes through the same
-            // token fill/label colours as the button system without overpowering the field.
             Button {
                 send(draft)
             } label: {
                 Group {
                     if coach.sending {
-                        ProgressView().controlSize(.small).tint(StrandPalette.goldDeepText)
+                        ProgressView().controlSize(.small).tint(StrandPalette.surfaceBase)
                     } else {
-                        Image(systemName: "arrow.up")
-                            .font(StrandFont.glyph(15, weight: .semibold))
+                        Image(systemName: "arrow.up").font(StrandFont.headline)
                     }
                 }
-                .frame(width: 44, height: 38)
-                .foregroundStyle(StrandPalette.goldDeepText)
-                .background(StrandPalette.accent,
-                            in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .frame(width: 44, height: 44)
+                .foregroundStyle(StrandPalette.surfaceBase)
+                .background(StrandPalette.textPrimary.opacity(canSend ? 1 : 0.35), in: Circle())
             }
             .buttonStyle(.plain)
-            .disabled(coach.sending || draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            .disabled(!canSend)
             .accessibilityLabel("Send")
         }
-        .padding(8)
-        .background(NoopPanelSurface(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
-            .strokeBorder(StrandPalette.hairline, lineWidth: 1))
+        .padding(NoopMetrics.space1 + 2)
+        .dashboardGlass(in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+    }
+
+    private var canSend: Bool {
+        !coach.sending && !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     // MARK: - K4: Voice input (iOS only)
@@ -787,16 +782,13 @@ struct CoachView: View {
                         .font(StrandFont.glyph(18, weight: .medium))
                         .foregroundStyle(StrandPalette.statusCritical)
                 } else {
-                    Image(systemName: "mic.fill")
+                    Image(icon: "mic.fill")
                         .font(StrandFont.glyph(15, weight: .semibold))
                         .foregroundStyle(canUseVoice ? StrandPalette.textSecondary : StrandPalette.textTertiary)
                 }
             }
-            .frame(width: 36, height: 38)
-            .background(StrandPalette.surfaceInset,
-                        in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .strokeBorder(StrandPalette.hairline, lineWidth: 1))
+            .frame(width: 44, height: 44)
+            .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .disabled(!micButtonEnabled)
@@ -856,7 +848,7 @@ struct CoachView: View {
                 .foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         } icon: {
-            Image(systemName: "lock.shield")
+            Image(icon: "lock.shield")
                 .foregroundStyle(StrandPalette.textTertiary)
         }
         .accessibilityElement(children: .combine)
@@ -918,21 +910,26 @@ struct CoachView: View {
             if coach.sending {
                 proxy.scrollTo("typing", anchor: .bottom)
             } else if let last = coach.messages.last {
-                proxy.scrollTo(last.id, anchor: .bottom)
+                // A reply is read from its first line.
+                proxy.scrollTo(last.id, anchor: last.role == .assistant ? .top : .bottom)
             }
         }
     }
 }
 
-/// One transcript bubble. Equatable on the message alone, so a redraw of `CoachView` (each composer
+/// One transcript bubble. Equatable on what it draws, so a redraw of `CoachView` (each composer
 /// keypress, each streamed chunk of the newest reply) skips every bubble whose text did not change.
 /// Without that, every visible reply re-parsed its Markdown on every keypress, which made typing
 /// lag in proportion to the conversation.
 private struct CoachBubble: View, Equatable {
     let message: ChatMessage
+    /// The reply is still arriving, so there is nothing finished to copy, share or save yet.
+    let streaming: Bool
     let onSave: (String) -> Void
 
-    static func == (lhs: CoachBubble, rhs: CoachBubble) -> Bool { lhs.message == rhs.message }
+    static func == (lhs: CoachBubble, rhs: CoachBubble) -> Bool {
+        lhs.message == rhs.message && lhs.streaming == rhs.streaming
+    }
 
     var body: some View {
         switch message.role {
@@ -941,55 +938,63 @@ private struct CoachBubble: View, Equatable {
                 Spacer(minLength: 48)
                 Text(message.text)
                     .font(StrandFont.body)
-                    .foregroundStyle(StrandPalette.surfaceBase)
+                    .foregroundStyle(.white)
                     .textSelection(.enabled)
                     .multilineTextAlignment(.leading)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 10)
-                    .background(StrandPalette.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .padding(.horizontal, NoopMetrics.space4)
+                    .padding(.vertical, NoopMetrics.space3)
+                    .background(NoopVisualStyle.chatBubble,
+                                in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .shadow(color: NoopVisualStyle.shadow.opacity(0.16), radius: 8, y: 4)
                     .frame(maxWidth: 520, alignment: .trailing)
             }
             .accessibilityElement(children: .combine)
             .accessibilityLabel("You said: \(message.text)")
         case .assistant:
-            // LLM replies arrive as Markdown (bold, lists, headings, tables),             // rendered with the chat-bubble-sized Strand theme. User bubbles stay
-            // verbatim `Text` so typed `*`/`#` never turn into surprise formatting.
-            // The reply sits on a frosted Charge-tinted surface, a card, not a flat box.
-            // K8: context menu (long-press / right-click) with Copy, Share, and Save actions.
-            HStack {
+            // Replies arrive as Markdown and read as plain page text. User bubbles stay verbatim `Text`
+            // so typed `*`/`#` never turn into surprise formatting.
+            VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                 Markdown(message.text)
                     .markdownTheme(.strand)
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 11)
-                    .frostedCardSurface(tint: StrandPalette.chargeColor, cornerRadius: 16)
-                    .frame(maxWidth: 560, alignment: .leading)
-                    // K8: Copy / Share / Save context menu on assistant replies.
-                    .contextMenu {
-                        Button {
-                            #if os(macOS)
-                            NSPasteboard.general.clearContents()
-                            NSPasteboard.general.setString(message.text, forType: .string)
-                            #else
-                            UIPasteboard.general.string = message.text
-                            #endif
-                        } label: {
-                            Label("Copy", systemImage: "doc.on.doc")
-                        }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel("Coach said: \(message.text)")
+                // K8: Copy, Share and Save actions.
+                if !streaming {
+                    HStack(spacing: 0) {
+                        Button(action: copy) { Label("Copy", icon: "doc.on.doc").modifier(ReplyAction()) }
                         ShareLink(item: message.text) {
-                            Label("Share", systemImage: "square.and.arrow.up")
+                            Label("Share", icon: "square.and.arrow.up").modifier(ReplyAction())
                         }
-                        Button {
-                            onSave(message.text)
-                        } label: {
-                            Label("Save to Journal", systemImage: "square.and.pencil")
+                        Button { onSave(message.text) } label: {
+                            Label("Save to Journal", icon: "square.and.pencil").modifier(ReplyAction())
                         }
                     }
-                Spacer(minLength: 48)
+                    .buttonStyle(.plain)
+                    .padding(.leading, -NoopMetrics.space3)
+                }
             }
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel("Coach said: \(message.text)")
+        }
+    }
+
+    private func copy() {
+        #if os(macOS)
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(message.text, forType: .string)
+        #else
+        UIPasteboard.general.string = message.text
+        #endif
+    }
+
+    private struct ReplyAction: ViewModifier {
+        func body(content: Content) -> some View {
+            content
+                .labelStyle(.iconOnly)
+                .font(StrandFont.headline)
+                .foregroundStyle(StrandPalette.textTertiary)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
         }
     }
 }

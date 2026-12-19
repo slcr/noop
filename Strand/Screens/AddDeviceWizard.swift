@@ -378,7 +378,7 @@ struct AddDeviceWizard: View {
             }
         } label: {
             HStack(spacing: 14) {
-                Image(systemName: icon)
+                Image(icon: icon)
                     .font(StrandFont.title2)
                     .foregroundStyle(StrandPalette.accent)
                     .frame(width: 30)
@@ -409,7 +409,7 @@ struct AddDeviceWizard: View {
         if let type, type != .oura {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(spacing: 14) {
-                    Image(systemName: typeIcon(type))
+                    Image(icon: typeIcon(type))
                         .font(StrandFont.glyph(30))
                         .foregroundStyle(StrandPalette.accent)
                         .accessibilityHidden(true)
@@ -454,7 +454,7 @@ struct AddDeviceWizard: View {
                     startScan(for: type)
                     step = .pick
                 } label: {
-                    Label("Scan", systemImage: "dot.radiowaves.left.and.right")
+                    Label("Scan", icon: "dot.radiowaves.left.and.right")
                         .font(StrandFont.headline)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 6)
@@ -651,7 +651,7 @@ struct AddDeviceWizard: View {
 
         // One-owner heads-up, amber (mirrors the WHOOP single-connection warning).
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "exclamationmark.triangle.fill")
+            Image(icon: "exclamationmark.triangle.fill")
                 .foregroundStyle(StrandPalette.statusWarning)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
@@ -693,7 +693,7 @@ struct AddDeviceWizard: View {
             startScan(for: .oura)
             ouraStep = .pick
         } label: {
-            Label("Scan for your ring", systemImage: "dot.radiowaves.left.and.right")
+            Label("Scan for your ring", icon: "dot.radiowaves.left.and.right")
                 .font(StrandFont.headline)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 6)
@@ -711,7 +711,7 @@ struct AddDeviceWizard: View {
             .foregroundStyle(StrandPalette.textSecondary)
 
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "key.horizontal")
+            Image(icon: "key.horizontal")
                 .foregroundStyle(StrandPalette.statusWarning)
                 .accessibilityHidden(true)
             Text("If you extracted your ring's 16-byte key from a previous Oura setup, NOOP can talk to the ring with that key without resetting it, so the Oura app keeps working too. NOOP does not extract keys for you and cannot help you find one. If you do not know what this means, go back and use the standard setup or file import.")
@@ -751,7 +751,7 @@ struct AddDeviceWizard: View {
             startScan(for: .oura)
             ouraStep = .pick
         } label: {
-            Label("Scan for your ring", systemImage: "dot.radiowaves.left.and.right")
+            Label("Scan for your ring", icon: "dot.radiowaves.left.and.right")
                 .font(StrandFont.headline)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 6)
@@ -978,7 +978,7 @@ struct AddDeviceWizard: View {
     /// The shared Oura Beta heads-up banner (amber), reused at the top of the consent gate.
     private var ouraBetaBanner: some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "flask")
+            Image(icon: "flask")
                 .foregroundStyle(StrandPalette.statusWarning)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
@@ -1411,7 +1411,7 @@ struct AddDeviceWizard: View {
     /// prep step. Honest, US-neutral, no em-dashes.
     private var experimentalTierNote: some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "flask")
+            Image(icon: "flask")
                 .foregroundStyle(StrandPalette.statusWarning)
                 .accessibilityHidden(true)
             Text("Experimental, best-effort support. We're still testing these, so they might not connect on every device. They never make up data, and they'll tell you honestly when live isn't possible.")
@@ -1427,7 +1427,7 @@ struct AddDeviceWizard: View {
 
     private var experimentalNote: some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "flask")
+            Image(icon: "flask")
                 .foregroundStyle(StrandPalette.statusWarning)
                 .accessibilityHidden(true)
             Text("WHOOP 5.0 / MG supports live data and strap history. Protocol-research tools are available separately in Test Centre.")
@@ -1447,7 +1447,7 @@ struct AddDeviceWizard: View {
     /// experimental-note treatment so it reads as "heads-up", not "error".
     private var singleConnectionWarning: some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "exclamationmark.triangle.fill")
+            Image(icon: "exclamationmark.triangle.fill")
                 .foregroundStyle(StrandPalette.statusWarning)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
@@ -1472,7 +1472,7 @@ struct AddDeviceWizard: View {
 
     private var whoopFirstNote: some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "info.circle")
+            Image(icon: "info.circle")
                 .foregroundStyle(StrandPalette.textTertiary)
                 .accessibilityHidden(true)
             Text("WHOOP is NOOP's primary, fully-supported band. Other heart-rate straps stream live heart rate and HRV, but not WHOOP's deeper sleep and recovery data.")
@@ -1617,7 +1617,7 @@ private struct OuraPickList: View {
                 // fabricated reading: point at the file-import lane instead.
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(alignment: .top, spacing: 10) {
-                        Image(systemName: "info.circle")
+                        Image(icon: "info.circle")
                             .foregroundStyle(StrandPalette.statusWarning)
                             .accessibilityHidden(true)
                         Text(msg)

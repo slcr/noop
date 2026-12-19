@@ -502,7 +502,7 @@ of history. On-device and approximate — informational only, **not** a diagnosi
 
 **Sidebar: Settings · always available.**
 
-`SettingsView.swift`:
+`SettingsView.swift`. The overview groups the topics below; each opens on its own page:
 
 - **Profile** — age, sex, weight, height, and max heart rate (auto-estimated via Tanaka, or a
   manual override). These power your zones, calorie estimates and Charge baselines.

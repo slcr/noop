@@ -256,7 +256,7 @@ struct TodayView: View {
     // body for the same reason. Also makes the value observed, so a strap-model change re-renders the
     // tile rather than waiting on an unrelated recomposition.
     @AppStorage("selectedWhoopModel") private var selectedWhoopModelRaw = ""
-    @AppStorage("today.keyMetricsDetailed") private var keyMetricsDetailed = false
+    @AppStorage("today.keyMetricsDetailed") private var keyMetricsDetailed = true
     @AppStorage("today.keyMetricsWindowDays") private var keyMetricsWindowDays = 14
     private var enabledKeyMetrics: [KeyMetric] { KeyMetricPrefs.decodeEnabled(keyMetricsRaw) }
 
@@ -1336,7 +1336,7 @@ struct TodayView: View {
                 }
                 // Updates bell.
                 Button { showUpdatesInbox = true } label: {
-                    Image(systemName: updateStore.unreadCount > 0 ? "bell.badge" : "bell")
+                    Image(icon: updateStore.unreadCount > 0 ? "bell.badge" : "bell")
                         .font(StrandFont.glyph(15, weight: .medium))
                         .symbolRenderingMode(.hierarchical)
                         .foregroundStyle(StrandPalette.textSecondary)
@@ -1415,7 +1415,7 @@ struct TodayView: View {
     /// the Updates inbox sheet. Shared by the iOS top bar and the macOS toolbar.
     private var updateBell: some View {
         Button { showUpdatesInbox = true } label: {
-            Image(systemName: updateStore.unreadCount > 0 ? "bell.badge" : "bell")
+            Image(icon: updateStore.unreadCount > 0 ? "bell.badge" : "bell")
                 .font(StrandFont.glyph(18))
                 .symbolRenderingMode(.hierarchical)
                 .foregroundStyle(StrandPalette.textSecondary)
@@ -1762,7 +1762,7 @@ struct TodayView: View {
                                     // Glyph + colour (not colour alone) so the flag reads
                                     // for colour-blind users; hidden from VoiceOver since the
                                     // flag word is folded into the row's combined label below.
-                                    Image(systemName: flagSymbol(s.flag))
+                                    Image(icon: flagSymbol(s.flag))
                                         .font(StrandFont.glyph(9, weight: .semibold))
                                         .foregroundStyle(flagColor(s.flag))
                                         .padding(.top, 4)
@@ -1974,7 +1974,7 @@ struct TodayView: View {
         Button { showLiveSession = true } label: {
             NoopCard(tint: StrandPalette.metricCyan) {
                 HStack(spacing: NoopMetrics.space3) {
-                    Image(systemName: "shield.lefthalf.filled")
+                    Image(icon: "shield.lefthalf.filled")
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.metricCyan)
                         .accessibilityHidden(true)
@@ -2087,7 +2087,7 @@ struct TodayView: View {
     private var chargeDeepWindowGapNote: some View {
         NoopCard(padding: 14, tint: StrandPalette.chargeColor) {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "moon.zzz")
+                Image(icon: "moon.zzz")
                     .font(StrandFont.glyph(16, weight: .semibold))
                     .foregroundStyle(StrandPalette.chargeColor)
                     .accessibilityHidden(true)
@@ -2118,7 +2118,7 @@ struct TodayView: View {
         let progress = ChargeBreakdownFormat.calibrationProgress(banked: banked, seed: Baselines.minNightsSeed)
         NoopCard(padding: 14, tint: StrandPalette.chargeColor) {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "gauge.with.dots.needle.bottom.50percent")
+                Image(icon: "gauge.with.dots.needle.bottom.50percent")
                     .font(StrandFont.glyph(16, weight: .semibold))
                     .foregroundStyle(StrandPalette.chargeColor)
                     .accessibilityHidden(true)
@@ -2202,7 +2202,7 @@ struct TodayView: View {
                         ScoringGuideView(initialSection: .charge, onClose: { showChargeBreakdown = false })
                     } label: {
                         HStack(spacing: 10) {
-                            Image(systemName: "function")
+                            Image(icon: "function")
                                 .font(StrandFont.glyph(14, weight: .semibold))
                                 .foregroundStyle(StrandPalette.chargeColor)
                             VStack(alignment: .leading, spacing: 1) {
@@ -2312,7 +2312,7 @@ struct TodayView: View {
 
             if let note = effortZeroNote {
                 HStack(alignment: .top, spacing: 6) {
-                    Image(systemName: "info.circle")
+                    Image(icon: "info.circle")
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.effortColor)
                     Text(note)
@@ -2440,7 +2440,7 @@ struct TodayView: View {
                     Button {
                         customizationDestination = .yourCards
                     } label: {
-                        Label(String(localized: "Edit").uppercased(), systemImage: "slider.horizontal.3")   // #492/#563: unified "EDIT"
+                        Label(String(localized: "Edit").uppercased(), icon: "slider.horizontal.3")   // #492/#563: unified "EDIT"
                             .font(StrandFont.overline)
                             .tracking(StrandFont.overlineTracking)
                     }
@@ -2823,7 +2823,7 @@ struct TodayView: View {
             RoundedRectangle(cornerRadius: 9, style: .continuous)
                 .fill(tint.opacity(0.14))
                 .frame(width: 34, height: 34)
-                .overlay(Image(systemName: icon).font(StrandFont.glyph(15, weight: .semibold)).foregroundStyle(tint))
+                .overlay(Image(icon: icon).font(StrandFont.glyph(15, weight: .semibold)).foregroundStyle(tint))
             VStack(alignment: .leading, spacing: 2) {
                 Text(title.uppercased())
                     .font(StrandFont.overline)
@@ -2868,7 +2868,7 @@ struct TodayView: View {
                 }
             }()
             HStack(alignment: .top, spacing: 8) {
-                Image(systemName: symbol)
+                Image(icon: symbol)
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textTertiary)
                     .accessibilityHidden(true)
@@ -2991,7 +2991,7 @@ struct TodayView: View {
                 // "Latest sleep", #779), so a prior read is never silently passed off as today.
                 if let prior = provenance {
                     HStack(spacing: 4) {
-                        Image(systemName: "clock.arrow.circlepath")
+                        Image(icon: "clock.arrow.circlepath")
                             .font(StrandFont.glyph(10, weight: .semibold))
                             .foregroundStyle(StrandPalette.textTertiary)
                             .accessibilityHidden(true)
@@ -3032,7 +3032,7 @@ struct TodayView: View {
     private func metricRowBody(_ icon: String, _ label: LocalizedStringKey, _ value: String,
                                _ unit: String, _ tint: Color, linked: Bool) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: icon)
+            Image(icon: icon)
                 .font(StrandFont.glyph(15, weight: .semibold))
                 .foregroundStyle(tint)
                 .frame(width: 22)
@@ -3410,7 +3410,7 @@ struct TodayView: View {
     }
 
     private var pendingSyncIndicator: some View {
-        Image(systemName: "arrow.triangle.2.circlepath")
+        Image(icon: "arrow.triangle.2.circlepath")
             .font(StrandFont.caption.weight(.semibold))
             .foregroundStyle(StrandPalette.textTertiary)
             .frame(width: NoopMetrics.space5, height: NoopMetrics.space5)
@@ -3790,7 +3790,7 @@ struct TodayView: View {
                 Button {
                     customizationDestination = .keyMetrics
                 } label: {
-                    Label(String(localized: "Edit").uppercased(), systemImage: "slider.horizontal.3")   // #492/#563: uppercase to match
+                    Label(String(localized: "Edit").uppercased(), icon: "slider.horizontal.3")   // #492/#563: uppercase to match
                         .font(StrandFont.footnote)
                 }
                 .buttonStyle(.plain)
@@ -4332,7 +4332,7 @@ struct TodayView: View {
         Button {
             guideSection = section
         } label: {
-            Image(systemName: "info.circle")
+            Image(icon: "info.circle")
                 .font(StrandFont.glyph(13, weight: .regular))
                 .foregroundStyle(StrandPalette.textTertiary)
                 .padding(8)
@@ -4350,7 +4350,7 @@ struct TodayView: View {
         Button {
             showStepsCalibration = true
         } label: {
-            Image(systemName: "slider.horizontal.3")
+            Image(icon: "slider.horizontal.3")
                 .font(StrandFont.glyph(12, weight: .regular))
                 .foregroundStyle(StrandPalette.textTertiary)
                 .padding(8)
@@ -4374,7 +4374,7 @@ struct TodayView: View {
         case 2:  symbol = "figure.run";  label = String(localized: "Running")
         default: symbol = "figure.stand"; label = String(localized: "Still")   // 0 = still
         }
-        return Image(systemName: symbol)
+        return Image(icon: symbol)
             .font(StrandFont.glyph(12, weight: .regular))
             .foregroundStyle(StrandPalette.metricCyan)
             .accessibilityLabel(label)
@@ -5751,7 +5751,7 @@ private struct StrapBatteryRow: View {
                 SourceBadge("Strap battery", tint: tint(pct))
                 Spacer()
                 HStack(spacing: 5) {
-                    Image(systemName: symbol(pct))
+                    Image(icon: symbol(pct))
                         .font(StrandFont.glyph(11, weight: .medium))
                         .foregroundStyle(tint(pct))
                     Text("\(Int(pct.rounded()))%")

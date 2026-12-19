@@ -124,7 +124,7 @@ private struct DevicesContent: View {
     /// shared, which is the part that must not drift.
     private func repairGuideBanner(_ guide: String) -> some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "exclamationmark.triangle.fill")
+            Image(icon: "exclamationmark.triangle.fill")
                 .foregroundStyle(StrandPalette.statusWarning)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
@@ -460,7 +460,7 @@ private struct DevicesContent: View {
 
     private var whoopFirstFooter: some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "info.circle")
+            Image(icon: "info.circle")
                 .foregroundStyle(StrandPalette.textTertiary)
                 .accessibilityHidden(true)
             Text("WHOOP is NOOP's primary, fully-supported band. Other heart-rate straps are an early, in-development addition: they stream live heart rate and HRV, but not WHOOP's deeper sleep and recovery data.")
@@ -707,7 +707,7 @@ private struct DeviceSyncStatusCard: View {
     ) -> some View {
         NoopCard(tint: tint) {
             HStack(alignment: .center, spacing: NoopMetrics.space3) {
-                Image(systemName: systemImage)
+                Image(icon: systemImage)
                     .font(StrandFont.glyph(18, weight: .semibold))
                     .foregroundStyle(tint)
                     .frame(width: 24)
@@ -833,7 +833,7 @@ private struct DeviceCard: View {
         StrandCard(padding: 18, tint: isActive ? StrandPalette.accent : nil) {
             VStack(alignment: .leading, spacing: NoopMetrics.cardInnerSpacing) {
                 HStack(alignment: .top, spacing: NoopMetrics.space3) {
-                    Image(systemName: icon)
+                    Image(icon: icon)
                         .font(StrandFont.title2)
                         .foregroundStyle(isActive ? StrandPalette.accent : StrandPalette.textSecondary)
                         .frame(width: 28)
@@ -1010,7 +1010,7 @@ private struct DeviceCard: View {
     /// Static-posed so it costs nothing per frame — one of many small liquid elements on the screen.
     private func batteryTube(_ pct: Int) -> some View {
         HStack(spacing: 10) {
-            Image(systemName: batterySymbol(pct))
+            Image(icon: batterySymbol(pct))
                 .font(StrandFont.caption)
                 .foregroundStyle(batteryTint(pct))
                 .frame(width: 18)
@@ -1050,31 +1050,31 @@ private struct DeviceCard: View {
                 // I-1: a removed import source (e.g. Oura cloud import, archived on Disconnect) never
                 // offers "Make active" reactivation — it's a data partition, not a live device.
                 if let onReAdd, !device.isImportSource {
-                    Button { onReAdd() } label: { Label("Make active", systemImage: "bolt.fill") }
+                    Button { onReAdd() } label: { Label("Make active", icon: "bolt.fill") }
                 }
-                Button { onRename() } label: { Label("Rename", systemImage: "pencil") }
+                Button { onRename() } label: { Label("Rename", icon: "pencil") }
                 if let onDeleteData {
                     Divider()
                     Button(role: .destructive) { onDeleteData() } label: {
-                        Label("Delete this device's data…", systemImage: "trash")
+                        Label("Delete this device's data…", icon: "trash")
                     }
                 }
                 // Purge the registry entry itself — the only way to get a duplicate/stale strap out of
                 // the "Removed" list for good (#1193). Below "Delete data" as the stronger, final action.
                 if let onForget {
                     Button(role: .destructive) { onForget() } label: {
-                        Label("Forget device…", systemImage: "trash.slash")
+                        Label("Forget device…", icon: "trash.slash")
                     }
                 }
             } else {
                 if !isActive && !device.isImportSource {
-                    Button { onMakeActive() } label: { Label("Make active", systemImage: "bolt.fill") }
+                    Button { onMakeActive() } label: { Label("Make active", icon: "bolt.fill") }
                 }
-                Button { onRename() } label: { Label("Rename", systemImage: "pencil") }
+                Button { onRename() } label: { Label("Rename", icon: "pencil") }
                 // Restart the strap — only for the live-connected WHOOP (the reboot travels over the active
                 // BLE link). Confirmation-gated by the parent. (#166)
                 if isLiveConnected, SourceCoordinator.isWhoop(device), let onReboot {
-                    Button { onReboot() } label: { Label("Restart strap…", systemImage: "arrow.clockwise") }
+                    Button { onReboot() } label: { Label("Restart strap…", icon: "arrow.clockwise") }
                 }
                 // Stop a sync that is part-way through. Present only while this strap is actually
                 // offloading; the parent owns that condition.
@@ -1084,31 +1084,31 @@ private struct DeviceCard: View {
                 // 4.0 reboot probe (RE): only present when the parent passed a closure (Test Centre →
                 // Connection on + a live WHOOP 4.0). Finds the real reboot frame the 4.0 accepts (#235).
                 if let onRebootProbe {
-                    Button { onRebootProbe() } label: { Label("Reboot probe (4.0 RE)…", systemImage: "ladybug") }
+                    Button { onRebootProbe() } label: { Label("Reboot probe (4.0 RE)…", icon: "ladybug") }
                 }
                 // #592 extended-battery opcode probe (RE): read-only, both families. Test Centre → Connection.
                 if let onExtendedBatteryProbe {
-                    Button { onExtendedBatteryProbe() } label: { Label("Battery-info probe (#592 RE)…", systemImage: "ladybug") }
+                    Button { onExtendedBatteryProbe() } label: { Label("Battery-info probe (#592 RE)…", icon: "ladybug") }
                 }
                 // #690 body-location opcode probe (RE): read-only, both families. Test Centre → Connection.
                 if let onBodyLocationProbe {
-                    Button { onBodyLocationProbe() } label: { Label("Body-location probe (#690 RE)…", systemImage: "ladybug") }
+                    Button { onBodyLocationProbe() } label: { Label("Body-location probe (#690 RE)…", icon: "ladybug") }
                 }
                 // #761 feature-flag ENUMERATION probe (RE): read-only key-name listing, both families.
                 // Test Centre → Connection.
                 if let onFeatureFlagProbe {
-                    Button { onFeatureFlagProbe() } label: { Label("Feature-flag probe (#761 RE)…", systemImage: "ladybug") }
+                    Button { onFeatureFlagProbe() } label: { Label("Feature-flag probe (#761 RE)…", icon: "ladybug") }
                 }
                 // WHOOP MG ECG (Labrador) probe: WRITES ECG control commands, so unlike the read-only
                 // probes above the parent only passes a closure when the Experimental ECG opt-in is on
                 // AND the strap has identified itself as an MG.
                 if let onEcgProbe {
-                    Button { onEcgProbe() } label: { Label("ECG capture (MG, experimental)…", systemImage: "waveform.path.ecg") }
+                    Button { onEcgProbe() } label: { Label("ECG capture (MG, experimental)…", icon: "waveform.path.ecg") }
                 }
                 // #103 device-config READ probe (RE): read-only VALUE reads, both families.
                 // Test Centre → Connection.
                 if let onDeviceConfigProbe {
-                    Button { onDeviceConfigProbe() } label: { Label("Device-config read probe (#103 RE)…", systemImage: "ladybug") }
+                    Button { onDeviceConfigProbe() } label: { Label("Device-config read probe (#103 RE)…", icon: "ladybug") }
                 }
                 if let onRemove {
                     Divider()
@@ -1143,7 +1143,7 @@ private struct DeviceCard: View {
     /// One icon-prefixed info row (captures / powers), matching the card's caption style.
     private func capabilityRow(symbol: String, text: String, tint: Color) -> some View {
         HStack(alignment: .top, spacing: 6) {
-            Image(systemName: symbol)
+            Image(icon: symbol)
                 .font(StrandFont.caption)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .frame(width: 14)
@@ -1170,7 +1170,7 @@ private struct DeviceCard: View {
     /// would break NOOP's ownership.
     private var ouraLocalStateNote: some View {
         HStack(alignment: .top, spacing: 6) {
-            Image(systemName: "info.circle")
+            Image(icon: "info.circle")
                 .font(StrandFont.caption)
                 .foregroundStyle(StrandPalette.statusWarning)
                 .frame(width: 14)

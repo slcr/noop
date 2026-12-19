@@ -1,6 +1,7 @@
 #if os(iOS)
 import Foundation
 import Security
+import WhoopStore
 
 /// User-owned, one-way publisher for the latest NOOP daily metrics, sleep stages, live HR, and strap
 /// battery to Home Assistant. The long-lived Home Assistant token stays in iOS Keychain
@@ -165,7 +166,7 @@ enum HomeAssistantExport {
             await repository.refresh()
         }
         let day = repository.days.last
-        let latestSleep = repository.sleeps.max(by: { $0.endTs < $1.endTs })
+        let sleepSessions = await mainNightSessions(for: day, in: repository)
 
         let battery = await repository.latestBattery()
         let now = Int(Date().timeIntervalSince1970)
@@ -178,7 +179,7 @@ enum HomeAssistantExport {
         let resolvedPrefix = HomeAssistantPayload.sanitizePrefix(entityPrefix ?? configuredPrefix)
         let entities = HomeAssistantPayload.states(
             day: day,
-            latestSleep: latestSleep,
+            latestSleepSessions: sleepSessions,
             recentHeartRate: recentHR?.bpm,
             batterySoc: battery?.soc,
             charging: battery?.charging,
@@ -196,6 +197,38 @@ enum HomeAssistantExport {
         let stamp = Date()
         UserDefaults.standard.set(stamp.timeIntervalSince1970, forKey: lastExportTsKey)
         return ResultSummary(entitiesUpdated: entities.count, day: day?.day)
+    }
+
+    /// Resolves the main-night sleep block(s) for `day` (bridged across short mid-night wake gaps,
+    /// excluding daytime naps) using the same `SleepView.mainNightGroup` selector the Sleep and
+    /// Today screens use. Falls back to the most recent day with stored sleep sessions if `day`
+    /// has no sessions on its local calendar day yet.
+    @MainActor
+    private static func mainNightSessions(
+        for day: DailyMetric?,
+        in repository: Repository
+    ) async -> [CachedSleepSession] {
+        let validSleeps = repository.sleeps.filter { $0.endTs > $0.effectiveStartTs }
+        guard !validSleeps.isEmpty else { return [] }
+
+        let targetDayKey: String
+        if let dayKey = day?.day,
+           validSleeps.contains(where: { Repository.localDayKey(Date(timeIntervalSince1970: TimeInterval($0.endTs))) == dayKey }) {
+            targetDayKey = dayKey
+        } else if let latest = validSleeps.max(by: { $0.endTs < $1.endTs }) {
+            targetDayKey = Repository.localDayKey(Date(timeIntervalSince1970: TimeInterval(latest.endTs)))
+        } else {
+            return []
+        }
+
+        let dayBlocks = validSleeps.filter {
+            Repository.localDayKey(Date(timeIntervalSince1970: TimeInterval($0.endTs))) == targetDayKey
+        }
+        guard dayBlocks.count > 1 else { return dayBlocks }
+
+        let habitualMidsleepSec = await repository.habitualMidsleepSec()
+        let group = SleepView.mainNightGroup(dayBlocks, habitualMidsleepSec: habitualMidsleepSec)
+        return group.isEmpty ? dayBlocks : group
     }
 
     private static func token() -> String? {

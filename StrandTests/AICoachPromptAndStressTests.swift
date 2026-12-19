@@ -1,4 +1,5 @@
 import XCTest
+import StrandDesign
 @testable import Strand
 import WhoopProtocol
 import StrandAnalytics
@@ -25,6 +26,21 @@ final class AICoachPromptAndStressTests: XCTestCase {
     }
 
     // MARK: - Feature 1: editable system prompt
+
+    /// The chosen personality only adds its tone: the user's own instructions still lead the prompt.
+    func testPersonalityAddsItsToneToTheRequest() {
+        let defaults = UserDefaults.standard
+        let before = defaults.string(forKey: CoachPersonality.storageKey)
+        defer { defaults.set(before, forKey: CoachPersonality.storageKey) }
+        let engine = makeEngine()
+        engine.customSystemPrompt = "Coach in two sentences."
+        for personality in CoachPersonality.allCases {
+            defaults.set(personality.rawValue, forKey: CoachPersonality.storageKey)
+            XCTAssertTrue(engine.requestSystemPrompt.hasPrefix("Coach in two sentences.\n\n" + personality.tone))
+        }
+        defaults.set("unknown", forKey: CoachPersonality.storageKey)
+        XCTAssertEqual(AICoachEngine.personality, .standard)
+    }
 
     func testDefaultsToBuiltInPromptWhenNothingStored() {
         let engine = makeEngine()
@@ -74,7 +90,7 @@ final class AICoachPromptAndStressTests: XCTestCase {
         engine.customSystemPrompt = "Coach in two sentences."
         XCTAssertEqual(engine.systemPrompt, "Coach in two sentences.")
         XCTAssertEqual(engine.requestSystemPrompt, AICoachEngine.localizedSystemPrompt(
-            engine.systemPrompt, languageTag: Bundle.main.preferredLocalizations.first ?? "en"
+            engine.systemPrompt + "\n\n" + AICoachEngine.personality.tone, languageTag: Bundle.main.preferredLocalizations.first ?? "en"
         ))
         for tag in ["de", "en", "es", "fr", "it", "pt-PT", "pl", "zh", "de-DE"] {
             let prompt = AICoachEngine.localizedSystemPrompt(engine.systemPrompt, languageTag: tag)

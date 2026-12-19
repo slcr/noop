@@ -112,10 +112,7 @@ struct HeartRateWidgetView: View {
     private var shown: (bpm: Int?, stale: Bool) {
         HrDisplay.resolve(bpm: entry.snap?.bpm, newestPointTs: series.last?.ts, now: entry.date)
     }
-    /// The palette's HR zone-5 token, which resolves to exactly the hexes the Android widget carries as
-    /// a local mirror (#C84E1E / #E0662F) — so the two widgets are the same colour rather than two
-    /// approximations of one. Named rather than hardcoded here because, unlike Glance, this target can
-    /// read the design package; and being a token it follows the Classic theme where a hex could not.
+    /// The palette's HR zone-5 token, so the widget follows the app's palette and the Classic theme.
     private var accent: Color { StrandPalette.zone5 }
 
     var body: some View {

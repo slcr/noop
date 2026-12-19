@@ -185,7 +185,7 @@ struct HowNoopWorksView: View {
         NoopCard(tint: section.tint) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 10) {
-                    Image(systemName: section.icon)
+                    Image(icon: section.icon)
                         .font(StrandFont.glyph(18))
                         .foregroundStyle(section.tint)
                         .frame(width: 24)
@@ -272,7 +272,7 @@ struct HowNoopWorksView: View {
         NoopCard(tint: DomainTheme.charge.color) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 10) {
-                    Image(systemName: "function")
+                    Image(icon: "function")
                         .font(StrandFont.glyph(18))
                         .foregroundStyle(DomainTheme.charge.color)
                         .frame(width: 24)

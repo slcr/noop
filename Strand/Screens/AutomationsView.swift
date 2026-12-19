@@ -145,7 +145,7 @@ struct AutomationsView: View {
                 HStack {
                     Button {
                         model.runMacAction(behavior.doubleTapAction, shortcut: behavior.doubleTapShortcut)
-                    } label: { Label("Test action", systemImage: "play.fill") }
+                    } label: { Label("Test action", icon: "play.fill") }
                     .buttonStyle(.bordered).tint(StrandPalette.accent)
                     .disabled(behavior.doubleTapAction == .none)
                     Spacer()
@@ -394,7 +394,7 @@ struct AutomationsView: View {
                         Spacer()
                         Button {
                             router.openRhythm()
-                        } label: { Label("Open", systemImage: "waveform.path") }
+                        } label: { Label("Open", icon: "waveform.path") }
                         .buttonStyle(.bordered).tint(StrandPalette.accent)
                     }
                     .frame(minHeight: 42).padding(.vertical, 4)
@@ -567,7 +567,7 @@ private struct Section2<Content: View>: View {
                         }
                     }
                     HStack(spacing: 10) {
-                        Image(systemName: icon)
+                        Image(icon: icon)
                             .foregroundStyle(active ? StrandPalette.accent : StrandPalette.textSecondary)
                             .accessibilityHidden(true)
                         Text(title).font(StrandFont.title2).foregroundStyle(StrandPalette.textPrimary)

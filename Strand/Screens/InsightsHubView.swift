@@ -305,7 +305,7 @@ private struct DoseResponseCardView: View {
     private func header(_ r: DoseResponse) -> some View {
         HStack(alignment: .firstTextBaseline) {
             HStack(spacing: 8) {
-                Image(systemName: card.symbol)
+                Image(icon: card.symbol)
                     .font(StrandFont.glyph(14, weight: .semibold))
                     .foregroundStyle(domain.color)
                     .frame(width: 20)
@@ -379,7 +379,7 @@ private struct DoseResponseCardView: View {
 
     private func honestyBanner(_ text: String, tone: StrandTone) -> some View {
         HStack(alignment: .top, spacing: NoopMetrics.space2) {
-            Image(systemName: "info.circle.fill")
+            Image(icon: "info.circle.fill")
                 .font(StrandFont.glyph(12, weight: .semibold))
                 .foregroundStyle(tone == .neutral ? StrandPalette.textTertiary : StrandPalette.statusPositive)
             Text(text)

@@ -138,7 +138,7 @@ struct WorkoutSelectionScreen: View {
 
     private var emptyResults: some View {
         VStack(spacing: NoopMetrics.space3) {
-            Image(systemName: "magnifyingglass")
+            Image(icon: "magnifyingglass")
                 .font(StrandFont.glyph(28, weight: .semibold))
                 .foregroundStyle(StrandPalette.textTertiary)
             Text("No workouts found")
@@ -233,7 +233,7 @@ struct WorkoutSelectionCard: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-                Image(systemName: "play.fill")
+                Image(icon: "play.fill")
                     .font(StrandFont.glyph(18, weight: .bold))
                     .foregroundStyle(StrandPalette.goldDeepText)
                     .frame(width: 52, height: 52)
@@ -304,7 +304,7 @@ struct WorkoutActivityMetadataView: View {
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                 HStack(spacing: 4) {
                     if let symbol = item.symbol {
-                        Image(systemName: symbol)
+                        Image(icon: symbol)
                             .font(StrandFont.glyph(11, weight: .semibold))
                     }
                     Text(item.text)

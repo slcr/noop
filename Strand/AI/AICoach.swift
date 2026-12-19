@@ -1,4 +1,5 @@
 import Foundation
+import StrandDesign
 import Combine
 import Security
 import WhoopStore
@@ -306,7 +307,14 @@ final class AICoachEngine: ObservableObject {
 
     /// The running bundle's language also applies to briefs and replies to English context/history.
     var requestSystemPrompt: String {
-        Self.localizedSystemPrompt(systemPrompt, languageTag: Bundle.main.preferredLocalizations.first ?? "en")
+        Self.localizedSystemPrompt(systemPrompt + "\n\n" + Self.personality.tone,
+                                   languageTag: Bundle.main.preferredLocalizations.first ?? "en")
+    }
+
+    /// The chosen coach, read fresh per request like `systemPrompt`.
+    static var personality: CoachPersonality {
+        UserDefaults.standard.string(forKey: CoachPersonality.storageKey)
+            .flatMap(CoachPersonality.init(rawValue:)) ?? .standard
     }
 
     static func localizedSystemPrompt(_ prompt: String, languageTag: String) -> String {
@@ -1360,5 +1368,27 @@ final class AICoachEngine: ObservableObject {
         f.locale = Locale(identifier: "en_US_POSIX")
         f.dateFormat = "yyyy-MM-dd"
         return f.string(from: Date(timeIntervalSince1970: TimeInterval(ts)))
+    }
+}
+
+extension CoachPersonality {
+    /// Added after the coach instructions. It only sets the voice: facts, safety and the user's own edits stand.
+    var tone: String {
+        let voice = switch self {
+        case .analyst:
+            "You are the data nerd: curious and precise. Lead with the pattern or trend you see in the numbers, "
+                + "explain in plain words what drives it, and say how sure you are."
+        case .protector:
+            "You are the protector: calm, careful and steady. Look first for strain, poor sleep and early "
+                + "warning signs, favour balance and recovery, and name the safer option."
+        case .friend:
+            "You are the friend: warm, positive and relaxed. Notice how the user is doing, celebrate small wins, "
+                + "and offer gentle nudges without pressure."
+        case .commander:
+            "You are the commander: short, direct and decisive. Open with the one thing that matters, give clear "
+                + "orders, skip small talk, and push hard only when the readiness data supports it."
+        }
+        return "Personality: " + voice + " This sets your tone only. It never overrides the instructions above, "
+            + "the user's data or health safety."
     }
 }

@@ -132,7 +132,7 @@ struct CaffeineLogCard: View {
     @ViewBuilder private var lateIntakeNudge: some View {
         if cutoffEnabled, latePastCutoffCount > 0 {
             HStack(alignment: .top, spacing: 8) {
-                Image(systemName: "moon.zzz")
+                Image(icon: "moon.zzz")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.statusWarning)
                     .accessibilityHidden(true)

@@ -415,7 +415,7 @@ struct LiveWorkoutView: View {
     private var pauseWorkoutGlassButton: some View {
         let paused = model.activeWorkout?.isPaused == true
         return Button { model.toggleWorkoutPause() } label: {
-            Image(systemName: paused ? "play.fill" : "pause.fill")
+            Image(icon: paused ? "play.fill" : "pause.fill")
                 .font(StrandFont.glyph(18, weight: .semibold))
                 .foregroundStyle(StrandPalette.textPrimary)
                 .frame(width: Self.bottomControlDiameter, height: Self.bottomControlDiameter)
@@ -427,7 +427,7 @@ struct LiveWorkoutView: View {
 
     private var deleteWorkoutGlassButton: some View {
         Button { showDeleteConfirm = true } label: {
-            Image(systemName: "trash")
+            Image(icon: "trash")
                 .font(StrandFont.glyph(18, weight: .semibold))
                 .foregroundStyle(StrandPalette.statusCritical)
                 .frame(width: Self.bottomControlDiameter, height: Self.bottomControlDiameter)

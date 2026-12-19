@@ -145,7 +145,7 @@ struct NoopLimitationsView: View {
     }
 
     private func supportCell(_ state: LimitState) -> some View {
-        Image(systemName: state.glyph)
+        Image(icon: state.glyph)
             .font(StrandFont.glyph(15, weight: .semibold))
             .foregroundStyle(state.tint)
             .frame(width: 52)

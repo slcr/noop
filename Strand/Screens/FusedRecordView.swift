@@ -168,7 +168,7 @@ struct FusedRecordView: View {
 
     private var privacyNote: some View {
         HStack(spacing: 8) {
-            Image(systemName: "lock.fill")
+            Image(icon: "lock.fill")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .accessibilityHidden(true)
@@ -351,7 +351,7 @@ private struct ConflictCompareSheet: View {
                 // Why this one — the honest explanation of the pick, never a "correct" claim.
                 if let winner = point.contributors.first {
                     HStack(alignment: .top, spacing: 10) {
-                        Image(systemName: "info.circle")
+                        Image(icon: "info.circle")
                             .font(StrandFont.subhead)
                             .foregroundStyle(StrandPalette.accent)
                             .accessibilityHidden(true)

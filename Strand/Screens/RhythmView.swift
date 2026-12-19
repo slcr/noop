@@ -70,7 +70,7 @@ private struct RhythmDisclaimerNote: View {
     var body: some View {
         StrandCard(padding: 16) {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "info.circle")
+                Image(icon: "info.circle")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textTertiary)
                     .accessibilityHidden(true)
@@ -349,7 +349,7 @@ struct RhythmView: View {
                 if let rhythmExportURL {
                     // #1298: hand the clinician the DATA, never a verdict. A neutral CSV export.
                     ShareLink(item: rhythmExportURL) {
-                        Label("Share", systemImage: "square.and.arrow.up")
+                        Label("Share", icon: "square.and.arrow.up")
                             .font(StrandFont.subhead)
                     }
                     .tint(StrandPalette.restColor)
@@ -382,7 +382,7 @@ struct RhythmView: View {
     private var statusChip: some View {
         let label = night?.overall ?? headlineWindow?.label ?? .unreadable
         return HStack(spacing: 6) {
-            Image(systemName: Self.statusIcon(label))
+            Image(icon: Self.statusIcon(label))
             Text(chipLabel(label))
         }
         .font(StrandFont.subhead)

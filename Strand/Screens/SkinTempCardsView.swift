@@ -40,7 +40,7 @@ private struct PrivacyNote: View {
     var text: String = skinTempPrivacyLine
     var body: some View {
         HStack(alignment: .top, spacing: 6) {
-            Image(systemName: "lock.fill")
+            Image(icon: "lock.fill")
                 .font(StrandFont.glyph(9, weight: .semibold))
                 .foregroundStyle(StrandPalette.textTertiary)
                 .accessibilityHidden(true)
@@ -161,7 +161,7 @@ struct CycleAwarenessCard: View {
     private func nextPeriodRow(_ window: CyclePhaseEngine.NextPeriodWindow) -> some View {
         // A probabilistic WINDOW, never a single confident date — the copy reflects that.
         HStack(alignment: .top, spacing: 8) {
-            Image(systemName: "calendar")
+            Image(icon: "calendar")
                 .font(StrandFont.glyph(12, weight: .semibold))
                 .foregroundStyle(hue)
                 .accessibilityHidden(true)
@@ -248,7 +248,7 @@ struct CycleAwarenessOptInCard: View {
         NoopCard(tint: StrandPalette.restColor) {
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                 HStack(spacing: 8) {
-                    Image(systemName: "drop.degreesign")
+                    Image(icon: "drop.degreesign")
                         .font(StrandFont.glyph(16, weight: .semibold))
                         .foregroundStyle(StrandPalette.restColor)
                         .accessibilityHidden(true)
@@ -310,7 +310,7 @@ struct MenstrualCycleHomeCard: View {
                 NoopCard(tint: StrandPalette.restColor) {
                     VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                         HStack(spacing: NoopMetrics.space2) {
-                            Image(systemName: "drop.degreesign")
+                            Image(icon: "drop.degreesign")
                                 .font(StrandFont.glyph(16, weight: .semibold))
                                 .foregroundStyle(StrandPalette.restColor)
                                 .accessibilityHidden(true)
@@ -611,7 +611,7 @@ struct CycleTrackerView: View {
                 } else {
                     ForEach(starts.reversed(), id: \.self) { day in
                         HStack {
-                            Image(systemName: "drop.fill")
+                            Image(icon: "drop.fill")
                                 .foregroundStyle(StrandPalette.restColor)
                                 .accessibilityHidden(true)
                             Text(prettyDay(day))
@@ -624,7 +624,7 @@ struct CycleTrackerView: View {
                                     await model.refreshV5Signals()
                                 }
                             } label: {
-                                Label("Delete \(prettyDay(day))", systemImage: "trash")
+                                Label("Delete \(prettyDay(day))", icon: "trash")
                                     .labelStyle(.iconOnly)
                             }
                             .buttonStyle(.noopGhost)
@@ -677,7 +677,7 @@ struct BodyClockCard: View {
 
                 // The estimated temperature-minimum clock time — the canonical phase marker.
                 HStack(spacing: 6) {
-                    Image(systemName: "moon.stars")
+                    Image(icon: "moon.stars")
                         .font(StrandFont.glyph(11, weight: .semibold))
                         .foregroundStyle(hue)
                         .accessibilityHidden(true)
@@ -812,7 +812,7 @@ struct HeadsUpCard: View {
         NoopCard(padding: 14, tint: hue) {
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                 HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: glyph)
+                    Image(icon: glyph)
                         .font(StrandFont.glyph(15, weight: .semibold))
                         .foregroundStyle(hue)
                         .frame(width: 30, height: 30)

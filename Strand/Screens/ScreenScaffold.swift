@@ -20,6 +20,9 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
     /// Optional full-bleed view drawn behind the scroll content at the TOP of the screen (e.g. Today's
     /// day-cycle scene). Defaults to nil so other screens stay on the flat canvas; nil renders nothing.
     var topBackground: AnyView? = nil
+    /// Set to let `topBackground` scroll away with the content at this height, stretching on a pull.
+    /// Nil keeps it fixed behind the scroll view.
+    var topBackgroundScrollHeight: CGFloat? = nil
     /// Optional element pinned to the header's trailing edge (e.g. the strap-battery badge on Today).
     /// Defaults to `EmptyView` via the convenience init below, so other screens are unaffected.
     @ViewBuilder var trailing: () -> Trailing
@@ -37,6 +40,8 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
     /// at-root re-tap of the active tab (#198 follow-up). Default 0 never changes, so macOS and every
     /// non-tab screen keep their exact prior scroll behaviour.
     @Environment(\.scrollToTopSignal) private var scrollToTopSignal
+    /// Where the scroll content starts on screen, below the status bar.
+    @State private var topInset: CGFloat = 0
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -44,6 +49,17 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
             // Scroll-to-top anchor (#198 follow-up): a zero-height marker pinned above the content so an
             // at-root tab re-tap can bring the screen back to the very top. Layout-neutral.
             Color.clear.frame(height: 0).id(screenScaffoldTopAnchorID)
+                .background(alignment: .top) {
+                    if let height = topBackgroundScrollHeight {
+                        GeometryReader { proxy in
+                            let y = proxy.frame(in: .global).minY
+                            let pull = max(0, y - topInset)
+                            topBackground
+                                .frame(width: proxy.size.width, height: height + pull, alignment: .top)
+                                .offset(y: -topInset - pull)
+                        }
+                    }
+                }
             column
             #if os(iOS)
             // Unified side margins matching the floating navigation bar so every page's cards + header line up
@@ -76,9 +92,19 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
         .background(alignment: .top) {
             ZStack(alignment: .top) {
                 StrandPalette.surfaceBase
-                topBackground
+                if topBackgroundScrollHeight == nil { topBackground }
             }
             .ignoresSafeArea()
+        }
+        .background {
+            if topBackgroundScrollHeight != nil {
+                GeometryReader { proxy in
+                    let inset = proxy.frame(in: .global).minY
+                    Color.clear
+                        .onAppear { topInset = inset }
+                        .onChangeCompat(of: inset) { topInset = $0 }
+                }
+            }
         }
         .modifier(RefreshableIfNeeded(onRefresh: onRefresh))
         #if os(macOS)
@@ -137,9 +163,11 @@ extension ScreenScaffold where Trailing == EmptyView {
     /// call site (which never passed `trailing`) source-compatible.
     init(title: LocalizedStringKey?, subtitle: LocalizedStringKey? = nil,
          onRefresh: (() async -> Void)? = nil, lazy: Bool = false, topBackground: AnyView? = nil,
+         topBackgroundScrollHeight: CGFloat? = nil,
          @ViewBuilder content: @escaping () -> Content) {
         self.init(title: title, subtitle: subtitle, onRefresh: onRefresh, lazy: lazy,
-                  topBackground: topBackground, trailing: { EmptyView() }, content: content)
+                  topBackground: topBackground, topBackgroundScrollHeight: topBackgroundScrollHeight,
+                  trailing: { EmptyView() }, content: content)
     }
 }
 
@@ -157,6 +185,21 @@ private struct RefreshableIfNeeded: ViewModifier {
     }
 }
 
+/// A symbol on a soft tile of its own hue. Leads notes and Settings rows.
+struct IconTile: View {
+    let symbol: String
+    var tint: Color = StrandPalette.accent
+
+    var body: some View {
+        Image(icon: symbol)
+            .font(StrandFont.headline)
+            .foregroundStyle(tint)
+            .frame(width: NoopMetrics.compactControlSize, height: NoopMetrics.compactControlSize)
+            .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+            .accessibilityHidden(true)
+    }
+}
+
 /// Empty / pending-data placeholder for screens still gathering history. Mirrors `DataPendingNote`'s
 /// icon-anchored card so an empty screen reads as an intentional state rather than a stray text box.
 struct ComingSoon: View {
@@ -164,10 +207,7 @@ struct ComingSoon: View {
     var symbol: String = "sparkles"
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: symbol)
-                .font(StrandFont.headline)
-                .foregroundStyle(StrandPalette.accent)
-                .accessibilityHidden(true)
+            IconTile(symbol: symbol)
             VStack(alignment: .leading, spacing: 8) {
                 Text("Coming together")
                     .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
@@ -226,10 +266,7 @@ struct DataPendingNote: View {
     var body: some View {
         StrandCard(padding: 20) {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: symbol)
-                    .font(StrandFont.headline)
-                    .foregroundStyle(StrandPalette.accent)
-                    .accessibilityHidden(true)
+                IconTile(symbol: symbol)
                 VStack(alignment: .leading, spacing: 6) {
                     Text(title)
                         .font(StrandFont.headline)

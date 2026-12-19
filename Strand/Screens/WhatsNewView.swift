@@ -85,7 +85,7 @@ struct WhatsNewView: View {
                     .foregroundStyle(StrandPalette.textSecondary)
                 ForEach(AppChangelog.expectations) { e in
                     HStack(alignment: .top, spacing: 12) {
-                        Image(systemName: e.icon)
+                        Image(icon: e.icon)
                             .foregroundStyle(StrandPalette.accent)
                             .frame(width: 22)
                             .padding(.top, 2)

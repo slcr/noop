@@ -3,11 +3,8 @@ import SwiftUI
 
 // MARK: - Editable Key-Metrics layout (#251)
 //
-// The Today screen's "Key Metrics" grid was a fixed list of ten tiles in one order. This lets the user
-// choose WHICH tiles show and in WHAT order, with the default being the original order so nothing changes
-// for anyone who never opens the editor. Persistence is display-only — no metric is computed or stored
-// differently; this just decides which of the already-computed tiles render and in what sequence.
-//
+// Keep the default grid complementary to the score rings and recovery vitals.
+// The editor still offers every metric and preserves explicit selections.
 // Stored as a single comma-joined string of metric keys in @AppStorage (UserDefaults), the same
 // mechanism every other macOS NOOP preference uses. The Android side mirrors this exactly in
 // KeyMetricPrefs.kt (SharedPreferences "today.keyMetrics"). Unknown keys are dropped on read and any
@@ -53,11 +50,7 @@ enum KeyMetric: String, CaseIterable, Identifiable {
         }
     }
 
-    /// The original, hard-coded grid order — the default when the user hasn't customised the layout.
-    static let defaultOrder: [KeyMetric] = [
-        .charge, .effort, .rest, .hrv, .restingHr,
-        .bloodOxygen, .respiratory, .steps, .weight, .calories,
-    ]
+    static let defaultOrder: [KeyMetric] = [.steps, .calories]
 }
 
 /// Display-only persistence for the Key-Metrics layout. Holds an ORDERED list of the enabled tiles; a
@@ -72,7 +65,7 @@ enum KeyMetricPrefs {
     }
 
     /// Decode the stored string into an ordered list of enabled tiles. An empty/unset string yields the
-    /// full default order (so a fresh install shows every tile). Unknown tokens are ignored; this returns
+    /// default order. Unknown tokens are ignored; this returns
     /// ONLY the enabled tiles in their saved order — the editor pairs it with the disabled remainder.
     static func decodeEnabled(_ raw: String) -> [KeyMetric] {
         let trimmed = raw.trimmingCharacters(in: .whitespaces)

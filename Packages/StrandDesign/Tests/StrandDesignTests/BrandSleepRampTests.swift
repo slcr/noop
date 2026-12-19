@@ -16,7 +16,7 @@ final class BrandSleepRampTests: XCTestCase {
 
     /// `NoopVisualStyle.surface` — the card the stepped hypnogram is drawn on (ChartCard → NoopCard).
     private let lightSurface = "#FFFFFF"
-    private let darkSurface  = "#2A2C34"
+    private let darkSurface  = "#222A43"
 
     private typealias Ramp = [(light: String, dark: String)]
     private var ramps: [(name: String, ramp: Ramp)] {
@@ -61,7 +61,7 @@ final class BrandSleepRampTests: XCTestCase {
     }
 
     /// The dark ramp is @ryanbr's and is NOT changed here. Pinned so this file notices if a later light-mode
-    /// tweak reaches across and edits it. 2:1 rather than 3:1 because the shipped Oura `deep` is 2.02:1 on
+    /// tweak reaches across and edits it. 2:1 rather than 3:1 because the shipped Oura `deep` is near 2:1 on
     /// the dark card — a real weak spot, but a pre-existing one and not this change's business.
     func testDarkRampIsUnchangedAndStillClearsTwoToOneOnTheDarkCard() {
         XCTAssertEqual(StrandPalette.BrandSleepRamp.ouraAwake.dark, "#EAE3D3")

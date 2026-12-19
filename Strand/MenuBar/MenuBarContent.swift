@@ -35,7 +35,7 @@ public struct MenuBarLabel: View {
     public var body: some View {
         let reading = source.reading
         HStack(spacing: 4) {
-            Image(systemName: reading.connected ? "heart.fill" : "heart")
+            Image(icon: reading.connected ? "heart.fill" : "heart")
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(dotColor(reading))
             Text(reading.displayHR.map(String.init) ?? "—")
@@ -331,7 +331,7 @@ public struct MenuBarContent: View {
     ) -> some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                Image(systemName: systemImage)
+                Image(icon: systemImage)
                     .font(.system(size: 12, weight: .semibold))
                 Text(title)
                     .font(StrandFont.subhead)

@@ -22,7 +22,35 @@
 	<dict>
 		<key>CFBundleAlternateIcons</key>
 		<dict>
+			<key>AppIcon-Glass</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array/>
+				<key>UIPrerenderedIcon</key>
+				<false/>
+			</dict>
 			<key>AppIcon-Navy</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array/>
+				<key>UIPrerenderedIcon</key>
+				<false/>
+			</dict>
+			<key>AppIcon-Night</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array/>
+				<key>UIPrerenderedIcon</key>
+				<false/>
+			</dict>
+			<key>AppIcon-Sky</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array/>
+				<key>UIPrerenderedIcon</key>
+				<false/>
+			</dict>
+			<key>AppIcon-Sunset</key>
 			<dict>
 				<key>CFBundleIconFiles</key>
 				<array/>

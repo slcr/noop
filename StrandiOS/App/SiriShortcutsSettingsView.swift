@@ -22,7 +22,7 @@ struct SiriShortcutsSettingsView: View {
         StrandCard(padding: 20) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 10) {
-                    Image(systemName: "mic.fill")
+                    Image(icon: "mic.fill")
                         .foregroundStyle(StrandPalette.accent)
                         .accessibilityHidden(true)
                     Text("Ready-made actions")
@@ -47,7 +47,7 @@ struct SiriShortcutsSettingsView: View {
         StrandCard(padding: 20) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 10) {
-                    Image(systemName: "square.stack.3d.up.fill")
+                    Image(icon: "square.stack.3d.up.fill")
                         .foregroundStyle(StrandPalette.accent)
                         .accessibilityHidden(true)
                     Text("Build your own")
