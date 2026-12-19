@@ -216,7 +216,7 @@ public enum WhoopCsvExporter {
             let zones = zonePercents(w.zonesJSON)
             let cols: [String] = [
                 utc(w.startTs), utc(w.startTs), utc(w.endTs), "UTC+00:00",
-                field(w.sport), num(WhoopExportImporter.whoopDayStrainFromEffort(w.strain)), num(w.energyKcal), num(w.maxHr), num(w.avgHr),
+                field(w.classifiedSport), num(WhoopExportImporter.whoopDayStrainFromEffort(w.strain)), num(w.energyKcal), num(w.maxHr), num(w.avgHr),
                 num(zones?[0]), num(zones?[1]), num(zones?[2]), num(zones?[3]), num(zones?[4]),
                 num(w.distanceM),
                 field(sourceLabel(w)),

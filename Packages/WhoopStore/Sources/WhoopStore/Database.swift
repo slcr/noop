@@ -1151,6 +1151,30 @@ extension WhoopStore {
                 t.add(column: "src", .integer)
             }
         }
+        // v51: Coach keeps a history of conversations instead of one transcript that the next day
+        // overwrote. Additive: every existing row lands in one 'legacy' conversation, nothing is deleted.
+        migrator.registerMigration("v51-coach-conversations") { db in
+            try db.alter(table: "coachMessage") { t in
+                t.add(column: "conversationId", .text).notNull().defaults(to: "legacy")
+            }
+            try db.create(index: "idx_coachMessage_conversation", on: "coachMessage",
+                          columns: ["conversationId", "orderIndex"])
+        }
+        migrator.registerMigration("v52-ride-discipline") { db in
+            try db.alter(table: "workout") { t in
+                t.add(column: "rideImport", .text)
+                t.add(column: "rideDefault", .text)
+                t.add(column: "rideOverride", .text)
+            }
+        }
+        // Personal history correction. Keep the source sport intact for route lookups and reimports.
+        migrator.registerMigration("v53-existing-cycling-as-gravel") { db in
+            try db.execute(sql: """
+                UPDATE workout SET rideOverride = 'Gravel'
+                WHERE lower(trim(coalesce(rideOverride, rideImport, rideDefault, sport)))
+                      IN ('cycling', 'cycle', 'bike', 'biking', 'ride', 'outdoor cycling', 'outdoorcycling', 'outdoor_cycling')
+                """)
+        }
         return migrator
     }
 }

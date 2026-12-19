@@ -220,6 +220,13 @@ struct LiquidTodayView: View {
     /// The Charge hero's resolved state (see `cachedChargeDisplay`), read O(1) from the cache.
     private var chargeDisplay: ChargeDisplay { cachedChargeDisplay }
 
+    private var provisionalCharge: Double? {
+        guard selectedDayOffset == 0, case .calibrating(let nights) = chargeDisplay else { return nil }
+        return repo.provisionalAppleCharge(day: selectedDayKey, recovery: displayDay?.recovery, calibration: nights)
+    }
+
+    private var displayedCharge: Double? { chargeDisplay.pct ?? provisionalCharge }
+
     /// Match classic Today's existing legacy-night judgement, including its selected-day gate.
     private var chargeLegacyRRGap: Bool {
         guard let day = displayDay, day.recovery == nil else { return false }
@@ -353,7 +360,11 @@ struct LiquidTodayView: View {
                         switch section {
                         case .hero:
                             heroCard
-                            if chargeLegacyRRGap { ChargeLegacyRRGapNote() }
+                            if chargeLegacyRRGap {
+                                ChargeLegacyRRGapNote()
+                            } else if case .calibrating(let nights) = chargeDisplay {
+                                ChargeCalibrationNote(banked: nights)
+                            }
                         case .liveSession: if liveSessionsBeta { liveSessionStartRow }
                         case .synthesis: synthesisSection
                         case .keyMetrics: keyMetricsSection
@@ -599,17 +610,20 @@ struct LiquidTodayView: View {
                 HeroScoreCell(label: String(localized: "Effort"), value: effortText(effort),
                               fraction: frac(effort), ramp: .effort,
                               metric: HeroRingMetric.effort, onGuide: { guideSection = .effort })
-                HeroScoreCell(label: String(localized: "Charge"), value: chargeDisplay.calibrationCount ?? intText(chargeDisplay.pct),
-                              emptyReadout: chargeDisplay.calibrationDetail,
-                              fraction: frac(chargeDisplay.pct),
-                              ramp: .charge(chargeDisplay.pct),
+                HeroScoreCell(label: String(localized: "Charge"), value: displayedCharge == nil ? (chargeDisplay.calibrationCount ?? intText(nil)) : intText(displayedCharge),
+                              emptyReadout: provisionalCharge == nil ? chargeDisplay.calibrationDetail : nil,
+                              fraction: frac(displayedCharge),
+                              ramp: .charge(displayedCharge),
                               metric: HeroRingMetric.charge, onGuide: { guideSection = .charge })
                 HeroScoreCell(label: String(localized: "Rest"), value: intText(restScore),
                               fraction: frac(restScore), ramp: .rest,
                               metric: HeroRingMetric.rest, onGuide: { guideSection = .rest })
             }
             // Keep the date next to carried scores even when the summary is hidden.
-            if case .carried(_, let caption) = chargeDisplay {
+            if provisionalCharge != nil {
+                Text("Provisional Charge from Apple Health")
+                    .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+            } else if case .carried(_, let caption) = chargeDisplay {
                 Text("\(String(localized: "Charge")) · \(caption)")
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
             }
@@ -1193,7 +1207,7 @@ struct LiquidTodayView: View {
             // hero are the same number, so a carry that reached only one of them would put two answers for
             // Charge on one screen. (#543: one prior row feeds every recovery-derived read-out.) Strain below
             // stays raw, matching the Effort hero, which correctly does not carry.
-            ktile(String(localized: "Recovery"), icon: keyMetricIcon(metric), intText(chargeDisplay.pct), "%", NoopVisualStyle.chargeRing(chargeDisplay.pct), key: HeroRingMetric.charge)
+            ktile(provisionalCharge == nil ? String(localized: "Recovery") : String(localized: "Apple Health · Provisional"), icon: keyMetricIcon(metric), intText(displayedCharge), "%", NoopVisualStyle.chargeRing(displayedCharge), key: HeroRingMetric.charge)
         case .effort:
             // #492: Effort is a load index (0–100 NOOP / 0–21 WHOOP), NOT a percentage, and the unit was
             // wrong on either axis. THIS view kept the old form, so the tile also ignored the scale toggle
@@ -1361,14 +1375,14 @@ struct LiquidTodayView: View {
     private func workoutCard(_ w: WorkoutRow) -> some View {
         card {
             HStack(spacing: NoopMetrics.space3) {
-                Image(systemName: sportSymbol(w.sport))
+                Image(systemName: sportSymbol(w.classifiedSport))
                     .font(StrandFont.title2)
                     .foregroundStyle(NoopVisualStyle.activityRing)
                     .frame(width: 38, height: 38)
                     .background(NoopVisualStyle.activityRing.opacity(0.11), in: Circle())
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
-                    Text(WorkoutSource.displaySport(w.sport)).font(StrandFont.headline)
+                    Text(WorkoutSource.displaySport(w.classifiedSport)).font(StrandFont.headline)
                     Text(workoutSub(w)).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                 }
                 Spacer(minLength: 0)

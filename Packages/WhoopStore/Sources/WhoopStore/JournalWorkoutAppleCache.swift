@@ -24,6 +24,25 @@ public struct JournalEntry: Equatable, Codable {
     }
 }
 
+public enum RideDiscipline: String, CaseIterable, Codable, Sendable {
+    case cycling = "Cycling"
+    case gravel = "Gravel"
+    case road = "Road cycling"
+    case mountain = "Mountain biking"
+    case indoor = "Indoor cycle"
+
+    public static func resolve(_ label: String) -> Self? {
+        switch label.lowercased().filter(\.isLetter) {
+        case "cycling", "cycle", "ride", "bike", "biking", "outdoorcycling": return .cycling
+        case "gravel", "gravelride", "gravelcycling", "gravelbike", "gravelbiking": return .gravel
+        case "road", "roadride", "roadcycling", "roadbike", "roadbiking": return .road
+        case "mountain", "mtb", "mountainbike", "mountainbiking", "mountainbikeride", "mountaincycling": return .mountain
+        case "spin", "spinning", "indoorcycle", "indoorcycling", "indoorbike", "virtualcycling", "virtualride", "stationarybike": return .indoor
+        default: return nil
+        }
+    }
+}
+
 /// One workout. Natural key (deviceId, startTs, sport). All metric columns nullable.
 /// `zonesJSON` is verbatim JSON of HR-zone percentages, stored as a string so the cache stays
 /// schema-agnostic about the zone shape.
@@ -31,6 +50,19 @@ public struct WorkoutRow: Equatable, Codable {
     public let startTs: Int          // unix seconds
     public let endTs: Int            // unix seconds
     public let sport: String
+    // Presentation metadata, separate from the source sport used for route and upsert keys.
+    public var rideLabel: RideDiscipline?
+    public var rideDefault: RideDiscipline?
+    public var rideOverride: RideDiscipline?
+    public var ride: RideDiscipline? { rideOverride ?? rideLabel ?? rideDefault ?? RideDiscipline.resolve(sport) }
+
+    /// Keep a rider's correction ahead of a file hint, and a file hint ahead of an import default.
+    public var ridePriority: Int {
+        if rideOverride != nil { return 3 }
+        if let explicit = rideLabel ?? RideDiscipline.resolve(sport), explicit != .cycling { return 2 }
+        return rideDefault == nil ? 0 : 1
+    }
+    public var classifiedSport: String { ride?.rawValue ?? sport }
     public let source: String
     public let durationS: Double?
     public let energyKcal: Double?
@@ -78,6 +110,20 @@ public struct AppleDaily: Equatable, Codable {
 }
 
 extension WhoopStore {
+
+    /// Only touch cycling metadata in the same namespaces used to assemble history.
+    public func classifyRides(_ rows: [WorkoutRow], as discipline: RideDiscipline, deviceIds: [String]) throws {
+        try syncWrite { db in
+            for row in rows where RideDiscipline.resolve(row.sport) != nil {
+                for id in deviceIds {
+                    try db.execute(sql: """
+                        UPDATE workout SET rideOverride = ?
+                        WHERE deviceId = ? AND startTs = ? AND sport = ? AND source = ?
+                        """, arguments: [discipline.rawValue, id, row.startTs, row.sport, row.source])
+                }
+            }
+        }
+    }
 
     // MARK: - Upserts (idempotent by natural key; latest value wins on conflict)
 
@@ -147,16 +193,17 @@ extension WhoopStore {
 
     /// Upsert workouts. Natural key (deviceId, startTs, sport). Returns rows changed.
     @discardableResult
-    public func upsertWorkouts(_ rows: [WorkoutRow], deviceId: String) async throws -> Int {
+    public func upsertWorkouts(_ rows: [WorkoutRow], deviceId: String, genericRide: RideDiscipline? = nil) async throws -> Int {
         try syncWrite { db in
             var n = 0
             for r in rows {
                 try db.execute(sql: """
                     INSERT INTO workout
-                        (deviceId, startTs, endTs, sport, source, durationS, energyKcal,
+                        (deviceId, startTs, endTs, sport, source, durationS, energyKcal, rideImport, rideDefault,
                          avgHr, maxHr, strain, distanceM, zonesJSON, notes, steps)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(deviceId, startTs, sport) DO UPDATE SET
+                        rideImport = COALESCE(excluded.rideImport, workout.rideImport),
                         endTs = excluded.endTs,
                         source = excluded.source,
                         durationS = excluded.durationS,
@@ -169,7 +216,9 @@ extension WhoopStore {
                         notes = excluded.notes,
                         steps = excluded.steps
                     """, arguments: [deviceId, r.startTs, r.endTs, r.sport, r.source, r.durationS,
-                                     r.energyKcal, r.avgHr, r.maxHr, r.strain, r.distanceM,
+                                     r.energyKcal, r.rideLabel?.rawValue,
+                                     RideDiscipline.resolve(r.sport) == .cycling ? genericRide?.rawValue : nil,
+                                     r.avgHr, r.maxHr, r.strain, r.distanceM,
                                      r.zonesJSON, r.notes, r.steps])
                 n += db.changesCount
             }
@@ -244,16 +293,20 @@ extension WhoopStore {
         try syncRead { db in
             try Row.fetchAll(db, sql: """
                 SELECT startTs, endTs, sport, source, durationS, energyKcal, avgHr, maxHr,
-                       strain, distanceM, zonesJSON, notes, steps FROM workout
+                       strain, distanceM, zonesJSON, notes, steps, rideOverride, rideImport, rideDefault FROM workout
                 WHERE deviceId = ? AND startTs >= ? AND startTs <= ?
                 ORDER BY startTs ASC LIMIT ?
                 """, arguments: [deviceId, from, to, limit])
                 .map {
-                    WorkoutRow(startTs: $0["startTs"], endTs: $0["endTs"], sport: $0["sport"],
+                    var row = WorkoutRow(startTs: $0["startTs"], endTs: $0["endTs"], sport: $0["sport"],
                                source: $0["source"], durationS: $0["durationS"],
                                energyKcal: $0["energyKcal"], avgHr: $0["avgHr"], maxHr: $0["maxHr"],
                                strain: $0["strain"], distanceM: $0["distanceM"],
                                zonesJSON: $0["zonesJSON"], notes: $0["notes"], steps: $0["steps"])
+                    row.rideLabel = ($0["rideImport"] as String?).flatMap(RideDiscipline.init(rawValue:))
+                    row.rideDefault = ($0["rideDefault"] as String?).flatMap(RideDiscipline.init(rawValue:))
+                    row.rideOverride = ($0["rideOverride"] as String?).flatMap(RideDiscipline.init(rawValue:))
+                    return row
                 }
         }
     }

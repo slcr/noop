@@ -292,7 +292,7 @@ struct LiveWorkoutView: View {
                      tint: (w?.peakHr ?? 0) > 0 ? StrandPalette.metricRose : StrandPalette.textPrimary)
                 statDivider
                 stat(String(localized: "EFFORT"), UnitFormatter.effortDisplay(w?.liveStrain ?? 0, scale: effortScale),
-                     tint: StrandPalette.strainColor(w?.liveStrain ?? 0))
+                     tint: ScoreRamp.effort.tip)
             }
         }
     }

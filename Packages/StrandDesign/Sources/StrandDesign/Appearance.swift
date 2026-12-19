@@ -1,31 +1,6 @@
 import SwiftUI
 
-/// The data-visualisation colour style: the brand "Titanium & Gold" data ramps, or a "Classic"
-/// throwback — the recognizable red → amber → green readiness scale (cool→hot zones, green→red stress,
-/// purple REM) that health apps have always used. Works in BOTH light and dark. It only re-colours the
-/// DATA encodings (gauge rings, charts, sparklines, scales, stage bands) — never the chrome/surfaces.
-///
-/// Read globally via `StrandPalette.chartStyle` (set from `@AppStorage(ChartStyle.storageKey)` at the
-/// app root); the data-ramp accessors in `StrandPalette` branch on it. The app root keys its content on
-/// the raw value so a flip re-renders the visible charts live.
-public enum ChartStyle: String, CaseIterable, Identifiable, Sendable {
-    case titanium   // brand: gold recovery, amber strain, blue rest
-    case classic    // throwback: red→green recovery, cool→hot zones, green→red stress
-
-    public var id: String { rawValue }
-    public static let storageKey = "chart.style"
-
-    public var label: String {
-        switch self {
-        case .titanium: return String(localized: "Default", bundle: .module)
-        case .classic:  return String(localized: "Classic", bundle: .module)
-        }
-    }
-
-    public static func resolve(_ raw: String) -> ChartStyle { ChartStyle(rawValue: raw) ?? .titanium }
-}
-
-/// The Sleep tab's stage-CHART shape (distinct from `ChartStyle`, which is colours): the long-standing
+/// The Sleep tab's stage chart shape: the long-standing
 /// per-stage-rows timeline, or the WHOOP-style single stepped hypnogram drawn either FILLED to the
 /// baseline or as a slim RIBBON. Display-only — the underlying stages/totals are identical; this only
 /// changes the drawing, and Filled/Ribbon fall back to Classic on a night with no timestamped segments.
@@ -69,19 +44,8 @@ public enum SleepChartStyle: String, CaseIterable, Identifiable, Sendable {
 /// (Garmin Fill).
 public enum SleepStagePalette: String, Sendable { case noop, oura, garmin }
 
-/// Applies the chart style: sets the global `StrandPalette.chartStyle` (read by the data-ramp
-/// accessors) AND keys the content on the raw value so a flip re-renders the visible charts. The
-/// global is set during body evaluation, before the keyed content renders, so the new ramps are live
-/// on the rebuild. Apply at each app root: `.chartStyle(chartStyleRaw)`.
-public extension View {
-    func chartStyle(_ raw: String) -> some View {
-        StrandPalette.chartStyle = ChartStyle.resolve(raw)
-        return self.id("noop.chartStyle.\(raw)")
-    }
-}
-
 /// The user's CHROME accent colour (buttons, links, focus rings, selected states). Only the chrome
-/// accent — never the recovery/strain/sleep DATA colour worlds (those follow `ChartStyle`). Read globally
+/// accent — never the recovery/strain/sleep DATA colour worlds. Read globally
 /// via `StrandPalette.accentChoice` (+ `StrandPalette.customAccentHex` for `.custom`), set from
 /// `@AppStorage(AccentColor.storageKey)` / `@AppStorage(AccentColor.customHexKey)` at the app root; the
 /// `accent`/`accentHover`/`accentMuted`/`focusRing` accessors in `StrandPalette` branch on it.
@@ -157,17 +121,12 @@ public extension View {
     }
 }
 
-/// A named THEME preset — a one-tap bundle that coordinates the accent, the chart colour world, the
-/// day-cycle backdrop, and the card opacity. Purely an orchestration over settings that already exist:
-/// selecting a preset writes those four prefs, and the granular controls stay available underneath. There
-/// is NO stored "current theme" — it's DERIVED from the live prefs via [matching], so tweaking any one
-/// control simply resolves to `.custom`. Theme MODE (System/Light/Dark) is independent and never bundled.
+/// Presets are derived from the accent, backdrop and card opacity.
 public enum ThemePreset: String, CaseIterable, Identifiable, Sendable {
-    case mint       // brand default: mint accent, Titanium charts, backdrop on, solid cards
-    case ocean      // WHOOP-blue accent, Titanium charts, backdrop on, solid
-    case classic    // WHOOP-blue accent, Classic throwback charts, backdrop on, solid
-    case midnight   // mint accent, Titanium charts, backdrop OFF (plain canvas), solid
-    case frosted    // mint accent, Titanium charts, backdrop on, translucent cards
+    case mint       // brand default: mint accent, backdrop on, solid cards
+    case ocean      // WHOOP-blue accent, backdrop on, solid
+    case midnight   // mint accent, backdrop OFF (plain canvas), solid
+    case frosted    // mint accent, backdrop on, translucent cards
     case custom     // sentinel: the live combination matches no preset
 
     public var id: String { rawValue }
@@ -176,30 +135,27 @@ public enum ThemePreset: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .mint:     return String(localized: "Mint", bundle: .module)
         case .ocean:    return String(localized: "Ocean", bundle: .module)
-        case .classic:  return String(localized: "Classic", bundle: .module)
         case .midnight: return String(localized: "Midnight", bundle: .module)
         case .frosted:  return String(localized: "Frosted", bundle: .module)
         case .custom:   return String(localized: "Custom", bundle: .module)
         }
     }
 
-    /// The four coordinated values a preset writes (nil for `.custom`, which sets nothing). Named `Recipe`
+    /// The three coordinated values a preset writes (nil for `.custom`, which sets nothing). Named `Recipe`
     /// rather than `Bundle` deliberately — `Bundle` would shadow `Foundation.Bundle`, used just above in
     /// `String(localized:bundle:)`.
     public struct Recipe: Sendable {
         public let accent: AccentColor
-        public let chart: ChartStyle
         public let backdrop: Bool
         public let cardOpacity: Int
     }
 
     public var recipe: Recipe? {
         switch self {
-        case .mint:     return Recipe(accent: .mint,      chart: .titanium, backdrop: true,  cardOpacity: 100)
-        case .ocean:    return Recipe(accent: .whoopBlue, chart: .titanium, backdrop: true,  cardOpacity: 100)
-        case .classic:  return Recipe(accent: .whoopBlue, chart: .classic,  backdrop: true,  cardOpacity: 100)
-        case .midnight: return Recipe(accent: .mint,      chart: .titanium, backdrop: false, cardOpacity: 100)
-        case .frosted:  return Recipe(accent: .mint,      chart: .titanium, backdrop: true,  cardOpacity: 85)
+        case .mint:     return Recipe(accent: .mint,      backdrop: true,  cardOpacity: 100)
+        case .ocean:    return Recipe(accent: .whoopBlue, backdrop: true,  cardOpacity: 100)
+        case .midnight: return Recipe(accent: .mint,      backdrop: false, cardOpacity: 100)
+        case .frosted:  return Recipe(accent: .mint,      backdrop: true,  cardOpacity: 85)
         case .custom:   return nil
         }
     }
@@ -210,10 +166,10 @@ public enum ThemePreset: String, CaseIterable, Identifiable, Sendable {
     public static func resolve(_ raw: String) -> ThemePreset { ThemePreset(rawValue: raw) ?? .mint }
 
     /// Which preset the live prefs correspond to, or `.custom` when none match.
-    public static func matching(accent: AccentColor, chart: ChartStyle,
+    public static func matching(accent: AccentColor,
                                 backdrop: Bool, cardOpacity: Int) -> ThemePreset {
         for p in selectable {
-            if let r = p.recipe, r.accent == accent, r.chart == chart,
+            if let r = p.recipe, r.accent == accent,
                r.backdrop == backdrop, r.cardOpacity == cardOpacity {
                 return p
             }

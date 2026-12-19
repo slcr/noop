@@ -35,7 +35,8 @@ struct IntelligenceView: View {
                        // frosted cards below sit on the opaque canvas and stay legible.
                        topBackground: liquidScaffoldSky()) {
             if let f = forecast { forecastCard(f) }
-            explainerCard
+            DisclosureGroup("How scores are calculated") { explainerCard }
+                .font(StrandFont.headline)
             if intelligence.computing {
                 NoopCard(padding: 20, tint: StrandPalette.chargeColor) {
                     HStack(spacing: NoopMetrics.rowSpacing) {
@@ -138,35 +139,19 @@ struct IntelligenceView: View {
                                            plannedSleepHours: plannedHours)
     }
 
-    /// The forecast hero — tomorrow-morning Charge as the canonical liquid `LiquidVessel` gauge in the
-    /// Charge tint, with the estimate counting up over it (the SAME hero language Sleep + Today use), on a
-    /// frosted Charge-tinted card, with the plain-English estimate read-out beneath. A real forecast number,
-    /// so it earns a liquid gauge. The number, ± band and copy are unchanged.
     private func forecastCard(_ f: RecoveryForecast) -> some View {
         let frac = min(max(f.charge / 100.0, 0), 1)
         return VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             SectionHeader("Tomorrow's Charge", overline: "Evening forecast", trailing: String(localized: "Estimate"))
             NoopCard(padding: 20, tint: StrandPalette.chargeColor) {
                 VStack(spacing: 14) {
-                    // The signature liquid gauge: a filling vessel tinted to the forecast Charge, with the
-                    // 0–100 estimate counting up over it and the ± band + state word beneath (Sleep's
-                    // restHero idiom). Live so the fill actually flows on the hero surface.
-                    ZStack {
-                        LiquidVessel(value: frac, tint: StrandPalette.recoveryColor(f.charge), animated: true)
+                    VStack(spacing: NoopMetrics.space2) {
+                        ScoreRing(value: String(Int(f.charge.rounded())), fraction: frac,
+                                  ramp: .charge(f.charge), prominent: true, floating: true)
                             .frame(width: 184, height: 184)
-                        VStack(spacing: 0) {
-                            CountUpText(
-                                value: f.charge,
-                                format: { "\(Int($0.rounded()))" },
-                                font: StrandFont.rounded(52),
-                                color: StrandPalette.textPrimary
-                            )
-                            .shadow(color: .black.opacity(0.5), radius: 6, y: 1)
-                            Text("± \(Int(f.band.rounded())) · \(StrandPalette.recoveryState(f.charge))")
-                                .font(StrandFont.captionNumber)
-                                .foregroundStyle(StrandPalette.textSecondary)
-                        }
-                        .allowsHitTesting(false)   // taps fall through to the vessel → splash
+                        Text("± \(Int(f.band.rounded())) · \(StrandPalette.recoveryState(f.charge))")
+                            .font(StrandFont.captionNumber)
+                            .foregroundStyle(StrandPalette.textSecondary)
                     }
                     .padding(.top, 4)
                     .padding(.bottom, 6)
@@ -209,8 +194,8 @@ struct IntelligenceView: View {
                 // The Charge model made concrete — the five weighted inputs, each its own metric accent.
                 VStack(alignment: .leading, spacing: NoopMetrics.cardInnerSpacing) {
                     Text("Charge model").strandOverline()
-                    weightRow(String(localized: "Heart-rate variability"), "~55%", fraction: 0.55, color: StrandPalette.metricPurple)
-                    weightRow(String(localized: "Resting heart rate"), "~20%", fraction: 0.20, color: StrandPalette.metricRose)
+                    weightRow(String(localized: "Heart-rate variability"), "~55%", fraction: 0.55, color: NoopVisualStyle.hrvRing)
+                    weightRow(String(localized: "Resting heart rate"), "~20%", fraction: 0.20, color: NoopVisualStyle.restingHeartRing)
                     weightRow(String(localized: "Rest quality"), "~15%", fraction: 0.15, color: StrandPalette.metricCyan)
                     weightRow(String(localized: "Respiration"), "~5%", fraction: 0.05, color: StrandPalette.accent)
                     weightRow(String(localized: "Skin-temperature deviation"), "~5%", fraction: 0.05, color: StrandPalette.metricAmber)
@@ -254,7 +239,7 @@ struct IntelligenceView: View {
                     // (posed) so each day row costs a single cached frame, not a live canvas. Only shown
                     // once the night has a Charge to fill it; a calibrating night leads with the date alone.
                     if let r = d.recovery {
-                        LiquidVessel(value: min(1, max(0, r / 100)), tint: StrandPalette.recoveryColor(r), animated: false)
+                        MetricRing(fraction: min(1, max(0, r / 100)), ramp: .charge(r))
                             .frame(width: 24, height: 24)
                             .accessibilityHidden(true)
                     }
@@ -275,33 +260,26 @@ struct IntelligenceView: View {
                     SourceBadge("\(d.source.badge)",
                                 tint: d.source == .computed ? StrandPalette.chargeColor : StrandPalette.accent)
                 }
-                HStack(spacing: 0) {
+                HStack(spacing: NoopMetrics.space2) {
                     stat(String(localized: "Charge"), d.recovery.map { "\(Int($0.rounded()))%" } ?? "—",
-                         d.recovery.map { StrandPalette.recoveryColor($0) } ?? StrandPalette.textSecondary)
+                         d.recovery.map { NoopVisualStyle.chargeRing($0) } ?? StrandPalette.textSecondary)
                     stat(String(localized: "Effort"), d.strain.map { UnitFormatter.effortDisplay($0, scale: effortScale) } ?? "—",
-                         d.strain.map { StrandPalette.strainColor($0) } ?? StrandPalette.textSecondary)
+                         d.strain.map { _ in ScoreRamp.effort.tip } ?? StrandPalette.textSecondary)
                     stat(String(localized: "Rest"), d.sleepMin.map { "\(Int($0 / 60))h \(Int($0.truncatingRemainder(dividingBy: 60)))m" } ?? "—", StrandPalette.restColor)
-                    stat(String(localized: "HRV"), d.hrv.map { "\(Int($0.rounded()))" } ?? "—", StrandPalette.metricPurple)
-                    stat(String(localized: "RHR"), d.rhr.map { "\($0)" } ?? "—", StrandPalette.metricRose)
                 }
-                // Effort load meter (0–100) as a filling LiquidTube — the horizontal liquid vessel Today's
-                // Key Metrics + Sleep's stage bars use — tinted along the strain ramp so it reads as
-                // at-a-glance cardio load. Static (posed) so each day row costs a cached frame, not a live
-                // canvas; a real metric, so it earns a liquid accent.
-                if let s = d.strain {
-                    LiquidTube(frac: min(1, max(0, s / 100)), tint: StrandPalette.strainColor(s),
-                               height: 8, animated: false)
-                        .accessibilityHidden(true)
-                }
-                // A1: "What shaped it" , one row per engine-supplied Charge driver. Gated on a non-empty
-                // list so a cold-start / calibrating night (no real contributions to attribute) shows
-                // nothing here rather than a fake breakdown. A5's relative skin-temp marker rides at the
-                // foot only when no driver row already reports the night's skin temperature.
-                if !d.drivers.isEmpty {
-                    ChargeBreakdownSection(drivers: d.drivers,
-                                           confidence: d.confidence,
-                                           skinTempRel: d.skinTempRel)
-                        .padding(.top, NoopMetrics.space1)
+                if d.hrv != nil || d.rhr != nil || !d.drivers.isEmpty {
+                    DisclosureGroup("Vitals and Charge drivers") {
+                        HStack(spacing: NoopMetrics.space2) {
+                            stat(String(localized: "HRV"), d.hrv.map { "\(Int($0.rounded()))" } ?? "—", NoopVisualStyle.hrvRing)
+                            stat(String(localized: "RHR"), d.rhr.map { "\($0)" } ?? "—", NoopVisualStyle.restingHeartRing)
+                        }
+                        .padding(.vertical, NoopMetrics.space2)
+                        if !d.drivers.isEmpty {
+                            ChargeBreakdownSection(drivers: d.drivers, confidence: d.confidence,
+                                                   skinTempRel: d.skinTempRel)
+                        }
+                    }
+                    .font(StrandFont.subhead)
                 }
             }
         }
@@ -309,17 +287,6 @@ struct IntelligenceView: View {
 
     private func stat(_ label: String, _ value: String, _ color: Color) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            // `lineLimit` + `minimumScaleFactor` so a long label shrinks instead of running into its
-            // neighbour. The five stats share the width as equal columns with NO gap between them
-            // (`HStack(spacing: 0)` above), so a label wide enough to fill its column touches the next
-            // one: "CHARGE" and "EFFORT" are the two longest and collide first, while REST / HRV / RHR
-            // still look spaced. Reported from a device screenshot reading "CHARGEEFFORT".
-            //
-            // The VALUE below has carried this protection all along; only the label went without.
-            //
-            // Scaled rather than truncated, matching how the value directly beneath is treated: "CHARG…"
-            // reads worse than a slightly smaller "CHARGE". Larger Dynamic Type is where this bites, so
-            // the floor has to leave room for the longest label at the widest text size.
             Text(label.uppercased())
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)

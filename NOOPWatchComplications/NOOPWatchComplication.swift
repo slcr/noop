@@ -202,7 +202,7 @@ struct NOOPChargeView: View {
     // Charge stays neutral so the empty ring never borrows a "good"/"bad" colour it did not earn.
 
     private var chargeTint: Color {
-        if case let .value(v) = charge { return StrandPalette.recoveryColor(Double(v)) }
+        if case let .value(v) = charge { return NoopVisualStyle.chargeRing(Double(v)) }
         return StrandPalette.textTertiary
     }
 
@@ -383,11 +383,11 @@ struct NOOPChargeView: View {
     // MARK: Effort / Rest tints (rectangular only)
 
     private var effortTint: Color {
-        if case let .value(v) = effort { return StrandPalette.effortTint(fraction: Double(v) / 100) }
+        if case .value = effort { return ScoreRamp.effort.tip }
         return StrandPalette.textTertiary
     }
     private var restTint: Color {
-        if case let .value(v) = rest { return StrandPalette.recoveryColor(Double(v)) }
+        if case .value = rest { return ScoreRamp.rest.tip }
         return StrandPalette.textTertiary
     }
 

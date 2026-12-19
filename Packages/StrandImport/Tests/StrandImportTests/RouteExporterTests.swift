@@ -31,6 +31,16 @@ final class RouteExporterTests: XCTestCase {
         XCTAssertEqual(Int(a!.end.timeIntervalSince1970), endTs)
     }
 
+    func testRideDisciplinesRoundTrip() {
+        for sport in ["Gravel", "Road cycling", "Indoor cycle", "Mountain biking"] {
+            for format in [RouteExporter.Format.fit, .gpx] {
+                let data = RouteExporter.render(format, route: route, startTs: startTs, endTs: endTs, sport: sport)
+                let activity = ActivityFileImporter.parse(data: data, filename: "ride." + format.rawValue).activity
+                XCTAssertEqual(activity?.sport, sport)
+            }
+        }
+    }
+
     func testFitRoundTripsThroughTheImporter() {
         let data = RouteExporter.render(.fit, route: route, startTs: startTs, endTs: endTs,
                                         sport: "cycling", distanceM: 1234.5, energyKcal: 210, avgHr: 142, maxHr: 171)

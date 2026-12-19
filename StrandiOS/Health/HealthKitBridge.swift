@@ -681,7 +681,7 @@ final class HealthKitBridge: ObservableObject {
             try await store.upsertAppleDaily(appleRows, deviceId: appleDeviceId)
             try await store.upsertDailyMetrics(dmRows, deviceId: appleDeviceId)
             try await store.upsertMetricSeries(points, deviceId: appleDeviceId)
-            if !workoutRows.isEmpty { try await store.upsertWorkouts(workoutRows, deviceId: appleDeviceId) }
+            if !workoutRows.isEmpty { try await store.upsertWorkouts(workoutRows, deviceId: appleDeviceId, genericRide: RidePreferences.genericRide) }
             // Imported water (#949) goes to the hydration source, not apple-health, because the hydration
             // screen is what reads it. Every day in the window is written — including the ones with no
             // water at all, as 0 — so deleting a drink in the source app takes it away here on the next
@@ -1411,7 +1411,10 @@ final class HealthKitBridge: ObservableObject {
             let end = Date(timeIntervalSince1970: TimeInterval(row.endTs))
             guard end > start else { continue }
             let config = HKWorkoutConfiguration()
-            config.activityType = Self.activityType(forSport: row.sport)
+            config.activityType = Self.activityType(forSport: row.classifiedSport)
+            if let ride = row.ride, ride != .cycling {
+                config.locationType = ride == .indoor ? .indoor : .outdoor
+            }
             let builder = HKWorkoutBuilder(healthStore: store, configuration: config, device: .local())
             do {
                 try await builder.beginCollection(at: start)
@@ -1424,7 +1427,7 @@ final class HealthKitBridge: ObservableObject {
                                                    start: start, end: end))
                 }
                 if let meters = row.distanceM, meters > 0,
-                   let id = Self.distanceTypeId(forSport: row.sport),
+                   let id = Self.distanceTypeId(forSport: row.classifiedSport),
                    let t = HKQuantityType.quantityType(forIdentifier: id),
                    store.authorizationStatus(for: t) == .sharingAuthorized {
                     extras.append(HKQuantitySample(type: t, quantity: .init(unit: .meter(), doubleValue: meters),
@@ -1438,7 +1441,7 @@ final class HealthKitBridge: ObservableObject {
                 // measurements from the Apple-only side-store and attach them to the finished workout.
                 // We only do this if the workout type supports a distance (GPS) route.
                 if let workout,
-                   Self.distanceTypeId(forSport: row.sport) != nil,
+                   row.ride != .indoor, Self.distanceTypeId(forSport: row.classifiedSport) != nil,
                    store.authorizationStatus(for: HKSeriesType.workoutRoute()) == .sharingAuthorized,
                    let route = RouteStore.loadWithPoints(startTs: row.startTs, sport: row.sport),
                    !route.polyline.isEmpty,
@@ -1480,7 +1483,7 @@ final class HealthKitBridge: ObservableObject {
     private static func distanceTypeId(forSport sport: String) -> HKQuantityTypeIdentifier? {
         switch sport.lowercased() {
         case "running", "walking", "hiking": return .distanceWalkingRunning
-        case "cycling":                      return .distanceCycling
+        case "cycling", "gravel", "road cycling", "mountain biking", "indoor cycle": return .distanceCycling
         default:                             return nil
         }
     }
@@ -1795,6 +1798,9 @@ final class HealthKitBridge: ObservableObject {
                 avgHr: heartRate?.avg, maxHr: heartRate?.peak, strain: effort,
                 distanceM: workout.totalDistance?.doubleValue(for: .meter()),
                 zonesJSON: nil, notes: nil, steps: steps))
+            if workout.workoutActivityType == .cycling, workout.metadata?[HKMetadataKeyIndoorWorkout] as? Bool == true {
+                rows[rows.count - 1].rideLabel = .indoor
+            }
         }
         return rows
     }

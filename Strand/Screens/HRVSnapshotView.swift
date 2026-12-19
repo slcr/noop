@@ -43,6 +43,7 @@ struct HRVSnapshotView: View {
 
     // MARK: - State
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var phase: Phase = .idle
 
     /// Every R-R interval (ms) collected during the active capture window — uncapped on purpose; the
@@ -68,15 +69,36 @@ struct HRVSnapshotView: View {
 
     private var bonded: Bool { live.bonded }
 
+    #if DEBUG
+    /// Read-only fixture for reviewing the completed layout without recording a measurement.
+    static var demoResult: some View {
+        var screen = HRVSnapshotView()
+        screen._phase = State(initialValue: .done)
+        screen._result = State(initialValue: HRVAnalyzer.HRVResult(
+            rmssd: 54, sdnn: 61, meanNN: 940, pnn50: 32, nInput: 64, nClean: 62))
+        return screen.disabled(true)
+    }
+    #endif
+
     var body: some View {
         ScreenScaffold(title: "HRV Reading",
-                       subtitle: "A still, seated snapshot of your heart-rate variability") {
+                       topBackground: liquidScaffoldSky(height: 460), topBackgroundScrollHeight: 460) {
             statusRow
             captureCard
+            if phase == .capturing, let runningRMSSD {
+                Text("RMSSD \(Int(runningRMSSD.rounded())) ms")
+                    .font(StrandFont.captionNumber)
+                    .frame(maxWidth: .infinity)
+            }
+            if phase == .done, let result {
+                resultCard(result)
+                    .transition(reduceMotion ? .identity : .opacity.combined(with: .move(edge: .bottom)))
+            }
             controlRow
-            if phase == .done, let result { resultCard(result) }
-            methodologyCard
-            if !bonded { notBondedHint }
+            if phase != .capturing {
+                DisclosureGroup("How this is measured") { methodologyCard }
+            }
+            if !bonded && phase == .idle { notBondedHint }
         }
         // rrSeq-keyed: equal consecutive packets both count (see RRPacketObserver.swift).
         .onRRPackets(live) { rr in
@@ -102,7 +124,11 @@ struct HRVSnapshotView: View {
             case .capturing:
                 StatePill("Capturing", tone: .accent, pulsing: true)
             case .done:
-                StatePill("Reading complete", tone: .positive, showsDot: true)
+                if result?.rmssd != nil {
+                    StatePill("Reading complete", tone: .positive, showsDot: true)
+                } else {
+                    StatePill("Reading incomplete", tone: .warning, showsDot: true)
+                }
             }
 
             if bonded {
@@ -130,59 +156,40 @@ struct HRVSnapshotView: View {
     // MARK: - Capture card
 
     private var captureCard: some View {
-        StrandCard(padding: 24, tint: StrandPalette.restColor) {
-            VStack(spacing: 18) {
-                ZStack {
-                    ScenicHeroBackground(domain: .rest, starCount: 48)
-                        .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
-                    captureDial
-                        .padding(.vertical, 6)
-                }
-                .frame(height: 260)
-                .frame(maxWidth: .infinity)
-
-                Text(instruction)
-                    .font(StrandFont.subhead)
-                    .foregroundStyle(phase == .capturing ? StrandPalette.restBright : StrandPalette.textSecondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+        VStack(spacing: NoopMetrics.space3) {
+            captureDial.frame(height: 248)
+            Text(instruction)
+                .font(StrandFont.headline)
+                .foregroundStyle(StrandPalette.textPrimary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    /// The centre dial: a progress ring around the live RMSSD / countdown. While capturing it shows the
-    /// running RMSSD; idle/done it shows the headline figure or a prompt.
+    /// Show the countdown during capture and the final RMSSD once the reading is complete.
     private var captureDial: some View {
         GeometryReader { geo in
             let d = min(geo.size.width, geo.size.height)
             ZStack {
-                Circle()
-                    .strokeBorder(StrandPalette.restColor.opacity(0.20), lineWidth: 10)
+                if phase == .done, result?.rmssd != nil {
+                    Circle().fill(StrandPalette.restColor.opacity(0.09))
+                        .frame(width: d, height: d)
+                        .transition(reduceMotion ? .identity : .scale.combined(with: .opacity))
+                }
+                MetricRing(fraction: Double(captureFraction), ramp: .rest, stroke: 10)
                     .frame(width: d, height: d)
-
-                Circle()
-                    .trim(from: 0, to: captureFraction)
-                    .stroke(
-                        AngularGradient(colors: [StrandPalette.restDeep, StrandPalette.restBright],
-                                        center: .center),
-                        style: StrokeStyle(lineWidth: 10, lineCap: .round)
-                    )
-                    .rotationEffect(.degrees(-90))
-                    .frame(width: d, height: d)
-                    .animation(.easeInOut(duration: 0.4), value: captureFraction)
-
                 VStack(spacing: 2) {
                     Text(dialValue)
                         .font(StrandFont.number(48))
-                        .foregroundStyle(StrandPalette.metricPurple)
+                        .foregroundStyle(NoopVisualStyle.hrvRing)
                         .contentTransition(.numericText())
-                        .animation(.snappy, value: dialValue)
+                        .animation(reduceMotion ? nil : .snappy, value: dialValue)
                     Text(dialUnit)
                         .font(StrandFont.footnote)
                         .tracking(0.8)
                         .foregroundStyle(StrandPalette.textTertiary)
                     if phase == .capturing {
-                        Text("\(secondsRemaining)s left · \(captureBuffer.count) beats")
+                        Text("\(captureBuffer.count) beats")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textTertiary)
                             .padding(.top, 4)
@@ -209,14 +216,14 @@ struct HRVSnapshotView: View {
         case .idle:
             return "—"
         case .capturing:
-            return runningRMSSD.map { String(format: "%.0f", $0) } ?? "…"
+            return String(secondsRemaining)
         case .done:
             return result?.rmssd.map { String(format: "%.0f", $0) } ?? "—"
         }
     }
 
     private var dialUnit: String {
-        phase == .idle ? "RMSSD" : "MS RMSSD"
+        phase == .capturing ? String(localized: "seconds left") : (phase == .idle ? "RMSSD" : "MS RMSSD")
     }
 
     private var instruction: String {
@@ -231,7 +238,7 @@ struct HRVSnapshotView: View {
             if let r = result, r.rmssd == nil {
                 return String(localized: "Not enough clean beats. Sit still and try again.")
             }
-            return String(localized: "Done. Save this reading to keep it in your trends.")
+            return saved ? String(localized: "Saved") : String(localized: "Save this reading to keep it in your trends.")
         }
     }
 
@@ -309,8 +316,8 @@ struct HRVSnapshotView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 } else {
-                    HStack(spacing: NoopMetrics.gap) {
-                        metricTile("RMSSD", Self.format(result.rmssd, "%.0f"), "ms", StrandPalette.metricPurple)
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 94), spacing: NoopMetrics.space2)],
+                              spacing: NoopMetrics.space2) {
                         metricTile("SDNN", Self.format(result.sdnn, "%.0f"), "ms", StrandPalette.restBright)
                         metricTile(String(localized: "Mean HR"), Self.format(Self.meanHR(meanNN: result.meanNN), "%.0f"), "bpm", StrandPalette.metricRose)
                         metricTile(String(localized: "Beats"), "\(result.nClean)", String(localized: "used"), StrandPalette.metricCyan)
@@ -349,7 +356,6 @@ struct HRVSnapshotView: View {
     private var methodologyCard: some View {
         StrandCard(tint: StrandPalette.restColor) {
             VStack(alignment: .leading, spacing: 8) {
-                Text("How this is measured").strandOverline()
                 Text("A 60-second snapshot of your beat-to-beat (R-R) intervals from the strap, cleaned (range and ectopic-beat filtering) before computing RMSSD the same way your overnight HRV is computed.")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textTertiary)
@@ -435,7 +441,7 @@ struct HRVSnapshotView: View {
                                               captureMs: Double(captureMs)) {
             result = HRVAnalyzer.HRVResult(rmssd: nil, sdnn: nil, meanNN: nil, pnn50: nil,
                                            nInput: raw.count, nClean: 0)
-            phase = .done
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.35)) { phase = .done }
             return
         }
         // HRV & Autonomic test mode (Group G): when the mode is on, emit the cleaning trace (nInput /
@@ -453,7 +459,7 @@ struct HRVSnapshotView: View {
             result = HRVAnalyzer.analyze(rawRR: raw,
                                          maxRejectedFraction: HRVAnalyzer.defaultSpotMaxRejectedFraction)
         }
-        phase = .done
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.35)) { phase = .done }
     }
 
     // MARK: - Live R-R ingest (mirrors BreathingView)

@@ -565,8 +565,7 @@ struct RootTabView: View {
 
     private func moreTab(path: Binding<NavigationPath>, scrollSignal: Int) -> some View {
         NavigationStack(path: path) {
-            ScreenScaffold(title: "More", onRefresh: { await repo.refresh() },
-                           topBackground: liquidScaffoldSky()) {
+            ScreenScaffold(title: "More", onRefresh: { await repo.refresh() }) {
                 moreContent
             }
             .scrollDismissesKeyboard(.interactively)
@@ -630,23 +629,15 @@ struct RootTabView: View {
             .foregroundStyle(StrandPalette.textSecondary)
             .padding(.horizontal, NoopMetrics.space4)
             .frame(minHeight: 48)
-            .dashboardGlass(in: Capsule())
+            .frostedGlass(in: Capsule())
+            .softLift(in: Capsule())
 
             if query.isEmpty {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: NoopMetrics.space3)],
                           spacing: NoopMetrics.space3) {
                     ForEach(shortcuts, id: \.self) { route in
                         NavigationLink(value: route) {
-                            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                                Image(icon: route.item.icon)
-                                    .font(StrandFont.title2)
-                                    .foregroundStyle(route.tint)
-                                Text(route.item.title).font(StrandFont.headline)
-                                    .foregroundStyle(StrandPalette.textPrimary)
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(NoopMetrics.space4)
-                            .dashboardGlass(in: RoundedRectangle(cornerRadius: NoopVisualStyle.cardRadius, style: .continuous))
+                            MoreShortcut(route: route)
                         }
                         .buttonStyle(.plain)
                     }
@@ -700,9 +691,128 @@ struct RootTabView: View {
             VStack(spacing: 0) {
                 ForEach(routes, id: \.self) { route in
                     MoreRow(route: route)
-                    if route != routes.last { Divider().padding(.leading, 56) }
+                    if route != routes.last { Divider().padding(.leading, 62) }
                 }
             }
+        }
+    }
+}
+
+/// Keep the fast-changing live value scoped to its own shortcut.
+private struct MoreShortcut: View {
+    let route: MoreDestination
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Image(systemName: route.item.icon)
+                    .font(StrandFont.glyph(24, weight: .semibold))
+                    .foregroundStyle(route.tint)
+                    .frame(width: 40, height: 40)
+                    .background(route.tint.opacity(0.12), in: Circle())
+                Spacer()
+                Image(systemName: "arrow.up.right")
+                    .font(StrandFont.glyph(13, weight: .semibold))
+                    .foregroundStyle(NoopVisualStyle.secondaryText)
+            }
+            .accessibilityHidden(true)
+            Text(route.item.title).font(StrandFont.headline)
+                .foregroundStyle(NoopVisualStyle.primaryText)
+                .padding(.top, 6)
+            detail
+                .font(StrandFont.footnote)
+                .foregroundStyle(NoopVisualStyle.secondaryText)
+                .monospacedDigit()
+                .lineLimit(1).minimumScaleFactor(0.82)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        // Frosted Liquid Glass tile (as before the 2026-12 redesign) with a faint tint wash and echo rings
+        // drawn inside the glass, so the four shortcuts stay distinguishable at a glance.
+        .background {
+            ZStack(alignment: .topLeading) {
+                route.tint.opacity(0.06)
+                ForEach([50, 62], id: \.self) { diameter in
+                    Circle().stroke(route.tint.opacity(0.13), lineWidth: 1)
+                        .frame(width: CGFloat(diameter), height: CGFloat(diameter))
+                        .offset(x: 34 - CGFloat(diameter) / 2, y: 34 - CGFloat(diameter) / 2)
+                }
+                .accessibilityHidden(true)
+            }
+            .mask(LinearGradient(colors: [.white, .white.opacity(0.35)], startPoint: .topLeading, endPoint: .bottomTrailing))
+            .clipShape(RoundedRectangle(cornerRadius: NoopVisualStyle.cardRadius, style: .continuous))
+        }
+        .frostedGlass(in: RoundedRectangle(cornerRadius: NoopVisualStyle.cardRadius, style: .continuous))
+        .softLift(in: RoundedRectangle(cornerRadius: NoopVisualStyle.cardRadius, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private var detail: some View {
+        switch route {
+        case .live: MoreLiveStatus()
+        case .workouts: MoreWorkoutStatus()
+        case .alarms: MoreWakeStatus()
+        case .health:
+            MonitorReadings { readings in
+                let checked = readings.filter { $0.comparison != nil }
+                let flagged = checked.filter(\.isRangeException).count
+                if checked.isEmpty {
+                    Text("Vital Signs")
+                } else if flagged > 0 {
+                    Text("\(flagged) outside range")
+                } else {
+                    Text("\(checked.count) in range")
+                }
+            }
+        default: EmptyView()
+        }
+    }
+}
+
+private struct MoreLiveStatus: View {
+    @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var live: LiveState
+
+    var body: some View {
+        if live.connected, let bpm = model.bpm, bpm > 0 {
+            Text("\(bpm) bpm")
+        } else if live.connected {
+            Text("Connected")
+        } else {
+            Text("Offline")
+        }
+    }
+}
+
+private struct MoreWorkoutStatus: View {
+    @EnvironmentObject private var repo: Repository
+    @State private var count: Int?
+
+    var body: some View {
+        Group {
+            if let count { Text("\(count) in 7 days") }
+            else { Text("…") }
+        }
+        .task(id: repo.refreshSeq) {
+            let rows = await repo.workoutRows(days: 7)
+            guard !Task.isCancelled else { return }
+            let now = Int(Date().timeIntervalSince1970)
+            count = rows.filter { $0.startTs <= now && $0.startTs >= now - 7 * 86400 }.count
+        }
+    }
+}
+
+private struct MoreWakeStatus: View {
+    @EnvironmentObject private var behavior: BehaviorStore
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 60)) { context in
+            let overrides = WindDownNudge.perDayWakeOverrides
+            let base = behavior.smartAlarmMinutes
+            let day = SmartAlarmView.nextWakeWeekday(base: base, overrides: overrides, now: context.date)
+            let minutes = overrides[day] ?? base
+            let time = String(format: "%02d:%02d", minutes / 60, minutes % 60)
+            Text("Usual wake · \(time)")
         }
     }
 }
@@ -719,9 +829,11 @@ private enum MoreDestination: Hashable, CaseIterable {
 
     var tint: Color {
         switch self {
-        case .live, .health, .appleHealth: NoopVisualStyle.iconRed
+        case .live, .appleHealth: NoopVisualStyle.iconRed
+        case .health: NoopVisualStyle.mint
         case .workouts, .liftLog, .intervals, .miBand, .automations: NoopVisualStyle.iconOrange
-        case .alarms, .fusedRecord, .shortcutsExport, .powerSaving: NoopVisualStyle.iconGreen
+        case .alarms: NoopVisualStyle.iconViolet
+        case .fusedRecord, .shortcutsExport, .powerSaving: NoopVisualStyle.iconGreen
         case .breathe, .homeAssistant, .devices, .dataSources: NoopVisualStyle.iconCyan
         case .explore, .labBook, .backupSync, .settings: NoopVisualStyle.iconBlue
         case .coach, .intelligence, .insightsHub, .rhythm, .testCentre: NoopVisualStyle.iconViolet
@@ -829,7 +941,8 @@ private struct MoreRow: View {
             Image(icon: route.item.icon)
                 .font(.system(size: 17, weight: .regular))
                 .foregroundStyle(route.tint)
-                .frame(width: 26, alignment: .center)
+                .frame(width: 32, height: 32)
+                .background(route.tint.opacity(0.11), in: RoundedRectangle(cornerRadius: 10))
             Text(route.item.title)
                 .font(StrandFont.body)
                 .foregroundStyle(StrandPalette.textPrimary)
@@ -839,7 +952,7 @@ private struct MoreRow: View {
                 .foregroundStyle(StrandPalette.textTertiary)
         }
         .padding(.horizontal, 16)
-        .frame(minHeight: 50)
+        .frame(minHeight: 54)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
     }
@@ -893,7 +1006,7 @@ private struct QuickActionSheet: View {
                 .overlay(alignment: .top) {
                     // Gold hairline top edge per the bottom-sheet spec.
                     Rectangle()
-                        .fill(StrandPalette.gold.opacity(0.35))
+                        .fill(StrandPalette.accent.opacity(0.35))
                         .frame(height: 1)
                 }
                 .ignoresSafeArea()

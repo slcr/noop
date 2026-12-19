@@ -1,4 +1,5 @@
 import Foundation
+import WhoopStore
 
 /// Export a recorded GPS workout route to a standard interchange file (GPX 1.1 or FIT) — the sibling of
 /// ``ActivityFileImporter``. Pure Swift + Foundation (no CoreLocation/UIKit), so it lives in this package,
@@ -62,7 +63,9 @@ public enum RouteExporter {
         s += "  <metadata>\n    <time>\(iso(startTs))</time>\n  </metadata>\n"
         s += "  <trk>\n"
         s += "    <name>\(xmlEscape(displaySport(canon)))</name>\n"
-        s += "    <type>\(xmlEscape(canon))</type>\n"
+        let ride = RideDiscipline.resolve(sport ?? "")
+        let type = ride == .cycling ? canon : (ride?.rawValue ?? canon)
+        s += "    <type>\(xmlEscape(type))</type>\n"
         s += "    <trkseg>\n"
         for i in route.indices {
             let p = route[i]
@@ -122,6 +125,9 @@ public enum RouteExporter {
         sf.append((2, 4, 0x86)); u32(&sd, fitTime(startTs))
         sf.append((7, 4, 0x86)); u32(&sd, elapsedMs)
         sf.append((5, 1, 0x00)); u8(&sd, fitSport(canon))
+        if let sub = RideDiscipline.resolve(sport ?? "")?.fitSubSport {
+            sf.append((6, 1, 0x00)); u8(&sd, sub)
+        }
         if let distCenti { sf.append((9, 4, 0x86)); u32(&sd, distCenti) }
         if let energyKcal { sf.append((11, 2, 0x84)); u16(&sd, UInt16(min(max(0, energyKcal.rounded()), 65534))) }
         if let avgHr { sf.append((16, 1, 0x02)); u8(&sd, min(max(avgHr, 0), 254)) }
@@ -194,6 +200,7 @@ public enum RouteExporter {
     /// Collapse a free-form sport string to one canonical key (the GPS-relevant families).
     static func canonicalSport(_ sport: String?) -> String {
         let s = (sport ?? "").lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
+        if RideDiscipline.resolve(s) != nil { return "cycle" }
         switch s {
         case "", "other": return "other"
         case "run", "running", "jog", "jogging", "treadmill": return "run"

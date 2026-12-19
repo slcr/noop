@@ -108,8 +108,8 @@ struct HeartRateWidgetView: View {
     private var shown: (bpm: Int?, stale: Bool) {
         HrDisplay.resolve(bpm: entry.snap?.bpm, newestPointTs: series.last?.ts, now: entry.date)
     }
-    /// The palette's HR zone-5 token, so the widget follows the app's palette and the Classic theme.
-    private var accent: Color { StrandPalette.zone5 }
+    /// This widget shows heart rate without assigning a training zone.
+    private var accent: Color { StrandPalette.metricRose }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {

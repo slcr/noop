@@ -38,8 +38,25 @@ struct BodyVitalReading: Identifiable {
 
     var id: String { key }
 
+    var comparison: ClosedRange<Double>? {
+        guard key != "spo2raw", caveat == nil, value != nil else { return nil }
+        return banding.range
+    }
+
+    var direction: String? {
+        guard isRangeException, let value, let comparison else { return nil }
+        if value < comparison.lowerBound { return String(localized: "Below range") }
+        if value > comparison.upperBound { return String(localized: "Above range") }
+        return nil
+    }
+
     var formattedValue: String? {
         value.map { "\(format($0)) \(unit)" }
+    }
+
+    /// The count and row marker must agree. Raw and unverified readings have no range verdict.
+    var isRangeException: Bool {
+        value != nil && key != "spo2raw" && caveat == nil && banding.band == .outOfRange
     }
 
     /// Colour communicates state: in-range = the metric's category colour,
@@ -59,11 +76,10 @@ struct BodyVitalReading: Identifiable {
         // #1636: the secondary reading leads, so it sits directly under the headline value.
         var parts = secondary.map { [$0] } ?? []
         parts.append(Self.dayLabel(day))
-        if let sourceText = Self.sourceLabel(source, key: key) {
+        if let sourceText {
             parts.append(sourceText)
         }
-        parts.append(stateText)
-        if let caveat { parts.append(caveat) }   // #1118: e.g. "unverified · over-reports R-R"
+        parts.append(caveat ?? direction ?? stateText)
         return parts.joined(separator: " · ")
     }
 
@@ -74,7 +90,7 @@ struct BodyVitalReading: Identifiable {
 
     /// Which yardstick judged the value: your own baseline vs the typical adult range. String(localized:)
     /// — StatTile's caption is a plain String rendered via Text(String), which never consults the catalog.
-    private var stateText: String {
+    var stateText: String {
         // Raw SpO₂ is a device-dependent ADC, not a clinical value — never claim an in/out-of-range
         // judgment. Show a plain "uncalibrated" note when a value decoded, "No data" otherwise. (#93)
         if key == "spo2raw" {
@@ -88,6 +104,13 @@ struct BodyVitalReading: Identifiable {
         case (.inRange, .population):    return String(localized: "Typical range")
         case (.outOfRange, .population): return String(localized: "Outside range")
         }
+    }
+
+    var sourceText: String? {
+        if key == "skin", source == .noopComputed, let value, VitalBands.isAbsoluteSkinTemp(value) {
+            return String(localized: "NOOP computed")
+        }
+        return Self.sourceLabel(source, key: key)
     }
 
     /// Short provenance word for the caption. The local-cache fallback stays unnamed (previews/tests),
@@ -173,6 +196,7 @@ enum BodyVitalSigns {
         }
 
         let respPoints = points(key: "resp", \.respRateBpm)
+        let oxygenRange = 95.0...100.0
         let spo2Points = points(key: "spo2", \.spo2Pct)
         // #103/queue-11a: SpO₂ candidate — WHOOP `spo2_candidate_82`, or an Oura owner's ceiling@100
         // `0x6F` mean (device-conditional, computed in IntelligenceEngine; this view just reads whatever
@@ -284,6 +308,7 @@ enum BodyVitalSigns {
             : String(localized: "Skin Temp Δ")
         let skinFormat: (Double) -> String = { c in
             SkinTempDisplay.numberString(c, kind: skinKind, fahrenheit: fahrenheit, decimals: 1)
+                .replacingOccurrences(of: ".", with: Locale.current.decimalSeparator ?? ".")
         }
         // #1636: the deviation for THE DISPLAYED NIGHT — not the freshest one anywhere. A calibrating
         // night carries an absolute and no deviation, and reaching for the latest deviation there would
@@ -298,17 +323,17 @@ enum BodyVitalSigns {
         return [
             BodyVitalReading(
                 key: "resp",
-                label: String(localized: "Resp Rate"),
-                unit: "rpm",
+                label: String(localized: "Respiratory rate"),
+                unit: "/min",
                 value: respRow?.value,
-                format: { String(format: "%.1f", $0) },
+                format: { $0.formatted(.number.precision(.fractionLength(1))) },
                 banding: VitalBands.band(
                     value: respRow?.value,
                     history: history(before: respRow?.day, respPoints),
                     populationRange: 12...20,
                     cfg: Baselines.respCfg
                 ),
-                metricColor: StrandPalette.metricCyan,
+                metricColor: NoopVisualStyle.mint,
                 day: respRow?.day,
                 source: respRow?.source,
                 missingCaption: String(localized: "No respiratory-rate value"),
@@ -316,19 +341,30 @@ enum BodyVitalSigns {
             ),
             BodyVitalReading(
                 key: "spo2",
-                label: String(localized: "Blood O₂"),
+                label: String(localized: "Blood oxygen"),
                 unit: "%",
                 value: spo2Row?.value,
-                format: { String(format: "%.0f", $0) },
+                format: { value in
+                    let style = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(0...1))
+                    let display = value.formatted(style)
+                    // Keep the side of the threshold visible even when the average rounds to it.
+                    if value < oxygenRange.lowerBound && display == oxygenRange.lowerBound.formatted(style) {
+                        return "<" + display
+                    }
+                    if value > oxygenRange.upperBound && display == oxygenRange.upperBound.formatted(style) {
+                        return ">" + display
+                    }
+                    return display
+                },
                 // Population-only on purpose: an absolute <95% floor is meaningful regardless of
                 // personal baseline (no "spo2" MetricCfg exists).
                 banding: VitalBands.band(
                     value: spo2Row?.value,
                     history: [],
-                    populationRange: 95...100,
+                    populationRange: oxygenRange,
                     cfg: nil
                 ),
-                metricColor: StrandPalette.metricCyan,
+                metricColor: NoopVisualStyle.iconBlue,
                 day: spo2Row?.day,
                 source: spo2Row?.source,
                 // Two different empty states, and conflating them is what sends people to the forums. When
@@ -349,7 +385,8 @@ enum BodyVitalSigns {
                        : (spo2rawRow != nil
                           ? String(localized: "Raw counts only — needs an import")
                           : String(localized: "No SpO₂ import or Health value"))),
-                sparkline: spo2IsCandidate ? trail(spo2CandidatePoints) : trail(spo2Points)
+                sparkline: spo2IsCandidate ? trail(spo2CandidatePoints) : trail(spo2Points),
+                caveat: spo2IsCandidate ? String(localized: "strap estimate (unverified)") : nil
             ),
             BodyVitalReading(
                 key: "spo2raw",
@@ -367,7 +404,7 @@ enum BodyVitalSigns {
                     populationRange: 0...65535,
                     cfg: nil
                 ),
-                metricColor: StrandPalette.metricCyan,
+                metricColor: NoopVisualStyle.iconBlue,
                 day: spo2rawRow?.day,
                 source: spo2rawRow?.source,
                 missingCaption: String(localized: "No raw SpO₂ decode for the night"),
@@ -375,7 +412,7 @@ enum BodyVitalSigns {
             ),
             BodyVitalReading(
                 key: "rhr",
-                label: String(localized: "Resting HR"),
+                label: String(localized: "Resting heart rate"),
                 unit: "bpm",
                 value: rhrRow?.value,
                 format: { String(Int($0.rounded())) },
@@ -385,7 +422,7 @@ enum BodyVitalSigns {
                     populationRange: 40...60,
                     cfg: Baselines.restingHRCfg
                 ),
-                metricColor: StrandPalette.metricRose,
+                metricColor: NoopVisualStyle.iconOrange,
                 day: rhrRow?.day,
                 source: rhrRow?.source,
                 missingCaption: String(localized: "No resting HR value"),
@@ -403,7 +440,7 @@ enum BodyVitalSigns {
                     populationRange: 40...120,
                     cfg: Baselines.hrvCfg
                 ),
-                metricColor: StrandPalette.metricPurple,
+                metricColor: NoopVisualStyle.iconViolet,
                 day: hrvRow?.day,
                 source: hrvRow?.source,
                 missingCaption: hrvMissingCaption,   // #2335
@@ -417,7 +454,7 @@ enum BodyVitalSigns {
                 value: skin,
                 format: skinFormat,
                 banding: skinResult,
-                metricColor: StrandPalette.metricAmber,
+                metricColor: NoopVisualStyle.iconPink,
                 day: skinRow?.day,
                 source: skinRow?.source,
                 // #548/#622: empty is often calibrating (needs ~4 nights for ±deviation) or import-less —

@@ -1,4 +1,5 @@
 import Foundation
+import WhoopStore
 
 // MARK: - FIT parser (Garmin/ANT FIT binary)
 //
@@ -124,6 +125,7 @@ private struct FitDecoder {
     private var gpsPointCount = 0
 
     private var sessionSport: String?
+    private var rideHint: RideDiscipline?
     private var sessionStart: Date?
     private var sessionElapsed: Double?
     private var sessionDistance: Double?
@@ -328,11 +330,14 @@ private struct FitDecoder {
 
     /// session (18): the authoritative whole-activity summary; takes precedence over lap sums.
     private mutating func consumeSession(_ def: Definition, at start: Int) {
+        rideHint = nil
         var offset = start
         for f in def.fields {
             switch f.num {
             case 2:  // start_time (u32 FIT seconds)
                 if let v = uintField(at: offset, size: f.size, bigEndian: def.bigEndian) { sessionStart = fitDate(v) }
+            case 6:  // sub_sport may precede sport in the definition
+                if f.size == 1 { rideHint = .fromFIT(Int(bytes[offset])) }
             case 5:  // sport (enum)
                 if let v = uintField(at: offset, size: f.size, bigEndian: def.bigEndian) { sessionSport = Self.sportName(v) }
             case 7:  // total_elapsed_time (u32, scale 1000 → seconds)
@@ -490,7 +495,7 @@ private struct FitDecoder {
             kind: .fit,
             start: min(start, sessionStart ?? start),
             end: max(end, start),
-            sport: sessionSport,
+            sport: sessionSport == "Cycling" ? (rideHint?.rawValue ?? sessionSport) : sessionSport,
             distanceM: distance,
             energyKcal: calories,
             steps: steps,
@@ -505,5 +510,22 @@ private struct FitDecoder {
             hrSamples: ActivityFileImporter.hrSamples(from: samples)
         )
         return ActivityFileImportResult(activity: activity, kind: .fit, skipped: skipped)
+    }
+}
+
+extension RideDiscipline {
+    var fitSubSport: Int? {
+        switch self {
+        case .cycling: return nil
+        case .gravel: return 46
+        case .road: return 7
+        case .mountain: return 8
+        case .indoor: return 6
+        }
+    }
+
+    static func fromFIT(_ code: Int) -> Self? {
+        if code == 5 || code == 58 { return .indoor }
+        return allCases.first { $0.fitSubSport == code }
     }
 }

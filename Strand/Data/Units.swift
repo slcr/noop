@@ -42,8 +42,7 @@ enum EffortScale: String, CaseIterable, Identifiable {
 
 /// How the trend charts (Trends tab) are drawn — a purely cosmetic, display-only toggle. The plotted
 /// data is identical on both settings; only the mark geometry changes (gradient line + area vs vertical
-/// bars). Default is the classic line. Distinct from `ChartStyle`, which chooses the colour ramp; this
-/// chooses line-vs-bar.
+/// bars). Default is the classic line.
 enum TrendChartStyle: String, CaseIterable, Identifiable {
     /// The classic gradient-stroked line with a soft area fill (the long-standing look).
     case line

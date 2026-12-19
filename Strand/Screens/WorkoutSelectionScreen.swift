@@ -235,7 +235,7 @@ struct WorkoutSelectionCard: View {
 
                 Image(icon: "play.fill")
                     .font(StrandFont.glyph(18, weight: .bold))
-                    .foregroundStyle(StrandPalette.goldDeepText)
+                    .foregroundStyle(StrandPalette.onAccent)
                     .frame(width: 52, height: 52)
                     .background(Circle().fill(StrandPalette.accent))
                     .accessibilityHidden(true)
@@ -280,7 +280,7 @@ enum WorkoutActivityMeta {
             switch type {
             case .treadmillRun, .treadmillWalk, .indoorCycle, .poolSwim, .rowMachine, .elliptical:
                 items.append(Item(symbol: nil, text: "Indoor"))
-            case .running, .walking, .hiking, .cycling, .openWaterSwim, .rowing, .skiing, .snowboarding:
+            case .running, .walking, .hiking, .cycling, .gravel, .roadCycling, .mountainBiking, .openWaterSwim, .rowing, .skiing, .snowboarding:
                 items.append(Item(symbol: nil, text: "Outdoor"))
             case .strength, .bodybuilding, .weightlifting:
                 items.append(Item(symbol: nil, text: "Strength"))

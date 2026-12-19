@@ -50,7 +50,10 @@
     "v47-rr-whoop5-fill",
     "v48-ecg-waveform",
     "v49-step-counter-raw",
-    "v50-skintemp-src"
+    "v50-skintemp-src",
+    "v51-coach-conversations",
+    "v52-ride-discipline",
+    "v53-existing-cycling-as-gravel"
   ],
   "tables": {
     "appleDaily": {
@@ -97,10 +100,13 @@
         {"name": "text", "affinity": "TEXT", "notNull": true, "default": null},
         {"name": "provider", "affinity": "TEXT", "notNull": true, "default": null},
         {"name": "createdAt", "affinity": "INTEGER", "notNull": true, "default": null},
-        {"name": "orderIndex", "affinity": "INTEGER", "notNull": true, "default": null}
+        {"name": "orderIndex", "affinity": "INTEGER", "notNull": true, "default": null},
+        {"name": "conversationId", "affinity": "TEXT", "notNull": true, "default": "'legacy'"}
       ],
       "primaryKey": ["id"],
-      "indices": []
+      "indices": [
+        {"name": "idx_coachMessage_conversation", "unique": false, "columns": ["conversationId", "orderIndex"]}
+      ]
     },
     "cursors": {
       "columns": [
@@ -552,7 +558,10 @@
         {"name": "distanceM", "affinity": "REAL", "notNull": false, "default": null},
         {"name": "zonesJSON", "affinity": "TEXT", "notNull": false, "default": null},
         {"name": "notes", "affinity": "TEXT", "notNull": false, "default": null},
-        {"name": "steps", "affinity": "INTEGER", "notNull": false, "default": null}
+        {"name": "steps", "affinity": "INTEGER", "notNull": false, "default": null},
+        {"name": "rideImport", "affinity": "TEXT", "notNull": false, "default": null},
+        {"name": "rideDefault", "affinity": "TEXT", "notNull": false, "default": null},
+        {"name": "rideOverride", "affinity": "TEXT", "notNull": false, "default": null}
       ],
       "primaryKey": ["deviceId", "startTs", "sport"],
       "indices": []

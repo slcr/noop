@@ -64,14 +64,7 @@ public enum DomainTheme: String, CaseIterable, Sendable {
         }
     }
 
-    /// The data gradient the world samples values along (Charge/Rest = recovery
-    /// scale, Effort = strain ramp), used by sparklines and value-tinted strokes.
-    public var dataGradient: Gradient {
-        switch self {
-        case .charge, .rest, .stress: return StrandPalette.recoveryGradient
-        case .effort:                 return StrandPalette.strainGradient
-        }
-    }
+    public var dataGradient: Gradient { gradient }
 }
 
 // MARK: - Scenic Hero Background (NEW)

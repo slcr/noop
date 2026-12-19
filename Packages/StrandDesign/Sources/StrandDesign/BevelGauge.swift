@@ -198,14 +198,14 @@ public struct BevelGauge: View {
 #Preview("BevelGauge") {
     HStack(spacing: 24) {
         BevelGauge(
-            fraction: 0.78, stops: StrandPalette.recoveryStops,
-            tipColor: StrandPalette.recoveryColor(78), numberText: "78",
+            fraction: 0.78, stops: ScoreRamp.recovery.gradient.stops,
+            tipColor: NoopVisualStyle.chargeRing(78), numberText: "78",
             captionText: "of 100", stateText: "PRIMED",
             diameter: 200, animatedFraction: 0.78
         )
         BevelGauge(
-            fraction: 0.55, stops: StrandPalette.strainStops,
-            tipColor: StrandPalette.strainColor(55), numberText: "11.6",
+            fraction: 0.55, stops: ScoreRamp.effort.gradient.stops,
+            tipColor: ScoreRamp.effort.tip, numberText: "11.6",
             captionText: "of 21", stateText: "MODERATE",
             diameter: 200, animatedFraction: 0.55
         )

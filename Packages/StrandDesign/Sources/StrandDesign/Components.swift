@@ -571,12 +571,12 @@ public struct NoopPrimaryButtonStyle: ButtonStyle {
         let pressed = configuration.isPressed
         return configuration.label
             .font(StrandFont.body.weight(.bold))
-            .foregroundStyle(StrandPalette.goldDeepText)
+            .foregroundStyle(StrandPalette.onAccent)
             .padding(.vertical, 11).padding(.horizontal, 18)
             .frame(maxWidth: .infinity)
             .background(
                 RoundedRectangle(cornerRadius: 13, style: .continuous)
-                    .fill(LinearGradient(gradient: StrandPalette.goldGradient, startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .fill(LinearGradient(gradient: StrandPalette.accentGradient, startPoint: .topLeading, endPoint: .bottomTrailing))
             )
             // A crisp, subtle NEUTRAL elevation — the gold cast-glow read as too much against the
             // clean design, so it's a soft dark lift now, no bloom.
@@ -616,11 +616,11 @@ public struct NoopGhostButtonStyle: ButtonStyle {
         let shape = RoundedRectangle(cornerRadius: 13, style: .continuous)
         return configuration.label
             .font(StrandFont.body.weight(.semibold))
-            .foregroundStyle(StrandPalette.gold)
+            .foregroundStyle(StrandPalette.accent)
             .padding(.vertical, 11).padding(.horizontal, 18)
             .frame(maxWidth: .infinity)
-            .background(shape.fill(StrandPalette.gold.opacity(pressed ? 0.10 : 0)))
-            .overlay(shape.strokeBorder(StrandPalette.gold.opacity(0.3), lineWidth: 1))
+            .background(shape.fill(StrandPalette.accent.opacity(pressed ? 0.10 : 0)))
+            .overlay(shape.strokeBorder(StrandPalette.accent.opacity(0.3), lineWidth: 1))
             .scaleEffect(pressed ? 0.98 : 1)
             .animation(StrandMotion.interactive, value: pressed)
             .contentShape(Rectangle())

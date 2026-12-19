@@ -206,7 +206,7 @@ private struct MotionDemo: View {
                 .offset(y: on ? -24 : 24)
                 .animation(StrandMotion.gentle, value: on)
             Circle()
-                .fill(StrandPalette.recovery100)
+                .fill(StrandPalette.chargeDeep)
                 .frame(width: 60, height: 60)
                 .scaleEffect(breathing ? 1.12 : 0.9)
                 .opacity(breathing ? 0.9 : 0.5)

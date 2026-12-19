@@ -1047,7 +1047,7 @@ private struct DoneStep: View {
                 Spacer()
                 ZStack {
                     Circle()
-                        .fill(StrandPalette.recovery100)
+                        .fill(StrandPalette.chargeDeep)
                         .frame(width: 120, height: 120)
                         .blur(radius: 64)
                         .opacity(appear ? 0.5 : 0)
@@ -1055,7 +1055,7 @@ private struct DoneStep: View {
                     Image(systemName: "point.topleft.down.curvedto.point.bottomright.up")
                         .font(.system(size: 52, weight: .light))
                         .foregroundStyle(
-                            LinearGradient(gradient: StrandPalette.recoveryGradient,
+                            LinearGradient(gradient: ScoreRamp.recovery.gradient,
                                            startPoint: .topLeading, endPoint: .bottomTrailing)
                         )
                         .scaleEffect(appear ? 1 : 0.8)
@@ -1189,9 +1189,9 @@ private struct RadarSweep: View {
 
                 // Center node — accent while searching, mint when bonded.
                 Circle()
-                    .fill(bonded ? StrandPalette.recovery100 : StrandPalette.accent)
+                    .fill(bonded ? StrandPalette.chargeDeep : StrandPalette.accent)
                     .frame(width: 14, height: 14)
-                    .shadow(color: (bonded ? StrandPalette.recovery100 : StrandPalette.accent).opacity(0.8),
+                    .shadow(color: (bonded ? StrandPalette.chargeDeep : StrandPalette.accent).opacity(0.8),
                             radius: ping ? 10 : 4)
 
                 // A discovered "blip" once bonded.
@@ -1259,10 +1259,10 @@ private struct ThreadProgress: View {
                 Capsule()
                     .fill(StrandPalette.hairline)
                 Capsule()
-                    .fill(LinearGradient(gradient: StrandPalette.recoveryGradient,
+                    .fill(LinearGradient(gradient: ScoreRamp.recovery.gradient,
                                          startPoint: .leading, endPoint: .trailing))
                     .frame(width: max(6, geo.size.width * progress))
-                    .shadow(color: StrandPalette.recovery078.opacity(0.6), radius: 6)
+                    .shadow(color: StrandPalette.chargeBright.opacity(0.6), radius: 6)
                     .animation(StrandMotion.gentle, value: progress)
             }
         }

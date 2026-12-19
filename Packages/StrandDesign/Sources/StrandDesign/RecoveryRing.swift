@@ -73,14 +73,14 @@ public struct RecoveryRing: View {
     @State private var bloomPulse: Bool = false
 
     private var fraction: Double { min(max(score / 100.0, 0), 1) }
-    private var tipColor: Color { StrandPalette.recoveryColor(score) }
+    private var tipColor: Color { NoopVisualStyle.chargeRing(score) }
     private var stateWord: String { StrandPalette.recoveryState(score) }
 
     public var body: some View {
         ZStack {
             BevelGauge(
                 fraction: fraction,
-                stops: StrandPalette.recoveryStops,
+                stops: ScoreRamp.charge(score).gradient.stops,
                 tipColor: tipColor,
                 numberText: numberString,
                 captionText: showsLabel ? "of 100" : nil,

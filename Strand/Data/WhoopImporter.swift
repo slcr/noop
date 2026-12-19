@@ -180,7 +180,7 @@ enum WhoopImporter {
                               strain: WhoopExportImporter.effortFromImportedDayStrain(w.activityStrain), distanceM: w.distanceMeters,
                               zonesJSON: zjson, notes: nil, steps: nil)
         }
-        let workoutsWritten = try await store.upsertWorkouts(workouts, deviceId: deviceId)
+        let workoutsWritten = try await store.upsertWorkouts(workouts, deviceId: deviceId, genericRide: RidePreferences.genericRide)
 
         // Import & Data Ingest test mode (Test Centre): emit the per-stage / reject / day-delta trace iff
         // the mode is on. The caller passes a non-nil `trace` ONLY when TestCentre.active(.dataImport), so

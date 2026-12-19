@@ -62,7 +62,7 @@ struct AsleepDurationCard: View {
                 chart: {
                     if pts.count >= 2 {
                         TrendChart(points: pts,
-                                   gradient: StrandPalette.restGradient,
+                                   gradient: ScoreRamp.rest.gradient,
                                    valueRange: Self.trendRange(pts),
                                    showsBars: true,
                                    height: NoopMetrics.chartHeight,

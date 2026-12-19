@@ -78,13 +78,13 @@ public struct StrainGauge: View {
     private var fraction: Double { min(max(strain / outOf, 0), 1) }
     /// Tip tint sampled by the fill FRACTION so it spans the full ember→amber ramp identically on the
     /// 0–100 and 0–21 display scales (a maxed gauge reaches the bright-amber peak, not a stuck ember).
-    private var tipColor: Color { StrandPalette.effortTint(fraction: fraction) }
+    private var tipColor: Color { ScoreRamp.effort.tip }
 
     public var body: some View {
         ZStack {
             BevelGauge(
                 fraction: fraction,
-                stops: StrandPalette.strainStops,
+                stops: ScoreRamp.effort.gradient.stops,
                 tipColor: tipColor,
                 numberText: strainString,
                 captionText: showsLabel ? "of \(Int(outOf.rounded()))" : nil,

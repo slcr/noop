@@ -16,7 +16,7 @@ enum HealthWorkoutType {
         add(.running, "running", "treadmill run")
         add(.walking, "walking", "treadmill walk", "rucking")
         add(.hiking, "hiking", "snowshoeing")
-        add(.cycling, "cycling", "indoor cycle", "mountain biking", "spinning")
+        add(.cycling, "gravel", "road cycling", "cycling", "indoor cycle", "mountain biking", "spinning")
         add(.swimming, "open-water swim", "pool swim", "swimming")
         add(.rowing, "rowing", "row machine")
         add(.elliptical, "elliptical")

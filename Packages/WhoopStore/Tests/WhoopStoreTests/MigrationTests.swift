@@ -4,6 +4,36 @@ import WhoopProtocol
 @testable import WhoopStore
 
 final class MigrationTests: XCTestCase {
+    func testV53ReclassifiesOnlyExistingGenericRides() throws {
+        let queue = try DatabaseQueue()
+        let migrator = WhoopStore.makeMigrator()
+        try migrator.migrate(queue, upTo: "v52-ride-discipline")
+        try queue.write { db in
+            try db.execute(sql: """
+                INSERT INTO workout (deviceId, startTs, endTs, sport, source, distanceM, rideImport, rideDefault, rideOverride)
+                VALUES ('a', 1, 60, 'Cycling', 'whoop', 321, NULL, NULL, NULL),
+                       ('b', 2, 60, 'cycling', 'apple-health', NULL, NULL, NULL, NULL),
+                       ('a', 3, 60, 'Cycling', 'activity-file', NULL, 'Indoor cycle', NULL, NULL),
+                       ('a', 4, 60, 'Cycling', 'whoop', NULL, NULL, 'Road cycling', NULL),
+                       ('a', 5, 60, 'Cycling', 'manual', NULL, NULL, NULL, 'Mountain biking'),
+                       ('a', 6, 60, 'Running', 'manual', NULL, NULL, NULL, NULL)
+                """)
+        }
+        try migrator.migrate(queue)
+        try queue.write { db in
+            let labels = try String.fetchAll(db, sql: """
+                SELECT coalesce(rideOverride, rideImport, rideDefault, sport) FROM workout ORDER BY startTs
+                """)
+            XCTAssertEqual(labels, ["Gravel", "Gravel", "Indoor cycle", "Road cycling", "Mountain biking", "Running"])
+            XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT distanceM FROM workout WHERE startTs = 1 AND sport = 'Cycling'"), 321)
+            try db.execute(sql: "UPDATE workout SET rideOverride = 'Cycling' WHERE startTs = 1")
+        }
+        try migrator.migrate(queue)
+        try queue.read { db in
+            XCTAssertEqual(try String.fetchOne(db, sql: "SELECT rideOverride FROM workout WHERE startTs = 1"), "Cycling")
+        }
+    }
+
     func testInMemoryRunsMigrations() async throws {
         let store = try await WhoopStore.inMemory()
         let tables = try await store.tableNames()

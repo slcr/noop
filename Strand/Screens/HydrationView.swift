@@ -25,6 +25,7 @@ struct HydrationView: View {
     @State private var reloadTick = 0
     /// The animated fill the hero vessel + tube drive to on appear and after each log, so the liquid
     /// rises smoothly rather than snapping (the Today HeroScoreCell idiom).
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var heroFraction: Double = 0
     /// #798 - today's individual logged drinks (for swipe-to-delete + tap-to-edit), and the entry being
     /// edited in the amount sheet (nil when the sheet is closed).
@@ -52,7 +53,7 @@ struct HydrationView: View {
                        onRefresh: { await reload() },
                        // Liquid finish: the same full-bleed day-of-sky backdrop Today + the other liquid
                        // tabs carry, so Hydration sits in one atmosphere.
-                       topBackground: liquidScaffoldSky()) {
+                       topBackground: liquidScaffoldSky(height: 380), topBackgroundScrollHeight: 380) {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 ringSection
                 logSection
@@ -67,10 +68,10 @@ struct HydrationView: View {
             // Rise the hero vessel + tube to the current fill on appear, and re-draw when a log moves it.
             // macOS-13-safe single-param onChange.
             .onChangeCompat(of: fraction) { newFraction in
-                withAnimation(.easeOut(duration: 0.9)) { heroFraction = newFraction }
+                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.9)) { heroFraction = newFraction }
             }
             .onAppear {
-                withAnimation(.easeOut(duration: 0.9)) { heroFraction = fraction }
+                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.9)) { heroFraction = fraction }
             }
         }
         .task(id: reloadTick) { await reload() }
@@ -93,37 +94,34 @@ struct HydrationView: View {
     // MARK: - Hero (the vessel: water filling toward the goal, in litres)
 
     private var ringSection: some View {
-        card {
-            VStack(spacing: NoopMetrics.cardInnerSpacing) {
-                // The signature liquid gauge, filling the "of goal" fraction in the action blue. Water in
-                // a vessel is the literal metaphor here, so it replaces the old flat progress ring. The
-                // litre figure counts up over it; the vessel fills to the SAME animated `heroFraction`
-                // driven on appear / after a log, so the fill and the number roll-up land together.
-                ZStack {
-                    LiquidVessel(value: heroFraction, tint: StrandPalette.accent, animated: true)
-                        .frame(width: 184, height: 184)
-                    VStack(spacing: 2) {
-                        CountUpText(value: HydrationGoal.litres(fromML: totalML),
-                                    format: { String(format: "%.1f", $0) },
-                                    font: StrandFont.rounded(40, weight: .bold),
-                                    color: StrandPalette.textPrimary)
-                            .shadow(color: .black.opacity(0.5), radius: 6, y: 1)
-                        Text(String(localized: "of \(String(format: "%.1f", HydrationGoal.litres(fromML: Double(goalML)))) L"))
-                            .font(StrandFont.subhead)
-                            .foregroundStyle(StrandPalette.textSecondary)
-                    }
-                    .allowsHitTesting(false)   // taps fall through to the vessel → splash
+        VStack(spacing: NoopMetrics.cardInnerSpacing) {
+            ZStack {
+                Circle().fill(.thinMaterial)
+                HydrationWater(level: heroFraction)
+                    .fill(LinearGradient(colors: [StrandPalette.metricCyan.opacity(0.22),
+                                                  StrandPalette.metricCyan.opacity(0.58)],
+                                         startPoint: .top, endPoint: .bottom))
+                    .clipShape(Circle())
+                MetricRing(fraction: fraction, ramp: ScoreRamp(tint: StrandPalette.metricCyan), stroke: 6)
+                VStack(spacing: 2) {
+                    CountUpText(value: HydrationGoal.litres(fromML: totalML),
+                                format: { String(format: "%.1f", $0) },
+                                font: StrandFont.rounded(40, weight: .bold),
+                                color: StrandPalette.textPrimary)
+                    Text(String(localized: "of \(String(format: "%.1f", HydrationGoal.litres(fromML: Double(goalML)))) L"))
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textSecondary)
                 }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Hydration today")
-                .accessibilityValue("\(String(format: "%.1f", HydrationGoal.litres(fromML: totalML))) of \(String(format: "%.1f", HydrationGoal.litres(fromML: Double(goalML)))) litres")
-
-                Text("\(percent)% of today's goal")
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textTertiary)
             }
-            .frame(maxWidth: .infinity)
+            .frame(width: 220, height: 220)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Hydration today")
+            .accessibilityValue("\(String(format: "%.1f", HydrationGoal.litres(fromML: totalML))) of \(String(format: "%.1f", HydrationGoal.litres(fromML: Double(goalML)))) litres")
+            Text("\(percent)% of today's goal")
+                .font(StrandFont.headline)
+                .foregroundStyle(StrandPalette.textPrimary)
         }
+        .frame(maxWidth: .infinity)
     }
 
     // MARK: - Frosted card helper (matches LiquidTodayView.card: rounded 22 + resting hairline)
@@ -174,7 +172,8 @@ struct HydrationView: View {
         NoopButton(title, systemImage: systemImage, kind: .secondary, fullWidth: true) {
             Task { await add(ml: ml) }
         }
-        .accessibilityLabel("Log \(title)")
+        .accessibilityLabel(Text(title))
+        .accessibilityValue("\(ml) millilitres")
     }
 
     // MARK: - Today's logged drinks (#798) - swipe to delete, tap to edit
@@ -478,5 +477,28 @@ private struct HydrationAmountSheet: View {
         .presentationDetents([.height(300)])
         .presentationDragIndicator(.visible)
         #endif
+    }
+}
+
+/// Keep the surface flat at the limits so an empty glass has no visible water.
+private struct HydrationWater: Shape {
+    var level: Double
+    var animatableData: Double {
+        get { level }
+        set { level = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        let y = rect.maxY - rect.height * CGFloat(level)
+        let amplitude = min(rect.height * 0.08, y - rect.minY, rect.maxY - y)
+        return Path { path in
+            path.move(to: CGPoint(x: rect.minX, y: y))
+            path.addCurve(to: CGPoint(x: rect.maxX, y: y),
+                          control1: CGPoint(x: rect.width * 0.35, y: y - amplitude),
+                          control2: CGPoint(x: rect.width * 0.65, y: y + amplitude))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+            path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+            path.closeSubpath()
+        }
     }
 }

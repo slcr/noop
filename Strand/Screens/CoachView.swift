@@ -46,6 +46,7 @@ struct CoachView: View {
     /// rather than a push.
     @State private var showSettings = false
     @State private var showPersonality = false
+    @State private var showHistory = false
     @AppStorage(CoachPersonality.storageKey) private var personality = CoachPersonality.standard
 
     // K4: on-device voice input for the composer (iOS only). macOS gets a no-op stub via
@@ -118,6 +119,9 @@ struct CoachView: View {
                 .environmentObject(repo)
         }
         .sheet(isPresented: $showPersonality) { CoachPersonalityPicker() }
+        .sheet(isPresented: $showHistory) {
+            CoachHistorySheet().environmentObject(coach)
+        }
         .confirmationDialog(
             "Clear conversation?",
             isPresented: $showClearConfirm,
@@ -261,9 +265,21 @@ struct CoachView: View {
     }
 
     private var chatHeader: some View {
-        HStack(alignment: .top) {
-            connectionMenu
-            Spacer()
+        // Stacked rather than one row so the avatar stays centred whatever each side holds (two
+        // controls on the left, one or two on the right).
+        ZStack(alignment: .top) {
+            HStack(alignment: .top, spacing: NoopMetrics.space2) {
+                connectionMenu
+                Button { showHistory = true } label: { headerGlyph("clock.arrow.circlepath") }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Chats")
+                Spacer()
+                Button { coach.newConversation() } label: { headerGlyph("square.and.pencil") }
+                    .buttonStyle(.plain)
+                    .disabled(coach.messages.isEmpty || coach.sending)
+                    .accessibilityLabel("New chat")
+                closeButton
+            }
             VStack(spacing: -NoopMetrics.space2) {
                 avatarButton(size: 56, thinking: coach.sending)
                 Text(coach.sending ? "Coach is thinking…" : personality.name)
@@ -274,8 +290,6 @@ struct CoachView: View {
                     .frame(minHeight: 30)
                     .dashboardGlass(in: Capsule())
             }
-            Spacer()
-            if onClose == nil { Color.clear.frame(width: 44, height: 44) } else { closeButton }
         }
         .padding(.horizontal, NoopMetrics.space4)
         .padding(.bottom, NoopMetrics.space4)

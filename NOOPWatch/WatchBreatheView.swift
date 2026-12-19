@@ -140,15 +140,15 @@ struct WatchBreatheView: View {
 
         return ZStack {
             Circle()
-                .strokeBorder(StrandPalette.restColor.opacity(0.26), lineWidth: 1)
+                .strokeBorder(StrandPalette.breathingColor.opacity(0.26), lineWidth: 1)
                 .frame(width: maxDiameter, height: maxDiameter)
 
             Circle()
                 .fill(
                     RadialGradient(
-                        colors: [StrandPalette.restBright.opacity(0.85),
-                                 StrandPalette.restColor.opacity(0.55),
-                                 StrandPalette.restDeep.opacity(0.80)],
+                        colors: [StrandPalette.breathingBright.opacity(0.85),
+                                 StrandPalette.breathingColor.opacity(0.55),
+                                 StrandPalette.breathingDeep.opacity(0.80)],
                         center: .init(x: 0.4, y: 0.35),
                         startRadius: 1,
                         endRadius: guideDiameter * 0.62
@@ -157,7 +157,7 @@ struct WatchBreatheView: View {
                 .frame(width: guideDiameter, height: guideDiameter)
 
             Circle()
-                .strokeBorder(StrandPalette.restBright.opacity(running ? 0.70 : 0.40), lineWidth: 2)
+                .strokeBorder(StrandPalette.breathingBright.opacity(running ? 0.70 : 0.40), lineWidth: 2)
                 .frame(width: guideDiameter, height: guideDiameter)
 
             centerLabel
@@ -172,7 +172,7 @@ struct WatchBreatheView: View {
             if running {
                 Text(phaseWord)
                     .font(StrandFont.rounded(14, weight: .semibold))
-                    .foregroundStyle(StrandPalette.restBright)
+                    .foregroundStyle(StrandPalette.breathingBright)
                     .animation(.easeInOut(duration: 0.2), value: phase)
                 if !isGuided {
                     Text("\(max(phaseRemaining, 0))")
@@ -265,7 +265,7 @@ struct WatchBreatheView: View {
                         .padding(.vertical, 4)
                         .background(
                             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .fill(len == sessionLength ? StrandPalette.restColor.opacity(0.22) : StrandPalette.surfaceRaised)
+                                .fill(len == sessionLength ? StrandPalette.breathingColor.opacity(0.22) : StrandPalette.surfaceRaised)
                         )
                 }
                 .buttonStyle(.plain)
@@ -289,11 +289,11 @@ struct WatchBreatheView: View {
                             .padding(.vertical, 5)
                             .background(
                                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                    .fill(proto.id == protocolId ? StrandPalette.restColor.opacity(0.22) : StrandPalette.surfaceRaised)
+                                    .fill(proto.id == protocolId ? StrandPalette.breathingColor.opacity(0.22) : StrandPalette.surfaceRaised)
                             )
                             .overlay(
                                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                    .strokeBorder(proto.id == protocolId ? StrandPalette.restBright.opacity(0.6) : Color.clear,
+                                    .strokeBorder(proto.id == protocolId ? StrandPalette.breathingBright.opacity(0.6) : Color.clear,
                                                   lineWidth: 1)
                             )
                     }
@@ -336,9 +336,9 @@ struct WatchBreatheView: View {
             .background(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .fill(running ? StrandPalette.statusCritical.opacity(0.22)
-                                  : StrandPalette.restColor.opacity(0.28))
+                                  : StrandPalette.breathingColor.opacity(0.28))
             )
-            .foregroundStyle(running ? StrandPalette.statusCritical : StrandPalette.restBright)
+            .foregroundStyle(running ? StrandPalette.statusCritical : StrandPalette.breathingBright)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(running ? String(localized: "Stop session") : String(localized: "Start session"))

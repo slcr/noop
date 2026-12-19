@@ -46,6 +46,10 @@ public enum NoopVisualStyle {
                                                   startPoint: .top, endPoint: .bottom)
 
     public static let shadow = Color(light: "#33365C", dark: "#000314")
+    /// Neutral edge for cards, tiles and controls: a near-invisible ring that only separates a
+    /// surface from the canvas (black 5% light, white 8% dark). Paired with `liftShadow`.
+    public static let liftHairline = Color(light: "#191C210D", dark: "#FFFFFF14")
+    public static let liftHairlineWidth: CGFloat = 0.5
 
     public static func chargeRing(_ score: Double?) -> Color {
         ScoreRamp.charge(score).tip
@@ -91,9 +95,19 @@ public struct ScoreRamp {
     // .850 .076 252 → .706 .153 272 → .533 .242 286
     public static let rest = ScoreRamp("#AAD2FF", "#8098FF", "#6B40EE")
 
+    public var gradient: Gradient { Gradient(colors: colors) }
+
+    /// The same colour identities as the Today rings, including pinned and expanded charts.
+    public static let hrv = rest
+    public static let restingHeart = effort
+    public static let fitness = rest.tip
+    public static let fatigue = effort.tip
+
+    /// A calendar encodes the score itself, so its legend uses the same bands as the Charge ring.
+    public static let chargeBands = [0.0, 25, 50, 70].map { charge($0).tip }
+
     public static func charge(_ score: Double?) -> ScoreRamp {
         guard let score else { return recovery }
-        if StrandPalette.isClassic { return ScoreRamp(tint: StrandPalette.recoveryColor(score)) }
         switch score {
         case ..<25: return ScoreRamp("#FFBA8C", "#FF7357", "#FF3765")
         case ..<50: return effort
@@ -129,11 +143,13 @@ public struct NoopPanelSurface: View {
     public var body: some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         #if os(iOS)
-        shape.fill(NoopVisualStyle.surface)
-            .overlay(shape.strokeBorder(NoopVisualStyle.borderHighlight.opacity(0.38), lineWidth: 0.6))
-            .shadow(color: NoopVisualStyle.shadow.opacity(elevated ? 0.10 : 0.065),
-                    radius: elevated ? 10 : 6, y: elevated ? 5 : 3)
-            .opacity(surfaceOpacity)
+        // Same hairline + layered soft lift as `softLift(in:)`, so cards, tiles and controls share one edge.
+        ZStack {
+            SoftLiftShadow(shape: shape, elevated: elevated)
+            shape.fill(NoopVisualStyle.surface)
+        }
+        .overlay(shape.strokeBorder(NoopVisualStyle.liftHairline, lineWidth: NoopVisualStyle.liftHairlineWidth))
+        .opacity(surfaceOpacity)
         #else
         shape
             .fill(
@@ -236,7 +252,13 @@ public struct DashboardLight: View {
 /// when Reduce Transparency is enabled, including on earlier systems.
 public extension View {
     func dashboardGlass<S: Shape>(in shape: S) -> some View {
-        modifier(DashboardGlass(shape: shape))
+        modifier(DashboardGlass(shape: shape, frosted: false))
+    }
+
+    /// Glass washed with the card surface colour. Its system rim reads as soft as a card hairline,
+    /// so glass tiles can sit among cards without a darker outline.
+    func frostedGlass<S: Shape>(in shape: S) -> some View {
+        modifier(DashboardGlass(shape: shape, frosted: true))
     }
 
     @ViewBuilder
@@ -255,6 +277,7 @@ public extension View {
 
 private struct DashboardGlass<S: Shape>: ViewModifier {
     let shape: S
+    let frosted: Bool
     @Environment(\.accessibilityReduceTransparency) private var opaque
 
     @ViewBuilder
@@ -263,7 +286,8 @@ private struct DashboardGlass<S: Shape>: ViewModifier {
         if opaque {
             content.background(NoopVisualStyle.surface, in: shape)
         } else if #available(iOS 26, macOS 26, *) {
-            content.glassEffect(.regular.interactive(), in: shape)
+            content.glassEffect(frosted ? .regular.tint(NoopVisualStyle.surface.opacity(0.6)).interactive()
+                                        : .regular.interactive(), in: shape)
         } else {
             content.background(.regularMaterial, in: shape)
         }
@@ -285,5 +309,64 @@ public struct SummarySurface: View {
         shape.fill(glow).opacity(0.38).blur(radius: 9)
             .overlay(shape.fill(NoopVisualStyle.surface))
             .overlay(shape.strokeBorder(glow.opacity(0.25), lineWidth: 0.7))
+    }
+}
+
+/// Neutral hairline + small layered drop shadow for compact controls and tiles (pills, search
+/// fields, shortcut tiles). Mirrors a "1px ring + 2px soft drop" elevation: a quiet edge in both
+/// appearances, never tinted. The shadow is cut out under the shape, so it also works beneath
+/// translucent Liquid Glass without darkening the glass or shadowing the label inside it.
+public extension View {
+    func softLift<S: InsettableShape>(in shape: S) -> some View {
+        modifier(SoftLift(shape: shape))
+    }
+}
+
+private struct SoftLift<S: InsettableShape>: ViewModifier {
+    let shape: S
+
+    func body(content: Content) -> some View {
+        content
+            .background {
+                SoftLiftShadow(shape: shape, elevated: false)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+            .overlay {
+                shape.strokeBorder(NoopVisualStyle.liftHairline, lineWidth: NoopVisualStyle.liftHairlineWidth)
+                    .allowsHitTesting(false)
+            }
+    }
+}
+
+/// The layered neutral drop under a lifted surface: a tight 2pt contact shadow plus a soft 4pt
+/// ambient one (and a wider third layer for `elevated` popovers). Never tinted, and only the part
+/// outside the shape is drawn.
+struct SoftLiftShadow<S: InsettableShape>: View {
+    let shape: S
+    let elevated: Bool
+
+    var body: some View {
+        // The caster is inset 1pt so its anti-aliased edge stays hidden under the surface; drawn at
+        // full size it left a dark fringe that read as a heavy outline.
+        let caster = shape.inset(by: 1)
+        ZStack {
+            caster.fill(Color.black)
+                .shadow(color: NoopVisualStyle.shadow.opacity(0.08), radius: 1.5, y: 2)
+            caster.fill(Color.black)
+                .shadow(color: NoopVisualStyle.shadow.opacity(0.05), radius: 6, y: 4)
+            if elevated {
+                caster.fill(Color.black)
+                    .shadow(color: NoopVisualStyle.shadow.opacity(0.06), radius: 14, y: 10)
+            }
+        }
+        // Cut the caster out under the surface, so translucent glass or a reduced card opacity
+        // never shows the black fill through.
+        .mask {
+            Rectangle().padding(-40)
+                .overlay { shape.fill(Color.black).blendMode(.destinationOut) }
+                .compositingGroup()
+        }
+        .accessibilityHidden(true)
     }
 }

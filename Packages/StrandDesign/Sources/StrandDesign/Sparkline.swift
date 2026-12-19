@@ -29,7 +29,7 @@ public struct Sparkline: View {
 
     public init(
         values: [Double],
-        gradient: Gradient = StrandPalette.recoveryGradient,
+        gradient: Gradient = ScoreRamp.recovery.gradient,
         range: ClosedRange<Double>? = nil,
         lineWidth: CGFloat = 2,
         showsArea: Bool = true,
@@ -216,7 +216,7 @@ private func sampleHR() -> [Double] {
             )
             .frame(width: 160, height: 44)
         }
-        Sparkline(values: sampleHR(), gradient: StrandPalette.strainGradient)
+        Sparkline(values: sampleHR(), gradient: ScoreRamp.effort.gradient)
             .frame(height: 60)
         Text("Hover any sparkline to read the exact sample under the cursor.")
             .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)

@@ -15,10 +15,10 @@ import Foundation
 // re-presents them in the coupled layout. The only new mapping is the OPTIMAL strain band, a pure
 // display-only read of today's recovery to a suggested strain range (never fed back into scoring).
 //
-// It renders in the LIQUID design language — the three scores are liquid vessels (recovery / strain on the
+// It renders in the LIQUID design language — the three scores are score rings (recovery / strain on the
 // 0–21 axis / sleep performance), the optimal-strain band is a liquid tube, the cards are the frosted liquid
 // surface with UPPERCASE section overlines, and the day-of-sky backdrop carries behind — all routed through
-// StrandPalette so the Classic / Titanium appearance toggle carries automatically. The word "WHOOP" appears
+// StrandPalette. The word "WHOOP" appears
 // in NO shipped UI string here (legal posture); the screen is called "Coupled view".
 //
 // Tap-throughs, matching the sibling screens' deep-link/back behaviour: the hero ring opens the Charge
@@ -135,12 +135,12 @@ struct CoupledView: View {
                 // Regular width (macOS / iPad): hero left, strain + sleep stacked right in a 2-column grid.
                 HStack(alignment: .top, spacing: NoopMetrics.gap) {
                     heroCard
-                        .frame(maxWidth: .infinity)
+                        .frame(minWidth: 280, maxWidth: .infinity)
                     VStack(spacing: NoopMetrics.gap) {
                         strainCard
                         sleepCard
                     }
-                    .frame(maxWidth: .infinity)
+                    .frame(minWidth: 330, maxWidth: .infinity)
                 }
                 // Compact (iPhone): the three cards stack full-width.
                 VStack(spacing: NoopMetrics.gap) {
@@ -169,12 +169,8 @@ struct CoupledView: View {
         return LocalizedStringKey("Today, \(f.string(from: Date()))")
     }
 
-    // MARK: 1. HERO, the recovery vessel, coupled read (tap = the Charge breakdown)
+    // MARK: Recovery
 
-    /// The recovery read as the signature liquid vessel (Today's HeroScoreCell idiom): a Charge-world
-    /// vessel filled to the recovery fraction, with the recovery % counting up over it and the RECOVERY
-    /// overline + readiness pill layered beneath. The whole hero is a button opening the Charge breakdown,
-    /// mirroring Today's Charge-ring tap (A1). The vessel's own tap splashes (number is hit-transparent).
     private var heroCard: some View {
         Button {
             showChargeBreakdown = true
@@ -183,19 +179,12 @@ struct CoupledView: View {
                 VStack(spacing: 14) {
                     SectionHeader("Recovery", overline: "Coupled read")
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    ZStack {
-                        LiquidVessel(value: recovery.map { max(0, min(1, $0 / 100)) },
-                                     tint: StrandPalette.chargeColor, animated: recovery != nil)
-                            // A carried (not-yet-rescored) morning reads dimmed, the Today #802 idiom.
-                            .opacity(isCarryingRecovery ? 0.85 : 1)
-                            .frame(width: 200, height: 200)
-                            // The whole hero opens the Charge breakdown (the original tap contract), so the
-                            // vessel doesn't intercept the tap with its own splash — the Button owns it.
-                            .allowsHitTesting(false)
-                        heroCentre
-                            .allowsHitTesting(false)
-                    }
-                    .frame(width: 200, height: 200)
+                    ScoreRing(value: recovery.map { String(Int($0.rounded())) } ?? "—",
+                              fraction: recovery.map { $0 / 100 }, ramp: .charge(recovery),
+                              prominent: true, floating: true)
+                        .opacity(isCarryingRecovery ? 0.85 : 1)
+                        .frame(width: 200, height: 200)
+                    if let word = TodayView.readinessWord(readinessLevel) { readinessPill(word) }
                     heroCaption
                 }
                 .frame(maxWidth: .infinity)
@@ -206,39 +195,6 @@ struct CoupledView: View {
         .accessibilityElement(children: .combine)
         .accessibilityLabel(heroAccessibilityLabel)
         .accessibilityHint("See what shaped your Charge")
-    }
-
-    /// The centre stack over the vessel: the recovery % counting up in white over the fluid, a RECOVERY
-    /// overline in the SAMPLED recovery colour, and the one-word readiness pill (Push / Maintain / Rest,
-    /// #205 read).
-    @ViewBuilder
-    private var heroCentre: some View {
-        let sampled = recovery.map { StrandPalette.recoveryColor($0) } ?? StrandPalette.textTertiary
-        VStack(spacing: 4) {
-            if let r = recovery {
-                CountUpText(value: r,
-                            format: { "\(Int($0.rounded()))%" },
-                            font: StrandFont.number(48),
-                            color: .white)
-                    .shadow(color: .black.opacity(0.5), radius: 6, y: 1)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-            } else {
-                Text("—")
-                    .font(StrandFont.number(48))
-                    .foregroundStyle(.white)
-                    .shadow(color: .black.opacity(0.5), radius: 6, y: 1)
-            }
-            Text("RECOVERY")
-                .font(StrandFont.overline)
-                .tracking(StrandFont.overlineTracking)
-                .foregroundStyle(sampled)
-            if let word = TodayView.readinessWord(readinessLevel) {
-                readinessPill(word)
-                    .padding(.top, 2)
-            }
-        }
-        .padding(.horizontal, 24)
     }
 
     /// The honest state line under the ring: the "Last night · <date>" stamp when carrying a prior score
@@ -290,49 +246,24 @@ struct CoupledView: View {
         }
     }
 
-    // MARK: 2. STRAIN ROW, the effort vessel + coupled stat stack
+    // MARK: 2. STRAIN ROW, the effort ring + coupled stat stack
 
     private var strainCard: some View {
         card {
             VStack(alignment: .leading, spacing: 14) {
                 SectionHeader("Day Strain", overline: "Effort", trailing: strainBandWord)
                 HStack(alignment: .center, spacing: 16) {
-                    // Left: the liquid vessel filled to the 0–21 Day-Strain fraction (Effort world), with the
-                    // strain value counting up over the fluid — the coupled read on the classic 0–21 axis.
-                    ZStack {
-                        LiquidVessel(value: dayStrain21.map { max(0, min(1, $0 / 21)) },
-                                     tint: StrandPalette.effortColor, animated: dayStrain21 != nil)
-                            .frame(width: 148, height: 148)
-                        Group {
-                            if let s = dayStrain21 {
-                                CountUpText(value: s,
-                                            format: { String(format: "%.1f", $0) },
-                                            font: StrandFont.number(34),
-                                            color: .white)
-                            } else {
-                                Text("—").font(StrandFont.number(34)).foregroundStyle(.white)
-                            }
-                        }
-                        .shadow(color: .black.opacity(0.5), radius: 6, y: 1)
-                        .lineLimit(1).minimumScaleFactor(0.5)
-                        .allowsHitTesting(false)
-                    }
-                    .frame(width: 148, height: 148)
+                    ScoreRing(value: dayStrain21.map { String(format: "%.1f", $0) } ?? "—",
+                              fraction: dayStrain21.map { $0 / 21 }, ramp: .effort,
+                              showsPercent: false, prominent: true, floating: true)
+                        .frame(width: 122, height: 122)
 
-                    // Right: the coupled stat stack, OPTIMAL range (with a liquid tube band), calories, workouts.
-                    VStack(alignment: .leading, spacing: 14) {
-                        optimalStat
-                        // heroStat renders `Text(title.uppercased())`, so `title` is a plain String and
-                        // a bare literal would NOT localize — pass the resolved localized value (the
-                        // catalog already carries Calories/Workouts) so German shows KALORIEN, not CALORIES.
-                        heroStat(String(localized: "Calories"),
-                                 caloriesText,
-                                 tint: StrandPalette.metricAmber)
-                        heroStat(String(localized: "Workouts"),
-                                 "\(workoutsToday)",
-                                 tint: StrandPalette.textPrimary)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    optimalStat
+                }
+                Divider()
+                HStack(spacing: NoopMetrics.space3) {
+                    heroStat(String(localized: "Calories"), caloriesText, tint: StrandPalette.metricAmber)
+                    heroStat(String(localized: "Workouts"), "\(workoutsToday)", tint: StrandPalette.textPrimary)
                 }
             }
         }
@@ -362,7 +293,9 @@ struct CoupledView: View {
                 .font(StrandFont.number(20))
                 .foregroundStyle(StrandPalette.chargeColor)
                 .lineLimit(1).minimumScaleFactor(0.6)
-            LiquidTube(frac: optimalUpperFraction, tint: StrandPalette.chargeColor, height: 8, animated: false)
+            if optimalUpperFraction > 0 {
+                LiquidTube(frac: optimalUpperFraction, tint: StrandPalette.chargeColor, height: 8, animated: false)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -402,27 +335,11 @@ struct CoupledView: View {
         } label: {
             card {
                 VStack(alignment: .leading, spacing: 14) {
-                    SectionHeader("Sleep performance", overline: "Last night", trailing: String(localized: "Rest"))
+                    SectionHeader("Sleep performance", overline: "Last night")
                     HStack(alignment: .center, spacing: 16) {
-                        // Left: the SLEEP PERFORMANCE % as the liquid vessel (Rest world), with the score
-                        // counting up over the fluid. Empty vessel when there's no scored performance.
-                        ZStack {
-                            // heroCard opts its vessel out of hit testing so the Button owns the tap;
-                            // this ring keeps its splash instead and lets the NavigationLink run alongside.
-                            LiquidVessel(value: sleepPerformance.map { max(0, min(1, $0 / 100)) },
-                                         tint: StrandPalette.restColor, animated: false,
-                                         tapPassesThrough: true)
-                                .frame(width: 88, height: 88)
-                            if let p = sleepPerformance {
-                                CountUpText(value: p,
-                                            format: { "\(Int($0.rounded()))" },
-                                            font: StrandFont.number(24),
-                                            color: .white)
-                                    .shadow(color: .black.opacity(0.5), radius: 6, y: 1)
-                                    .allowsHitTesting(false)
-                            }
-                        }
-                        .frame(width: 88, height: 88)
+                        ScoreRing(value: sleepPerformance.map { String(Int($0.rounded())) } ?? "—",
+                                  fraction: sleepPerformance.map { $0 / 100 }, ramp: .rest, floating: true)
+                            .frame(width: 88, height: 88)
 
                         // Right: the slept-vs-needed two-line read + last night's bed–wake span footnote.
                         VStack(alignment: .leading, spacing: 4) {

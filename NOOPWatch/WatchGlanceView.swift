@@ -47,13 +47,13 @@ struct WatchGlanceView: View {
                 // a bare literal would bypass the string catalog entirely.
                 ScoreRing(label: String(localized: "Charge"), value: snap.charge,
                           calibrating: snap.chargeCalibrating || stale,
-                          color: StrandPalette.chargeColor)
+                          color: NoopVisualStyle.chargeRing(snap.charge.map { Double($0) }))
                 ScoreRing(label: String(localized: "Effort"), value: snap.effort,
                           calibrating: snap.effortCalibrating || stale,
-                          color: StrandPalette.effortColor)
+                          color: ScoreRamp.effort.tip)
                 ScoreRing(label: String(localized: "Rest"), value: snap.rest,
                           calibrating: snap.restCalibrating || stale,
-                          color: StrandPalette.restColor)
+                          color: ScoreRamp.rest.tip)
             }
             .frame(maxWidth: .infinity)
 
@@ -99,7 +99,7 @@ struct WatchGlanceView: View {
             HStack(spacing: 6) {
                 Image(systemName: "bed.double.fill")
                     .font(.system(size: 11))
-                    .foregroundStyle(StrandPalette.restColor)
+                    .foregroundStyle(ScoreRamp.rest.tip)
                 Text(summary)
                     .font(StrandFont.caption)
                     .foregroundStyle(StrandPalette.textSecondary)

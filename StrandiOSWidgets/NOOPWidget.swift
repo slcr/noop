@@ -62,17 +62,15 @@ struct NOOPWidgetView: View {
     // MARK: - Colours (match Today's GlowRing domain constants)
 
     private var chargeColor: Color {
-        snap.recovery != nil ? StrandPalette.chargeColor : StrandPalette.textTertiary
+        snap.recovery.map { NoopVisualStyle.chargeRing(Double($0)) } ?? StrandPalette.textTertiary
     }
 
-    /// Fixed domain accent — same as `TodayView.effortRing` (`StrandPalette.effortColor`), not the
-    /// value-sampled `effortTint` ramp the old footer bolt used.
     private var effortColor: Color {
-        snap.effort != nil ? StrandPalette.effortColor : StrandPalette.textTertiary
+        snap.effort != nil ? ScoreRamp.effort.tip : StrandPalette.textTertiary
     }
 
     private var restColor: Color {
-        snap.rest != nil ? StrandPalette.restColor : StrandPalette.textTertiary
+        snap.rest != nil ? ScoreRamp.rest.tip : StrandPalette.textTertiary
     }
 
     /// Effort centre/accessory text: pre-formatted #313 display when present, else whole-number 0–100.

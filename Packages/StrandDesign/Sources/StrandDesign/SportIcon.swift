@@ -33,6 +33,8 @@ public enum KnownWorkoutType: String, CaseIterable, Sendable {
     case polo = "Polo"
     case skydiving = "Skydiving"
     case hiking = "Hiking"
+    case gravel = "Gravel"
+    case roadCycling = "Road cycling"
     case cycling = "Cycling"
     case openWaterSwim = "Open-water swim"
     case rowing = "Rowing"
@@ -132,6 +134,8 @@ public enum KnownWorkoutType: String, CaseIterable, Sendable {
         let s = sport.lowercased()
         // Order matters: more specific tokens before broader ones (padel before tennis, treadmill before run).
         switch true {
+        case s.contains("gravel"): return .gravel
+        case s.contains("road") && (s.contains("cycl") || s.contains("bik")): return .roadCycling
         case s.contains("treadmill") && s.contains("walk"): return .treadmillWalk
         case s.contains("treadmill"):                       return .treadmillRun
         case s.contains("open") && s.contains("swim"):      return .openWaterSwim
@@ -272,6 +276,8 @@ public enum WorkoutTypeIconography {
             return systemOrCustom("airplane.departure", fallbackSystem: "wind")
         case .hiking:
             return systemOrCustom("figure.hiking", .hikingStick)
+        case .gravel: return .system("mountain.2.fill")
+        case .roadCycling: return .system("road.lanes")
         case .cycling:
             return systemOrCustom("figure.outdoor.cycle", fallbackSystem: "bicycle")
         case .openWaterSwim:

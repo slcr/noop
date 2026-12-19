@@ -98,7 +98,6 @@ struct ValuePreview: View {
 /// Today in miniature.
 struct MiniScreen: View {
     var accent: Color = StrandPalette.accent
-    var chart: ChartStyle = StrandPalette.chartStyle
     var sky = true
     var cardOpacity = 1.0
     /// The older Today: a photo scene and a plain list.
@@ -116,14 +115,14 @@ struct MiniScreen: View {
             }
             VStack(spacing: 5) {
                 if classic {
-                    ring(StrandPalette.recoveryGradient(chart), size: 24)
+                    ring(ScoreRamp.recovery.gradient, size: 24)
                     row
                     row
                 } else {
                     HStack(spacing: 5) {
-                        ring(StrandPalette.strainGradient(chart), size: 17)
-                        ring(StrandPalette.recoveryGradient(chart), size: 24)
-                        ring(Gradient(colors: [StrandPalette.sleepLight, StrandPalette.sleepDeep]), size: 17)
+                        ring(ScoreRamp.effort.gradient, size: 17)
+                        ring(ScoreRamp.recovery.gradient, size: 24)
+                        ring(ScoreRamp.rest.gradient, size: 17)
                     }
                     HStack(spacing: 4) {
                         card
@@ -190,7 +189,7 @@ struct PresetPreview: View {
 
     var body: some View {
         if let recipe = preset.recipe {
-            MiniScreen(accent: recipe.accent.accent, chart: recipe.chart, sky: recipe.backdrop,
+            MiniScreen(accent: recipe.accent.accent, sky: recipe.backdrop,
                        cardOpacity: Double(recipe.cardOpacity) / 100)
         }
     }
@@ -257,24 +256,6 @@ struct AccentPreview: View {
     }
 }
 
-struct ChartColoursPreview: View {
-    let style: ChartStyle
-
-    var body: some View {
-        VStack(spacing: NoopMetrics.space2) {
-            ramp(StrandPalette.recoveryGradient(style))
-            ramp(StrandPalette.strainGradient(style))
-        }
-        .padding(.horizontal, NoopMetrics.space4)
-    }
-
-    private func ramp(_ gradient: Gradient) -> some View {
-        Capsule()
-            .fill(LinearGradient(gradient: gradient, startPoint: .leading, endPoint: .trailing))
-            .frame(height: 12)
-    }
-}
-
 /// One example night. `emphasis` fades every other stage.
 struct SleepChartPreview: View {
     let style: SleepChartStyle
@@ -327,7 +308,7 @@ struct TrendChartPreview: View {
     var body: some View {
         Canvas { context, size in
             let shading = GraphicsContext.Shading.linearGradient(
-                StrandPalette.recoveryGradient,
+                ScoreRamp.recovery.gradient,
                 startPoint: CGPoint(x: 0, y: size.height), endPoint: .zero)
             let step = size.width / CGFloat(Self.values.count)
             switch style {
@@ -370,7 +351,7 @@ struct EffortCurvePreview: View {
                 let point = CGPoint(x: size.width * x, y: size.height * (1 - weight(x)))
                 if index == 0 { path.move(to: point) } else { path.addLine(to: point) }
             }
-            context.stroke(path, with: .linearGradient(StrandPalette.strainGradient, startPoint: .zero,
+            context.stroke(path, with: .linearGradient(ScoreRamp.effort.gradient, startPoint: .zero,
                                                        endPoint: CGPoint(x: size.width, y: 0)),
                            style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
         }
@@ -512,7 +493,7 @@ enum AppIconChoice: String, CaseIterable {
 
 // MARK: - Returning after a rebuild
 
-/// Accent and chart colours rebuild the whole app (`.noopAccent`, `.chartStyle`), which would throw the
+/// Changing the accent rebuilds the app (`.noopAccent`), which would throw the
 /// wearer out of Settings. The page leaves its name here first, and the shell reopens it.
 @MainActor enum SettingsReturn {
     static var page: SettingsPage?

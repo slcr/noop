@@ -55,9 +55,9 @@ struct NightDetailCard: View {
                     value: pctValue(perf.latest),
                     caption: tileCaption(latestDay: perf.latestDay, latest: perf.latest,
                                          typical: perf.typical, suffix: "%"),
-                    accent: perf.latest.map { StrandPalette.recoveryColor($0) } ?? StrandPalette.textPrimary,
+                    accent: perf.latest.map { _ in ScoreRamp.rest.tip } ?? StrandPalette.textPrimary,
                     sparkline: spark(perf.series),
-                    sparkColor: StrandPalette.restColor)
+                    sparkColor: ScoreRamp.rest.tip)
 
                 StatTile(
                     label: "Efficiency",
@@ -73,18 +73,18 @@ struct NightDetailCard: View {
                     value: pctValue(cons.latest),
                     caption: tileCaption(latestDay: cons.latestDay, latest: cons.latest,
                                          typical: cons.typical, suffix: "%"),
-                    accent: cons.latest.map { StrandPalette.recoveryColor($0) } ?? StrandPalette.textPrimary,
+                    accent: cons.latest.map { _ in ScoreRamp.rest.tip } ?? StrandPalette.textPrimary,
                     sparkline: spark(cons.series),
-                    sparkColor: StrandPalette.metricCyan)
+                    sparkColor: ScoreRamp.rest.tip)
 
                 StatTile(
                     label: "Hours vs Needed",
                     value: pctValue(need.latest),
                     caption: tileCaption(latestDay: need.latestDay, latest: need.latest,
                                          typical: need.typical, suffix: "%"),
-                    accent: need.latest.map { StrandPalette.recoveryColor(min(100, $0)) } ?? StrandPalette.textPrimary,
+                    accent: need.latest.map { _ in ScoreRamp.rest.tip } ?? StrandPalette.textPrimary,
                     sparkline: spark(need.series),
-                    sparkColor: StrandPalette.restColor)
+                    sparkColor: ScoreRamp.rest.tip)
 
                 StatTile(
                     label: "Restorative",

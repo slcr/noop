@@ -154,29 +154,23 @@ enum TrendsReportData {
 
 // MARK: - Metric → colour world
 
-/// The line/accent hue for each report metric — drives the card tint + sparkline gradient
-/// so each metric reads in its established colour world (Charge green, Effort blue, Rest/HRV
-/// blue, Resting-HR burnt-orange) — WHOOP score tokens, no gold.
+/// Keep the report sparklines and card accents aligned with the interactive charts.
 private extension ReportMetric {
-    /// The line/accent colour for the metric, keeping each its long-standing hue.
-    var accent: Color {
+    private var ramp: ScoreRamp {
         switch self {
-        case .workouts:    return StrandPalette.effortColor  // activity → the Effort world
-        case .stress:      return StrandPalette.stressColor  // the Stress world hue
-        case .recovery:    return StrandPalette.chargeColor
-        case .strain:      return StrandPalette.effortColor
-        case .sleepHours:  return StrandPalette.restColor
-        case .hrv:         return StrandPalette.metricPurple
-        case .restingHr:   return StrandPalette.metricRose
-        case .respRate:    return StrandPalette.metricCyan   // breath / air — teal
-        case .skinTempDev: return StrandPalette.metricRose   // temperature — warm (shares RHR's hue)
+        case .workouts, .strain: return .effort
+        case .recovery: return .recovery
+        case .sleepHours: return .rest
+        case .hrv: return .hrv
+        case .restingHr: return .restingHeart
+        case .stress: return ScoreRamp(tint: StrandPalette.stressColor)
+        case .respRate: return .recovery
+        case .skinTempDev: return ScoreRamp(tint: StrandPalette.metricRose)
         }
     }
 
-    /// The sparkline gradient (deep → bright in the metric's hue).
-    var sparkGradient: Gradient {
-        Gradient(colors: [accent.opacity(0.45), accent])
-    }
+    var accent: Color { ramp.tip }
+    var sparkGradient: Gradient { ramp.gradient }
 }
 
 // MARK: - The rendered page

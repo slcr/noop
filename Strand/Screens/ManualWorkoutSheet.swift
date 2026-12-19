@@ -72,7 +72,7 @@ struct ManualWorkoutSheet: View {
         let e = editing
         // Seeds the LOCALE-STABLE editable form, not the localized display: the field's content is
         // persisted verbatim on save, and a translated word would split cross-source dedup per language.
-        _sport = State(initialValue: e.map { WorkoutSource.editableSport($0.sport) } ?? "")
+        _sport = State(initialValue: e.map { WorkoutSource.editableSport($0.classifiedSport) } ?? "")
         // A fresh add opens on a VALID 45 minute session ending now, keeping the long-standing 45 minute
         // default length. It used to start at `Date()` with a 45 minute duration, so the implied end was
         // always 45 minutes in the future and `buildManualRow` rejected it: the sheet opened with Save

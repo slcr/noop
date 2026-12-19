@@ -165,6 +165,26 @@ final class JournalWorkoutAppleCacheTests: XCTestCase {
 
     // MARK: - workout
 
+    func testRideMetadataSurvivesReimportAndPreservesKeys() async throws {
+        let store = try await WhoopStore.inMemory()
+        let rows = [100, 200].map { WorkoutRow(startTs: $0, endTs: $0 + 60, sport: "Cycling",
+            source: "apple", durationS: 60, energyKcal: nil, avgHr: nil, maxHr: nil,
+            strain: 10, distanceM: 500, zonesJSON: nil, notes: "kept", steps: nil) }
+        try await store.upsertWorkouts(rows, deviceId: "a", genericRide: .gravel)
+        try await store.upsertWorkouts(rows, deviceId: "b")
+        try await store.upsertWorkouts(rows, deviceId: "a", genericRide: .road)
+        let first = try await store.workouts(deviceId: "a", from: 0, to: 500, limit: 5)
+        XCTAssertEqual(first.map(\.ride), [.gravel, .gravel])
+        try await store.classifyRides(first, as: .road, deviceIds: ["a"])
+        try await store.upsertWorkouts(rows, deviceId: "a", genericRide: .gravel)
+        let saved = try await store.workouts(deviceId: "a", from: 0, to: 500, limit: 5)
+        XCTAssertEqual(saved.map(\.ride), [.road, .road])
+        XCTAssertEqual(saved.map(\.sport), ["Cycling", "Cycling"])
+        XCTAssertEqual(saved.map(\.notes), ["kept", "kept"])
+        let other = try await store.workouts(deviceId: "b", from: 0, to: 500, limit: 5)
+        XCTAssertEqual(other, rows)
+    }
+
     func testWorkoutUpsertReadAndIdempotency() async throws {
         let store = try await WhoopStore.inMemory()
         let w = WorkoutRow(startTs: 1_000, endTs: 4_600, sport: "run", source: "apple",
