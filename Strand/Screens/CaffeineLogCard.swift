@@ -1,14 +1,14 @@
 import SwiftUI
 import StrandDesign
 
-/// Caffeine window (#526) — log a caffeine intake (time + OPTIONAL mg) and see a plain on-device
+/// Caffeine window (#526) — log a drink (espresso, cappuccino, tea…) and see a plain on-device
 /// "still active" hint. OPT-IN, manual-first: nothing shows until the user logs an intake, and the
 /// estimate is clearly framed as a rough guide from a ~5–6 h half-life decay, never a measurement or a
 /// health claim. Reuses the journal logging patterns (UserDefaults-backed store, pill controls, NoopCard).
 ///
-/// Honesty is enforced in the model (`CaffeineDecay` / `CaffeineLogStore`): an unknown amount stays
-/// unknown (we never invent mg), the active hint covers the dose-unknown case in words, and the copy
-/// states it's an estimate from what was logged.
+/// Honesty is enforced in the model (`CaffeineDecay` / `CaffeineLogStore`): a tapped drink carries its
+/// TYPICAL amount (`CaffeineDrink.typicalMg`, and the copy says so), an Apple Health intake keeps its
+/// logged dose, and the copy states it's a rough estimate from what was logged.
 struct CaffeineLogCard: View {
     /// The shared UserDefaults-backed store (#949). Shared rather than owned here so the Apple Health
     /// import and this card write through the same instance — see `CaffeineLogStore.shared`.
@@ -18,8 +18,9 @@ struct CaffeineLogCard: View {
     @State private var tick = Date()
     private let ticker = Timer.publish(every: 60, on: .main, in: .common).autoconnect()
 
-    @State private var mgDraft = ""
-    /// "How long ago" quick options for logging — hours back from now.
+    /// "When" for the next tap, in hours back from now (0 = now). Stays put between taps so several
+    /// drinks from this morning can be logged in a row.
+    @State private var hoursAgo = 0
     private let quickHoursAgo: [Int] = [0, 1, 2, 3]
 
     // PR#566 (mvanhorn) — caffeine cutoff window + late-intake nudge. OPT-IN (default OFF, manual-first):
@@ -35,12 +36,7 @@ struct CaffeineLogCard: View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             SectionHeader("Caffeine", overline: "Log")
             NoopCard(tint: StrandPalette.accent) {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("Log a coffee, tea, or energy drink and NOOP shows a rough estimate of how much may still be active. It's a guide based on a typical 5 to 6 hour half-life, not a measurement.")
-                        .font(StrandFont.footnote)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                        .fixedSize(horizontal: false, vertical: true)
-
+                VStack(alignment: .leading, spacing: 12) {
                     activeHint
 
                     // PR#566 — the late-intake nudge sits right under the active hint when the cutoff is on
@@ -49,40 +45,119 @@ struct CaffeineLogCard: View {
 
                     Divider().overlay(StrandPalette.hairline)
 
-                    // Optional amount — leave blank if you don't know it. We never invent a number.
-                    HStack {
-                        TextField("Amount in mg (optional)", text: $mgDraft)
-                            .textFieldStyle(.roundedBorder)
-                        #if os(iOS)
-                            .keyboardType(.numberPad)
-                        #endif
-                        Text("mg")
-                            .font(StrandFont.footnote)
-                            .foregroundStyle(StrandPalette.textTertiary)
-                    }
+                    whenRow
+                    drinkGrid
 
-                    // Log "now" or a quick number of hours ago — mirrors the journal's day-pill row.
-                    HStack {
-                        Text("Had it")
-                            .font(StrandFont.footnote)
-                            .foregroundStyle(StrandPalette.textSecondary)
-                        Spacer()
-                        ForEach(quickHoursAgo, id: \.self) { h in
-                            logPill(h == 0 ? "Now" : "\(h)h ago", hoursAgo: h)
-                        }
+                    Text("Uses a typical amount per drink and a 5 to 6 hour half-life. A rough guide, not a measurement.")
+                        .font(StrandFont.caption)
+                        .foregroundStyle(StrandPalette.textTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    if !todayIntakes.isEmpty {
+                        Divider().overlay(StrandPalette.hairline)
+                        loggedList
                     }
 
                     Divider().overlay(StrandPalette.hairline)
                     cutoffSection
-
-                    if !store.intakes.isEmpty {
-                        Divider().overlay(StrandPalette.hairline)
-                        loggedList
-                    }
                 }
             }
         }
         .onReceive(ticker) { tick = $0 }
+    }
+
+    // MARK: - Drinks
+
+    /// Intakes logged on today's calendar day, newest first (the store keeps 48 h for the estimate).
+    private var todayIntakes: [CaffeineIntake] {
+        store.intakes.filter { Calendar.current.isDate($0.at, inSameDayAs: tick) }
+    }
+
+    private func todayCount(_ drink: CaffeineDrink) -> Int {
+        todayIntakes.filter { $0.drink == drink }.count
+    }
+
+    /// When the next tapped drink was had: now or a few hours back. Falls back to a stacked layout when
+    /// the label and pills don't fit one line (long translations), so a pill never wraps.
+    private var whenRow: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack {
+                whenLabel
+                Spacer()
+                whenPills
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                whenLabel
+                whenPills
+            }
+        }
+    }
+
+    private var whenLabel: some View {
+        Text("When")
+            .font(StrandFont.footnote)
+            .foregroundStyle(StrandPalette.textSecondary)
+    }
+
+    private var whenPills: some View {
+        HStack(spacing: 6) {
+            ForEach(quickHoursAgo, id: \.self) { h in
+                pillButton(h == 0 ? "Now" : "\(h)h ago", selected: hoursAgo == h) { hoursAgo = h }
+            }
+        }
+    }
+
+    /// One tile per drink; a tap logs one serving at the chosen time. The badge counts today's servings.
+    private var drinkGrid: some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 8)], spacing: 8) {
+            ForEach(CaffeineDrink.allCases) { drink in
+                drinkTile(drink)
+            }
+        }
+    }
+
+    private func drinkTile(_ drink: CaffeineDrink) -> some View {
+        let count = todayCount(drink)
+        return Button {
+            let at = Calendar.current.date(byAdding: .hour, value: -hoursAgo, to: Date()) ?? Date()
+            store.log(drink, at: at)
+        } label: {
+            VStack(spacing: 6) {
+                Image(systemName: drink.symbol)
+                    .font(StrandFont.glyph(18, weight: .medium))
+                    .foregroundStyle(count > 0 ? StrandPalette.accent : StrandPalette.textSecondary)
+                    .frame(height: 22)
+                Text(verbatim: drink.title)
+                    .font(StrandFont.caption)
+                    .foregroundStyle(StrandPalette.textPrimary)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.85)
+            }
+            .frame(maxWidth: .infinity, minHeight: 74)
+            .padding(.horizontal, 4)
+            .background(count > 0 ? StrandPalette.accent.opacity(0.10) : StrandPalette.surfaceInset,
+                        in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .stroke(count > 0 ? StrandPalette.accent.opacity(0.45) : StrandPalette.hairline, lineWidth: 1))
+            .overlay(alignment: .topTrailing) {
+                if count > 0 {
+                    Text(verbatim: "\(count)×")
+                        .font(StrandFont.caption.weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(StrandPalette.surfaceBase)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(StrandPalette.accent, in: Capsule())
+                        .padding(6)
+                }
+            }
+            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
+        .buttonStyle(LiquidPressStyle())
+        .accessibilityLabel(Text(verbatim: drink.title))
+        .accessibilityValue(Text("\(count) today"))
+        .accessibilityHint(Text("Logs one"))
     }
 
     // MARK: - Cutoff window (PR#566) — bedtime + late-intake nudge
@@ -226,7 +301,7 @@ struct CaffeineLogCard: View {
             .accessibilityElement(children: .combine)
         } else {
             Text(store.intakes.isEmpty
-                 ? "No caffeine logged. Log an intake to see an estimate."
+                 ? "No caffeine logged yet. Tap a drink below."
                  : "Estimated mostly cleared. Nothing logged is likely still active.")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
@@ -270,7 +345,7 @@ struct CaffeineLogCard: View {
         Text("Logged today")
             .font(StrandFont.caption)
             .foregroundStyle(StrandPalette.textTertiary)
-        ForEach(store.intakes) { intake in
+        ForEach(todayIntakes) { intake in
             HStack {
                 Text(intakeLabel(intake))
                     .font(StrandFont.body)
@@ -300,6 +375,9 @@ struct CaffeineLogCard: View {
 
     private func intakeLabel(_ intake: CaffeineIntake) -> String {
         let time = Self.timeFormatter.string(from: intake.at)
+        if let drink = intake.drink {
+            return String(localized: "\(time) · \(drink.title)")
+        }
         if let mg = intake.mg {
             return String(localized: "\(time) · \(Int(mg.rounded())) mg")
         }
@@ -308,20 +386,13 @@ struct CaffeineLogCard: View {
 
     // MARK: - Controls
 
-    private func logPill(_ label: LocalizedStringKey, hoursAgo: Int) -> some View {
-        pillButton(label, selected: false) {
-            let mg = Double(mgDraft.trimmingCharacters(in: .whitespaces))   // nil if blank/invalid
-            let at = Calendar.current.date(byAdding: .hour, value: -hoursAgo, to: tick) ?? tick
-            store.log(at: at, mg: mg)
-            mgDraft = ""
-        }
-    }
-
     private func pillButton(_ label: LocalizedStringKey, selected: Bool,
                             action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(label)
                 .font(StrandFont.footnote)
+                .lineLimit(1)
+                .fixedSize()
                 .foregroundStyle(selected ? StrandPalette.surfaceBase : StrandPalette.textSecondary)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 5)

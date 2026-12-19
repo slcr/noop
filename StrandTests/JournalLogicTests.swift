@@ -163,8 +163,10 @@ final class JournalLogicTests: XCTestCase {
         store.items = []   // start from a clean catalog for a deterministic assertion
         let canonical = "Did you have caffeine late in the day?"
 
-        // Before: display resolves to the canonical verbatim.
-        XCTAssertEqual(store.displayName(for: canonical), canonical)
+        // Before: display resolves to the starter's short label (display only, the key is unchanged).
+        let starterLabel = JournalCatalogStore.starterLabel(for: canonical)
+        XCTAssertNotNil(starterLabel)
+        XCTAssertEqual(store.displayName(for: canonical), starterLabel)
 
         store.rename(canonical, to: "Caffeine")
 
@@ -184,10 +186,20 @@ final class JournalLogicTests: XCTestCase {
         XCTAssertEqual(caffeine?.canonical, canonical,
                        "the engine key is preserved end to end, logged/imported days still join")
 
-        // Clearing the rename (blank) falls back to the canonical.
+        // Clearing the rename (blank) falls back to the starter label; the key is still the canonical.
         store.rename(canonical, to: "   ")
-        XCTAssertEqual(store.displayName(for: canonical), canonical)
+        XCTAssertEqual(store.displayName(for: canonical), starterLabel)
         XCTAssertEqual(store.item(for: canonical)?.canonical, canonical)
+    }
+
+    func testStarterLabelsCoverEveryStarterAndMatchNormalisedImports() {
+        for q in JournalCatalogStore.starterQuestions {
+            XCTAssertNotNil(JournalCatalogStore.starterLabel(for: q), "missing short label for \(q)")
+        }
+        // An imported cell with stray whitespace still gets the label (same norm key, #224).
+        XCTAssertEqual(JournalCatalogStore.starterLabel(for: "Did you take magnesium?\n"),
+                       JournalCatalogStore.starterLabel(for: "Did you take magnesium?"))
+        XCTAssertNil(JournalCatalogStore.starterLabel(for: "Did you meditate?"))
     }
 
     @MainActor

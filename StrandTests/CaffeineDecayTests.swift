@@ -141,6 +141,29 @@ final class CaffeineDecayTests: XCTestCase {
     }
 
     @MainActor
+    func testLoggedDrinkCarriesTypicalAmountAndSurvivesReload() {
+        let now = Date(timeIntervalSince1970: 1_000_000)
+        let suite = UserDefaults(suiteName: "caffeine.test.\(UUID().uuidString)")!
+        let writer = CaffeineLogStore(defaults: suite, now: { now })
+        writer.log(.cappuccino, at: now)
+        XCTAssertEqual(writer.intakes.first?.drink, .cappuccino)
+        XCTAssertEqual(writer.intakes.first?.mg, CaffeineDrink.cappuccino.typicalMg)
+        let reader = CaffeineLogStore(defaults: suite, now: { now })
+        XCTAssertEqual(reader.intakes.first?.drink, .cappuccino)
+    }
+
+    func testIntakeStoredBeforeDrinksExistedStillDecodes() throws {
+        let legacy = #"[{"id":"6F9619FF-8B86-D011-B42D-00C04FC964FF","at":0,"mg":95}]"#
+        let decoded = try JSONDecoder().decode([CaffeineIntake].self, from: Data(legacy.utf8))
+        XCTAssertEqual(decoded.first?.mg, 95)
+        XCTAssertNil(decoded.first?.drink)
+    }
+
+    func testEveryDrinkHasAPositiveTypicalAmount() {
+        for drink in CaffeineDrink.allCases { XCTAssertGreaterThan(drink.typicalMg, 0, drink.rawValue) }
+    }
+
+    @MainActor
     func testStorePrunesOldIntakesOnLoad() {
         let now = Date(timeIntervalSince1970: 1_000_000)
         let suite = UserDefaults(suiteName: "caffeine.test.\(UUID().uuidString)")!

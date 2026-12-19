@@ -257810,6 +257810,306 @@
           }
         }
       }
+    },
+    "Late caffeine": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spätes Koffein"
+          }
+        }
+      }
+    },
+    "Screen in bed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildschirm im Bett"
+          }
+        }
+      }
+    },
+    "Late meal": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spätes Essen"
+          }
+        }
+      }
+    },
+    "Felt stressed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestresst"
+          }
+        }
+      }
+    },
+    "Shared bed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bett geteilt"
+          }
+        }
+      }
+    },
+    "Felt sick": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Krank gefühlt"
+          }
+        }
+      }
+    },
+    "Magnesium": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magnesium"
+          }
+        }
+      }
+    },
+    "Read before bed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vor dem Schlafen gelesen"
+          }
+        }
+      }
+    },
+    "Logging ahead: today's habits show up in tomorrow morning's recovery.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorab erfassen: Was du heute tust, zeigt sich in der Erholung morgen früh."
+          }
+        }
+      }
+    },
+    "Answers cover the night and day leading into this morning, like a WHOOP export.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antworten gelten für die Nacht und den Tag vor diesem Morgen, wie in einem WHOOP-Export."
+          }
+        }
+      }
+    },
+    "Edit list": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liste bearbeiten"
+          }
+        }
+      }
+    },
+    "Renaming keeps the original question, so WHOOP imports still line up.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beim Umbenennen bleibt die ursprüngliche Frage erhalten, damit WHOOP-Importe weiter passen."
+          }
+        }
+      }
+    },
+    "%lld of %lld answered": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld von %2$lld beantwortet"
+          }
+        }
+      }
+    },
+    "ADD ITEM": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EINTRAG HINZUFÜGEN"
+          }
+        }
+      }
+    },
+    "e.g. Late workout": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "z. B. Spätes Training"
+          }
+        }
+      }
+    },
+    "Type": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Typ"
+          }
+        }
+      }
+    },
+    "How the day went, in a few taps.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie der Tag war, in wenigen Taps."
+          }
+        }
+      }
+    },
+    "Add a custom item…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigenen Eintrag hinzufügen…"
+          }
+        }
+      }
+    },
+    "Espresso": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espresso"
+          }
+        }
+      }
+    },
+    "Coffee": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaffee"
+          }
+        }
+      }
+    },
+    "Cappuccino / latte": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cappuccino / Latte"
+          }
+        }
+      }
+    },
+    "Black tea": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schwarztee"
+          }
+        }
+      }
+    },
+    "Green tea": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grüntee"
+          }
+        }
+      }
+    },
+    "Energy drink": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Energydrink"
+          }
+        }
+      }
+    },
+    "Cola": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cola"
+          }
+        }
+      }
+    },
+    "%lld today": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld heute"
+          }
+        }
+      }
+    },
+    "Logs one": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erfasst eins"
+          }
+        }
+      }
+    },
+    "When": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wann"
+          }
+        }
+      }
+    },
+    "No caffeine logged yet. Tap a drink below.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch kein Koffein erfasst. Tippe unten auf ein Getränk."
+          }
+        }
+      }
+    },
+    "Uses a typical amount per drink and a 5 to 6 hour half-life. A rough guide, not a measurement.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechnet mit einer typischen Menge pro Getränk und 5 bis 6 Stunden Halbwertszeit. Ein grober Anhaltspunkt, keine Messung."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

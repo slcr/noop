@@ -109,6 +109,55 @@ public enum CaffeineDecay {
     }
 }
 
+/// A drink the user can log by name instead of a dose. Nobody knows the mg in their cappuccino, so the
+/// card logs drinks and the estimate uses a TYPICAL amount per drink. These are round, commonly cited
+/// reference values for one standard serving; real drinks vary a lot (bean, brew, cup size), which the
+/// copy says. `rawValue` is the persisted key and must never change.
+public enum CaffeineDrink: String, Codable, CaseIterable, Identifiable, Sendable {
+    case espresso, coffee, cappuccino, blackTea, greenTea, energyDrink, cola
+
+    public var id: String { rawValue }
+
+    /// Typical caffeine in one serving, mg: espresso single shot, a ~200 ml filter coffee, a one-shot
+    /// milk drink (cappuccino / latte / flat white), a cup of black or green tea, a 250 ml energy drink,
+    /// a 330 ml cola.
+    public var typicalMg: Double {
+        switch self {
+        case .espresso: return 65
+        case .coffee: return 95
+        case .cappuccino: return 75
+        case .blackTea: return 45
+        case .greenTea: return 30
+        case .energyDrink: return 80
+        case .cola: return 35
+        }
+    }
+
+    public var title: String {
+        switch self {
+        case .espresso: return String(localized: "Espresso")
+        case .coffee: return String(localized: "Coffee")
+        case .cappuccino: return String(localized: "Cappuccino / latte")
+        case .blackTea: return String(localized: "Black tea")
+        case .greenTea: return String(localized: "Green tea")
+        case .energyDrink: return String(localized: "Energy drink")
+        case .cola: return String(localized: "Cola")
+        }
+    }
+
+    /// SF Symbol for the drink tile.
+    public var symbol: String {
+        switch self {
+        case .espresso: return "cup.and.saucer"
+        case .coffee: return "mug"
+        case .cappuccino: return "cup.and.saucer.fill"
+        case .blackTea, .greenTea: return "leaf"
+        case .energyDrink: return "bolt"
+        case .cola: return "takeoutbag.and.cup.and.straw"
+        }
+    }
+}
+
 /// One logged caffeine intake — a timestamp and an OPTIONAL amount in mg. Codable for UserDefaults JSON.
 public struct CaffeineIntake: Codable, Equatable, Identifiable, Sendable {
     public let id: UUID
@@ -122,13 +171,17 @@ public struct CaffeineIntake: Codable, Equatable, Identifiable, Sendable {
     /// correctly reading back as hand-logged. It carries the HealthKit sample UUID, which is what lets a
     /// re-import recognise a drink it already knows rather than logging a second copy of it.
     public let externalId: String?
+    /// The drink logged, when the user tapped a drink (its `mg` is then that drink's typical amount).
+    /// Optional so intakes stored before drinks existed still decode.
+    public let drink: CaffeineDrink?
 
     /// True when this came from Apple Health rather than from a tap in NOOP. Imported intakes are not
     /// editable here — the app that logged the drink owns it.
     public var isImported: Bool { externalId != nil }
 
-    public init(id: UUID = UUID(), at: Date, mg: Double? = nil, externalId: String? = nil) {
-        self.id = id; self.at = at; self.mg = mg; self.externalId = externalId
+    public init(id: UUID = UUID(), at: Date, mg: Double? = nil, externalId: String? = nil,
+                drink: CaffeineDrink? = nil) {
+        self.id = id; self.at = at; self.mg = mg; self.externalId = externalId; self.drink = drink
     }
 }
 
@@ -226,6 +279,12 @@ public final class CaffeineLogStore: ObservableObject {
             return min(mg, 2000)   // a sane upper clamp (no single drink is ~2000 mg)
         }()
         intakes = ([CaffeineIntake(at: date, mg: cleanMg)] + intakes).sorted { $0.at > $1.at }
+    }
+
+    /// Log one serving of `drink`; the estimate uses the drink's typical caffeine amount.
+    public func log(_ drink: CaffeineDrink, at date: Date) {
+        intakes = ([CaffeineIntake(at: date, mg: drink.typicalMg, drink: drink)] + intakes)
+            .sorted { $0.at > $1.at }
     }
 
     /// Replace every IMPORTED intake with `imported`, leaving hand-logged ones untouched (#949).

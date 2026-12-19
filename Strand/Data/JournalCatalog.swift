@@ -56,6 +56,25 @@ final class JournalCatalogStore: ObservableObject {
         "Did you feel stressed?": .behaviour,
     ]
 
+    /// Short, localised labels for the starter questions. DISPLAY ONLY: the verbatim question stays the
+    /// stored key (`canonical`), so a label never forks a behaviour from its logged or imported history.
+    /// Matched on the normalised key, so an imported "Did you take magnesium?\n" gets the same label.
+    nonisolated static func starterLabel(for canonical: String) -> String? {
+        switch norm(canonical) {
+        case "did you drink any alcohol?": return String(localized: "Alcohol")
+        case "did you have caffeine late in the day?": return String(localized: "Late caffeine")
+        case "did you view a screen in bed?": return String(localized: "Screen in bed")
+        case "did you eat close to bedtime?": return String(localized: "Late meal")
+        case "did you feel stressed?": return String(localized: "Felt stressed")
+        case "did you use a sauna?": return String(localized: "Sauna")
+        case "did you share your bed?": return String(localized: "Shared bed")
+        case "did you feel sick or ill?": return String(localized: "Felt sick")
+        case "did you take magnesium?": return String(localized: "Magnesium")
+        case "did you read before bed?": return String(localized: "Read before bed")
+        default: return nil
+        }
+    }
+
     /// The v2 catalog: one item per journal question the user has customised (renamed, retyped,
     /// regrouped, reordered, or hidden). Starter questions with default settings are NOT stored here:
     /// they are synthesised at merge time, so this only holds the user's deltas plus their customs.
@@ -245,9 +264,10 @@ final class JournalCatalogStore: ObservableObject {
 
     // MARK: - Custom add / remove / restore (v1 API preserved)
 
-    /// The display label for a canonical key: the user's rename, or the verbatim canonical.
+    /// The display label for a canonical key: the user's rename, a starter's short label, or the verbatim canonical.
     func displayName(for canonical: String) -> String {
-        item(for: canonical)?.displayName ?? canonical.trimmingCharacters(in: .whitespacesAndNewlines)
+        item(for: canonical)?.displayName ?? Self.starterLabel(for: canonical)
+            ?? canonical.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     /// True when `q` is a user-added custom question (not a starter/imported one).
@@ -339,9 +359,10 @@ struct JournalCatalogItem: Equatable, Codable, Identifiable {
 
     var id: String { canonical }
 
-    /// What the UI renders: the rename if present, else the verbatim canonical.
+    /// What the UI renders: the rename if present, else a starter question's short localised label,
+    /// else the verbatim canonical.
     var display: String {
-        displayName ?? canonical
+        displayName ?? JournalCatalogStore.starterLabel(for: canonical) ?? canonical
     }
 
     init(canonical: String, displayName: String?, kind: JournalKind, group: JournalGroup,

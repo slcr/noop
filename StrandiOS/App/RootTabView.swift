@@ -260,7 +260,7 @@ struct RootTabView: View {
                 router.requestedDestination = nil
             case .journal:
                 // The #627 Today journal widget opens the journal through the quick-action Journal sheet
-                // (InsightsView), matching the FAB's "Log journal" action. Calm sheet easing.
+                // (JournalScreen), matching the FAB's "Log journal" action. Calm sheet easing.
                 withAnimation(Self.sheetEase) { quickAction = .journal }
                 router.requestedDestination = nil
             case nil:
@@ -372,8 +372,8 @@ struct RootTabView: View {
                 // this keeps the switch exhaustive and falls back to Today if it ever reaches the host.
                 case .liveSession: LiquidTodayView()
                 // .journal opens through the quick-action Journal sheet (handled above); this keeps the
-                // switch exhaustive and falls back to the journal's Insights host if it ever reaches here.
-                case .journal: InsightsView()
+                // switch exhaustive and falls back to the focused journal screen if it ever reaches here.
+                case .journal: JournalScreen()
                 case .coach: CoachView()
                 case .alarms: SmartAlarmView()
                 }
@@ -420,7 +420,7 @@ struct RootTabView: View {
         case .workout:
             quickScreen(WorkoutsView())
         case .journal:
-            quickScreen(InsightsView())
+            quickScreen(JournalScreen())
         case .breathe:
             quickScreen(BreathingView())
         case .hydration:
