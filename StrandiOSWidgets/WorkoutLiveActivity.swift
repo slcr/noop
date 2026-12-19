@@ -16,6 +16,7 @@ struct WorkoutLiveActivity: Widget {
         ActivityConfiguration(for: WorkoutActivityAttributes.self) { context in
             lockScreen(context)
                 .padding()
+                .activityBackgroundTint(.clear)
                 .activitySystemActionForegroundColor(.primary)
         } dynamicIsland: { context in
             let a = context.attributes, s = context.state

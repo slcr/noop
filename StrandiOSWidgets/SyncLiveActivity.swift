@@ -33,6 +33,7 @@ struct SyncLiveActivity: Widget {
                 }
             }
             .padding()
+            .activityBackgroundTint(.clear)
             .activitySystemActionForegroundColor(.primary)
         } dynamicIsland: { context in
             // ONE line, deliberately. iOS shows the expanded layout for a few seconds whenever an activity

@@ -19,6 +19,7 @@ struct NOOPLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: NOOPActivityAttributes.self) { context in
             NOOPLockScreenBanner(context: context)
+                .activityBackgroundTint(.clear)
                 .activitySystemActionForegroundColor(.primary)
         } dynamicIsland: { context in
             let liveBpm = Self.shownBpm(context)
@@ -183,7 +184,7 @@ private struct NOOPLockScreenBanner: View {
 
             Text(context.attributes.title)
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.primary.opacity(0.78))
                 .lineLimit(1)
 
             if isLive, let z = context.state.zone, z >= 1 {
@@ -197,7 +198,7 @@ private struct NOOPLockScreenBanner: View {
                     Text("HRV \(hrv)")
                         .font(.system(size: 11, weight: .semibold, design: .rounded))
                         .monospacedDigit()
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.primary.opacity(0.78))
                 }
                 if let pct = context.state.batteryPct {
                     StrapBatteryBadge(pct: pct, charging: context.state.charging == true)
@@ -222,7 +223,7 @@ private struct NOOPLockScreenBanner: View {
                         .minimumScaleFactor(0.75)
                     Text("bpm")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.primary.opacity(0.75))
                 }
 
                 if let bounds = sparklineBounds {
@@ -232,12 +233,12 @@ private struct NOOPLockScreenBanner: View {
                     }
                     .font(.system(size: 10, weight: .medium, design: .rounded))
                     .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.primary.opacity(0.72))
                 } else if let rhr = context.state.restingHr {
                     Text("RHR \(rhr)")
                         .font(.system(size: 10, weight: .medium, design: .rounded))
                         .monospacedDigit()
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.primary.opacity(0.72))
                 }
             }
             .fixedSize(horizontal: true, vertical: false)
@@ -330,7 +331,7 @@ private struct StrapBatteryBadge: View {
         if charging { return StrandPalette.statusPositive }
         if pct <= 10 { return StrandPalette.statusCritical }
         if pct <= 20 { return StrandPalette.statusWarning }
-        return .secondary
+        return .primary.opacity(0.78)
     }
 
     var body: some View {
@@ -341,7 +342,7 @@ private struct StrapBatteryBadge: View {
             Text("\(pct)%")
                 .font(.system(size: 11, weight: .semibold, design: .rounded))
                 .monospacedDigit()
-                .foregroundStyle(pct <= 10 && !charging ? StrandPalette.statusCritical : .secondary)
+                .foregroundStyle(pct <= 10 && !charging ? StrandPalette.statusCritical : .primary.opacity(0.78))
         }
     }
 }
