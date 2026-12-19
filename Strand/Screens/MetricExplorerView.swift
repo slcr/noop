@@ -1013,6 +1013,7 @@ struct MetricDetailView: View {
                     // Keep the latest value and its date together above the selected window.
                     heroHeader(effectiveRange: effRange, windowed: win)
                     heroChart(effectiveRange: effRange, windowed: win, windowFellBack: fellBack)
+                    if metric.key == BodyAgeWeekly.bodyAgeKey { BodyAgeFactorsSection() }
                     // #1848: the skin-temp explorer's explanatory note (nil for every other metric and
                     // for a skin-temp screen that needs no explanation). Sits between the chart and the
                     // stats so it reads as context for the series just plotted, not as a generic banner.

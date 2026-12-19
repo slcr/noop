@@ -1208,32 +1208,14 @@ private struct VitalitySection: View {
     @State private var bodyAge: Double?
     @State private var loaded = false
 
-    private var contributions: [VitalityEngine.Contribution] {
-        let last7 = repo.days.suffix(7)
-        let nights = last7.compactMap { $0.totalSleepMin }.map { Double($0) / 60.0 }.filter { $0 > 0 }
-        let hrvs = last7.compactMap { $0.avgHrv }
-        let rhrs = last7.compactMap { $0.restingHr }.map(Double.init)
-        let steps = last7.compactMap { $0.steps }.map(Double.init)
-        func mean(_ a: [Double]) -> Double? { a.isEmpty ? nil : a.reduce(0, +) / Double(a.count) }
-        // Aggregate EXACTLY as the stored headline does (IntelligenceEngine), so this "what's driving it"
-        // breakdown reconciles with the Vitality / Body Age number it explains rather than being recomputed
-        // on different statistics: resting HR + HRV are MEDIANED (robust to one outlier night), sleep +
-        // steps are MEANED. Using the mean for all four let a single bad RHR/HRV reading drift the breakdown
-        // out of step with the median-based headline (code review).
-        return VitalityEngine.contributions(.init(
-            chronoAge: Double(profile.age),
-            restingHR: rhrs.isEmpty ? nil : IntelligenceEngine.medianOf(rhrs),
-            sleepHours: mean(nights),
-            sleepConsistency: VitalityEngine.sleepConsistency(nightlyHours: nights),
-            rmssd: hrvs.isEmpty ? nil : IntelligenceEngine.medianOf(hrvs),
-            rmssdNorm: VitalityEngine.rmssdNorm(forAge: Double(profile.age)),
-            steps: mean(steps)))
-    }
+    /// The stored per-factor years for the same week as `bodyAge` (BodyAgeWeekly), so "helping most" /
+    /// "holding you back" always explain the number shown rather than a fresh recompute.
+    @State private var factors: [BodyAgeSnapshot.Factor] = []
 
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             SectionHeader("Vitality", overline: "Weekly",
-                          trailing: bodyAge != nil ? String(localized: "Body Age \(Int((bodyAge ?? 0).rounded()))") : nil)
+                          trailing: bodyAge.map { String(localized: "Body Age \(BodyAgeFormat.years($0))") })
             if let v = vitality, let ba = bodyAge {
                 hero(vitality: v, bodyAge: ba)
             } else if loaded {
@@ -1246,10 +1228,7 @@ private struct VitalitySection: View {
     }
 
     private func hero(vitality v: Double, bodyAge ba: Double) -> some View {
-        let delta = Double(profile.age) - ba
-        let younger = delta >= 0
-        let yrs = Int(abs(delta).rounded())
-        let sorted = contributions.sorted { $0.lnHazard < $1.lnHazard }
+        let sorted = factors.sorted { $0.years < $1.years }
         let best = sorted.first
         let worst = sorted.last
         return VStack(alignment: .leading, spacing: NoopMetrics.space4) {
@@ -1277,23 +1256,23 @@ private struct VitalitySection: View {
                 VStack(alignment: .trailing, spacing: NoopMetrics.space1) {
                     Text("Body Age").strandOverline()
                     CountUpText(value: ba,
-                                format: { "\(Int($0.rounded()))" },
+                                format: { BodyAgeFormat.years($0) },
                                 font: StrandFont.number(34),
                                 color: StrandPalette.textPrimary)
-                    Text(bodyAgeDeltaLine(yrs: yrs, younger: younger))
+                    Text(BodyAgeFormat.deltaLine(bodyAge: ba, chronoAge: Double(profile.age)))
                         .font(StrandFont.footnote)
-                        .foregroundStyle(younger ? StrandPalette.statusPositive : StrandPalette.statusWarning)
+                        .foregroundStyle(AgeTone(delta: ba - Double(profile.age)).text)
                 }
             }
-            if (best?.lnHazard ?? 0) < 0 || (worst?.lnHazard ?? 0) > 0 {
+            if (best?.years ?? 0) < 0 || (worst?.years ?? 0) > 0 {
                 Divider().overlay(StrandPalette.hairline)
-                if let best, best.lnHazard < 0 {
-                    Text("Helping most: \(best.label)")
-                        .font(StrandFont.footnote).foregroundStyle(StrandPalette.statusPositive)
+                if let best, best.years < 0 {
+                    Text("Helping most: \(BodyAgeFormat.label(best.key))")
+                        .font(StrandFont.footnote).foregroundStyle(AgeTone.younger.text)
                 }
-                if let worst, worst.lnHazard > 0 {
-                    Text("Holding you back: \(worst.label)")
-                        .font(StrandFont.footnote).foregroundStyle(StrandPalette.statusWarning)
+                if let worst, worst.years > 0 {
+                    Text("Holding you back: \(BodyAgeFormat.label(worst.key))")
+                        .font(StrandFont.footnote).foregroundStyle(AgeTone.older.text)
                 }
             }
             Text("A wellness estimate from your habits, not a clinical biological age.")
@@ -1309,21 +1288,11 @@ private struct VitalitySection: View {
         .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
     }
 
-    /// The Body Age delta as whole-phrase variants per count and direction, so translators see
-    /// complete phrases (never a stitched plural or direction fragment).
-    private func bodyAgeDeltaLine(yrs: Int, younger: Bool) -> String {
-        if yrs == 0 { return String(localized: "about your age") }
-        switch (younger, yrs == 1) {
-        case (true, true):   return String(localized: "1 yr younger")
-        case (true, false):  return String(localized: "\(yrs) yrs younger")
-        case (false, true):  return String(localized: "1 yr older")
-        case (false, false): return String(localized: "\(yrs) yrs older")
-        }
-    }
-
     private func load() async {
         vitality = (await repo.exploreSeries(key: "vitality", source: "my-whoop")).last?.value
-        bodyAge = (await repo.exploreSeries(key: "body_age", source: "my-whoop")).last?.value
+        let snapshot = await BodyAgeSnapshot.load(repo)
+        bodyAge = snapshot?.bodyAge
+        factors = snapshot?.factors ?? []
         loaded = true
     }
 }

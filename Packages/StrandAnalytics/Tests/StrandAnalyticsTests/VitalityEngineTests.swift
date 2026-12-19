@@ -79,4 +79,17 @@ final class VitalityEngineTests: XCTestCase {
             .first { $0.key == "rhr" }!
         XCTAssertGreaterThan(highRHR.lnHazard, 0)
     }
+
+    /// The per-factor years shown in the breakdown add up to the headline offset (unclamped case).
+    func testFactorYearsSumToBodyAgeOffset() {
+        let inputs = VitalityEngine.Inputs(chronoAge: 45, restingHR: 58, sleepHours: 6.4,
+                                           sleepConsistency: 0.82, rmssd: 38, rmssdNorm: 31, steps: 5200)
+        let r = VitalityEngine.compute(inputs)!
+        let sum = r.contributions.reduce(0) { $0 + $1.years }
+        XCTAssertEqual(r.bodyAge - r.chronoAge, sum, accuracy: 1e-9)
+        let rhr = r.contributions.first { $0.key == "rhr" }!
+        XCTAssertLessThan(rhr.years, 0)   // 58 bpm is below the 65 reference: takes years off
+        let steps = r.contributions.first { $0.key == "steps" }!
+        XCTAssertGreaterThan(steps.years, 0)   // 5,200 steps is below 7k: adds years
+    }
 }

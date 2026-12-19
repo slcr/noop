@@ -41,7 +41,9 @@ struct MetricDescriptor: Identifiable, Hashable {
     private var isSkinTemp: Bool { key == "skin_temp" }
 
     func format(_ v: Double) -> String {
-        let n = decimals == 0 ? String(Int(v.rounded())) : String(format: "%.\(decimals)f", v)
+        // Locale-aware decimals, so the value matches the chart axis ("47,5" in German, not "47.5").
+        let n = decimals == 0 ? String(Int(v.rounded()))
+            : v.formatted(.number.precision(.fractionLength(decimals)).grouping(.never))
         return unit.isEmpty ? n : "\(n) \(unit)"
     }
 
@@ -121,10 +123,10 @@ enum MetricCatalog {
         d("max_hr", String(localized: "Max Heart Rate"), "Heart", "bpm", "my-whoop", "bolt.heart", 0, nil),
         d("energy_kcal", String(localized: "Calories"), "Heart", "kcal", "my-whoop", "flame", 0, nil),
         d("vo2max", String(localized: "VO₂ Max"), "Heart", "", "apple-health", "lungs.fill", 1, true),
-        d("fitness_age", String(localized: "Fitness Age"), "Heart", "yrs", "my-whoop", "figure.run", 0, false),
+        d("fitness_age", String(localized: "Fitness Age"), "Heart", String(localized: "yrs"), "my-whoop", "figure.run", 0, false),
         d("vo2max_est", String(localized: "VO₂ Max (estimated)"), "Heart", "", "my-whoop", "lungs", 1, true),
         d("vitality", String(localized: "Vitality"), "Heart", "", "my-whoop", "sparkles", 0, true),
-        d("body_age", String(localized: "Body Age"), "Heart", "yrs", "my-whoop", "figure.stand", 0, false),
+        d("body_age", String(localized: "Body Age"), "Heart", String(localized: "yrs"), "my-whoop", "figure.stand", 1, false),
 
         // ── Charge (was Recovery)
         d("recovery", String(localized: "Charge"), "Charge", "%", "my-whoop", "heart.circle", 0, true,

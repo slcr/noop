@@ -288,6 +288,8 @@ struct TrendsView: View {
                     Group {
                         rangeBar(recovery: metrics.recovery)
                         weekInReview(charge: metrics.recovery, effort: metrics.strain, rest: metrics.rest)
+                        // Weekly Body Age dial + what's driving it (hidden until a week has been computed).
+                        BodyAgeTrendsCard()
                         heroRecovery(recovery: metrics.recovery)
                         smallMultiples(hrv: metrics.hrv, rhr: metrics.rhr, strain: metrics.strain)
                         // Long-horizon training load (CTL/ATL/TSB). Uses the FULL history, not the

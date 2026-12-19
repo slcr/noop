@@ -343,6 +343,8 @@ struct LiquidTodayView: View {
                     // an active manual workout is immediately visible and taps straight through to Live. Renders
                     // nothing when no workout is active.
                     ActiveWorkoutIndicatorSection()
+                    // A newly counted weekly Body Age, for a few days after its Saturday (self-hides otherwise).
+                    if selectedDayOffset == 0 { BodyAgeTodayCard() }
                     // #today-layout: every Today section — the Charge/Effort/Rest hero and Start-session
                     // included — renders in the user's saved order. Reorder via the Arrange sheet (Customize
                     // Today; native drag rows); the order persists under the "today.sectionOrder" key. A

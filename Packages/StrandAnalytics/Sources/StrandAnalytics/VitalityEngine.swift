@@ -58,7 +58,14 @@ public enum VitalityEngine {
         public init(key: String, label: String, lnHazard: Double) {
             self.key = key; self.label = label; self.lnHazard = lnHazard
         }
+        /// This factor's share of the Body Age offset in years (positive = ages you), after the overlap
+        /// shrink. The shares of all factors sum to the unclamped Δage, so a breakdown reconciles with the
+        /// headline exactly whenever Body Age is not clamped.
+        public var years: Double { VitalityEngine.years(forLnHazard: lnHazard) }
     }
+
+    /// Converts a log-hazard into years of Body Age offset, overlap shrink included (positive = older).
+    public static func years(forLnHazard ln: Double) -> Double { ln * overlapShrink / lnHazardPerYear }
 
     public struct Result: Equatable, Sendable {
         public let vitality: Double        // 0–100 (50 = typical for your age)
@@ -155,8 +162,7 @@ public enum VitalityEngine {
         guard inputs.chronoAge > 0 else { return nil }
         let contribs = contributions(inputs)
         guard contribs.count >= minFactors else { return nil }
-        let sumLn = contribs.reduce(0) { $0 + $1.lnHazard } * overlapShrink
-        let deltaAge = sumLn / lnHazardPerYear              // +ve = ages you
+        let deltaAge = contribs.reduce(0) { $0 + $1.years }  // +ve = ages you
         let bodyAge = clamp(inputs.chronoAge + deltaAge, minBodyAge, maxBodyAge)
         let delta = inputs.chronoAge - bodyAge              // +ve = younger than your age
         let vitality = clamp(50 + delta * vitalityPerYear, 0, 100)
