@@ -557,7 +557,8 @@ struct LiquidTodayView: View {
     private var scene: some View {
         LiquidTodayHeader(
             dayTitle: dayTitle,
-            dateLine: dateLine,
+            shortDate: shortDateLine,
+            headline: selectedDayOffset == 0 ? greeting : dateLine,
             dayPickerBinding: dayPickerBinding,
             showDayPicker: $showDayPicker,
             showSettings: $showSettings
@@ -599,17 +600,15 @@ struct LiquidTodayView: View {
     private var heroCard: some View {
         let effort = effortStrain(displayDay)
         return VStack(spacing: NoopMetrics.space2) {
-            HStack(spacing: 0) {
+            HStack(alignment: .top, spacing: NoopMetrics.space3) {
                 HeroScoreCell(label: String(localized: "Effort"), value: effortText(effort),
                               fraction: frac(effort), ramp: .effort,
                               metric: HeroRingMetric.effort, onGuide: { guideSection = .effort })
-                scoreDivider
                 HeroScoreCell(label: String(localized: "Charge"), value: chargeDisplay.calibrationCount ?? intText(chargeDisplay.pct),
                               emptyReadout: chargeDisplay.calibrationDetail,
                               fraction: frac(chargeDisplay.pct),
                               ramp: .charge(chargeDisplay.pct),
                               metric: HeroRingMetric.charge, onGuide: { guideSection = .charge })
-                scoreDivider
                 HeroScoreCell(label: String(localized: "Rest"), value: intText(restScore),
                               fraction: frac(restScore), ramp: .rest,
                               metric: HeroRingMetric.rest, onGuide: { guideSection = .rest })
@@ -620,14 +619,9 @@ struct LiquidTodayView: View {
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
             }
         }
-        .padding(.top, NoopMetrics.space4)
+        // Open hero: the rings sit straight on the scene, no panel behind them.
+        .padding(.top, NoopMetrics.space3)
         .padding(.bottom, NoopMetrics.space2)
-        .padding(.horizontal, NoopMetrics.space2)
-        .background(NoopPanelSurface(elevated: true, surfaceOpacity: cardOpacity))
-    }
-
-    private var scoreDivider: some View {
-        NoopVisualStyle.divider.frame(width: NoopMetrics.hairlineWidth, height: NoopVisualStyle.scoreDiameter)
     }
 
     // MARK: - Heart rate
@@ -1037,7 +1031,7 @@ struct LiquidTodayView: View {
                     Image(icon: "sparkles")
                         .foregroundStyle(NoopVisualStyle.sleepRing)
                         .accessibilityHidden(true)
-                    Text(selectedDayOffset == 0 ? greeting : String(localized: "Synthesis"))
+                    Text(String(localized: "Synthesis"))
                         .font(StrandFont.headline)
                     Spacer()
                     Image(systemName: synthesisExpanded ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
@@ -1939,6 +1933,11 @@ struct LiquidTodayView: View {
         return parts.joined(separator: " · ")
     }
 
+    /// "19. Dez." — the compact date under the day label in the open Today header.
+    private var shortDateLine: String {
+        selectedLogicalDay.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.activeLocale))
+    }
+
     private var dateLine: String {
         // #1013: localize the sub-header date. The old en_US_POSIX "EEEE, d MMMM" formatter forced English
         // weekday + month names regardless of the UI language. A locale-aware field template localizes both
@@ -2000,7 +1999,7 @@ private struct HeroScoreCell: View {
         VStack(spacing: 0) {
             NavigationLink(value: TabRoute.metric(metric)) {
                 ScoreRing(value: value, fraction: fraction, ramp: ramp,
-                          showsPercent: metric != HeroRingMetric.effort)
+                          showsPercent: metric != HeroRingMetric.effort, floating: true)
                     .contentShape(Rectangle())
             }
             .buttonStyle(LiquidPressStyle())
@@ -2008,7 +2007,7 @@ private struct HeroScoreCell: View {
             .accessibilityHint("Opens the trend and readings")
             Button(action: onGuide) {
                 Text(label)
-                    .font(StrandFont.subhead.weight(.medium))
+                    .font(StrandFont.headline.weight(.medium))
                     .foregroundStyle(StrandPalette.textSecondary)
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .contentShape(Rectangle())
@@ -2117,7 +2116,9 @@ extension View {
 /// Keeps animated header-width measurements local so sync transitions do not rebuild Today's charts.
 private struct LiquidTodayHeader: View {
     let dayTitle: String
-    let dateLine: String
+    let shortDate: String
+    /// The large line under the day picker: the greeting on today, the full date on past days.
+    let headline: String
     let dayPickerBinding: Binding<Date>
     @Binding var showDayPicker: Bool
     @Binding var showSettings: Bool
@@ -2131,15 +2132,15 @@ private struct LiquidTodayHeader: View {
             ZStack(alignment: .topTrailing) {
                 Button { showDayPicker = true } label: {
                     VStack(alignment: .leading, spacing: 2) {
+                        Text(dayTitle)
+                            .font(StrandFont.subhead.weight(.medium))
+                            .foregroundStyle(StrandPalette.textSecondary)
                         HStack(spacing: NoopMetrics.space1) {
-                            Text(dayTitle).font(StrandFont.title2)
+                            Text(shortDate).font(StrandFont.headline)
                             Image(systemName: "chevron.down").font(StrandFont.caption.weight(.semibold))
                         }
                         .foregroundStyle(StrandPalette.textPrimary)
-                        Text(dateLine)
-                            .font(StrandFont.caption)
-                            .foregroundStyle(StrandPalette.textSecondary)
-                            .lineLimit(1)
+                        .lineLimit(1)
                     }
                     .contentShape(Rectangle())
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -2192,6 +2193,13 @@ private struct LiquidTodayHeader: View {
                 guard measured > 0, abs(measured - headerControlsWidth) > 0.5 else { return }
                 headerControlsWidth = measured
             }
+            Text(headline)
+                .font(StrandFont.title1)
+                .foregroundStyle(StrandPalette.textPrimary)
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
+                .padding(.top, NoopMetrics.space4)
+                .accessibilityAddTraits(.isHeader)
         }
     }
 

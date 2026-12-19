@@ -53,6 +53,9 @@ public enum NoopVisualStyle {
 
     public static let scoreDiameter: CGFloat = 92
     public static let scoreStroke: CGFloat = 8
+    /// The open Today hero: rings sit on the scene rather than inside a card, so they read larger.
+    public static let floatingScoreDiameter: CGFloat = 112
+    public static let floatingScoreStroke: CGFloat = 9
 
     public static let cardRadius: CGFloat = 19
     public static let compactRadius: CGFloat = 16

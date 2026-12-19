@@ -125,21 +125,55 @@ public struct ScoreRing: View {
     private let ramp: ScoreRamp
     private let showsPercent: Bool
     private let prominent: Bool
+    private let floating: Bool
     private let ink: Color
 
+    /// `floating` draws the open, card-less hero style: a larger ring around a raised disc that carries
+    /// the number, so the ring can sit straight on the scene without a panel behind it.
     public init(value: String, fraction: Double?, ramp: ScoreRamp, showsPercent: Bool = true,
-                prominent: Bool = false, ink: Color = StrandPalette.textPrimary) {
+                prominent: Bool = false, floating: Bool = false, ink: Color = StrandPalette.textPrimary) {
         self.value = value
         self.fraction = fraction
         self.ramp = ramp
         self.showsPercent = showsPercent
         self.prominent = prominent
+        self.floating = floating
         self.ink = ink
     }
 
     public var body: some View {
+        if floating { floatingBody } else { standardBody }
+    }
+
+    private var floatingBody: some View {
+        let stroke = NoopVisualStyle.floatingScoreStroke
+        return ZStack {
+            Circle()
+                .fill(NoopVisualStyle.surface.opacity(0.55))
+                .shadow(color: NoopVisualStyle.shadow.opacity(0.10), radius: 10, y: 4)
+            MetricRing(fraction: fraction, ramp: ramp, stroke: stroke, track: ink.opacity(0.07))
+                .padding(NoopMetrics.space1)
+            Circle()
+                .fill(NoopVisualStyle.surface)
+                .shadow(color: NoopVisualStyle.shadow.opacity(0.16), radius: 6, y: 3)
+                .padding(stroke + NoopMetrics.space2)
+            HStack(alignment: .firstTextBaseline, spacing: 2) {
+                Text(value).font(StrandFont.number(30, weight: .bold))
+                if fraction != nil && showsPercent {
+                    Text("%").font(StrandFont.headline)
+                }
+            }
+            .lineLimit(1).minimumScaleFactor(0.6)
+            .padding(.horizontal, stroke + NoopMetrics.space3)
+            .foregroundStyle(ink)
+        }
+        .aspectRatio(1, contentMode: .fit)
+        .frame(maxWidth: NoopVisualStyle.floatingScoreDiameter)
+    }
+
+    private var standardBody: some View {
         let stroke = prominent ? 14 : NoopVisualStyle.scoreStroke
-        ZStack {
+        return ZStack {
             MetricRing(fraction: fraction, ramp: ramp, stroke: stroke,
                        track: ink.opacity(prominent ? 0.15 : 0.06))
             HStack(alignment: .firstTextBaseline, spacing: 0) {
