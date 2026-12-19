@@ -224,4 +224,31 @@ final class HrTraceTests: XCTestCase {
         XCTAssertEqual(HrTrace.runs(pts), [0...2])
         XCTAssertEqual(HrTrace.runs([]), [])
     }
+
+    func testLiveSparklineBucketsNewestWinsAndCapsAt24() {
+        var pts: [HrPoint] = []
+        pts = LiveSparkline.append(pts, ts: 1_000, bpm: 70)
+        pts = LiveSparkline.append(pts, ts: 1_015, bpm: 74) // same 30s bucket (990)
+        XCTAssertEqual(pts.count, 1)
+        XCTAssertEqual(pts.first?.bpm, 74)
+
+        for i in 1...30 {
+            pts = LiveSparkline.append(pts, ts: 1_000 + Int64(i) * 30, bpm: 60 + i)
+        }
+        XCTAssertEqual(pts.count, LiveSparkline.maxPoints)
+        XCTAssertEqual(LiveSparkline.values(pts).last, 90)
+    }
+
+    func testLiveSparklineDropsPointsBeforeAGapAndStaleSessions() {
+        let now: Int64 = 10_000
+        let oldSession = HrPoint(ts: now - 2_000, bpm: 120) // >15 min gap before current run
+        let current1 = HrPoint(ts: now - 120, bpm: 68)
+        let current2 = HrPoint(ts: now - 60, bpm: 72)
+        let seeded = LiveSparkline.seed(from: [oldSession, current1, current2], nowSec: now)
+        XCTAssertEqual(LiveSparkline.values(seeded), [68, 72])
+
+        // Entirely stale session (>15 min old) yields empty sparkline.
+        let stale = LiveSparkline.seed(from: [HrPoint(ts: now - 1_200, bpm: 70)], nowSec: now)
+        XCTAssertTrue(stale.isEmpty)
+    }
 }

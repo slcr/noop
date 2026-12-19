@@ -16,8 +16,7 @@ struct WorkoutLiveActivity: Widget {
         ActivityConfiguration(for: WorkoutActivityAttributes.self) { context in
             lockScreen(context)
                 .padding()
-                .activityBackgroundTint(StrandPalette.surfaceBase)
-                .activitySystemActionForegroundColor(StrandPalette.textPrimary)
+                .activitySystemActionForegroundColor(.primary)
         } dynamicIsland: { context in
             let a = context.attributes, s = context.state
             return DynamicIsland {
@@ -67,11 +66,11 @@ struct WorkoutLiveActivity: Widget {
                     .foregroundStyle(StrandPalette.effortColor)
                 Text(a.sport)
                     .font(.headline).lineLimit(1)
-                    .foregroundStyle(StrandPalette.textPrimary)
+                    .foregroundStyle(.primary)
                 if s.pausedElapsed != nil {
                     Text(a.pausedLabel)
                         .font(.caption)
-                        .foregroundStyle(StrandPalette.textSecondary)
+                        .foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 8)
                 heartRate(s.bpm).font(.headline)
@@ -91,11 +90,11 @@ struct WorkoutLiveActivity: Widget {
         VStack(alignment: .leading, spacing: 2) {
             Text(label)
                 .font(.caption2)
-                .foregroundStyle(StrandPalette.textSecondary)
+                .foregroundStyle(.secondary)
             value()
                 .font(.system(size: size, weight: .bold, design: .rounded))
                 .monospacedDigit()
-                .foregroundStyle(StrandPalette.textPrimary)
+                .foregroundStyle(.primary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         }

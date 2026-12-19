@@ -17,24 +17,23 @@ struct SyncLiveActivity: Widget {
                     .font(.title2)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(context.attributes.title)
-                        .font(.caption).foregroundStyle(StrandPalette.textSecondary)
+                        .font(.caption).foregroundStyle(.secondary)
                     Text(context.state.status)
                         .font(.system(size: 20, weight: .bold, design: .rounded))
-                        .foregroundStyle(StrandPalette.textPrimary)
+                        .foregroundStyle(.primary)
                     if let detail = context.state.detail {
-                        Text(detail).font(.caption2).foregroundStyle(StrandPalette.textSecondary)
+                        Text(detail).font(.caption2).foregroundStyle(.secondary)
                     }
                 }
                 Spacer()
                 if isActive(context.state.phase) {
                     elapsed(since: context.state.startedAt)
                         .font(.system(.headline, design: .rounded).monospacedDigit())
-                        .foregroundStyle(StrandPalette.textPrimary)
+                        .foregroundStyle(.primary)
                 }
             }
             .padding()
-            .activityBackgroundTint(StrandPalette.surfaceBase)
-            .activitySystemActionForegroundColor(StrandPalette.textPrimary)
+            .activitySystemActionForegroundColor(.primary)
         } dynamicIsland: { context in
             // ONE line, deliberately. iOS shows the expanded layout for a few seconds whenever an activity
             // starts and offers no way to start compact, so the only lever on that flash is how tall the

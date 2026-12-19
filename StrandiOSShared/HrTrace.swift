@@ -206,3 +206,57 @@ public enum HrDisplay {
         return (bpm, age > liveWindow)
     }
 }
+
+/// Compact rolling heart-rate sparkline for the Lock Screen and Dynamic Island Live Activity.
+///
+/// Kept small (`maxPoints = 24`) to stay well under ActivityKit's 4 KB content-state budget,
+/// bucketed at 30 s so live fluctuations appear smoothly without driving extra pushes beyond
+/// `LiveHRBannerPushPolicy`'s normal cadence. Only the latest contiguous run (no gap > `gapSec`)
+/// survives pruning so a re-worn strap never stitches an old session onto the current one.
+public enum LiveSparkline {
+    public static let bucketSec: Int64 = 30
+    public static let windowSec: Int64 = 45 * 60
+    public static let gapSec: Int64 = HrTrace.gapSec
+    public static let maxPoints = 24
+
+    /// Fold a fresh live BPM into the rolling sparkline (30 s buckets, newest wins within a bucket).
+    public static func append(_ series: [HrPoint], ts: Int64, bpm: Int, nowSec: Int64? = nil) -> [HrPoint] {
+        let now = nowSec ?? ts
+        guard bpm > 0 else { return prune(series, nowSec: now) }
+        let bucket = (ts / bucketSec) * bucketSec
+        var out = series.filter { $0.ts != bucket }
+        out.append(HrPoint(ts: bucket, bpm: bpm))
+        return prune(out, nowSec: now)
+    }
+
+    /// Seed the sparkline from the widget snapshot's persisted `HrTrace` on cold launch so the
+    /// Live Activity starts with recent history rather than a single dot.
+    public static func seed(from hrSeries: [HrPoint], nowSec: Int64) -> [HrPoint] {
+        prune(hrSeries, nowSec: nowSec)
+    }
+
+    /// Retain only the latest contiguous run within `windowSec`, capped to `maxPoints`.
+    public static func prune(_ series: [HrPoint], nowSec: Int64) -> [HrPoint] {
+        let floor = nowSec - windowSec
+        let sorted = series.filter { $0.ts >= floor && $0.ts <= nowSec + bucketSec && $0.bpm > 0 }
+            .sorted { $0.ts < $1.ts }
+        guard let newest = sorted.last, nowSec - newest.ts <= gapSec else { return [] }
+        // Walk backwards from the newest point and stop at the first gap > gapSec so the sparkline
+        // only depicts the current contiguous wearing session.
+        var startIndex = sorted.count - 1
+        while startIndex > 0 {
+            if sorted[startIndex].ts - sorted[startIndex - 1].ts > gapSec {
+                break
+            }
+            startIndex -= 1
+        }
+        let contiguous = Array(sorted[startIndex...])
+        guard contiguous.count > maxPoints else { return contiguous }
+        return Array(contiguous.suffix(maxPoints))
+    }
+
+    /// Extract compact BPM values for `NOOPActivityAttributes.ContentState.sparkline`.
+    public static func values(_ series: [HrPoint]) -> [Int] {
+        series.map(\.bpm)
+    }
+}

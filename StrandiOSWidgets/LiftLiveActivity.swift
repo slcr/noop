@@ -18,8 +18,7 @@ struct LiftLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: LiftActivityAttributes.self) { context in
             lockScreen(context.state)
-                .activityBackgroundTint(StrandPalette.surfaceBase)
-                .activitySystemActionForegroundColor(StrandPalette.textPrimary)
+                .activitySystemActionForegroundColor(.primary)
         } dynamicIsland: { context in
             let tint = tint(context.state)
             return DynamicIsland {
@@ -101,18 +100,18 @@ struct LiftLiveActivity: Widget {
             VStack(alignment: .leading, spacing: 2) {
                 Text(state.exercise)
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(StrandPalette.textPrimary)
+                    .foregroundStyle(.primary)
                     .lineLimit(1)
                 Text(state.detail.map { "\(state.status) — \($0)" } ?? state.status)
                     .font(.caption)
-                    .foregroundStyle(StrandPalette.textSecondary)
+                    .foregroundStyle(.secondary)
                     .lineLimit(1)
                 // The set coming up, alone on the line, arriving pre-localized from the app (the
                 // extension has no catalog). It puts the set number before the exercise, so the tail
                 // truncation a long name needs cuts the name and keeps the number.
                 Text(state.next)
                     .font(.caption2)
-                    .foregroundStyle(StrandPalette.textTertiary)
+                    .foregroundStyle(.tertiary)
                     .lineLimit(1)
                     .truncationMode(.tail)
             }
