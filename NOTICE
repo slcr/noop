@@ -47,8 +47,9 @@ texts are at the end of this file.
 Generated artwork
 -----------------
 
-The landscapes in Strand/Resources/ScoreScenes.xcassets were generated with
-OpenAI's image generation tool. See docs/score-scene-prompts.md.
+The landscapes in Strand/Resources/ScoreScenes.xcassets and
+Strand/Resources/DayScenes.xcassets were generated with OpenAI's image
+generation tool. See docs/score-scene-prompts.md and docs/day-scene-prompts.md.
 
 Prior work without a stated license
 -----------------------------------

@@ -91,9 +91,10 @@ you slept. Each runs from 0 to 100 and opens into its own history.
 <summary><b>More screens</b></summary>
 
 <p align="center">
-  <img src="docs/assets/screenshots/sleep-dark.webp" alt="Sleep in dark mode" width="30%">
-  <img src="docs/assets/screenshots/more.webp" alt="More tab with search and shortcuts" width="30%">
-  <img src="docs/assets/screenshots/settings.webp" alt="Settings grouped by strap, app and scores" width="30%">
+  <img src="docs/assets/screenshots/today-classic.webp" alt="Optional classic Today over a mountain lake in the morning" width="24%">
+  <img src="docs/assets/screenshots/sleep-dark.webp" alt="Sleep in dark mode" width="24%">
+  <img src="docs/assets/screenshots/more.webp" alt="More tab with search and shortcuts" width="24%">
+  <img src="docs/assets/screenshots/settings.webp" alt="Settings grouped by strap, app and scores" width="24%">
 </p>
 
 </details>
@@ -240,8 +241,9 @@ Most of NOOP was written by other people. This fork builds on:
 It also uses [GRDB.swift](https://github.com/groue/GRDB.swift),
 [ZIPFoundation](https://github.com/weichsel/ZIPFoundation),
 [MarkdownUI](https://github.com/gonzalezreal/swift-markdown-ui) and
-[Tabler Icons](https://github.com/tabler/tabler-icons). The landscapes behind the Effort, Charge and Rest
-scores were [generated with OpenAI's image tool](docs/score-scene-prompts.md).
+[Tabler Icons](https://github.com/tabler/tabler-icons). The landscapes behind the
+[Effort, Charge and Rest scores](docs/score-scene-prompts.md) and the
+[classic Today](docs/day-scene-prompts.md) were generated with OpenAI's image tool.
 
 [ATTRIBUTION.md](ATTRIBUTION.md) has the full credits, including Oura and Mi Band research.
 [NOTICE](NOTICE) has the third-party license terms.
