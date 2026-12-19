@@ -1,21 +1,32 @@
 # Attribution
 
-NOOP is an independent, unofficial, local-first app for macOS, Android and iOS. It is not affiliated
+NOOP is an independent, unofficial, local-first app for macOS, iOS and watchOS. It is not affiliated
 with, endorsed by, or connected to WHOOP, Inc. "WHOOP" is used nominatively only to
 identify the hardware the app interoperates with.
 
-NOOP builds on prior community reverse-engineering and interoperability work:
+This repository is a modified, Apple-only fork. Some credits below mention `.kt` files or `android/` paths:
+those belong to the Android app, which was removed here and lives on upstream.
+
+## Upstream NOOP
+- **NoopApp** created NOOP and holds the copyright named in [`LICENSE`](LICENSE).
+- **[`ryanbr/noop`](https://github.com/ryanbr/noop)** is the direct upstream, and most of the code here
+  comes from it and its [contributors](https://github.com/ryanbr/noop/graphs/contributors). Their
+  authorship is kept in this repository's git history.
+
+NOOP also builds on prior community reverse-engineering and interoperability work:
 
 ## WHOOP 4.0 protocol + Swift packages
 - **`johnmiddleton12/my-whoop`** — the `WhoopProtocol` and `WhoopStore` Swift packages
   (vendored under `Packages/`), the WHOOP 4.0 BLE framing/command/decode work, and the
   iOS collection logic that NOOP's `WhoopBLE`/`Collect` layers are adapted from.
-  See `DISCLAIMER.md` (carried over from that project).
+  See `DISCLAIMER.md` (carried over from that project). The project states no license; see
+  [`NOTICE`](NOTICE).
 
 ## WHOOP 5.0 / MG protocol
 - **`b-nnett/goose`** — the WHOOP 5.0 BLE reverse-engineering (service UUID family
   `fd4b0001-…`, CRC16-Modbus header, CLIENT_HELLO, and the "puffin" packet types)
-  that NOOP's `DeviceFamily` Whoop-5 path and `whoop5_protocol.json` are ported from.
+  that NOOP's `DeviceFamily` Whoop-5 path and `whoop5_protocol.json` are ported from. The
+  project states no license; see [`NOTICE`](NOTICE).
 
 ## Xiaomi Smart Band (Mi Band) import
 - **`artyomxx/xiaomi-band-ios-export`** — documented the Mi Fitness iOS app's on-device
@@ -97,8 +108,14 @@ remains available as a fallback.
 
 ## Other
 - **GRDB.swift** (`groue/GRDB.swift`) — SQLite persistence (via Swift Package Manager).
+- **ZIPFoundation** (`weichsel/ZIPFoundation`) — import archives and database backups (via Swift Package
+  Manager).
 - **MarkdownUI** (`gonzalezreal/swift-markdown-ui`) — renders the AI Coach's Markdown
-  replies (via Swift Package Manager).
+  replies (via Swift Package Manager), along with its dependencies **NetworkImage** and **swift-cmark**.
+- **Tabler Icons** (`tabler/tabler-icons`, by Paweł Kuna) — the app's icons, converted to Xcode symbols
+  with `Tools/generate_tabler_symbols.py`.
+- **Score artwork** — the landscapes behind Effort, Charge and Rest were generated with OpenAI's image
+  generation tool. The prompts are in [`docs/score-scene-prompts.md`](docs/score-scene-prompts.md).
 
 NOOP contains no WHOOP proprietary code, binaries, firmware, logos, or assets, and
 performs no DRM circumvention. It operates only with the user's own device and data.

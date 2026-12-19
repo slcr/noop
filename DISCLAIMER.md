@@ -17,8 +17,8 @@ agreed to; how you use hardware you own is your responsibility.
 
 ## 2. No proprietary material is contained or redistributed
 
-This repository contains **only original work** authored by the project's contributors, plus
-factual protocol observations. Some protocol facts were confirmed by examining the official app
+This repository contains work by the project's contributors, the third-party and prior community work
+credited in [`NOTICE`](NOTICE) and [`ATTRIBUTION.md`](ATTRIBUTION.md), and factual protocol observations. Some protocol facts were confirmed by examining the official app
 **for the sole purpose of interoperability** — an activity expressly permitted by
 **17 U.S.C. § 1201(f)** and analogous interoperability provisions (see §3). **No** such material
 is reproduced, redistributed, or included here. Specifically, this repository does **NOT**

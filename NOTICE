@@ -5,41 +5,124 @@ NOOP's own source code and documentation are licensed under the PolyForm
 Noncommercial License 1.0.0 (see LICENSE). That license covers NOOP's original
 work only. The components and prior work below keep their own terms.
 
-Bundled dependencies
---------------------
+This repository is a modified fork of https://github.com/ryanbr/noop. Changes
+made here are recorded in the git history.
+
+Required Notice: Copyright 2026 NoopApp
+
+Dependencies and bundled assets
+-------------------------------
 
 GRDB.swift — https://github.com/groue/GRDB.swift
-  License: MIT
+  License: MIT, Copyright (C) 2015-2024 Gwendal Roué
   Used for: SQLite persistence (the on-device store).
 
 ZIPFoundation — https://github.com/weichsel/ZIPFoundation
-  License: MIT
-  Used for: reading WHOOP / Apple Health export archives during import.
+  License: MIT, Copyright (c) 2017-2025 Thomas Zoechling
+  Used for: reading import archives and writing database backups.
+
+MarkdownUI — https://github.com/gonzalezreal/swift-markdown-ui
+  License: MIT, Copyright (c) 2020 Guillermo Gonzalez
+  Used for: rendering the AI Coach's replies.
+
+NetworkImage — https://github.com/gonzalezreal/NetworkImage
+  License: MIT, Copyright (c) 2020 Guille Gonzalez
+  Used for: a dependency of MarkdownUI.
+
+swift-cmark — https://github.com/swiftlang/swift-cmark
+  License: BSD 2-Clause, Copyright (c) 2014, John MacFarlane. Parts carry other
+  terms, listed in its COPYING file:
+  https://github.com/swiftlang/swift-cmark/blob/0.8.0/COPYING
+  Used for: a dependency of MarkdownUI.
 
 Tabler Icons — https://github.com/tabler/tabler-icons
-  License: MIT, Copyright (c) 2020-2024 Paweł Kuna
+  License: MIT, Copyright (c) 2020-2026 Paweł Kuna
   Used for: app icons, converted to Xcode symbols
   (Packages/StrandDesign/Sources/StrandDesign/Resources/TablerIcons.xcassets).
 
-The MIT license is permissive: these components may be used, modified, and
-redistributed (including commercially) on their own terms. When they are used as
-part of NOOP's combined work, the combined work as a whole is governed by NOOP's
-PolyForm Noncommercial license.
+The MIT and BSD licenses are permissive: these components may be used, modified,
+and redistributed (including commercially) on their own terms. Their license
+texts are at the end of this file.
 
-Prior reverse-engineering research
-----------------------------------
+Generated artwork
+-----------------
 
-NOOP builds on two community reverse-engineering efforts. Neither states a
-license; NOOP does not redistribute their code. NOOP uses only the uncopyrightable
-factual protocol information they document (BLE service/characteristic identifiers,
-frame layouts, CRC parameters, command/event/packet numbers, byte offsets) and
-re-implements those facts as original code — it does not copy their source.
+The landscapes in Strand/Resources/ScoreScenes.xcassets were generated with
+OpenAI's image generation tool. See docs/score-scene-prompts.md.
+
+Prior work without a stated license
+-----------------------------------
+
+NOOP builds on two community reverse-engineering projects. Neither states a
+license. The PolyForm Noncommercial License in this repository does not grant
+rights to material that came from them.
 
   johnmiddleton12/my-whoop — https://github.com/johnmiddleton12/my-whoop
-    WHOOP 4.0 BLE protocol facts.
+    WHOOP 4.0 BLE protocol work, and the original WhoopProtocol and WhoopStore
+    Swift packages. Packages/WhoopProtocol and Packages/WhoopStore contain code
+    from that project, some of it unchanged. NOOP's Bluetooth and collection
+    layers (Strand/BLE, Strand/Collect) are adapted from its iOS code.
 
   b-nnett/goose — https://github.com/b-nnett/goose
-    WHOOP 5.0 / MG ("puffin") BLE protocol facts.
+    WHOOP 5.0 / MG ("puffin") BLE protocol work, from which NOOP's WHOOP 5.0
+    protocol support is ported.
+
+The protocol facts themselves (BLE service/characteristic identifiers, frame
+layouts, CRC parameters, command/event/packet numbers, byte offsets) are
+uncopyrightable factual information.
 
 See ATTRIBUTION.md for fuller credit and DISCLAIMER.md for the interoperability and
 fair-use rationale.
+
+License texts
+-------------
+
+MIT License (GRDB.swift, ZIPFoundation, MarkdownUI, NetworkImage, Tabler Icons;
+copyright lines above)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+BSD 2-Clause License (swift-cmark)
+
+Copyright (c) 2014, John MacFarlane
+
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+
+    * Redistributions in binary form must reproduce the above
+      copyright notice, this list of conditions and the following
+      disclaimer in the documentation and/or other materials provided
+      with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
