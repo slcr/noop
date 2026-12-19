@@ -968,6 +968,8 @@ struct MetricDetailView: View {
                     // NOT gated by the #943 chip locking: with zero data there is no chart for
                     // the ranges to misrepresent, and hiding the bar here would regress this
                     // "for context" intent.
+                    // A score screen keeps its photograph and an empty ring, so it still reads as itself.
+                    if scorePhoto != nil { emptyScoreHero }
                     rangeBar(effectiveRange: effRange, windowed: win, windowFellBack: fellBack)
                     if metric.key == "fitness_age" {
                         // Fitness Age is COMPUTED on-device from resting HR + activity — not imported — so
@@ -998,6 +1000,9 @@ struct MetricDetailView: View {
                                 .buttonStyle(.plain)
                             }
                         }
+                    } else if let detail = chargeCalibrationDisplay?.calibrationDetail {
+                        // Charge is still learning the baseline: say that, not "import your history".
+                        ComingSoon(what: "\(detail)")
                     } else {
                         ComingSoon(what: "Import your history first. A WHOOP export in Data Sources fills every metric you can explore here in about a minute.")
                     }
@@ -1066,6 +1071,12 @@ struct MetricDetailView: View {
         .navigationTitle(metric.title)
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
+        // A score hero carries its own title over the photograph; keep the bar to the back button.
+        .toolbar {
+            if scorePhoto != nil && loaded && !backgroundStore.isActive {
+                ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1) }
+            }
+        }
         #endif
         .task(id: loadTaskID) { await load() }
         // Range changes the window, hence the correlation inputs — recompute the
@@ -1279,27 +1290,48 @@ struct MetricDetailView: View {
         let fraction = value.flatMap { metricGaugeFraction(metric, value: $0) }
 
         let needsPanel = fraction == nil || backgroundStore.isActive
+        // A score with its photograph: title, date and ring sit on the scene, and the range control
+        // moves below it onto the canvas, where its chips stay readable.
+        let scoreHero = fraction != nil && value != nil
+        let rangeControl = SegmentedPillControl(ExploreRange.allCases, selection: selectionBinding,
+                                                adaptsToAvailableWidth: true,
+                                                isEnabled: isUnlocked) { $0.label }
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SegmentedPillControl(ExploreRange.allCases, selection: selectionBinding,
-                                 adaptsToAvailableWidth: true,
-                                 isEnabled: isUnlocked) { $0.label }
+            if !scoreHero { rangeControl }
 
             HStack {
                 Spacer(minLength: 0)
                 if let fraction, let v = value {
-                    VStack(spacing: NoopMetrics.space3) {
+                    VStack(spacing: NoopMetrics.space1) {
                         let effort = metric.key == "strain"
                         let number = effort ? UnitFormatter.effortDisplay(v, scale: effortScale)
                                             : String(Int(v.rounded()))
-                        ScoreRing(value: number, fraction: fraction, ramp: scoreRamp(v),
-                                  showsPercent: !effort, prominent: true, floating: true)
-                            .frame(maxWidth: .infinity)
-                            .background { scoreBackdrop }
-                        let scale = String(localized: "of \(UnitFormatter.effortScaleMax(effortScale))")
-                        Text(effort ? "\(scale) · \(asOf)" : asOf)
-                            .font(StrandFont.subhead.weight(.medium))
+                        Text(metric.title)
+                            .font(StrandFont.title2)
                             .foregroundStyle(StrandPalette.textPrimary)
+                            .accessibilityAddTraits(.isHeader)
+                        Text(asOf)
+                            .font(StrandFont.subhead.weight(.medium))
+                            .foregroundStyle(StrandPalette.textSecondary)
+                        let band = effort ? effortTargetBand : nil
+                        ScoreRing(value: number, fraction: fraction, ramp: scoreRamp(v),
+                                  showsPercent: !effort, prominent: true, floating: true,
+                                  caption: metric.title,
+                                  targetBand: band.map { ($0.lowerBound / 100)...($0.upperBound / 100) })
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, NoopMetrics.space4)
+                        if effort {
+                            Text(effortTargetLine(band))
+                                .font(StrandFont.footnote.weight(.semibold))
+                                .foregroundStyle(StrandPalette.textPrimary)
+                                .multilineTextAlignment(.center)
+                                .padding(.top, NoopMetrics.space2)
+                        }
                     }
+                    .padding(.top, NoopMetrics.space2)
+                    .padding(.bottom, NoopMetrics.space4)
+                    .frame(maxWidth: .infinity)
+                    .background { scoreBackdrop }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(heroValue), \(asOf)")
                 } else if let v = value {
@@ -1328,6 +1360,7 @@ struct MetricDetailView: View {
                 Spacer(minLength: 0)
             }
 
+            if scoreHero { rangeControl }
             if hasLockedRanges {
                 Text("Longer ranges unlock as more history builds.")
                     .font(StrandFont.footnote)
@@ -1342,6 +1375,63 @@ struct MetricDetailView: View {
                 NoopPanelSurface(tint: domain.color, cornerRadius: NoopMetrics.cardRadius, elevated: true)
             }
         }
+    }
+
+    /// Today's Effort target on the stored 0–100 axis, from the SAME recovery→band mapping the Coupled
+    /// view and the "target reached" nudge use (`CoupledView.optimalStrainRange`, 0–21). Nil until today
+    /// has a Charge score: no guessed band.
+    private var effortTargetBand: ClosedRange<Double>? {
+        let todayKey = Repository.logicalDayKey(Date())
+        let recovery = repo.days.first { $0.day == todayKey }?.recovery
+        guard let band = CoupledView.optimalStrainRange(recovery: recovery) else { return nil }
+        let k = UnitFormatter.effortScaleFactor
+        return (Double(band.lowerBound) / k)...(Double(band.upperBound) / k)
+    }
+
+    private func effortTargetLine(_ band: ClosedRange<Double>?) -> String {
+        let max = UnitFormatter.effortScaleMax(effortScale)
+        guard let band else {
+            return String(localized: "of \(max) · Target effort follows once today's Charge is scored")
+        }
+        let lo = Int(UnitFormatter.effortValue(band.lowerBound, scale: effortScale).rounded())
+        let hi = Int(UnitFormatter.effortValue(band.upperBound, scale: effortScale).rounded())
+        return String(localized: "Target effort today: \(lo)–\(hi) of \(max)")
+    }
+
+    /// Charge mid-calibration, from the same `RecoveryScorer` helper both Today screens read, so this
+    /// screen's "1/4" agrees with the hero ring it was opened from. Nil for every other metric.
+    private var chargeCalibrationDisplay: LiquidTodayView.ChargeDisplay? {
+        guard metric.key == HeroRingMetric.charge else { return nil }
+        let todayKey = Repository.logicalDayKey(Date())
+        let today = repo.days.first { $0.day == todayKey }
+        guard let nights = RecoveryScorer.calibrationNights(
+            nightlyHrv: repo.chargeBaselines?.hrvHistory.values ?? [],
+            dayKeys: repo.chargeBaselines?.hrvHistory.dayKeys ?? [],
+            hasRecovery: today?.recovery != nil) else { return nil }
+        return .calibrating(nights: nights)
+    }
+
+    /// The score hero with nothing to score yet: title, an empty ring, and the photograph.
+    private var emptyScoreHero: some View {
+        let calibrating = chargeCalibrationDisplay
+        return VStack(spacing: NoopMetrics.space1) {
+            Text(metric.title)
+                .font(StrandFont.title2)
+                .foregroundStyle(StrandPalette.textPrimary)
+                .accessibilityAddTraits(.isHeader)
+            Text(calibrating?.stateLabel ?? String(localized: "No data"))
+                .font(StrandFont.subhead.weight(.medium))
+                .foregroundStyle(StrandPalette.textSecondary)
+            ScoreRing(value: calibrating?.calibrationCount ?? "—", fraction: nil, ramp: scoreRamp(0),
+                      showsPercent: false, prominent: true, floating: true, caption: metric.title)
+                .frame(maxWidth: .infinity)
+                .padding(.top, NoopMetrics.space4)
+                .accessibilityHidden(true)
+        }
+        .padding(.top, NoopMetrics.space2)
+        .padding(.bottom, NoopMetrics.space4)
+        .frame(maxWidth: .infinity)
+        .background { scoreBackdrop }
     }
 
     private var scorePhoto: String? {
@@ -1360,18 +1450,19 @@ struct MetricDetailView: View {
                 Image(scorePhoto)
                     .resizable()
                     .scaledToFill()
-                    .frame(width: proxy.size.width, height: proxy.size.height,
-                           alignment: metric.key == "sleep_performance" ? .bottom : .center)
+                    // Anchor to the foreground (horizon, ridge, shoreline): the scenes keep their
+                    // calm, detail-free space in the upper middle, which the ring covers anyway.
+                    .frame(width: proxy.size.width, height: proxy.size.height, alignment: .bottom)
                     .clipped()
                     // Fade only into the canvas below; the top runs full-bleed under the bar.
                     .mask(LinearGradient(stops: [
                         .init(color: .white, location: 0),
-                        .init(color: .white, location: 0.80),
+                        .init(color: .white, location: 0.84),
                         .init(color: .clear, location: 1)
                     ], startPoint: .top, endPoint: .bottom))
             }
             .padding(.horizontal, -NoopMetrics.screenPadding)
-            .padding(.bottom, -NoopMetrics.space3)
+            .padding(.bottom, -NoopMetrics.space10)
             // Reach past the range control and the navigation bar to the top of the screen.
             .padding(.top, -NoopVisualStyle.scoreBackdropTopReach)
             .accessibilityHidden(true)

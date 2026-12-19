@@ -126,18 +126,25 @@ public struct ScoreRing: View {
     private let showsPercent: Bool
     private let prominent: Bool
     private let floating: Bool
+    private let caption: String?
+    private let targetBand: ClosedRange<Double>?
     private let ink: Color
 
     /// `floating` draws the open, card-less hero style: a larger ring around a raised disc that carries
-    /// the number, so the ring can sit straight on the scene without a panel behind it.
+    /// the number, so the ring can sit straight on the scene without a panel behind it. A floating,
+    /// prominent ring tints its number with the ramp and can carry a `caption` under it.
+    /// `targetBand` (fractions of the ring, floating only) marks a goal range as a striped arc in the groove.
     public init(value: String, fraction: Double?, ramp: ScoreRamp, showsPercent: Bool = true,
-                prominent: Bool = false, floating: Bool = false, ink: Color = StrandPalette.textPrimary) {
+                prominent: Bool = false, floating: Bool = false, caption: String? = nil,
+                targetBand: ClosedRange<Double>? = nil, ink: Color = StrandPalette.textPrimary) {
         self.value = value
         self.fraction = fraction
         self.ramp = ramp
         self.showsPercent = showsPercent
         self.prominent = prominent
         self.floating = floating
+        self.caption = caption
+        self.targetBand = targetBand
         self.ink = ink
     }
 
@@ -147,13 +154,21 @@ public struct ScoreRing: View {
 
     private var floatingBody: some View {
         // `prominent` scales the same plate up for a detail screen's hero.
-        let stroke = prominent ? 14 : NoopVisualStyle.floatingScoreStroke
-        let rim = prominent ? NoopMetrics.space4 : NoopMetrics.space2
+        let stroke = prominent ? 10 : NoopVisualStyle.floatingScoreStroke
+        let rim = prominent ? 10 : NoopMetrics.space2
+        // On a detail hero the number takes the score's colour, darkened so it holds on white.
+        let tinted = prominent && fraction != nil
         return ZStack {
-            // Raised outer plate: solid surface with a hairline that darkens toward the bottom edge,
-            // as if lit from above.
-            Circle()
-                .fill(NoopVisualStyle.surface)
+            // Raised outer plate with a hairline that darkens toward the bottom edge, as if lit from
+            // above. Over a detail photo it is frosted, so the scene still reads through the rim.
+            Group {
+                if prominent {
+                    Circle().fill(.ultraThinMaterial)
+                        .overlay(Circle().fill(NoopVisualStyle.surface.opacity(0.45)))
+                } else {
+                    Circle().fill(NoopVisualStyle.surface)
+                }
+            }
                 .overlay(Circle().strokeBorder(
                     LinearGradient(colors: [ink.opacity(0.04), ink.opacity(0.16)],
                                    startPoint: .topTrailing, endPoint: .bottomLeading),
@@ -167,6 +182,16 @@ public struct ScoreRing: View {
                                    startPoint: .top, endPoint: .bottom),
                     lineWidth: stroke)
                 .padding(rim)
+            if let band = targetBand {
+                let lo = max(0, min(1, band.lowerBound)), hi = max(0, min(1, band.upperBound))
+                Circle().inset(by: stroke / 2)
+                    .trim(from: lo, to: hi)
+                    .stroke(ramp.tip.opacity(0.45),
+                            style: StrokeStyle(lineWidth: stroke, dash: [1.5, 2.5]))
+                    .rotationEffect(.degrees(-90))
+                    .padding(rim)
+                    .accessibilityHidden(true)
+            }
             MetricRing(fraction: fraction, ramp: ramp, stroke: stroke, track: .clear)
                 .padding(rim)
             // Inner disc sits a touch above the groove, with its own lit hairline.
@@ -178,15 +203,23 @@ public struct ScoreRing: View {
                     lineWidth: NoopMetrics.hairlineWidth))
                 .shadow(color: NoopVisualStyle.shadow.opacity(0.12), radius: 3, y: 1.5)
                 .padding(rim + stroke)
-            HStack(alignment: .firstTextBaseline, spacing: prominent ? 2 : 3) {
-                Text(value).font(StrandFont.number(prominent ? 46 : 21, weight: prominent ? .bold : .semibold))
-                if fraction != nil && showsPercent {
-                    Text("%").font(prominent ? StrandFont.title2 : StrandFont.caption.weight(.semibold))
+            VStack(spacing: 0) {
+                HStack(alignment: .firstTextBaseline, spacing: prominent ? 2 : 3) {
+                    Text(value).font(StrandFont.number(prominent ? 40 : 21, weight: prominent ? .bold : .semibold))
+                    if fraction != nil && showsPercent {
+                        Text("%").font(prominent ? StrandFont.title2 : StrandFont.caption.weight(.semibold))
+                    }
+                }
+                .foregroundStyle(tinted ? ramp.tip : ink)
+                .brightness(tinted ? -0.14 : 0)
+                if prominent, let caption {
+                    Text(caption)
+                        .font(StrandFont.subhead.weight(.medium))
+                        .foregroundStyle(StrandPalette.textSecondary)
                 }
             }
             .lineLimit(1).minimumScaleFactor(0.6)
             .padding(.horizontal, rim + stroke + NoopMetrics.space2)
-            .foregroundStyle(ink)
         }
         .aspectRatio(1, contentMode: .fit)
         .frame(maxWidth: prominent ? NoopVisualStyle.floatingScoreDiameterProminent

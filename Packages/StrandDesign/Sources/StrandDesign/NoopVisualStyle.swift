@@ -57,7 +57,7 @@ public enum NoopVisualStyle {
     public static let floatingScoreDiameter: CGFloat = 96
     public static let floatingScoreStroke: CGFloat = 8
     /// The same plate as a metric detail screen's hero.
-    public static let floatingScoreDiameterProminent: CGFloat = 196
+    public static let floatingScoreDiameterProminent: CGFloat = 172
     /// How far a detail hero's photo reaches above the ring, so it fills the screen top edge to edge.
     public static let scoreBackdropTopReach: CGFloat = 240
 

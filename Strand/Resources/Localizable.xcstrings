@@ -258110,6 +258110,38 @@
           }
         }
       }
+    },
+    "Target effort today: %lld–%lld of %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zielbelastung heute: %1$lld–%2$lld von %3$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Target effort today: %1$lld–%2$lld of %3$@"
+          }
+        }
+      }
+    },
+    "of %@ · Target effort follows once today's Charge is scored": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "von %@ · Zielbelastung folgt, sobald die heutige Energie bewertet ist"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "of %@ · Target effort follows once today's Charge is scored"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
