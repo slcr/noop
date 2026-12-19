@@ -7,6 +7,18 @@ final class VitalBandsTests: XCTestCase {
     private let hrvCfg = Baselines.hrvCfg
     private let hrvPop: ClosedRange<Double> = 40...120
 
+    func testComparisonRangeMatchesVerdict() throws {
+        for value in [20.0, 35, 90] {
+            let result = VitalBands.band(value: value, history: Array(repeating: 35, count: 16),
+                                         populationRange: hrvPop, cfg: hrvCfg)
+            let interval = try XCTUnwrap(result.range)
+            XCTAssertEqual(interval.contains(value), result.band == .inRange)
+        }
+        let oxygen = VitalBands.band(value: 94.98, history: [], populationRange: 95...100, cfg: nil)
+        XCTAssertEqual(oxygen.range, 95...100)
+        XCTAssertEqual(oxygen.band, .outOfRange)
+    }
+
     func testNullValueIsNoData() {
         let r = VitalBands.band(value: nil, history: [50.0], populationRange: hrvPop, cfg: hrvCfg)
         XCTAssertEqual(r.band, .noData)

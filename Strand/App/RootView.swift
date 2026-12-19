@@ -523,7 +523,7 @@ struct BrandMark: View {
             Circle()
                 .trim(from: 0, to: 0.8)
                 .stroke(
-                    AngularGradient(gradient: StrandPalette.goldGradient,
+                    AngularGradient(gradient: StrandPalette.accentGradient,
                                     center: .center,
                                     angle: .degrees(-90)),
                     style: StrokeStyle(lineWidth: size * 0.16, lineCap: .round)
@@ -533,7 +533,7 @@ struct BrandMark: View {
 
             // Solid centre core dot — the "on-device core".
             Circle()
-                .fill(LinearGradient(gradient: StrandPalette.goldGradient,
+                .fill(LinearGradient(gradient: StrandPalette.accentGradient,
                                      startPoint: .topLeading, endPoint: .bottomTrailing))
                 .frame(width: size * 0.26, height: size * 0.26)
         }

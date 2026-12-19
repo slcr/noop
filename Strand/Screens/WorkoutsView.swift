@@ -119,13 +119,13 @@ struct WorkoutsView: View {
 
     /// Filter beyond the time range: a displayed-sport key (nil = all), an origin class (nil = all), and
     /// a free-text search over the displayed sport. Pure `WorkoutFilter` applies them after the window cut.
+    @State private var rideSaveFailed = false
     @State private var sportFilter: String?
     @State private var sourceFilter: WorkoutSource?
     @State private var searchText = ""
 
     /// Multi-select + merge mode. `selectionMode` toggles the leading checkmarks + the toolbar strip;
-    /// `selected` holds the natural keys ("startTs|sport") of the chosen rows. Only MANUAL / DETECTED rows
-    /// are selectable (imported history is read-only and can never be merged or bulk-deleted).
+    /// Imported rides allow discipline changes only. Merge and delete require editable rows.
     @State private var selectionMode = false
     @State private var selected: Set<String> = []
     /// When every selected row is a bare detected bout, the merge has no sport to keep — this drives a
@@ -167,6 +167,8 @@ struct WorkoutsView: View {
         _loadedWindowDays = State(initialValue: previewRows != nil ? nil : Self.firstPaintWindowDays)
         usesPreviewRows = previewRows != nil
     }
+
+    @State private var showFullLog = false
 
     var body: some View {
         // Compute the windowed (unscoped) rows ONCE per body evaluation and thread them into both the
@@ -212,6 +214,7 @@ struct WorkoutsView: View {
                 rangeBar(rows: windowRows, effectiveRange: resolved)
                 if let postLogNote { postLogBanner(postLogNote) }
                 effortHero(rows: windowRows, effectiveRange: resolved, groups: groups)
+                sessionsSection(rows: windowRows)
                 summarySection(rows: windowRows, effectiveRange: resolved, groups: groups)
                 heatmapSection()
                 breakdownSection(groups: groups, rows: windowRows)
@@ -219,8 +222,10 @@ struct WorkoutsView: View {
                     zonesSection(z, totalSessions: windowRows.count)
                 }
                 recoveryTrendSection
-                sessionsSection(rows: windowRows)
             }
+        }
+        .alert("Couldn’t save ride types", isPresented: $rideSaveFailed) {
+            Button("OK", role: .cancel) {}
         }
         .task(id: repo.refreshSeq) {
             guard !usesPreviewRows else { return }
@@ -274,7 +279,7 @@ struct WorkoutsView: View {
                     await reload()
                     // Post-log note (#439): if this sport now has a solid/building recovery-cost
                     // entry, surface its personal-pattern sentence as a transient caption.
-                    await showPostLogNote(forSport: WorkoutSource.displaySport(row.sport))
+                    await showPostLogNote(forSport: WorkoutSource.displaySport(row.classifiedSport))
                 }
             }
         }
@@ -368,9 +373,9 @@ struct WorkoutsView: View {
                         WorkoutRecoveryTrendChart(points: recoveryTrend)
                             .frame(height: NoopMetrics.chartHeight)
                         HStack(spacing: 16) {
-                            recoveryLegend("1 min", color: StrandPalette.metricRose)
-                            recoveryLegend("2 min", color: StrandPalette.metricCyan)
-                            recoveryLegend("5 min", color: StrandPalette.metricPurple)
+                            recoveryLegend("1 min", color: StrandPalette.recoveryIntervals[0])
+                            recoveryLegend("2 min", color: StrandPalette.recoveryIntervals[1])
+                            recoveryLegend("5 min", color: StrandPalette.recoveryIntervals[2])
                         }
                         Divider().overlay(StrandPalette.hairline)
                         Text("Each line shows how many beats per minute your heart rate changed after exercise. Only high-intensity workouts with recorded post-workout heart rate are included.")
@@ -473,7 +478,7 @@ struct WorkoutsView: View {
 
     /// Common sports offered when re-labelling a detected bout (keeps the menu short and honest —
     /// the user can fine-tune via Edit afterwards).
-    private static let relabelSports = ["Running", "Walking", "Cycling", "Strength Training",
+    private static let relabelSports = ["Running", "Walking", "Gravel", "Road cycling", "Mountain biking", "Indoor cycle", "Cycling", "Strength Training",
                                         "Swimming", "Rowing", "Yoga", "HIIT",
                                         "CrossFit", "Hiking", "Tennis"]
 
@@ -525,6 +530,9 @@ struct WorkoutsView: View {
                 ) {
                     Button(String(localized: "All sports")) { sportFilter = nil }
                     Divider()
+                    if allRows.contains(where: { $0.ride != nil }) {
+                        Button(WorkoutFilter.allCycling) { sportFilter = WorkoutFilter.allCycling }
+                    }
                     ForEach(availableSports, id: \.self) { s in
                         Button(s) { sportFilter = s }
                     }
@@ -704,7 +712,7 @@ struct WorkoutsView: View {
     /// Ordered by frequency (desc) so the common sports sit at the top.
     private var availableSports: [String] {
         var counts: [String: Int] = [:]
-        for r in allRows { counts[WorkoutSource.displaySport(r.sport), default: 0] += 1 }
+        for r in allRows { counts[WorkoutSource.displaySport(r.classifiedSport), default: 0] += 1 }
         return counts.sorted { ($0.value, $1.key) > ($1.value, $0.key) }.map(\.key)
     }
 
@@ -744,12 +752,8 @@ struct WorkoutsView: View {
         return .all
     }
 
-    // MARK: - Effort hero (typical effort on a flat Reset card)
+    // MARK: - Typical effort on the selected scale
 
-    /// Design Reset hero for the windowed range: the typical session Effort on the clean flat ring
-    /// (GlowRing, bloom OFF), on a flat opaque Reset card — NO scenic backdrop float — with the session
-    /// count + total time alongside. The ring reads the AVERAGE per-session strain (the stored 0–100
-    /// Effort axis, mirroring the Today effort ring); the headline number is shown on the user's scale.
     @ViewBuilder
     private func effortHero(rows: [WorkoutRow], effectiveRange: Range, groups: [SportGroup]) -> some View {
         let strains = rows.compactMap(\.strain)
@@ -775,11 +779,6 @@ struct WorkoutsView: View {
 
     @ViewBuilder
     private func effortHeroGauge(avgStrain: Double, hasData: Bool) -> some View {
-        // The signature liquid gauge: a filling `LiquidVessel` tinted Effort with the typical effort
-        // counting up over it — the SAME hero language Today's score cells, the Sleep Rest hero and the
-        // Trends headline use. The vessel fills to value/max on the user's selected Effort scale; the big
-        // number is the same `effortDisplay` read-out the old ring showed.
-        let diameter: CGFloat = 168
         let scaleMax: Double = effortScale == .whoop ? 21 : 100
         let displayValue = UnitFormatter.effortValue(avgStrain, scale: effortScale)
         let fraction = max(0, min(1, displayValue / scaleMax))
@@ -787,48 +786,12 @@ struct WorkoutsView: View {
             Text("TYPICAL EFFORT")
                 .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                 .foregroundStyle(StrandPalette.effortColor)
-            if hasData {
-                ZStack {
-                    // Hero vessel → animated (this is one of the page's live gauges, like the Sleep Rest
-                    // hero and the Today score cells). Reduce-Motion falls back to the static frame inside
-                    // LiquidVessel itself.
-                    LiquidVessel(value: fraction, tint: StrandPalette.effortColor, animated: true)
-                        .frame(width: diameter, height: diameter)
-                    VStack(spacing: 0) {
-                        // `displayValue` is already on the selected scale (0–100 or 0–21), so the count-up
-                        // interpolates it straight to one decimal — no re-scaling in the format closure.
-                        CountUpText(
-                            value: displayValue,
-                            format: { String(format: "%.1f", $0) },
-                            font: StrandFont.rounded(46),
-                            color: StrandPalette.textPrimary
-                        )
-                        .shadow(color: .black.opacity(0.5), radius: 6, y: 1)
-                        Text(effortScale == .whoop ? "of 21" : "of 100")
-                            .font(StrandFont.caption)
-                            .foregroundStyle(StrandPalette.textSecondary)
-                    }
-                    .allowsHitTesting(false)   // taps fall through to the vessel → splash
-                }
-                .frame(maxWidth: .infinity)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(String(localized: "Typical effort \(UnitFormatter.effortDisplay(avgStrain, scale: effortScale))"))
-            } else {
-                // No strain data in the window — an empty vessel (posed, no fill) with a centred "No data",
-                // the honest liquid analogue of the old empty ring.
-                ZStack {
-                    LiquidVessel(value: 0, tint: StrandPalette.effortColor, animated: false)
-                        .frame(width: diameter, height: diameter)
-                    Text("No data")
-                        .font(StrandFont.headline)
-                        .foregroundStyle(StrandPalette.textSecondary)
-                        .lineLimit(1).minimumScaleFactor(0.7).fixedSize()
-                        .allowsHitTesting(false)
-                }
-                .frame(maxWidth: .infinity)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(String(localized: "Typical effort, no data"))
-            }
+            ScoreRing(value: hasData ? UnitFormatter.effortDisplay(avgStrain, scale: effortScale) : "—",
+                      fraction: hasData ? fraction : nil, ramp: .effort, showsPercent: false,
+                      prominent: true, floating: true,
+                      caption: hasData ? (effortScale == .whoop ? "of 21" : "of 100") : String(localized: "No data"))
+                .frame(width: 168, height: 168)
+                .accessibilityElement(children: .combine)
         }
     }
 
@@ -1053,13 +1016,14 @@ struct WorkoutsView: View {
             LazyVGrid(columns: breakdownColumns, alignment: .leading, spacing: NoopMetrics.gap) {
                 ForEach(groups) { g in
                     // This sport's own sessions, so the card can carry an HR-zone mini-bar.
-                    sportCard(g, zones: WorkoutZones.summary(from: rows.filter { $0.sport == g.sport }))
+                    let sessions = rows.filter { $0.classifiedSport == g.sport }
+                    sportCard(g, zones: WorkoutZones.summary(from: sessions), sessions: sessions)
                 }
             }
         }
     }
 
-    private func sportCard(_ g: SportGroup, zones: WorkoutZones.Summary?) -> some View {
+    private func sportCard(_ g: SportGroup, zones: WorkoutZones.Summary?, sessions: [WorkoutRow]) -> some View {
         // Frosted Effort-tinted card with the sport glyph in the Effort world, an HR-zone mini-bar when
         // the sessions carry imported zones, and the bright "now" end-cap on its busiest zone.
         NoopCard(tint: StrandPalette.effortColor) {
@@ -1079,6 +1043,9 @@ struct WorkoutsView: View {
                         .font(StrandFont.number(15))
                         .foregroundStyle(StrandPalette.effortBright)
                 }
+                if sessions.first?.ride != nil {
+                    rideTrends(sessions)
+                }
                 if let zones { zoneMiniBar(zones) }
                 Divider().overlay(StrandPalette.hairline)
                 // Identical 4-up stat strip for every card.
@@ -1089,6 +1056,39 @@ struct WorkoutsView: View {
                     miniStat(String(localized: "AVG/SESS"), String(localized: "\(Int(g.avgTimePerSessionMin.rounded()))m"))
                 }
             }
+        }
+    }
+
+    private func rideTrends(_ rows: [WorkoutRow]) -> some View {
+        let rides = rows.sorted { $0.startTs < $1.startTs }
+        let distances = rides.compactMap(\.distanceM).filter { $0.isFinite && $0 > 0 }
+        let speeds = rides.compactMap(\.rideSpeedKmh)
+        return VStack(spacing: 8) {
+            if !distances.isEmpty {
+                rideTrend("Avg distance", distances, distanceLabel(distances.reduce(0, +) / Double(distances.count)))
+            }
+            if !speeds.isEmpty, let label = UnitFormatter.speedFromKilometersPerHour(
+                speeds.reduce(0, +) / Double(speeds.count), system: distanceUnitSystem) {
+                rideTrend("Avg speed", speeds, label)
+            }
+        }
+    }
+
+    private func rideTrend(_ title: LocalizedStringKey, _ values: [Double], _ label: String) -> some View {
+        HStack {
+            Text(title).font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+            Spacer()
+            if values.count > 1 {
+                Chart(values.indices, id: \.self) { i in
+                    LineMark(x: .value("Ride", i + 1), y: .value("Value", values[i]))
+                        .foregroundStyle(ScoreRamp.effort.tip)
+                }
+                .chartXAxis(.hidden).chartYAxis(.hidden)
+                .chartYScale(domain: .automatic(includesZero: false))
+                .frame(width: 76, height: 24)
+                .accessibilityHidden(true)
+            }
+            Text(label).font(StrandFont.number(14))
         }
     }
 
@@ -1208,9 +1208,11 @@ struct WorkoutsView: View {
     }
 
     private func sessionsSection(rows: [WorkoutRow]) -> some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.gap) {
+        let expanded = showFullLog || selectionMode || rows.count <= 3
+        let visible = expanded ? rows : Array(rows.prefix(3))
+        return VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             HStack(alignment: .firstTextBaseline) {
-                SectionHeader("All Sessions",
+                SectionHeader(expanded ? "All Sessions" : "Recent sessions",
                               overline: "Log",
                               trailing: String(localized: "\(rows.count) total"))
                 selectPill(rows: rows)
@@ -1222,12 +1224,17 @@ struct WorkoutsView: View {
                     // rest of the app (Apple-Fitness x WHOOP). The ••• menu is visible per row + the
                     // tap-to-detail is natural, so the old hint caption (that taught the
                     // horizontal-scroll table) is gone here.
-                    compactSessionsList(rows: rows)
+                    compactSessionsList(rows: visible)
                 } else {
                     // macOS / iPad regular: the fixed-width columns total well over an iPhone's width, but
                     // these windows are wide enough to show it all, so they keep the full-width table.
-                    sessionsTable(rows: rows)
+                    sessionsTable(rows: visible)
                 }
+            }
+            if rows.count > 3 && !selectionMode {
+                Button(showFullLog ? "Show fewer" : "Show all sessions") { showFullLog.toggle() }
+                    .font(StrandFont.headline)
+                    .frame(maxWidth: .infinity, minHeight: 44)
             }
             #if os(iOS)
             // iPad regular keeps the table's hint (byte-identical to before); the compact list drops it.
@@ -1242,11 +1249,10 @@ struct WorkoutsView: View {
     }
 
     /// #64: the "Select" pill in the All-Sessions header trailing slot toggles multi-select mode. Only
-    /// shown when at least one row is selectable (manual / detected); a pure-imported list has nothing to
-    /// merge or bulk-delete.
+    /// shown for editable sessions or rides that can be classified.
     @ViewBuilder
     private func selectPill(rows: [WorkoutRow]) -> some View {
-        let anySelectable = rows.contains(where: WorkoutMerge.isMergeable)
+        let anySelectable = rows.contains { WorkoutMerge.isMergeable($0) || $0.ride != nil }
         if anySelectable {
             Button {
                 withAnimation(.easeOut(duration: 0.15)) {
@@ -1265,7 +1271,7 @@ struct WorkoutsView: View {
             }
             .accessibilityLabel(selectionMode
                 ? String(localized: "Finish selecting")
-                : String(localized: "Select sessions to merge or delete"))
+                : String(localized: "Select sessions to edit"))
         }
     }
 
@@ -1274,33 +1280,39 @@ struct WorkoutsView: View {
     private func selectionToolbar(rows: [WorkoutRow]) -> some View {
         let chosen = rows.filter { selected.contains(selectionKey($0)) }
         let canMerge = WorkoutMerge.canMerge(chosen)
-        return HStack(spacing: 10) {
-            Button {
-                beginMerge(chosen)
-            } label: {
-                Label(String(localized: "Merge (\(chosen.count))"), systemImage: "arrow.triangle.merge")
-                    .font(StrandFont.subhead)
+        let canDelete = !chosen.isEmpty && chosen.allSatisfy(WorkoutMerge.isMergeable)
+        return VStack(alignment: .leading) {
+            if !chosen.isEmpty && chosen.allSatisfy({ $0.ride != nil }) {
+                rideMenu(chosen)
             }
-            .disabled(!canMerge)
-            .foregroundStyle(canMerge ? StrandPalette.effortColor : StrandPalette.textTertiary)
+            HStack(spacing: 10) {
+                Button {
+                    beginMerge(chosen)
+                } label: {
+                    Label(String(localized: "Merge (\(chosen.count))"), systemImage: "arrow.triangle.merge")
+                        .font(StrandFont.subhead)
+                }
+                .disabled(!canMerge)
+                .foregroundStyle(canMerge ? StrandPalette.effortColor : StrandPalette.textTertiary)
 
-            Button(role: .destructive) {
-                let toDelete = chosen
-                selectionMode = false; selected.removeAll()
-                Task { await repo.bulkDeleteWorkouts(toDelete); await reload() }
-            } label: {
-                Label(String(localized: "Delete (\(chosen.count))"), icon: "trash")
-                    .font(StrandFont.subhead)
-            }
-            .disabled(chosen.isEmpty)
-            .foregroundStyle(chosen.isEmpty ? StrandPalette.textTertiary : StrandPalette.metricRose)
+                Button(role: .destructive) {
+                    let toDelete = chosen
+                    selectionMode = false; selected.removeAll()
+                    Task { await repo.bulkDeleteWorkouts(toDelete); await reload() }
+                } label: {
+                    Label(String(localized: "Delete (\(chosen.count))"), icon: "trash")
+                        .font(StrandFont.subhead)
+                }
+                .disabled(!canDelete)
+                .foregroundStyle(canDelete ? StrandPalette.metricRose : StrandPalette.textTertiary)
 
-            Spacer(minLength: 0)
-            Button(String(localized: "Cancel")) {
-                withAnimation(.easeOut(duration: 0.15)) { selectionMode = false; selected.removeAll() }
+                Spacer(minLength: 0)
+                Button(String(localized: "Cancel")) {
+                    withAnimation(.easeOut(duration: 0.15)) { selectionMode = false; selected.removeAll() }
+                }
+                .font(StrandFont.subhead)
+                .foregroundStyle(StrandPalette.textSecondary)
             }
-            .font(StrandFont.subhead)
-            .foregroundStyle(StrandPalette.textSecondary)
         }
         .padding(.horizontal, NoopMetrics.space3)
         .padding(.vertical, NoopMetrics.space3)
@@ -1392,7 +1404,7 @@ struct WorkoutsView: View {
     }
 
     private func sessionRow(_ row: WorkoutRow) -> some View {
-        let selectable = WorkoutMerge.isMergeable(row)
+        let selectable = WorkoutMerge.isMergeable(row) || row.ride != nil
         let isSelected = selected.contains(selectionKey(row))
         // Same liquid press treatment as the compact row: the PRIMARY tap runs through a Button so the row
         // settles inward on press, and the inline ••• Menu still captures its own taps. The fixed-width
@@ -1426,11 +1438,11 @@ struct WorkoutsView: View {
 
             // Sport ("detected" reads as "Activity")
             HStack(spacing: 7) {
-                Image(systemName: sportIcon(row.sport))
+                Image(systemName: sportIcon(row.classifiedSport))
                     .font(StrandFont.glyph(12, weight: .medium))
                     .foregroundStyle(StrandPalette.textSecondary)
                     .frame(width: 16)
-                Text(WorkoutSource.displaySport(row.sport))
+                Text(WorkoutSource.displaySport(row.classifiedSport))
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textPrimary)
                     .lineLimit(1)
@@ -1487,7 +1499,7 @@ struct WorkoutsView: View {
     /// badge + the existing ••• actions menu. In selection mode a leading checkmark (mergeable rows) or a
     /// lock glyph (imported, read-only) replaces the tap-to-detail gesture.
     private func compactSessionRow(_ row: WorkoutRow) -> some View {
-        let selectable = WorkoutMerge.isMergeable(row)
+        let selectable = WorkoutMerge.isMergeable(row) || row.ride != nil
         let isSelected = selected.contains(selectionKey(row))
         // The row's PRIMARY tap runs through a Button so it earns the liquid settle-inward press
         // (LiquidPressStyle) like every other tappable liquid surface. The trailing ••• Menu is layered as
@@ -1505,14 +1517,14 @@ struct WorkoutsView: View {
                 if selectionMode {
                     compactSelectionGlyph(selectable: selectable, isSelected: isSelected)
                 }
-                Image(systemName: sportIcon(row.sport))
+                Image(systemName: sportIcon(row.classifiedSport))
                     .font(StrandFont.glyph(15, weight: .medium))
                     .foregroundStyle(StrandPalette.textSecondary)
                     .frame(width: 22)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 8) {
-                        Text(WorkoutSource.displaySport(row.sport))
+                        Text(WorkoutSource.displaySport(row.classifiedSport))
                             .font(StrandFont.subhead)
                             .foregroundStyle(StrandPalette.textPrimary)
                             .lineLimit(1)
@@ -1574,7 +1586,7 @@ struct WorkoutsView: View {
         }
     }
 
-    /// Toggle one row's selection (mergeable rows only).
+    /// Toggle one eligible row’s selection.
     private func toggleSelection(_ row: WorkoutRow) {
         let key = selectionKey(row)
         if selected.contains(key) { selected.remove(key) } else { selected.insert(key) }
@@ -1595,7 +1607,7 @@ struct WorkoutsView: View {
         let effort = row.strain != nil
             ? String(localized: "Effort \(Self.effortCellLabel(strain: row.strain, scale: effortScale))")
             : String(localized: "no Effort recorded")
-        let base = String(localized: "\(WorkoutSource.displaySport(row.sport)), \(compactRowSubtitle(row)), \(effort)")
+        let base = String(localized: "\(WorkoutSource.displaySport(row.classifiedSport)), \(compactRowSubtitle(row)), \(effort)")
         guard selectionMode else { return base }
         if !selectable { return String(localized: "\(base). Imported, can't be merged.") }
         return isSelected ? String(localized: "\(base). Selected.") : String(localized: "\(base). Not selected.")
@@ -1619,11 +1631,30 @@ struct WorkoutsView: View {
         .fixedSize()
     }
 
+    private func rideMenu(_ rows: [WorkoutRow]) -> some View {
+        Menu(rows.count == 1 ? String(localized: "Ride type") : String(localized: "Ride type (\(rows.count))")) {
+            ForEach(RideDiscipline.allCases, id: \.self) { ride in
+                Button {
+                    Task {
+                        do {
+                            try await repo.classifyRides(rows, as: ride)
+                            selected.removeAll()
+                            selectionMode = false
+                        } catch { rideSaveFailed = true }
+                    }
+                } label: {
+                    Label(ride.rawValue, systemImage: rows.allSatisfy { $0.ride == ride } ? "checkmark" : sportIcon(ride.rawValue))
+                }
+            }
+        }
+    }
+
     /// Right-click actions per row. A grandfathered DETECTED bout can be re-labelled as a real manual
     /// session or dismissed with its legacy marker retained. A MANUAL session can be edited or deleted.
     /// Imported WHOOP / Apple rows are read-only (we never rewrite imported history).
     @ViewBuilder
     private func rowMenu(_ row: WorkoutRow) -> some View {
+        if row.ride != nil { rideMenu([row]) }
         switch WorkoutSource.classify(row.source) {
         case .detected:
             Menu("Re-label as") {
@@ -1647,7 +1678,7 @@ struct WorkoutsView: View {
     /// A manual-source copy of an imported row, so "Duplicate as manual" opens the add sheet pre-filled
     /// without ever mutating the imported original (the sheet saves under the strap source).
     private func asManualCopy(_ row: WorkoutRow) -> WorkoutRow {
-        WorkoutRow(startTs: row.startTs, endTs: row.endTs, sport: WorkoutSource.displaySport(row.sport),
+        WorkoutRow(startTs: row.startTs, endTs: row.endTs, sport: WorkoutSource.displaySport(row.classifiedSport),
                    source: "manual", durationS: row.durationS, energyKcal: row.energyKcal,
                    avgHr: row.avgHr, maxHr: row.maxHr, strain: row.strain, distanceM: row.distanceM,
                    zonesJSON: row.zonesJSON, notes: row.notes, steps: row.steps)
@@ -1678,7 +1709,7 @@ struct WorkoutsView: View {
             case .apple:    return (String(localized: "Apple"), StrandPalette.metricCyan, String(localized: "Source Apple Health"))
             case .detected: return (String(localized: "Detected"), StrandPalette.metricPurple, String(localized: "Source on-device detected"))
             case .manual:   return (String(localized: "Manual"), StrandPalette.statusWarning, String(localized: "Source manual entry"))
-            case .lifting:  return (String(localized: "Lifting"), StrandPalette.zone2, String(localized: "Source imported lifting log"))
+            case .lifting:  return (String(localized: "Lifting"), StrandPalette.metricCyan, String(localized: "Source imported lifting log"))
             case .activityFile: return (String(localized: "File"), StrandPalette.metricAmber, String(localized: "Source imported activity file"))
             }
         }()
@@ -1712,11 +1743,11 @@ struct WorkoutsView: View {
     private func sportGroups(from rows: [WorkoutRow]) -> [SportGroup] {
         var bySport: [String: (count: Int, time: Double, kcal: Double)] = [:]
         for r in rows {
-            var acc = bySport[r.sport] ?? (0, 0, 0)
+            var acc = bySport[r.classifiedSport] ?? (0, 0, 0)
             acc.count += 1
             acc.time += r.durationS ?? 0
             acc.kcal += r.energyKcal ?? 0
-            bySport[r.sport] = acc
+            bySport[r.classifiedSport] = acc
         }
         return bySport
             .map { SportGroup(sport: $0.key, count: $0.value.count,
@@ -1973,7 +2004,7 @@ private struct WorkoutRecoveryTrendChart: View {
         }
         .chartForegroundStyleScale(
             domain: [Self.oneLabel, Self.twoLabel, Self.fiveLabel],
-            range: [StrandPalette.metricRose, StrandPalette.metricCyan, StrandPalette.metricPurple]
+            range: StrandPalette.recoveryIntervals
         )
         .chartLegend(.hidden)
         // Day-aligned marks, not a requested count. This axis already formats day-only, so a sub-day
@@ -2037,6 +2068,12 @@ private struct WorkoutRecoveryTrendChart: View {
 }
 
 #if DEBUG
+struct WorkoutDetailDemo: View {
+    var body: some View {
+        if let row = previewWorkoutRows().first { WorkoutDetailView(row: row) }
+    }
+}
+
 @MainActor
 private func previewWorkoutRows() -> [WorkoutRow] {
     let now = Int(Date().timeIntervalSince1970)
@@ -2051,7 +2088,7 @@ private func previewWorkoutRows() -> [WorkoutRow] {
                    avgHr: 118, maxHr: 156, strain: 9.4, distanceM: nil,
                    zonesJSON: nil, notes: nil, steps: nil),
         WorkoutRow(startTs: now - day * 2 - 1800, endTs: now - day * 2,
-                   sport: "Cycling", source: "apple_health", durationS: 1800, energyKcal: 240,
+                   sport: "Gravel", source: "apple_health", durationS: 1800, energyKcal: 240,
                    avgHr: nil, maxHr: nil, strain: nil, distanceM: 12_800,
                    zonesJSON: nil, notes: nil, steps: nil),
         WorkoutRow(startTs: now - day * 3 - 1500, endTs: now - day * 3,
@@ -2059,7 +2096,7 @@ private func previewWorkoutRows() -> [WorkoutRow] {
                    avgHr: nil, maxHr: nil, strain: nil, distanceM: 5_100,
                    zonesJSON: nil, notes: nil, steps: nil),
         WorkoutRow(startTs: now - day * 4 - 3300, endTs: now - day * 4,
-                   sport: "Cycling", source: "whoop", durationS: 3300, energyKcal: 540,
+                   sport: "Road cycling", source: "whoop", durationS: 3300, energyKcal: 540,
                    avgHr: 134, maxHr: 162, strain: 11.8, distanceM: 24_600,
                    zonesJSON: #"{"zone1":20.0,"zone2":35.0,"zone3":30.0,"zone4":10.0}"#, notes: nil, steps: nil),
         WorkoutRow(startTs: now - day * 6 - 2400, endTs: now - day * 6,

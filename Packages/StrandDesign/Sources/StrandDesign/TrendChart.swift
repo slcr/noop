@@ -177,7 +177,7 @@ public struct TrendChart: View {
 
     public init(
         points: [TrendPoint],
-        gradient: Gradient = StrandPalette.recoveryGradient,
+        gradient: Gradient = ScoreRamp.recovery.gradient,
         valueRange: ClosedRange<Double> = 0...100,
         showsArea: Bool = true,
         showsBars: Bool = false,
@@ -704,7 +704,7 @@ private func sampleTrend(days: Int, base: Double, swing: Double) -> [TrendPoint]
             .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
         TrendChart(
             points: sampleTrend(days: 30, base: 58, swing: 14),
-            gradient: StrandPalette.recoveryGradient,
+            gradient: ScoreRamp.recovery.gradient,
             valueRange: 20...100,
             showsArea: true,
             valueFormat: { "\(Int($0.rounded())) ms" }

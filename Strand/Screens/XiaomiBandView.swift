@@ -160,16 +160,16 @@ struct XiaomiBandView: View {
     private var pageItems: [PageItem] {
         [
             .header("Heart & Vitals", "Cardiac"),
-            .chart("Resting heart rate", "rhr", roseGradient, 40...90, { "\(Int($0.rounded())) bpm" }),
+            .chart("Resting heart rate", "rhr", ScoreRamp.restingHeart.gradient, 40...90, { "\(Int($0.rounded())) bpm" }),
             .chart("Average heart rate", "avg_hr", roseGradient, 50...110, { "\(Int($0.rounded())) bpm" }),
             .chart("Peak heart rate", "max_hr", roseGradient, 80...170, { "\(Int($0.rounded())) bpm" }),
             .chart("Blood oxygen", "spo2", cyanGradient, 90...100, { String(format: "%.0f%%", $0) }),
             .hypnogram,
             .header("Sleep", "Rest"),
-            .chart("Time asleep", "sleep_total_min", purpleGradient, 240...600, { durationString($0) }),
+            .chart("Time asleep", "sleep_total_min", ScoreRamp.rest.gradient, 240...600, { durationString($0) }),
             .chart("Deep sleep", "sleep_deep_min", purpleGradient, 0...180, { durationString($0) }),
             .chart("REM sleep", "sleep_rem_min", purpleGradient, 0...180, { durationString($0) }),
-            .chart("Sleep score", "sleep_score", accentGradient, 0...100, { "\(Int($0.rounded()))" }),
+            .chart("Sleep score", "sleep_score", ScoreRamp.rest.gradient, 0...100, { "\(Int($0.rounded()))" }),
             .header("Activity & Energy", "Movement"),
             .chart("Steps", "steps", cyanGradient, 0...12000, { intString($0) }),
             .chart("Distance", "distance_m", cyanGradient, 0...10000, {
@@ -349,9 +349,9 @@ struct XiaomiBandView: View {
             spacing: NoopMetrics.gap
         ) {
             statTile(key: "steps", label: "Steps", accent: StrandPalette.metricCyan, fmt: { intString($0) })
-            statTile(key: "rhr", label: "Resting HR", accent: StrandPalette.metricRose, unit: "bpm",
+            statTile(key: "rhr", label: "Resting HR", accent: NoopVisualStyle.restingHeartRing, unit: "bpm",
                      fmt: { "\(Int($0.rounded()))" })
-            statTile(key: "sleep_total_min", label: "Sleep avg", accent: StrandPalette.metricPurple,
+            statTile(key: "sleep_total_min", label: "Sleep avg", accent: ScoreRamp.rest.tip,
                      aggregate: .mean, fmt: { durationString($0) })
             statTile(key: "sleep_score", label: "Sleep score", accent: StrandPalette.accent,
                      fmt: { "\(Int($0.rounded()))" })

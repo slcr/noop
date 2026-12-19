@@ -102668,6 +102668,198 @@
         }
       }
     },
+    "Recovery contributors": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recovery contributors"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einflüsse auf die Erholung"
+          }
+        }
+      }
+    },
+    "Fitness Age & Vitality": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fitness Age & Vitality"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fitnessalter und Vitalität"
+          }
+        }
+      }
+    },
+    "Missing readings & raw data": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Missing readings & raw data"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fehlende Werte und Rohdaten"
+          }
+        }
+      }
+    },
+    "%lld outside range": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld outside range"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld außerhalb des Bereichs"
+          }
+        }
+      }
+    },
+    "No vital signs available yet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No vital signs available yet"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Vitalwerte verfügbar"
+          }
+        }
+      }
+    },
+    "All in range": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All in range"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle im Bereich"
+          }
+        }
+      }
+    },
+    "Above range": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Above range"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Über dem Bereich"
+          }
+        }
+      }
+    },
+    "Below range": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Below range"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unter dem Bereich"
+          }
+        }
+      }
+    },
+    "Personal range": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal range"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Bereich"
+          }
+        }
+      }
+    },
+    "%lld in 7 days": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld in 7 days"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld in 7 Tagen"
+          }
+        }
+      }
+    },
+    "%lld in range": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld in range"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld im Bereich"
+          }
+        }
+      }
+    },
+    "Usual wake · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usual wake · %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufstehzeit · %@"
+          }
+        }
+      }
+    },
     "Health Monitor": {
       "localizations": {
         "de": {
@@ -258143,130 +258335,182 @@
         }
       }
     },
-    "New Body Age": {
+    "How's my recovery trending this week?": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "New Body Age"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Neues Körperalter"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nueva edad corporal"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nouvel âge corporel"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nuova età corporea"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nowy wiek ciała"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nova idade corporal"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Новый возраст тела"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "新的身体年龄"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "新的身體年齡"
+            "value": "Wie entwickelt sich meine Erholung diese Woche?"
           }
         }
       }
     },
-    "Biggest factor: %@ %@": {
+    "Active recovery only today — what should I do?": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Biggest factor: %@ %@"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Größter Faktor: %@ %@"
+            "value": "Heute nur aktive Erholung – was soll ich tun?"
           }
-        },
-        "es": {
+        }
+      }
+    },
+    "Quality over volume today — plan my session": {
+      "localizations": {
+        "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Factor principal: %@ %@"
+            "value": "Heute Qualität statt Umfang – plane mein Training"
           }
-        },
-        "fr": {
+        }
+      }
+    },
+    "Green light — how hard can I push today?": {
+      "localizations": {
+        "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Facteur principal : %@ %@"
+            "value": "Grünes Licht – wie hart kann ich heute trainieren?"
           }
-        },
-        "it": {
+        }
+      }
+    },
+    "Why is my HRV trending down?": {
+      "localizations": {
+        "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fattore principale: %@ %@"
+            "value": "Warum sinkt meine HRV?"
           }
-        },
-        "pl": {
+        }
+      }
+    },
+    "I slept poorly — how do I recover today?": {
+      "localizations": {
+        "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Największy czynnik: %@ %@"
+            "value": "Ich habe schlecht geschlafen – wie erhole ich mich heute?"
           }
-        },
-        "pt-PT": {
+        }
+      }
+    },
+    "Have I done enough today, or push more?": {
+      "localizations": {
+        "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Maior fator: %@ %@"
+            "value": "Habe ich heute genug gemacht, oder geht noch mehr?"
           }
-        },
-        "ru": {
+        }
+      }
+    },
+    "Tell me more about that": {
+      "localizations": {
+        "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Главный фактор: %@ %@"
+            "value": "Erzähl mir mehr darüber"
           }
-        },
-        "zh-Hans": {
+        }
+      }
+    },
+    "What should I do next?": {
+      "localizations": {
+        "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "最大因素：%@ %@"
+            "value": "Was soll ich als Nächstes tun?"
           }
-        },
-        "zh-Hant": {
+        }
+      }
+    },
+    "How does today compare to this week?": {
+      "localizations": {
+        "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "最大因素：%@ %@"
+            "value": "Wie schneidet heute im Vergleich zur Woche ab?"
+          }
+        }
+      }
+    },
+    "Give me a specific action plan": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib mir einen konkreten Plan"
+          }
+        }
+      }
+    },
+    "Today's brief": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Tagesbriefing"
+          }
+        }
+      }
+    },
+    "Chats": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chats"
+          }
+        }
+      }
+    },
+    "Your earlier conversations with the coach, kept on this device.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine bisherigen Gespräche mit dem Coach, gespeichert auf diesem Gerät."
+          }
+        }
+      }
+    },
+    "New chat": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuer Chat"
+          }
+        }
+      }
+    },
+    "No saved chats yet.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine gespeicherten Chats."
+          }
+        }
+      }
+    },
+    "Delete this chat?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diesen Chat löschen?"
+          }
+        }
+      }
+    },
+    "Chat": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chat"
           }
         }
       }
@@ -259231,70 +259475,6 @@
         }
       }
     },
-    "A wellness estimate from the week up to this Saturday, not a clinical biological age.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A wellness estimate from the week up to this Saturday, not a clinical biological age."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eine Wellness-Schätzung aus der Woche bis zu diesem Samstag, kein klinisches biologisches Alter."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Una estimación de bienestar de la semana hasta este sábado, no una edad biológica clínica."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Une estimation bien-être sur la semaine jusqu’à ce samedi, pas un âge biologique clinique."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Una stima di benessere della settimana fino a questo sabato, non un’età biologica clinica."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Szacunek wellness z tygodnia do tej soboty, a nie kliniczny wiek biologiczny."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uma estimativa de bem-estar da semana até este sábado, não uma idade biológica clínica."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Оценка самочувствия за неделю до этой субботы, а не клинический биологический возраст."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "根据截至本周六这一周的健康估算，并非临床生物年龄。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "根據截至本週六這一週的健康估算，並非臨床生物年齡。"
-          }
-        }
-      }
-    },
     "This week's update needs a few more days of data": {
       "localizations": {
         "en": {
@@ -259679,6 +259859,134 @@
         }
       }
     },
+    "Body Age %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Body Age %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Körperalter %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edad corporal %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Âge corporel %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Età corporea %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiek ciała %@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idade corporal %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Возраст тела %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "身体年龄 %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "身體年齡 %@"
+          }
+        }
+      }
+    },
+    "A wellness estimate from the week up to this Saturday, not a clinical biological age.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A wellness estimate from the week up to this Saturday, not a clinical biological age."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Wellness-Schätzung aus der Woche bis zu diesem Samstag, kein klinisches biologisches Alter."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una estimación de bienestar de la semana hasta este sábado, no una edad biológica clínica."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une estimation bien-être sur la semaine jusqu’à ce samedi, pas un âge biologique clinique."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una stima di benessere della settimana fino a questo sabato, non un’età biologica clinica."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Szacunek wellness z tygodnia do tej soboty, a nie kliniczny wiek biologiczny."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma estimativa de bem-estar da semana até este sábado, não uma idade biológica clínica."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оценка самочувствия за неделю до этой субботы, а не клинический биологический возраст."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "根据截至本周六这一周的健康估算，并非临床生物年龄。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "根據截至本週六這一週的健康估算，並非臨床生物年齡。"
+          }
+        }
+      }
+    },
     "Each factor compares that week with a population reference. Together they add up to the difference from your age.": {
       "localizations": {
         "en": {
@@ -259743,66 +260051,130 @@
         }
       }
     },
-    "Body Age %@": {
+    "New Body Age": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Body Age %@"
+            "value": "New Body Age"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Körperalter %@"
+            "value": "Neues Körperalter"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Edad corporal %@"
+            "value": "Nueva edad corporal"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Âge corporel %@"
+            "value": "Nouvel âge corporel"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Età corporea %@"
+            "value": "Nuova età corporea"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wiek ciała %@"
+            "value": "Nowy wiek ciała"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Idade corporal %@"
+            "value": "Nova idade corporal"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Возраст тела %@"
+            "value": "Новый возраст тела"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "身体年龄 %@"
+            "value": "新的身体年龄"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "身體年齡 %@"
+            "value": "新的身體年齡"
+          }
+        }
+      }
+    },
+    "Biggest factor: %@ %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biggest factor: %@ %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Größter Faktor: %@ %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Factor principal: %@ %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Facteur principal : %@ %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fattore principale: %@ %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Największy czynnik: %@ %@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maior fator: %@ %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Главный фактор: %@ %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最大因素：%@ %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最大因素：%@ %@"
           }
         }
       }

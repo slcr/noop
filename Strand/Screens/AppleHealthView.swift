@@ -491,10 +491,10 @@ struct AppleHealthView: View {
             statTile(key: "steps", label: "Steps",
                      accent: StrandPalette.metricCyan, fmt: { intString($0) })
             statTile(key: "resting_hr", label: "Resting HR",
-                     accent: StrandPalette.metricRose, unit: "bpm",
+                     accent: NoopVisualStyle.restingHeartRing, unit: "bpm",
                      fmt: { "\(Int($0.rounded()))" })
             statTile(key: "hrv", label: "HRV",
-                     accent: StrandPalette.metricPurple, unit: "ms",
+                     accent: NoopVisualStyle.hrvRing, unit: "ms",
                      fmt: { "\(Int($0.rounded()))" })
             statTile(key: "vo2max", label: "VO₂ Max",
                      accent: StrandPalette.accent, unit: "ml/kg",
@@ -509,7 +509,7 @@ struct AppleHealthView: View {
                      accent: StrandPalette.accent,
                      fmt: { massLabel($0) })
             statTile(key: "asleep_min", label: "Asleep avg",
-                     accent: StrandPalette.metricPurple,
+                     accent: ScoreRamp.rest.tip,
                      aggregate: .mean, fmt: { durationString($0) })
             workoutsTile
         }
@@ -560,7 +560,7 @@ struct AppleHealthView: View {
             label: "Workouts",
             value: "\(workoutCount)",
             caption: workoutCount > 0 ? String(localized: "Apple-logged") : nil,
-            accent: workoutCount > 0 ? StrandPalette.strainColor(57) : StrandPalette.textTertiary
+            accent: workoutCount > 0 ? ScoreRamp.effort.tip : StrandPalette.textTertiary
         )
     }
 
@@ -571,16 +571,16 @@ struct AppleHealthView: View {
             SectionHeader("Heart & Vitals", overline: "Cardiac",
                           trailing: range.caption)
             chartCard(title: "Resting heart rate", key: "resting_hr",
-                      gradient: roseGradient, fallback: 40...80,
+                      gradient: ScoreRamp.restingHeart.gradient, fallback: 40...80,
                       fmt: { "\(Int($0.rounded())) bpm" })
             chartCard(title: "Heart rate variability", key: "hrv",
-                      gradient: purpleGradient, fallback: 20...120,
+                      gradient: ScoreRamp.hrv.gradient, fallback: 20...120,
                       fmt: { "\(Int($0.rounded())) ms" })
             chartCard(title: "Blood oxygen", key: "spo2",
                       gradient: cyanGradient, fallback: 90...100,
                       fmt: { String(format: "%.1f%%", $0) })
             chartCard(title: "Respiratory rate", key: "resp_rate",
-                      gradient: accentGradient, fallback: 10...22,
+                      gradient: ScoreRamp.recovery.gradient, fallback: 10...22,
                       fmt: { String(format: "%.1f rpm", $0) })
         }
     }
@@ -622,7 +622,7 @@ struct AppleHealthView: View {
             SectionHeader("Sleep", overline: "Rest",
                           trailing: range.caption)
             chartCard(title: "Asleep", key: "asleep_min",
-                      gradient: purpleGradient, fallback: 240...600,
+                      gradient: ScoreRamp.rest.gradient, fallback: 240...600,
                       fmt: { durationString($0) })
         }
     }
@@ -691,9 +691,6 @@ struct AppleHealthView: View {
 
     private var accentGradient: Gradient {
         Gradient(colors: [StrandPalette.accentMuted, StrandPalette.accent, StrandPalette.accentHover])
-    }
-    private var roseGradient: Gradient {
-        Gradient(colors: [StrandPalette.statusWarning, StrandPalette.statusCritical])
     }
     private var cyanGradient: Gradient {
         Gradient(colors: [StrandPalette.metricCyan.opacity(0.55), StrandPalette.metricCyan])

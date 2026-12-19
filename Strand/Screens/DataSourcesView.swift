@@ -25,6 +25,7 @@ struct DataSourcesView: View {
     // Activity-file (GPX / TCX / FIT) import state — same lightweight, self-contained pattern: parse the
     // file, upsert one workout row under the "activity-file" source, and persist optional measured
     // summaries like file steps under that source, refresh. No HR Effort is touched.
+    @AppStorage(RidePreferences.key) private var genericRide = RideDiscipline.gravel.rawValue
     @State private var activityFileImporting = false
     @State private var activityFileSummary: String?
     @State private var activityFileFailed = false
@@ -93,6 +94,15 @@ struct DataSourcesView: View {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
                 whoopCard.staggeredAppear(index: 0)
                 appleHealthCard.staggeredAppear(index: 1)
+                card(title: String(localized: "Cycling imports"), icon: "bicycle",
+                     tint: StrandPalette.effortColor,
+                     subtitle: String(localized: "Used only when a new ride has no discipline. Existing rides keep their labels.")) {
+                    Picker("Default ride type", selection: $genericRide) {
+                        ForEach(RideDiscipline.allCases, id: \.self) { ride in
+                            Text(ride.rawValue).tag(ride.rawValue)
+                        }
+                    }.pickerStyle(.menu)
+                }
                 xiaomiCard.staggeredAppear(index: 2)
                 nutritionCard.staggeredAppear(index: 3)
                 liftingCard.staggeredAppear(index: 4)
@@ -549,10 +559,16 @@ struct DataSourcesView: View {
                     return
                 }
                 let sport = ActivityFileImporter.workoutSport(from: activity.sport)
-                let row = WorkoutRow(
+                let ride = RideDiscipline.resolve(sport)
+                // FIT previously exposed only the parent sport. Preserve that natural key.
+                let key: String
+                if ride == nil { key = sport }
+                else if activity.kind == .fit { key = "Cycling" }
+                else { key = ActivityFileImporter.storageSport(from: (activity.sport ?? sport).trimmingCharacters(in: .whitespacesAndNewlines)) }
+                var row = WorkoutRow(
                     startTs: Int(activity.start.timeIntervalSince1970),
                     endTs: Int(activity.end.timeIntervalSince1970),
-                    sport: sport,
+                    sport: key,
                     source: ActivityFileImporter.sourceId,
                     durationS: activity.durationS,
                     energyKcal: activity.energyKcal,
@@ -564,7 +580,8 @@ struct DataSourcesView: View {
                     notes: activity.importNote(),
                     steps: activity.steps                 // #1058: per-session steps, summed into the day below
                 )
-                try await store.upsertWorkouts([row], deviceId: ActivityFileImporter.sourceId)
+                if ride != .cycling { row.rideLabel = ride }
+                try await store.upsertWorkouts([row], deviceId: ActivityFileImporter.sourceId, genericRide: RidePreferences.genericRide)
 
                 // #137 (A): persist the ride's real per-sample HR under the activity-file source. The
                 // insert is keyed on (deviceId, ts), so re-importing the same file is idempotent (an

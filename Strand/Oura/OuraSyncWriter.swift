@@ -73,7 +73,7 @@ enum OuraSyncWriter {
                        energyKcal: w.energyKcal, avgHr: nil, maxHr: nil, strain: nil,
                        distanceM: w.distanceM, zonesJSON: nil, notes: nil, steps: nil)
         }
-        summary.workouts = try await store.upsertWorkouts(workouts, deviceId: deviceId)
+        summary.workouts = try await store.upsertWorkouts(workouts, deviceId: deviceId, genericRide: RidePreferences.genericRide)
 
         // 6. Extras → metricSeries (ref_*/oura_*/vo2max — parity with the file-import lane, sourced from
         //    the extras array so vo2max/ref_sleep_score are never lost even though DailyMetric lacks them).

@@ -313,7 +313,7 @@ final class ActivityFileImporterTests: XCTestCase {
 
     func testWorkoutSportNormalization() {
         XCTAssertEqual(ActivityFileImporter.workoutSport(from: "running"), "Running")
-        XCTAssertEqual(ActivityFileImporter.workoutSport(from: "road_biking"), "Cycling")
+        XCTAssertEqual(ActivityFileImporter.workoutSport(from: "road_biking"), "Road cycling")
         XCTAssertEqual(ActivityFileImporter.workoutSport(from: nil), "Activity")
         XCTAssertEqual(ActivityFileImporter.workoutSport(from: ""), "Activity")
         XCTAssertEqual(ActivityFileImporter.workoutSport(from: "Trail Run"), "Trail Run") // already spaced

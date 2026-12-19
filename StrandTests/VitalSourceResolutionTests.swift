@@ -176,6 +176,9 @@ final class VitalSourceResolutionTests: XCTestCase {
         XCTAssertEqual(spo2?.value, 96.0)
         XCTAssertEqual(spo2?.source, .noopComputed)
         XCTAssertTrue(spo2?.missingCaption.contains("strap estimate") == true)
+        XCTAssertEqual(spo2?.caveat, spo2?.missingCaption)
+        XCTAssertTrue(spo2?.stateCaption.contains("unverified") == true)
+        XCTAssertFalse(spo2?.isRangeException == true)
     }
 
     /// When the toggle is OFF, the candidate is never surfaced even if data exists.
@@ -214,8 +217,28 @@ final class VitalSourceResolutionTests: XCTestCase {
         let spo2 = readings.first { $0.key == "spo2" }
         XCTAssertEqual(spo2?.value, 98)
         XCTAssertEqual(spo2?.source, .whoopImport)
+        XCTAssertNil(spo2?.caveat)
         // The calibrated caption, NOT the "strap estimate" one.
         XCTAssertFalse(spo2?.missingCaption.contains("strap estimate") == true)
+    }
+
+    func testOxygenBelowCutoffDoesNotRoundIntoRange() throws {
+        let readings = BodyVitalSigns.readings(
+            sourceRows: [SourcedDailyMetric(metric: daily(day: "2026-06-12", spo2Pct: 94.99), source: .whoopImport)],
+            temperatureUnit: .celsius, now: localNoon(day: "2026-06-13"))
+        let oxygen = try XCTUnwrap(readings.first { $0.key == "spo2" })
+        XCTAssertEqual(oxygen.formattedValue, "<95 %")
+        XCTAssertNotNil(oxygen.direction)
+    }
+
+    func testMonitorFlagsOnlyVerifiedOxygenOutsideRange() {
+        let readings = BodyVitalSigns.readings(
+            sourceRows: [SourcedDailyMetric(metric: daily(day: "2026-06-12", spo2Pct: 93), source: .whoopImport)],
+            temperatureUnit: .celsius,
+            now: localNoon(day: "2026-06-13")
+        )
+        XCTAssertTrue(readings.first { $0.key == "spo2" }?.isRangeException == true)
+        XCTAssertFalse(readings.contains { $0.value == nil && $0.isRangeException })
     }
 
     // MARK: - Carry staleness

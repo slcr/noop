@@ -4,6 +4,14 @@ import SwiftUI
 
 final class StrandDesignTests: XCTestCase {
 
+    func testTrendColoursFollowTodayRings() {
+        XCTAssertEqual(ScoreRamp.hrv.gradient.stops.last?.color, NoopVisualStyle.hrvRing)
+        XCTAssertEqual(ScoreRamp.restingHeart.gradient.stops.last?.color, NoopVisualStyle.restingHeartRing)
+        XCTAssertEqual(ScoreRamp.effort.gradient.stops.last?.color, NoopVisualStyle.activityRing)
+        XCTAssertEqual(ScoreRamp.chargeBands, [10.0, 40, 60, 90].map { ScoreRamp.charge($0).tip })
+        XCTAssertNotEqual(ScoreRamp.fitness, ScoreRamp.fatigue)
+    }
+
     func testVersion() {
         XCTAssertEqual(StrandDesign.version, "0.1.0")
     }
@@ -16,34 +24,27 @@ final class StrandDesignTests: XCTestCase {
         XCTAssertEqual(c.a, 1.0, accuracy: 0.001)
     }
 
-    func testRecoveryGradientStops() {
-        XCTAssertEqual(StrandPalette.recoveryStops.count, 5)
-        XCTAssertEqual(StrandPalette.recoveryStops.first?.location, 0.0)
-        XCTAssertEqual(StrandPalette.recoveryStops.last?.location, 1.0)
+    func testScoreGradientsFollowToday() {
+        for (domain, ramp) in [(DomainTheme.charge, ScoreRamp.recovery), (.effort, .effort), (.rest, .rest)] {
+            XCTAssertEqual(domain.gradient.stops.map(\.color), ramp.colors)
+            XCTAssertEqual(domain.dataGradient.stops.map(\.color), ramp.colors)
+        }
+        XCTAssertEqual(Set(StrandPalette.recoveryIntervals).count, 3)
     }
 
-    func testRecoveryColorEndpoints() {
-        // Score 0 should equal the indigo start; 100 the mint end.
-        let low = StrandPalette.recoveryColor(0).rgbaComponents
-        let indigo = StrandPalette.recovery000.rgbaComponents
-        XCTAssertEqual(low.r, indigo.r, accuracy: 0.02)
-        XCTAssertEqual(low.g, indigo.g, accuracy: 0.02)
-        XCTAssertEqual(low.b, indigo.b, accuracy: 0.02)
-
-        let high = StrandPalette.recoveryColor(100).rgbaComponents
-        let mint = StrandPalette.recovery100.rgbaComponents
-        XCTAssertEqual(high.r, mint.r, accuracy: 0.02)
-        XCTAssertEqual(high.g, mint.g, accuracy: 0.02)
-        XCTAssertEqual(high.b, mint.b, accuracy: 0.02)
+    func testChargeBandBoundaries() {
+        for (score, expected) in [(0.0, "#FF3765"), (25, "#FF7221"), (50, "#36C600"), (70, "#04C217")] {
+            XCTAssertEqual(NoopVisualStyle.chargeRing(score), Color(hex: expected))
+        }
     }
 
     func testRecoveryColorClamps() {
         // Out of range clamps to endpoints rather than crashing.
-        let below = StrandPalette.recoveryColor(-50).rgbaComponents
-        let zero = StrandPalette.recoveryColor(0).rgbaComponents
+        let below = NoopVisualStyle.chargeRing(-50).rgbaComponents
+        let zero = NoopVisualStyle.chargeRing(0).rgbaComponents
         XCTAssertEqual(below.r, zero.r, accuracy: 0.001)
-        let above = StrandPalette.recoveryColor(150).rgbaComponents
-        let hundred = StrandPalette.recoveryColor(100).rgbaComponents
+        let above = NoopVisualStyle.chargeRing(150).rgbaComponents
+        let hundred = NoopVisualStyle.chargeRing(100).rgbaComponents
         XCTAssertEqual(above.b, hundred.b, accuracy: 0.001)
     }
 
@@ -55,14 +56,28 @@ final class StrandDesignTests: XCTestCase {
         XCTAssertEqual(StrandPalette.recoveryState(95), "PEAK")
     }
 
-    func testStrainColorScaleAndEndpoints() {
-        // Effort samples the 0...100 ramp; endpoints match ember/magenta.
-        let ember = StrandPalette.strainColor(0).rgbaComponents
-        let start = StrandPalette.strain000.rgbaComponents
-        XCTAssertEqual(ember.r, start.r, accuracy: 0.02)
-        let magenta = StrandPalette.strainColor(100).rgbaComponents
-        let end = StrandPalette.strain100.rgbaComponents
-        XCTAssertEqual(magenta.b, end.b, accuracy: 0.02)
+    func testEffortGradientEndpoints() {
+        XCTAssertEqual(StrandPalette.effortGradient.stops.first?.color, Color(hex: "#FFE68F"))
+        XCTAssertEqual(StrandPalette.effortGradient.stops.last?.color, NoopVisualStyle.activityRing)
+    }
+
+    func testThemePresetsRoundTrip() throws {
+        for preset in ThemePreset.selectable {
+            let recipe = try XCTUnwrap(preset.recipe)
+            XCTAssertEqual(ThemePreset.matching(accent: recipe.accent, backdrop: recipe.backdrop,
+                                                cardOpacity: recipe.cardOpacity), preset)
+        }
+    }
+
+    func testWorkoutZonePalette() {
+        let expected = ["#2885F5", "#FFCC00", "#FF9F0A", "#FF3B40", "#8B40F6"]
+        for (index, hex) in expected.enumerated() {
+            let actual = StrandPalette.hrZoneColor(index + 1).rgbaComponents
+            let reference = Color(hex: hex).rgbaComponents
+            XCTAssertEqual(actual.r, reference.r, accuracy: 0.001)
+            XCTAssertEqual(actual.g, reference.g, accuracy: 0.001)
+            XCTAssertEqual(actual.b, reference.b, accuracy: 0.001)
+        }
     }
 
     func testHRZoneColor() {

@@ -241,9 +241,9 @@ public struct PositionedTooltip: View {
 #if DEBUG
 #Preview("ChartTooltip") {
     VStack(spacing: 24) {
-        ChartTooltip(value: "Recovery 88", label: "Tue 3 Jun", accent: StrandPalette.recoveryColor(88))
+        ChartTooltip(value: "Recovery 88", label: "Tue 3 Jun", accent: NoopVisualStyle.chargeRing(88))
         ChartTooltip(value: "62 ms", label: "HRV · sample 14")
-        ChartTooltip(value: "18.7", label: "STRAIN · all-out", accent: StrandPalette.strainColor(18.7))
+        ChartTooltip(value: "18.7", label: "STRAIN · all-out", accent: ScoreRamp.effort.tip)
     }
     .padding(40)
     .frame(width: 320, height: 240)

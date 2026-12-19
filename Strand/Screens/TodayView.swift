@@ -575,6 +575,11 @@ struct TodayView: View {
         return repo.days.last(where: { $0.day == selectedDayKey })
     }
 
+    private var provisionalCharge: Double? {
+        guard let nights = recoveryCalibration else { return nil }
+        return repo.provisionalAppleCharge(day: selectedDayKey, recovery: displayDay?.recovery, calibration: nights)
+    }
+
     /// Recovery cold-start: recovery is nil until the HRV baseline crosses the seed gate
     /// (Baselines.minNightsSeed valid nights). While calibrating, this is the count of nights
     /// banked so far, it drives an honest "Calibrating, N of 4 nights" on the recovery ring,
@@ -1348,7 +1353,7 @@ struct TodayView: View {
                                 Text("\(min(updateStore.unreadCount, 99))")
                                     .font(StrandFont.glyph(9, weight: .bold, design: .rounded))
                                     .monospacedDigit()
-                                    .foregroundStyle(StrandPalette.goldDeepText)
+                                    .foregroundStyle(StrandPalette.onAccent)
                                     .padding(.horizontal, 3.5).padding(.vertical, 1)
                                     .frame(minWidth: 14)
                                     .background(Capsule().fill(StrandPalette.statusCritical))
@@ -1363,7 +1368,7 @@ struct TodayView: View {
                 Button { router.requestQuickActions() } label: {
                     Image(systemName: "plus")
                         .font(StrandFont.glyph(17, weight: .bold))
-                        .foregroundStyle(StrandPalette.goldDeepText)
+                        .foregroundStyle(StrandPalette.onAccent)
                         .frame(width: 36, height: 36)
                         .background(Circle().fill(StrandPalette.accent))
                         .contentShape(Circle())
@@ -1429,7 +1434,7 @@ struct TodayView: View {
                         Text("\(min(updateStore.unreadCount, 99))")
                             .font(StrandFont.glyph(9, weight: .bold, design: .rounded))
                             .monospacedDigit()
-                            .foregroundStyle(StrandPalette.goldDeepText)
+                            .foregroundStyle(StrandPalette.onAccent)
                             // Fixed 14pt square + Circle() = a true CIRCLE, kept INSIDE
                             // the 34pt bell frame (offset -1,1) so the macOS toolbar (at the window's top
                             // edge) no longer clips the badge's top (2026-06-23).
@@ -2018,7 +2023,11 @@ struct TodayView: View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             // Recording status now lives as a colour-coded light in the header icon row, not a full-width
             // banner sandwiched above the rings. The three clean rings lead the screen directly.
-            scoreHeroRow(d: d, score: score)
+            scoreHeroRow(d: d, score: score ?? provisionalCharge)
+            if provisionalCharge != nil {
+                Text("Provisional Charge from Apple Health")
+                    .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+            }
 
             // #233: when THIS specific day's empty Charge is explained by the Deep-sleep HRV window
             // finding no deep-stage sleep, say so plainly instead of an unexplained blank ring. Checked
@@ -2051,7 +2060,7 @@ struct TodayView: View {
             // #827: this repeats nightly through the calibration window, so it's dismissible into the inbox
             // (restorable) instead of nagging a returning user every day. Hidden once dismissed.
             if selectedDayOffset == 0, !calibratingDismissed, let banked = recoveryCalibration {
-                chargeCalibrationCountdown(banked: banked)
+                ChargeCalibrationNote(banked: banked)
                     // A small × tucks the calibration note into the Updates inbox (restorable from there).
                     .overlay(alignment: .topTrailing) {
                         todayCardDismissButton {
@@ -2113,58 +2122,13 @@ struct TodayView: View {
         .accessibilityLabel(ChargeBreakdownFormat.chargeDeepWindowGapAccessibility)
     }
 
-    /// A4 , the Charge calibrating countdown callout. `banked` is the existing `recoveryCalibration`
-    /// (nights gathered so far); the nights-to-go and progress copy come from the pure
-    /// `ChargeBreakdownFormat` helpers so they read identically here and in tests. Near-black Charge card,
-    /// slate confidence tier, no fabricated number.
-    @ViewBuilder
-    private func chargeCalibrationCountdown(banked: Int) -> some View {
-        let remaining = max(1, Baselines.minNightsSeed - banked)
-        let countdown = ChargeBreakdownFormat.calibrationCountdown(nightsRemaining: remaining)
-        let unlock = ChargeBreakdownFormat.calibrationUnlockCopy(scoreName: String(localized: "Charge"))
-        let progress = ChargeBreakdownFormat.calibrationProgress(banked: banked, seed: Baselines.minNightsSeed)
-        NoopCard(padding: 14, tint: StrandPalette.chargeColor) {
-            HStack(alignment: .top, spacing: 12) {
-                Image(icon: "gauge.with.dots.needle.bottom.50percent")
-                    .font(StrandFont.glyph(16, weight: .semibold))
-                    .foregroundStyle(StrandPalette.chargeColor)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(countdown)
-                        .font(StrandFont.headline)
-                        .foregroundStyle(StrandPalette.textPrimary)
-                        // Clear of the dismiss button in the corner.
-                        .padding(.trailing, NoopMetrics.space6)
-                    Text(unlock)
-                        .font(StrandFont.subhead)
-                        .foregroundStyle(StrandPalette.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(progress)
-                        .font(StrandFont.footnote)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                    // #731: when the countdown restarted because the user tapped "Recalibrate baseline",
-                    // say so — otherwise the natural response to a fresh countdown is to tap it again,
-                    // which resets it once more. nil (and no line) for anyone who never recalibrated.
-                    if let restarted = ChargeBreakdownFormat.currentCalibrationRestartCause() {
-                        Text(restarted)
-                            .font(StrandFont.footnote)
-                            .foregroundStyle(StrandPalette.textTertiary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Charge baseline calibrating. \(countdown), \(unlock). \(progress).")
-    }
-
     // MARK: A1/S4 Charge breakdown sheet (the Charge-ring tap target)
 
     /// The sheet opened by tapping the Today hero Charge ring (A1). Its body builds LAZILY here (#819 lag),
     /// reading the drivers/confidence DERIVED from the same `displayDay` the ring shows (never a second
     /// store read). A scored night shows the existing `ChargeBreakdownSection` (the A3 confidence dot + tier
     /// ride in its header) plus the folded Readiness card (S4); a calibrating night (empty drivers) shows
-    /// the EXISTING `chargeCalibrationCountdown` instead, so it never opens to a blank breakdown.
+    /// the EXISTING `ChargeCalibrationNote` instead, so it never opens to a blank breakdown.
     @ViewBuilder
     private var chargeBreakdownSheet: some View {
         NavigationStack {
@@ -2173,7 +2137,12 @@ struct TodayView: View {
                     // One chargeBreakdown() call per sheet body eval: drivers + confidence share the same
                     // baseline folds (see chargeBreakdown's PERF note).
                     let breakdown = chargeBreakdown()
-                    if let breakdown, !breakdown.drivers.isEmpty {
+                    if let score = provisionalCharge {
+                        Text("Provisional Charge from Apple Health · \(Int(score.rounded()))%")
+                            .font(StrandFont.subhead)
+                        Text("This estimate compares today’s Apple Health HRV with your recent Apple Health history. It also uses resting heart rate when available. WHOOP is still calibrating.")
+                            .font(StrandFont.body)
+                    } else if let breakdown, !breakdown.drivers.isEmpty {
                         NoopCard(padding: 18, tint: StrandPalette.chargeColor) {
                             ChargeBreakdownSection(drivers: breakdown.drivers,
                                                    confidence: breakdown.confidence,
@@ -2191,7 +2160,7 @@ struct TodayView: View {
                         } else if let banked = recoveryCalibration {
                             // A calibrating / cold-start night has no contributions to attribute: tap through
                             // to the honest countdown rather than an empty breakdown.
-                            chargeCalibrationCountdown(banked: banked)
+                            ChargeCalibrationNote(banked: banked)
                         } else {
                             chargeBreakdownEmptyNote
                         }
@@ -2671,8 +2640,8 @@ struct TodayView: View {
         case .fitnessAge:  return StrandPalette.chargeColor
         case .vo2max:      return StrandPalette.chargeColor
         case .vitality:    return StrandPalette.restColor
-        case .hrv:         return StrandPalette.metricPurple
-        case .restingHr:   return StrandPalette.metricRose
+        case .hrv:         return NoopVisualStyle.hrvRing
+        case .restingHr:   return NoopVisualStyle.restingHeartRing
         case .respiratory: return StrandPalette.accent
         case .bloodOxygen: return StrandPalette.metricCyan
         case .skinTemp:    return StrandPalette.metricAmber
@@ -2982,11 +2951,11 @@ struct TodayView: View {
                 #endif
                 metricRow(icon: "waveform.path.ecg", label: "HRV",
                           value: demoHrv ?? (hrv.map { "\(Int($0.rounded()))" } ?? "—"), unit: "ms",
-                          tint: StrandPalette.metricCyan, route: .metric("hrv"))
+                          tint: NoopVisualStyle.hrvRing, route: .metric("hrv"))
                 Divider().overlay(StrandPalette.hairline)
                 metricRow(icon: "heart.fill", label: "Resting HR",
                           value: demoRhr ?? (rhr.map { "\($0)" } ?? "—"), unit: "bpm",
-                          tint: StrandPalette.metricRose, route: .metric("rhr"))
+                          tint: NoopVisualStyle.restingHeartRing, route: .metric("rhr"))
                 Divider().overlay(StrandPalette.hairline)
                 metricRow(icon: "lungs.fill", label: "Respiratory",
                           // Today's own respiratory, else the carried night's; a non-carrying today keeps the
@@ -3383,14 +3352,14 @@ struct TodayView: View {
     private func chargeRing(score: Double?, d: DailyMetric?, diameter: CGFloat) -> some View {
         if let s = score {
             GlowRing(fraction: s / 100, value: s, format: { "\(Int($0.rounded()))" },
-                     color: StrandPalette.recoveryColor(s), diameter: diameter, lineWidth: diameter * 0.10)
+                     color: NoopVisualStyle.chargeRing(s), diameter: diameter, lineWidth: diameter * 0.10)
         } else if recoveryCalibration == nil, let carried = lastScoredCharge {
             // #802: a CARRIED last-night Charge draws as a real (dimmed) ring, matching the Rest ring, rather
             // than a bare number on a faint track, which read as broken next to Rest's filled ring. Same
             // diameter, so the #762 self-sizing hero row is untouched; the dim + the row-level "Last night"
             // caption already beneath the rings mark it as carried, not today's fresh score.
             GlowRing(fraction: carried.value / 100, value: carried.value, format: { "\(Int($0.rounded()))" },
-                     color: StrandPalette.recoveryColor(carried.value), diameter: diameter, lineWidth: diameter * 0.10)
+                     color: NoopVisualStyle.chargeRing(carried.value), diameter: diameter, lineWidth: diameter * 0.10)
                 .opacity(0.8)
         } else {
             emptyHeroRing(diameter: diameter) { ringEmptyOverlay(d: d, diameter: diameter) }
@@ -3404,7 +3373,7 @@ struct TodayView: View {
         if effortStrain(d) != nil, let gv = effortGaugeValue(d) {
             GlowRing(fraction: gv / effortGaugeMax, value: gv,
                      format: { effortScale == .whoop ? String(format: "%.1f", locale: AppLanguage.activeLocale, $0) : "\(Int($0.rounded()))" },
-                     color: StrandPalette.effortColor, diameter: diameter, lineWidth: diameter * 0.10)
+                     color: ScoreRamp.effort.tip, diameter: diameter, lineWidth: diameter * 0.10)
         } else {
             emptyHeroRing(diameter: diameter) { ringNoData(diameter: diameter) }
         }
@@ -3436,7 +3405,7 @@ struct TodayView: View {
         // the column's caption, rather than shown by withholding the number. Past days are final.
         if let s = restScore {
             GlowRing(fraction: s / 100, value: s, format: { "\(Int($0.rounded()))" },
-                     color: StrandPalette.restColor, diameter: diameter, lineWidth: diameter * 0.10)
+                     color: ScoreRamp.rest.tip, diameter: diameter, lineWidth: diameter * 0.10)
         } else if displayDay?.recovery != nil {
             // #898: an aggregate-import user (a daily HRV/RHR import, no in-bed session) gets a Charge from
             // WatchRecovery but NO sleep_performance, so Rest read a bare "No data" next to a lit Charge,
@@ -3743,7 +3712,7 @@ struct TodayView: View {
             let start = Date(timeIntervalSince1970: TimeInterval(w.startTs))
             let end = Date(timeIntervalSince1970: TimeInterval(w.endTs))
             guard end >= win.lowerBound, start <= win.upperBound else { return nil }
-            return .init(start: start, end: end, symbol: sportSymbol(w.sport), sport: w.sport, source: w.source)
+            return .init(start: start, end: end, symbol: sportSymbol(w.classifiedSport), sport: w.classifiedSport, source: w.source)
         }
     }
 
@@ -3755,7 +3724,7 @@ struct TodayView: View {
             ?? hrPoints.first?.date
         guard let date = at else { return nil }
         return .init(date: date, label: String(localized: "\(Int(rec.rounded()))% Charge"),
-                     color: StrandPalette.recoveryColor(rec), alignment: .leading)
+                     color: NoopVisualStyle.chargeRing(rec), alignment: .leading)
     }
 
     /// "Effort" marker pinned to the right edge (latest HR sample). Routed through the SAME formatter
@@ -3768,7 +3737,7 @@ struct TodayView: View {
         guard let strain = effortStrain(displayDay), let date = hrPoints.last?.date else { return nil }
         return .init(date: date,
                      label: String(localized: "\(UnitFormatter.effortDisplay(strain, scale: effortScale)) Effort"),
-                     color: StrandPalette.effortTint(fraction: strain / StrainScorer.maxStrain), alignment: .trailing)
+                     color: ScoreRamp.effort.tip, alignment: .trailing)
     }
 
     // MARK: (b) METRICS, one uniform grid of 104pt StatTiles, every cell filled.
@@ -3904,21 +3873,23 @@ struct TodayView: View {
             // ", " only when there is genuinely nothing banked anywhere. The carry-over shows the PRIOR
             // value labelled as prior, it never fabricates a number for the new day.
             let carried = lastScoredCharge
+            let estimate = provisionalCharge
+            let charge = d?.recovery ?? estimate
             StatTile(
                 label: "Charge",
-                value: d?.recovery.map { "\(Int($0.rounded()))%" }
+                value: charge.map { "\(Int($0.rounded()))%" }
                     ?? recoveryCalibration.map { "\($0)/\(Baselines.minNightsSeed)" }
                     ?? carried.map { "\(Int($0.value.rounded()))%" } ?? "—",
                 // Component 2: never a bare blank, when there's no number, no calibration count and
                 // nothing to carry, the caption states the honest "Needs the strap" rather than nothing.
-                caption: d?.recovery.map { StrandPalette.recoveryState($0).capitalized }
+                caption: charge.map { estimate == nil ? StrandPalette.recoveryState($0).capitalized : String(localized: "Apple Health · Provisional") }
                     ?? recoveryCalibration.map { _ in String(localized: "Calibrating") }
                     ?? carried.map { $0.caption }
                     ?? Self.needsStrapCaption,
-                accent: d?.recovery.map { StrandPalette.recoveryColor($0) }
-                    ?? carried.map { StrandPalette.recoveryColor($0.value) } ?? StrandPalette.textPrimary,
+                accent: charge.map { NoopVisualStyle.chargeRing($0) }
+                    ?? carried.map { NoopVisualStyle.chargeRing($0.value) } ?? StrandPalette.textPrimary,
                 sparkline: sparks["recovery"],
-                sparkColor: StrandPalette.accent
+                sparkColor: ScoreRamp.recovery.tip
             )
         case .effort:
             // Unscored TODAY → a short "building" hint instead of the "of N" axis caption, so a
@@ -3931,9 +3902,9 @@ struct TodayView: View {
                 value: effort.map { UnitFormatter.effortDisplay($0, scale: effortScale) } ?? "—",
                 caption: effort != nil ? String(localized: "of \(UnitFormatter.effortScaleMax(effortScale))")
                                        : (buildingHint(.effort) ?? String(localized: "of \(UnitFormatter.effortScaleMax(effortScale))")),
-                accent: effort.map { StrandPalette.effortTint(fraction: $0 / StrainScorer.maxStrain) } ?? StrandPalette.textPrimary,
+                accent: effort.map { _ in ScoreRamp.effort.tip } ?? StrandPalette.textPrimary,
                 sparkline: sparks["strain"],
-                sparkColor: StrandPalette.strain066,
+                sparkColor: ScoreRamp.effort.tip,
                 // Inline ⓘ in the tile header (not a corner overlay) so it never sits over the value (#495).
                 accessory: { scoreInfoButton(.effort) }
             )
@@ -3953,10 +3924,10 @@ struct TodayView: View {
                 // than a bare blank, so the tile always carries a state.
                 caption: restScore != nil ? restCaption(d)
                     : (buildingHint(.rest) ?? restCaption(d) ?? Self.needsStrapCaption),
-                accent: restScore.map { StrandPalette.recoveryColor($0) } ?? StrandPalette.textPrimary,
+                accent: restScore.map { _ in ScoreRamp.rest.tip } ?? StrandPalette.textPrimary,
                 // The Rest composite (0–100) trend, not raw sleep minutes, tracks the score above (#614).
                 sparkline: sparks["sleep_performance"],
-                sparkColor: StrandPalette.metricPurple,
+                sparkColor: ScoreRamp.rest.tip,
                 // Inline ⓘ in the tile header (not a corner overlay) so it never sits over the value (#495).
                 accessory: { scoreInfoButton(.rest) }
             )
@@ -3969,9 +3940,9 @@ struct TodayView: View {
                 label: "HRV",
                 value: hrv.value,
                 caption: hrv.caption,
-                accent: hrv.value == "—" ? StrandPalette.textPrimary : StrandPalette.metricPurple,
+                accent: hrv.value == "—" ? StrandPalette.textPrimary : NoopVisualStyle.hrvRing,
                 sparkline: sparks["hrv"],
-                sparkColor: StrandPalette.metricPurple
+                sparkColor: NoopVisualStyle.hrvRing
             )
         case .restingHr:
             let rhr = carriedVital(unit: "bpm", today: d?.restingHr.map(Double.init),
@@ -3980,9 +3951,9 @@ struct TodayView: View {
                 label: "Resting HR",
                 value: rhr.value,
                 caption: rhr.caption,
-                accent: rhr.value == "—" ? StrandPalette.textPrimary : StrandPalette.metricRose,
+                accent: rhr.value == "—" ? StrandPalette.textPrimary : NoopVisualStyle.restingHeartRing,
                 sparkline: sparks["rhr"],
-                sparkColor: StrandPalette.metricRose
+                sparkColor: NoopVisualStyle.restingHeartRing
             )
         case .bloodOxygen:
             // PER-FIELD carry (perField: lastSpo2Day): the whole-row `lastScoredRecoveryDay` carry lands on a
@@ -4156,10 +4127,10 @@ struct TodayView: View {
                             workoutDetail = WorkoutDetailTarget(row: w)
                         } label: {
                             StatTile(
-                                label: "\(WorkoutSource.displaySport(w.sport))",
+                                label: "\(WorkoutSource.displaySport(w.classifiedSport))",
                                 value: workoutDuration(w),
                                 caption: workoutCaption(w),
-                                accent: StrandPalette.effortTint(fraction: (w.strain ?? 0) / StrainScorer.maxStrain),
+                                accent: ScoreRamp.effort.tip,
                                 delta: w.energyKcal.map { "\(Int($0.rounded())) kcal" },
                                 deltaColor: StrandPalette.metricAmber
                             )

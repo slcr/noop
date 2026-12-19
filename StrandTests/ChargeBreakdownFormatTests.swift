@@ -20,8 +20,8 @@ final class ChargeBreakdownFormatTests: XCTestCase {
 
     func testChipColorUsesRecoveryRampEndpoints() {
         // Positive -> the ramp's green peak; negative -> its red depleted end; neutral -> tertiary text.
-        XCTAssertEqual(ChargeBreakdownFormat.chipColor(deltaPoints: 5), StrandPalette.recoveryColor(100))
-        XCTAssertEqual(ChargeBreakdownFormat.chipColor(deltaPoints: -5), StrandPalette.recoveryColor(0))
+        XCTAssertEqual(ChargeBreakdownFormat.chipColor(deltaPoints: 5), NoopVisualStyle.chargeRing(100))
+        XCTAssertEqual(ChargeBreakdownFormat.chipColor(deltaPoints: -5), NoopVisualStyle.chargeRing(0))
         XCTAssertEqual(ChargeBreakdownFormat.chipColor(deltaPoints: 0), StrandPalette.textTertiary)
     }
 

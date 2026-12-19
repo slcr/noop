@@ -39,20 +39,29 @@ private func longDate(_ d: Date) -> String {
     return f.string(from: d)
 }
 
+private func trendRamp(_ metric: MetricDescriptor) -> ScoreRamp? {
+    switch metric.key {
+    case "recovery": return .recovery
+    case "hrv": return .hrv
+    case "rhr": return .restingHeart
+    case "sleep_performance", "sleep_consistency", "hours_vs_needed_pct", "sleep_total_min", "sleep_efficiency", "restorative_pct", "restorative_min": return .rest
+    case "resp_rate": return .recovery
+    case "strain": return .effort
+    default: return nil
+    }
+}
+
 /// The category accent (colour communicates category only — never decoration).
 private func metricAccent(_ m: MetricDescriptor) -> Color {
+    if let ramp = trendRamp(m) { return ramp.tip }
     switch m.key {
-    case "recovery": return StrandPalette.chargeColor
-    case "sleep_performance": return StrandPalette.restColor
-    case "hours_vs_needed_pct", "sleep_consistency",
-         "restorative_pct", "restorative_min", "sleep_efficiency", "sleep_total_min",
-         "sleep_deep_min", "sleep_rem_min":
-        return StrandPalette.accent
-    case "strain", "hr_zones45_min", "hr_zones_all_min", "strength_min", "hr_zones13_min":
+    case "sleep_deep_min": return StrandPalette.sleepDeep
+    case "sleep_rem_min": return StrandPalette.sleepREM
+    case "hr_zones45_min", "hr_zones_all_min", "strength_min", "hr_zones13_min":
         return StrandPalette.effortColor
-    case "hrv", "vo2max", "lean_mass":
+    case "vo2max", "lean_mass":
         return StrandPalette.metricPurple
-    case "rhr", "stress", "sleep_debt_min", "body_fat", "max_hr":
+    case "stress", "sleep_debt_min", "body_fat", "max_hr":
         return StrandPalette.metricRose
     case "spo2", "steps":
         return StrandPalette.metricCyan
@@ -67,11 +76,9 @@ private func metricAccent(_ m: MetricDescriptor) -> Color {
     }
 }
 
-/// The gradient for a metric's trend line — strain/recovery ride their data scales;
-/// everything else uses a flat tint of its category accent.
 private func metricGradient(_ m: MetricDescriptor) -> Gradient {
-    if m.category == "Effort" { return StrandPalette.strainGradient }
-    if m.key == "recovery" { return StrandPalette.recoveryGradient }
+    if let ramp = trendRamp(m) { return ramp.gradient }
+    if m.category == "Effort" { return ScoreRamp.effort.gradient }
     let c = metricAccent(m)
     return Gradient(colors: [c.opacity(0.55), c])
 }
@@ -1474,9 +1481,8 @@ struct MetricDetailView: View {
     private func scoreRamp(_ value: Double) -> ScoreRamp {
         switch metric.key {
         case "recovery": return .charge(value)
-        case "strain": return .effort
         case "spo2": return ScoreRamp(tint: StrandPalette.metricCyan)
-        default: return .rest
+        default: return trendRamp(metric) ?? .rest
         }
     }
 
@@ -1546,7 +1552,7 @@ struct MetricDetailView: View {
             title: "Historical trend",
             subtitle: subtitle,
             height: NoopMetrics.chartHeight + (isStepsDetail ? 70 : 0),
-            tint: metricDomain(metric).color
+            tint: trendRamp(metric)?.tip ?? metricDomain(metric).color
         ) {
             TrendChart(
                 points: trendPoints(windowed),

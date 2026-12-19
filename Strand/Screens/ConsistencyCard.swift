@@ -33,9 +33,9 @@ struct ConsistencyCard: View {
                 value: pctValue(cons.latest),
                 caption: tileCaption(latestDay: cons.latestDay, latest: cons.latest,
                                      typical: cons.typical, suffix: "%"),
-                accent: cons.latest.map { StrandPalette.recoveryColor($0) } ?? StrandPalette.textPrimary,
+                accent: cons.latest.map { _ in ScoreRamp.rest.tip } ?? StrandPalette.textPrimary,
                 sparkline: spark(cons.series),
-                sparkColor: StrandPalette.metricCyan)
+                sparkColor: ScoreRamp.rest.tip)
                 .frame(maxWidth: .infinity)
         }
     }

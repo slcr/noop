@@ -800,10 +800,7 @@ private struct MarkerDetailView: View {
         let tint = LabBookSignals.correlationColor(c.r)
         return VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
-                // A small liquid vessel posed at the association STRENGTH (|r|, a neutral 0–1 statistical
-                // magnitude — never a clinical value), tinted by the relationship's own colour. Matches
-                // Compare's pair card. Decorative — the r read-out + sentence carry the meaning.
-                LiquidVessel(value: min(abs(c.r), 1), tint: tint, animated: false)
+                MetricRing(fraction: min(abs(c.r), 1), ramp: ScoreRamp(tint: tint))
                     .frame(width: 30, height: 30)
                     .accessibilityHidden(true)
                 Text("\(displayName) ↔ \(signal?.title ?? "")")

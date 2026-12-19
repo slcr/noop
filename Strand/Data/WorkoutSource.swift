@@ -120,7 +120,8 @@ enum WorkoutSource: Equatable {
     /// LOCALE-STABLE by construction: computed from the raw token, never the localized display (a
     /// localized word here would vary the dedup key and the trace allowlist per user language).
     static func sportKey(_ sport: String) -> String {
-        editableSport(sport).lowercased().filter { !$0.isWhitespace }
+        if RideDiscipline.resolve(sport) != nil { return "cycling" }
+        return editableSport(sport).lowercased().filter { !$0.isWhitespace }
     }
 
     /// The set of `sportKey`s for the named catalogue (Running, Cycling, … Padel, Other), computed once.
@@ -251,7 +252,13 @@ enum WorkoutSource: Equatable {
                     // are byte-identical the label is interchangeable, so == is correct in every case.
                     onMerge(winner, winner == kept[idx] ? row : kept[idx])
                 }
-                kept[idx] = winner
+                var combined = winner
+                let other = winner == row ? kept[idx] : row
+                if other.ridePriority > winner.ridePriority {
+                    combined.rideLabel = other.ride
+                    combined.rideOverride = other.rideOverride
+                }
+                kept[idx] = combined
                 merged = true
                 break
             }
@@ -442,6 +449,7 @@ enum WorkoutSource: Equatable {
 /// all sports. `sourceClass` is the origin class, nil = all sources. `search` is a free-text query over
 /// the displayed sport name (trimmed, case-insensitive; empty = no search).
 struct WorkoutFilter: Equatable {
+    static let allCycling = "All cycling"
     var sport: String?
     var sourceClass: WorkoutSource?
     var search: String
@@ -462,11 +470,13 @@ struct WorkoutFilter: Equatable {
     /// "Activity", camelCase splits) exactly as the picker lists it; source matches on `classify`; search
     /// is a case-insensitive substring of the displayed sport.
     func matches(_ row: WorkoutRow) -> Bool {
-        if let sport, WorkoutSource.displaySport(row.sport) != sport { return false }
+        if sport == Self.allCycling {
+            guard row.ride != nil else { return false }
+        } else if let sport, WorkoutSource.displaySport(row.classifiedSport) != sport { return false }
         if let sourceClass, WorkoutSource.classify(row.source) != sourceClass { return false }
         let q = search.trimmingCharacters(in: .whitespaces)
         if !q.isEmpty,
-           WorkoutSource.displaySport(row.sport).range(of: q, options: .caseInsensitive) == nil {
+           WorkoutSource.displaySport(row.classifiedSport).range(of: q, options: .caseInsensitive) == nil {
             return false
         }
         return true
@@ -510,7 +520,7 @@ enum WorkoutMerge {
         var counts: [String: Int] = [:]
         var order: [String] = []
         for r in rows where r.sport != "detected" {
-            let s = r.sport
+            let s = r.classifiedSport
             if counts[s] == nil { order.append(s) }
             counts[s, default: 0] += 1
         }
@@ -570,5 +580,14 @@ enum WorkoutMerge {
                           durationS: durationS, energyKcal: energyKcal, avgHr: avgHr, maxHr: maxHr,
                           strain: nil, distanceM: distanceM, zonesJSON: nil, notes: mergedNotes,
                           steps: mergedSteps)
+    }
+}
+
+extension WorkoutRow {
+    var rideSpeedKmh: Double? {
+        guard ride != nil, let m = distanceM, m.isFinite, m > 0,
+              let seconds = durationS, seconds.isFinite, seconds > 0 else { return nil }
+        let speed = m * 3.6 / seconds
+        return speed.isFinite ? speed : nil
     }
 }

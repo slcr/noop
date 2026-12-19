@@ -79,7 +79,10 @@ private struct DevicesContent: View {
     /// After removing the ACTIVE device with other devices still paired, prompt to pick a new active one.
     @State private var pickNewActive = false
 
-    private var activeDevices: [PairedDevice] { registry.devices.filter { $0.status != .archived } }
+    private var activeDevices: [PairedDevice] {
+        registry.devices.filter { $0.status != .archived }
+            .sorted { $0.status == .active && $1.status != .active }
+    }
     private var removedDevices: [PairedDevice] { registry.devices.filter { $0.status == .archived } }
     /// I-1: `activeDevices` minus import sources (cloud/file) — the candidates actually eligible for
     /// "make active". An import source is a data partition, not a live device; offering it here would let
@@ -162,9 +165,8 @@ private struct DevicesContent: View {
                         ? String(localized: "1 paired")
                         : String(localized: "\(activeDevices.count) paired"))
             // #1300: a prominent switcher to flip which strap is active — the "switch, don't combine"
-            // option for a user with two straps (e.g. a 4.0 + a 5/MG). Always shown while there is a
-            // device to pick, including a removed Bluetooth strap. Reuses the active-strap confirmation.
-            if !switcherDevices.isEmpty { strapSwitcher }
+            // Keep removed straps reachable, but omit a lone disabled active choice.
+            if switcherDevices.contains(where: { $0.status != .active }) { strapSwitcher }
             ForEach(Array(activeDevices.enumerated()), id: \.element.id) { idx, device in
                 // Shared read-only probe gate (Test Centre → Connection + a live WHOOP), hoisted so the two
                 // probe closures below don't each re-inline a 4-term && chain — which tips the iOS Swift
@@ -825,25 +827,62 @@ private struct DeviceCard: View {
     /// removed from the list for good rather than lingering in "Removed" forever (#1193). Archived-only.
     var onForget: (() -> Void)? = nil
 
-    /// The card's visible content. The required `body` wraps this in the whole-card liquid press button +
-    /// the ⋮ menu overlay.
+    private var deviceDetails: some View {
+        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+            // What this device CAPTURES — honest, per-model (not the generic stored set, which would
+            // mislabel e.g. a "Blood oxygen" chip when no SpO₂ % ever comes off the strap).
+            capabilityRow(symbol: "waveform.path.ecg", text: profile.captures,
+                          tint: StrandPalette.textSecondary)
+            // What NOOP USES it for — the scores/screens this device drives.
+            capabilityRow(symbol: "bolt.fill", text: profile.powers,
+                          tint: StrandPalette.textSecondary)
+            // Honest footnote: the "*" estimates + the SpO₂/steps caveats.
+            if !profile.footnote.isEmpty {
+                Text(profile.footnote)
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let line = liveClockLine { Text(line) }
+            if let fw = liveFirmware { LabeledContent("Firmware", value: fw) }
+            if let mv = liveBatteryMv {
+                LabeledContent("Battery voltage") { Text("\(Double(mv) / 1000, specifier: "%.2f") V") }
+            }
+            if let soc = livePackSocPct {
+                LabeledContent("Battery pack") { Text("\(soc, specifier: "%.1f")%") }
+            }
+            if let layout = liveHistoryLayout {
+                LabeledContent("History") { Text("v\(layout)") }
+            }
+        }
+        .font(StrandFont.footnote)
+        .foregroundStyle(StrandPalette.textSecondary)
+    }
+
+    private var showsBand: Bool {
+        isActive && device.sourceKind == .liveBLE && SourceCoordinator.isWhoop(device)
+    }
+
     private var cardContent: some View {
         StrandCard(padding: 18, tint: isActive ? StrandPalette.accent : nil) {
             VStack(alignment: .leading, spacing: NoopMetrics.cardInnerSpacing) {
                 HStack(alignment: .top, spacing: NoopMetrics.space3) {
-                    Image(icon: icon)
-                        .font(StrandFont.title2)
-                        .foregroundStyle(isActive ? StrandPalette.accent : StrandPalette.textSecondary)
-                        .frame(width: 28)
-                        .accessibilityHidden(true)
-
+                    if !showsBand {
+                        Image(icon: icon)
+                            .font(StrandFont.title2)
+                            .foregroundStyle(isActive ? StrandPalette.accent : StrandPalette.textSecondary)
+                            .frame(width: 28)
+                            .accessibilityHidden(true)
+                    }
                     VStack(alignment: .leading, spacing: 3) {
                         Text(device.displayName)
-                            .font(StrandFont.headline)
+                            .font(isActive ? StrandFont.title2 : StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
-                        Text(profile.displayModel)
-                            .font(StrandFont.subhead)
-                            .foregroundStyle(StrandPalette.textSecondary)
+                        if device.displayName != profile.displayModel {
+                            Text(profile.displayModel)
+                                .font(StrandFont.subhead)
+                                .foregroundStyle(StrandPalette.textSecondary)
+                        }
                     }
                     Spacer()
                     // Locally-adopted Oura is Beta: a non-dot Beta chip sits beside the usual state pill.
@@ -861,21 +900,6 @@ private struct DeviceCard: View {
                     ouraLocalStateNote
                 }
 
-                // What this device CAPTURES — honest, per-model (not the generic stored set, which would
-                // mislabel e.g. a "Blood oxygen" chip when no SpO₂ % ever comes off the strap).
-                capabilityRow(symbol: "waveform.path.ecg", text: profile.captures,
-                              tint: StrandPalette.textSecondary)
-                // What NOOP USES it for — the scores/screens this device drives.
-                capabilityRow(symbol: "bolt.fill", text: profile.powers,
-                              tint: StrandPalette.textSecondary)
-                // Honest footnote: the "*" estimates + the SpO₂/steps caveats.
-                if !profile.footnote.isEmpty {
-                    Text(profile.footnote)
-                        .font(StrandFont.footnote)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-
                 // #221: the full #78 pairing-refusal guidance, self-service right on the card instead of
                 // buried in the strap log — only when the bond was genuinely refused.
                 if bondRefused, let hint = pairingHint {
@@ -886,21 +910,18 @@ private struct DeviceCard: View {
                         .accessibilityLabel(hint)
                 }
 
-                // Live battery for the active+connected device, shown as a liquid tube that fills to the
-                // charge — same surface for WHOOP / strap / FTMS. The tube reads the charge band's colour.
-                if let pct = liveBatteryPct {
-                    batteryTube(pct)
+                if showsBand {
+                    Image("strapIllustration")
+                        .resizable().scaledToFit()
+                        .frame(height: 148)
+                        .shadow(color: NoopVisualStyle.shadow.opacity(0.18), radius: 10, y: 8)
+                        .frame(maxWidth: .infinity)
+                        .background(RadialGradient(colors: [StrandPalette.accent.opacity(0.16), .clear],
+                                                   center: .center, startRadius: 0, endRadius: 74))
+                        .accessibilityHidden(true)
                 }
+                if let pct = liveBatteryPct { batteryTube(pct) }
 
-                // #987: strap clock state for the active+connected strap - "clock latched" + frame
-                // freshness, with the plain amber 1970/71 warning when the RTC was never set (the strap
-                // banks no history in that state, which otherwise looks like a NOOP sync bug).
-                if let clockLine = liveClockLine {
-                    Text(clockLine)
-                        .font(StrandFont.footnote)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                        .accessibilityLabel(clockLine)
-                }
                 if let warning = liveClockWarning {
                     Text(warning)
                         .font(StrandFont.footnote)
@@ -909,44 +930,19 @@ private struct DeviceCard: View {
                         .accessibilityLabel(warning)
                 }
 
+                if isActive {
+                    DisclosureGroup("Device details") {
+                        deviceDetails.padding(.top, NoopMetrics.space2)
+                    }
+                    .font(StrandFont.subhead)
+                    .tint(StrandPalette.accent)
+                } else {
+                    deviceDetails
+                }
                 HStack(spacing: 6) {
                     Text(lastSeenLine)
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textTertiary)
-                    // Firmware version for the active+connected strap, read on connect.
-                    if let fw = liveFirmware {
-                        Text("·").font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-                        Text("FW \(fw)")
-                            .font(StrandFont.footnote)
-                            .foregroundStyle(StrandPalette.textSecondary)
-                            .accessibilityLabel("Firmware version \(fw)")
-                    }
-                    // #592: strap pack voltage beside the percent, when the battery event has reported it.
-                    if let mv = liveBatteryMv {
-                        Text("·").font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-                        Text("\(Double(mv) / 1000.0, specifier: "%.2f") V")
-                            .font(StrandFont.footnote)
-                            .foregroundStyle(StrandPalette.textSecondary)
-                            .accessibilityLabel("Battery voltage \(Double(mv) / 1000.0, specifier: "%.2f") volts")
-                    }
-                    // The pack and strap gauges are distinct facts. Show the pack once, only while the
-                    // live event says it exists; detach/disconnect clears the source value.
-                    if let soc = livePackSocPct {
-                        Text("·").font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-                        Text("Battery pack \(soc, specifier: "%.1f")%")
-                            .font(StrandFont.footnote)
-                            .foregroundStyle(StrandPalette.textSecondary)
-                    }
-                    if let layout = liveHistoryLayout {
-                        Text("·").font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-                        Text("v\(layout) history")
-                            .font(StrandFont.footnote)
-                            .foregroundStyle(StrandPalette.textSecondary)
-                            .accessibilityLabel("Historical record layout v\(layout)")
-                    }
-                    // The whole-card tap hint sits on the left; the ⋮ menu is a bottom-trailing overlay above
-                    // the press button (so its own taps win). No hint on the active card (no make-active),
-                    // nor on a removed card whose re-add is menu-only.
                     if let hint = primaryActionHint {
                         Text("·").font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                         Text(hint)
@@ -1015,8 +1011,8 @@ private struct DeviceCard: View {
                 .accessibilityHidden(true)
             LiquidTube(frac: Double(pct) / 100, tint: batteryTint(pct), height: 8, animated: false)
             Text("\(pct)%")
-                .font(StrandFont.captionNumber)
-                .foregroundStyle(StrandPalette.textSecondary)
+                .font(StrandFont.number(28))
+                .foregroundStyle(batteryTint(pct))
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Battery \(pct) percent")

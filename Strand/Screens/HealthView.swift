@@ -1,16 +1,11 @@
 import SwiftUI
+import Combine
 import Charts
 import StrandDesign
 import StrandAnalytics
 import WhoopStore
 
-/// NOOP — Health Monitor.
-/// Live heart rate hero (ChartCard with a streaming sparkline + HR-zone footer),
-/// then a uniform LazyVGrid of the body's vital signs (respiratory rate, blood
-/// oxygen, resting HR, HRV, skin temp) as fixed-height StatTiles, each tinted and
-/// captioned with its in-range state. Re-skinned to the locked NOOP component
-/// system: every surface is a NoopCard, every metric is a StatTile, every chart is
-/// a ChartCard — no ad-hoc card heights or paddings.
+/// Latest vital signs first, with live data and optional analysis below.
 struct HealthView: View {
     @EnvironmentObject var repo: Repository
     @EnvironmentObject var profile: ProfileStore
@@ -25,15 +20,7 @@ struct HealthView: View {
 
     var body: some View {
         ScreenScaffold(title: "Health Monitor",
-                       subtitle: "Live vitals, streamed from the strap.",
-                       // PERF (scroll): lazy column — byte-identical layout (LazyVStack == eager VStack
-                       // alignment/spacing/header); builds the trailing vitals/skin-temp/age sections on
-                       // demand instead of all up-front.
-                       onRefresh: { await repo.refresh() },
-                       lazy: true,
-                       // The day-of-sky liquid backdrop, matching Today / Sleep / Trends: a fixed,
-                       // full-bleed time-of-day sky behind the scroll content (does not scroll).
-                       topBackground: liquidScaffoldSky()) {
+                       onRefresh: { await repo.refresh() }) {
             if repo.days.isEmpty {
                 // First run / no history: whether to show the empty state or the full live stack depends
                 // on whether a strap is streaming live HR — a `live`-dependent choice. It's isolated to
@@ -51,41 +38,47 @@ struct HealthView: View {
 
 // MARK: - Content stacks
 
-/// The full Health section stack (live HR hero + the static vitals/age/skin-temp sections). Each section
-/// is its own leaf owning exactly what it needs, so only the `HeartRateSection` hero re-renders on a ~1 Hz
-/// HR tick — the static sections depend on `repo`/`profile`/`model` snapshots only. Shared by the
-/// history-present path and the first-run live path so the stack is defined once.
 private struct HealthSectionsStack: View {
+    @EnvironmentObject private var repo: Repository
+
     var body: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
-            // Manual "Sync now" + honest sync status (#364). Its own view so the ~1Hz HR stream
-            // doesn't re-render it; depends on `live` (connection/backfill state) + `model`.
-            SyncStatusSection()
-            // The live HR section is its own view: it owns `live`/`profile`,
-            // so the ~1Hz HR stream re-renders only this subtree — the static
-            // vitals grid below does not re-render on each HR tick.
-            HeartRateSection()
-            // Fitness Age (weekly, computed by IntelligenceEngine and read back from the
-            // "fitness_age" metricSeries). Its own view depending only on `repo`/`profile`,
-            // so the live HR stream never re-renders it.
-            FitnessAgeSection()
-            // Vitality / Body Age (weekly, computed by IntelligenceEngine from the mortality-
-            // hazard model). Its own view depending only on repo/profile.
-            VitalitySection()
-            // Screen-5 recovery detail: the CONTRIBUTORS to today's recovery as
-            // labelled progress bars (HRV / Resting HR / Sleep / Respiratory), each
-            // scored against the on-device baseline. Depends only on `repo`.
-            RecoveryContributorsSection()
-            // The static vitals grid is its own view depending only on `repo`,
-            // so it is unaffected by live HR ticks.
-            VitalsSection()
-            // v5 skin-temperature suite: the illness "heads-up", body clock, and (opt-in) cycle
-            // awareness, each driven by a pure StrandAnalytics engine result the analytics pass
-            // computed and AppModel publishes. Its own view depending on `model` + `repo`.
-            SkinTempSection()
-            // v5 deep-links: the records logbook + the multi-device fused record, reachable
-            // from their honest Health home as drill-in rows (not their own destinations).
-            HealthHubLinksSection()
+        VStack(alignment: .leading, spacing: NoopVisualStyle.sectionGap) {
+            if !repo.days.isEmpty {
+                VitalsSection()
+                HealthHeadsUp()
+            }
+            VStack(spacing: NoopVisualStyle.itemGap) {
+                HeartRateSection()
+                SyncStatusSection()
+            }
+            if !repo.days.isEmpty {
+                NoopCard {
+                    VStack(spacing: NoopVisualStyle.itemGap) {
+                        DisclosureGroup("Recovery contributors") { RecoveryContributorsSection() }
+                        Divider()
+                        DisclosureGroup("Fitness Age & Vitality") {
+                            FitnessAgeSection()
+                            VitalitySection()
+                        }
+                        Divider()
+                        DisclosureGroup("Skin temperature") { SkinTempSection() }
+                    }
+                    .font(StrandFont.headline)
+                    .tint(NoopVisualStyle.secondaryText)
+                }
+                HealthHubLinksSection()
+            }
+        }
+    }
+}
+
+/// Keep active notices visible even with temperature details closed.
+private struct HealthHeadsUp: View {
+    @EnvironmentObject private var model: AppModel
+
+    var body: some View {
+        if let illness = model.illnessSignal, illness.level != .quiet {
+            HeadsUpCard(result: illness, distance: model.illnessDistance)
         }
     }
 }
@@ -142,36 +135,28 @@ private struct SyncStatusSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Sync", overline: "Strap history",
-                          trailing: live.connected ? (live.bonded ? String(localized: "Connected") : String(localized: "Pairing…")) : String(localized: "Offline"))
-
-            NoopCard(tint: StrandPalette.chargeColor) {
-                VStack(alignment: .leading, spacing: NoopMetrics.cardInnerSpacing) {
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    statusRow.fixedSize()
+                    Spacer()
+                    syncButton.fixedSize()
+                }
+                VStack(alignment: .leading) {
                     statusRow
-
-                    // Route the manual offload kick through the unified NOOP button system so the
-                    // label sits centred at controlHeight like every other primary control. Reaches
-                    // the BLE engine's gated entry point directly (same idiom as SettingsView's
-                    // `model.ble.enableWhoop5DeepData()`); BLEManager.syncNow() is the honest gate —
-                    // a no-op when no strap is connected or a sync is already running.
-                    NoopButton(live.backfilling ? "Syncing…" : "Sync now",
-                               systemImage: "arrow.triangle.2.circlepath",
-                               kind: .secondary, fullWidth: true) {
-                        model.ble.syncNow()
-                    }
-                    .disabled(!canSync)
-                    .accessibilityLabel("Sync now")
-                    .accessibilityHint(canSync
-                        ? "Pulls your strap's stored history immediately, without waiting for the next automatic sync."
-                        : (live.backfilling ? "A sync is already in progress." : "Connect your strap first."))
-
-                    Text(helperText)
-                        .font(StrandFont.footnote)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    syncButton
                 }
             }
         }
+    }
+
+    private var syncButton: some View {
+        Button { model.ble.syncNow() } label: {
+            Label(live.backfilling ? "Syncing…" : "Sync now", systemImage: "arrow.triangle.2.circlepath")
+                .font(StrandFont.subhead)
+                .frame(minHeight: 44)
+        }
+        .disabled(!canSync)
+        .accessibilityHint(Text(helperText))
     }
 
     /// The status line above the button: an in-progress pill while syncing (with the live chunk count),
@@ -300,32 +285,42 @@ private struct HeartRateSection: View {
         // Compute the derived live values ONCE per body pass and thread them into the
         // subviews, instead of re-evaluating heavy computed properties multiple times.
         let displayHR = self.displayHR
-        let hasLiveHR = displayHR != nil
         let fraction = hrFraction(displayHR)
         let zone = hrZone(fraction)
-        let series = hrSeries(displayHR)
-
-        return VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Heart Rate", overline: "Live", trailing: hrIsDerived ? String(localized: "from R-R") : nil)
-
-            // The live HR hero is a flat WHOOP card tinted rose — heart-rate's metric accent.
-            // No scenic starfield / bloom: fill contrast carries the edge (Apple-flat).
-            ChartCard(
-                title: "Heart Rate",
-                subtitle: hrIsDerived ? String(localized: "Estimated from R-R interval")
-                    : (hasLiveHR ? String(localized: "Streaming live") : String(localized: "Awaiting strap")),
-                trailing: hasLiveHR ? "\(displayHR!) bpm" : "—",
-                tint: StrandPalette.metricRose
-            ) {
-                heroChart(displayHR: displayHR, hasLiveHR: hasLiveHR,
-                          fraction: fraction, zone: zone, series: series)
-            } footer: {
-                ChartFooter([
-                    ("Zone", hasLiveHR ? "Z\(zone)" : "—"),
-                    ("% Max", hasLiveHR ? "\(Int((fraction * 100).rounded()))%" : "—"),
-                    ("Max HR", "\(profile.hrMax)"),
-                    ("State", hasLiveHR ? String(localized: "STREAMING") : String(localized: "IDLE")),
-                ])
+        return NoopCard {
+            VStack(alignment: .leading, spacing: NoopVisualStyle.itemGap) {
+                HStack {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Heart Rate").font(StrandFont.headline)
+                        Group {
+                            if hrIsDerived { Text("Estimated from R-R interval") }
+                            else if displayHR != nil { Text("Streaming live") }
+                            else { Text("Awaiting strap") }
+                        }
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(NoopVisualStyle.secondaryText)
+                    }
+                    Spacer()
+                    if let hr = displayHR {
+                        Text("\(hr) bpm").font(StrandFont.number(24))
+                    }
+                }
+                if let hr = displayHR {
+                    DisclosureGroup {
+                        LiveTimeChart(samples: hrSeries(hr), color: StrandPalette.hrZoneColor(zone))
+                            .frame(height: 140)
+                            .accessibilityLabel("Live heart rate over time")
+                            .accessibilityValue("\(hr) beats per minute, zone \(zone)")
+                        LabeledContent("Max HR", value: "\(profile.hrMax) bpm")
+                    } label: {
+                        HStack {
+                            Circle().fill(StrandPalette.hrZoneColor(zone)).frame(width: 9, height: 9)
+                            Text("Zone \(zone) · \(Int((fraction * 100).rounded()))%")
+                        }
+                    }
+                    .font(StrandFont.subhead)
+                    .tint(NoopVisualStyle.secondaryText)
+                }
             }
         }
         .onReceive(sampleTimer) { now in
@@ -345,53 +340,6 @@ private struct HeartRateSection: View {
         .onDisappear { model.stopRealtimeHR() }
     }
 
-    /// The hero chart body: a tall, time-aware HR line tinted to the current zone, with a
-    /// status pill floated top-trailing. Fixed to NoopMetrics.chartHeight via ChartCard.
-    private func heroChart(displayHR: Int?, hasLiveHR: Bool,
-                           fraction: Double, zone: Int, series: [LiveHRSample]) -> some View {
-        ZStack(alignment: .topTrailing) {
-            if series.count > 1 {
-                LiveTimeChart(
-                    samples: series,
-                    gradient: Gradient(colors: [
-                        StrandPalette.hrZoneColor(max(1, zone - 1)),
-                        StrandPalette.hrZoneColor(zone),
-                    ])
-                )
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .accessibilityLabel("Live heart rate over time")
-                .accessibilityValue(hasLiveHR ? "\(displayHR ?? 0) beats per minute, zone \(zone)" : "no data")
-            } else {
-                VStack(spacing: NoopMetrics.space2) {
-                    // The big fallback numeral ticks up to the live value (the hero number) — under
-                    // Reduce Motion it snaps. When there's no HR yet we show a crisp em-dash instead.
-                    if let hr = displayHR {
-                        CountUpText(value: Double(hr),
-                                    format: { "\(Int($0.rounded()))" },
-                                    font: StrandFont.display(72),
-                                    color: hasLiveHR ? StrandPalette.hrZoneColor(zone) : StrandPalette.textTertiary)
-                            .tracking(StrandFont.displayTracking(72))
-                    } else {
-                        Text("—")
-                            .font(StrandFont.display(72))
-                            .foregroundStyle(StrandPalette.textTertiary)
-                    }
-                    Text("bpm").font(StrandFont.subhead).foregroundStyle(StrandPalette.textTertiary)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-
-            StatePill("\(zoneLabel(hasLiveHR: hasLiveHR, zone: zone, fraction: fraction))",
-                      tone: hasLiveHR ? .accent : .neutral,
-                      showsDot: hasLiveHR,
-                      pulsing: hasLiveHR)
-        }
-    }
-
-    private func zoneLabel(hasLiveHR: Bool, zone: Int, fraction: Double) -> String {
-        guard hasLiveHR else { return String(localized: "Idle") }
-        return String(localized: "Zone \(zone) · \(Int((fraction * 100).rounded()))%")
-    }
 }
 
 // MARK: - Live HR sample + time chart
@@ -404,7 +352,7 @@ struct LiveHRSample: Identifiable, Equatable {
     let bpm: Double
 }
 
-/// The live HR hero chart: a zone-gradient line + soft area over a real **time** x-axis
+/// The live HR hero chart: a zone-coloured line over a real **time** x-axis
 /// (hour:minute:second), so the trace visibly scrolls as new samples arrive. Replaces the
 /// axis-less Sparkline on this hero (#198) — an iPhone user has no hover, so the visible
 /// clock axis is the fix. Built on Swift Charts; the strict rolling 3-minute window comes
@@ -416,8 +364,7 @@ struct LiveHRSample: Identifiable, Equatable {
 /// sample stays significant.
 private struct LiveTimeChart: View {
     var samples: [LiveHRSample]
-    /// The gradient the line/area is stroked with (the current HR-zone band).
-    var gradient: Gradient
+    let color: Color
 
     /// The x-position the cursor is hovering, in chart-local coordinates.
     @State private var hoverX: CGFloat? = nil
@@ -431,16 +378,6 @@ private struct LiveTimeChart: View {
         return (lo - pad)...(hi + pad)
     }
 
-    /// A vertical gradient keyed bottom→top so the stroke colour tracks the zone band.
-    private var lineGradient: LinearGradient {
-        LinearGradient(gradient: gradient, startPoint: .bottom, endPoint: .top)
-    }
-
-    /// The lightest stop of the zone gradient, used to tint the area wash.
-    private var areaTint: Color {
-        StrandPalette.sample(stops: gradient.stops, at: 0.85)
-    }
-
     /// The sample nearest a given chart-local x, matching `TrendChart.nearestPoint`.
     private func nearestSample(toX x: CGFloat, proxy: ChartProxy, plot: CGRect) -> LiveHRSample? {
         guard !samples.isEmpty else { return nil }
@@ -449,37 +386,18 @@ private struct LiveTimeChart: View {
         return samples.min(by: { abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date)) })
     }
 
-    // Map a bpm value onto the unit interval for gradient sampling, same idiom as `TrendChart.unit`.
-    private func unit(_ value: Double) -> Double {
-        let lo = yDomain.lowerBound, hi = yDomain.upperBound
-        guard hi > lo else { return 0 }
-        return min(max((value - lo) / (hi - lo), 0), 1)
-    }
-
     var body: some View {
         Chart(samples) { s in
-            AreaMark(
-                x: .value("Time", s.date),
-                y: .value("BPM", s.bpm)
-            )
-            .interpolationMethod(.catmullRom)
-            .foregroundStyle(
-                LinearGradient(
-                    colors: [areaTint.opacity(0.24), Color.clear],
-                    startPoint: .top, endPoint: .bottom
-                )
-            )
-
             LineMark(
                 x: .value("Time", s.date),
                 y: .value("BPM", s.bpm)
             )
             .interpolationMethod(.catmullRom)
             .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-            .foregroundStyle(lineGradient)
+            .foregroundStyle(color)
         }
         .chartYScale(domain: yDomain)
-        // catmullRom overshoots on sharp HR turns and the area fill draws unclipped — clip the
+        // catmullRom can overshoot on sharp HR turns — clip the
         // plot so nothing bleeds below the card (mirrors TrendChart's fix for #104).
         .chartPlotStyle { plotArea in plotArea.clipped() }
         .chartXAxis {
@@ -507,7 +425,6 @@ private struct LiveTimeChart: View {
                        let py = proxy.position(forY: s.bpm) {
                         let cx = px + plot.minX
                         let cy = py + plot.minY
-                        let color = StrandPalette.sample(stops: gradient.stops, at: unit(s.bpm))
                         CrosshairRule(x: cx, height: geo.size.height)
                         HighlightDot(color: color).position(x: cx, y: cy)
                         PositionedTooltip(
@@ -579,7 +496,7 @@ private struct RecoveryContributorsSection: View {
                     ScoreStatePill(.calibrating, text: "Calibrating (\(priorCount) of \(Baselines.minNightsSeed))")
                 }
             }
-            NoopCard(tint: StrandPalette.chargeColor) {
+            NoopCard() {
                 VStack(alignment: .leading, spacing: NoopMetrics.space4) {
                     ForEach(Array(contributors.enumerated()), id: \.offset) { idx, c in
                         ContributorBar(label: c.label, strength: ready ? c.strength : nil,
@@ -611,25 +528,25 @@ private struct RecoveryContributorsSection: View {
                 strength: higherIsBetter(latest?.avgHrv, base: hrvBase),
                 word: word(higherIsBetter(latest?.avgHrv, base: hrvBase)),
                 detail: latest?.avgHrv.map { "\(Int($0.rounded())) ms" } ?? "—",
-                tint: StrandPalette.metricCyan),       // HRV = teal
+                tint: NoopVisualStyle.iconViolet),
             Contributor(
                 label: "Resting HR",
                 strength: lowerIsBetter(latest?.restingHr.map(Double.init), base: rhrBase),
                 word: word(lowerIsBetter(latest?.restingHr.map(Double.init), base: rhrBase)),
                 detail: latest?.restingHr.map { "\($0) bpm" } ?? "—",
-                tint: StrandPalette.chargeColor),       // recovery contributor = WHOOP green
+                tint: NoopVisualStyle.iconOrange),
             Contributor(
                 label: "Sleep",
                 strength: higherIsBetter(latest?.totalSleepMin, base: sleepBase),
                 word: word(higherIsBetter(latest?.totalSleepMin, base: sleepBase)),
                 detail: latest?.totalSleepMin.map { sleepText($0) } ?? "—",
-                tint: StrandPalette.sleepLight),       // sleep = blue
+                tint: NoopVisualStyle.iconBlue),
             Contributor(
                 label: "Respiratory",
                 strength: lowerIsBetter(latest?.respRateBpm, base: respBase),
                 word: word(lowerIsBetter(latest?.respRateBpm, base: respBase)),
                 detail: latest?.respRateBpm.map { String(format: "%.1f rpm", $0) } ?? "—",
-                tint: StrandPalette.sleepLight),       // respiratory shares the blue world
+                tint: NoopVisualStyle.mint),
         ]
     }
 
@@ -673,13 +590,10 @@ private struct RecoveryContributorsSection: View {
     }
 }
 
-/// One README "zone / stage bar": a label + qualitative word on top, the signature liquid `LiquidTube`
-/// (a metric-tinted horizontal tube that fills to the 0…100 strength, matching Today's Key-Metrics and
-/// Last-Workouts tubes), and a right-aligned raw reading. Used for the recovery contributors. A nil
-/// strength (calibrating) renders an empty tube — no fabricated fill.
+/// Recovery comparison with a bar only after calibration.
 private struct ContributorBar: View {
     let label: LocalizedStringKey
-    /// 0…100 strength; nil renders an empty (calibrating) track.
+    /// 0…100 strength; nil while calibrating.
     let strength: Double?
     let word: String
     let detail: String
@@ -697,10 +611,9 @@ private struct ContributorBar: View {
                     .font(StrandFont.captionNumber)
                     .foregroundStyle(StrandPalette.textSecondary)
             }
-            // The signature liquid tube: fills to the 0…1 strength, tinted to the contributor's world.
-            // Static (posed) — a row of small bars shouldn't each run a live 30fps Canvas. Calibrating
-            // (nil) reads as an empty 0 tube.
-            LiquidTube(frac: (strength ?? 0) / 100, tint: tint, height: 10, animated: false)
+            if let strength {
+                ProgressView(value: strength, total: 100).tint(tint)
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(detail), \(word)")
@@ -839,14 +752,6 @@ private struct FitnessAgeSection: View {
         }
     }
 
-    /// The hero vessel's fill (0…1): younger reads FULLER. Maps a fitness age across a 20…70-year span
-    /// onto a full→empty gauge, so a 30-year fitness age fills high and a 65 fills low. Purely a visual
-    /// anchor for the gauge — the number and the ± band carry the real read-out.
-    private func fitnessAgeFraction(_ age: Double) -> Double {
-        let lo = 20.0, hi = 70.0
-        return max(0.05, min(1, (hi - age) / (hi - lo)))
-    }
-
     /// The younger/older-than-your-age subtitle as whole-phrase variants per count and direction, so
     /// translators see complete sentences (never a stitched plural or direction fragment).
     private func ageDeltaLine(years: Int, younger: Bool, bound: String = "") -> String {
@@ -884,7 +789,7 @@ private struct FitnessAgeSection: View {
             HStack(spacing: 8) {
                 Image(icon: "lungs.fill")
                     .font(StrandFont.glyph(13, weight: .semibold))
-                    .foregroundStyle(StrandPalette.metricCyan)
+                    .foregroundStyle(NoopVisualStyle.iconBlue)
                 Text("Add your waist for a more accurate VO₂max")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textSecondary)
@@ -909,19 +814,8 @@ private struct FitnessAgeSection: View {
             // Tap the hero body to open the full "fitness_age" trend.
             Button { fitnessSheet = .trend } label: {
                 HStack(alignment: .center, spacing: NoopMetrics.space5) {
-                    // The signature liquid gauge anchors the hero: a vessel tinted to the Charge world,
-                    // filled by how young the fitness age reads (younger = fuller), with the age counting
-                    // up over it. Same HeroScoreCell idiom as Today. tapPassesThrough is what actually makes
-                    // taps reach the trend Button: a plain splash gesture on the vessel swallows them.
-                    ZStack {
-                        LiquidVessel(value: fitnessAgeFraction(age), tint: StrandPalette.chargeColor,
-                                     animated: true, tapPassesThrough: true)
-                            .frame(width: 96, height: 96)
-                        CountUpNumber(value: Double(shown), font: StrandFont.rounded(30), prefix: bound)
-                            .foregroundStyle(.white)
-                            .shadow(color: .black.opacity(0.5), radius: 6, y: 1)
-                            .allowsHitTesting(false)
-                    }
+                    CountUpNumber(value: Double(shown), font: StrandFont.rounded(38), prefix: bound)
+                        .foregroundStyle(NoopVisualStyle.primaryText)
                     VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                         Text("Fitness Age").strandOverline()
                         Text(ageDeltaLine(years: years, younger: younger, bound: bound))
@@ -934,7 +828,7 @@ private struct FitnessAgeSection: View {
                             Text("VO₂max").strandOverline()
                             Text(String(format: "%.0f", vo2))
                                 .font(StrandFont.number(30))
-                                .foregroundStyle(StrandPalette.metricCyan)
+                                .foregroundStyle(NoopVisualStyle.iconBlue)
                             Text("ml/kg/min")
                                 .font(StrandFont.footnote)
                                 .foregroundStyle(StrandPalette.textTertiary)
@@ -962,7 +856,7 @@ private struct FitnessAgeSection: View {
             // support, which an extended reporting floor could not manage: two more years of range would
             // still sit inside the ±5 band the line below states.
             //
-            // FULL WIDTH, beside that band line, rather than inside the VStack holding the vessel and the
+            // FULL WIDTH, beside that band line, rather than inside the VStack holding the age and the
             // delta: that column shares an HStack with the VO₂max readout, so a 44-character sentence
             // would wrap in half a card and crowd the number it explains.
             if !bound.isEmpty, vo2max != nil {
@@ -1004,11 +898,7 @@ private struct FitnessAgeSection: View {
         }
         .padding(NoopMetrics.space5)
         .frame(maxWidth: .infinity, alignment: .leading)
-        // Apple-flat WHOOP card: a plain frosted surface tinted to the Charge (green) world —
-        // no scenic starfield / bloom, no gold border. Fill contrast carries the edge.
-        .background {
-            FrostedCardSurface(tint: StrandPalette.chargeColor, cornerRadius: NoopMetrics.cardRadius)
-        }
+        .background { NoopPanelSurface() }
         .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
     }
 
@@ -1071,7 +961,7 @@ private struct ReadinessChecklistCard: View {
     private var unlocksVO2: [FitnessReadinessItem] { readiness.items.filter { $0.role == .unlocksVO2max } }
 
     var body: some View {
-        NoopCard(tint: StrandPalette.chargeColor) {
+        NoopCard() {
             VStack(alignment: .leading, spacing: NoopMetrics.space4) {
                 HStack(spacing: NoopMetrics.rowSpacing) {
                     confidencePill
@@ -1233,21 +1123,11 @@ private struct VitalitySection: View {
         let worst = sorted.last
         return VStack(alignment: .leading, spacing: NoopMetrics.space4) {
             HStack(alignment: .center, spacing: NoopMetrics.space5) {
-                // The weekly Vitality score (0…100) as the signature liquid gauge: a vessel tinted to the
-                // Charge world, filled to the score, with the number counting up over it (Today's
-                // HeroScoreCell idiom). Taps splash the gauge; the number is hit-transparent.
                 VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                     Text("Vitality").strandOverline()
-                    ZStack {
-                        LiquidVessel(value: max(0, min(1, v / 100)), tint: StrandPalette.chargeColor, animated: true)
-                            .frame(width: 108, height: 108)
-                        VStack(spacing: 0) {
-                            CountUpNumber(value: v, font: StrandFont.rounded(38))
-                                .foregroundStyle(.white)
-                                .shadow(color: .black.opacity(0.5), radius: 6, y: 1)
-                            Text("of 100").font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
-                        }
-                        .allowsHitTesting(false)
+                    VStack(alignment: .leading, spacing: 0) {
+                        CountUpNumber(value: v, font: StrandFont.rounded(38))
+                        Text("of 100").font(StrandFont.caption).foregroundStyle(NoopVisualStyle.secondaryText)
                     }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("Vitality \(Int(v.rounded())) out of 100")
@@ -1280,11 +1160,7 @@ private struct VitalitySection: View {
         }
         .padding(NoopMetrics.space5)
         .frame(maxWidth: .infinity, alignment: .leading)
-        // Apple-flat WHOOP card: a plain frosted surface tinted to the Charge (green) world —
-        // no scenic starfield / bloom, no gold border. Fill contrast carries the edge.
-        .background {
-            FrostedCardSurface(tint: StrandPalette.chargeColor, cornerRadius: NoopMetrics.cardRadius)
-        }
+        .background { NoopPanelSurface() }
         .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
     }
 
@@ -1301,7 +1177,9 @@ private struct VitalitySection: View {
 
 /// Static vitals grid, split into its own view so it depends only on `repo` and is
 /// not re-rendered by the ~1Hz live HR stream.
-private struct VitalsSection: View {
+/// Shared by the More shortcut and the full monitor so both honour the same source and quality gates.
+struct MonitorReadings<Content: View>: View {
+    @ViewBuilder let content: ([BodyVitalReading]) -> Content
     @EnvironmentObject var repo: Repository
 
     // Temperature display preference (D#103). Skin temp is stored in °C (absolute or a ±deviation); the
@@ -1328,29 +1206,8 @@ private struct VitalsSection: View {
             hrvOverCountByDay: hrvOverCountByDay,
             skinTempPreferred: SkinTempDisplay.Kind(rawValue: skinTempDisplayRaw) ?? .absolute   // #1846
         )
-        VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Vital Signs", overline: "Latest", trailing: BodyVitalSigns.latestDayLabel(readings))
-            LazyVGrid(
-                columns: [GridItem(.adaptive(minimum: 168), spacing: NoopMetrics.gap)],
-                alignment: .leading,
-                spacing: NoopMetrics.gap
-            ) {
-                ForEach(Array(readings.enumerated()), id: \.element.id) { idx, v in
-                    // Each headline vital is now a liquid tile: the signature LiquidVessel gauge tinted
-                    // to the metric's colour world (rose RHR, purple HRV, cyan SpO₂, amber skin temp),
-                    // filled to the metric's fraction, with the value counting up beside it and the same
-                    // banding caption + sparkline the classic tile carried. Every binding + accessibility
-                    // label is preserved — this is the liquid restyle of the flat StatTile.
-                    LiquidVitalTile(reading: v)
-                        .staggeredAppear(index: idx)
-                }
-            }
-            Text("Once NOOP has 14 nights of history, in-range compares each vital to your own baseline (approximate, not medical advice); until then, typical adult ranges apply.")
-                .font(StrandFont.footnote)
-                .foregroundStyle(StrandPalette.textTertiary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .task(id: PuffinExperiment.spo2CandidateDisplayEnabled) {
+        content(readings)
+        .task(id: "\(repo.refreshSeq)-\(PuffinExperiment.spo2CandidateDisplayEnabled)") {
             // #1118: load the per-night HRV over-count flags (always — no toggle) so the HRV tile can
             // caption an over-counted 4.0 night's reading "unverified". The engine writes "hrv_rr_overcount"
             // (1/0) under the "-noop" computed device ID; `exploreSeries` with source "my-whoop" reads it
@@ -1373,75 +1230,174 @@ private struct VitalsSection: View {
     }
 }
 
-// MARK: - Liquid vital tile (vessel gauge + count-up value + banding caption + spark trail)
-
-/// One headline vital sign rendered in the liquid finish: a metric-tinted `LiquidVessel` gauge (filled
-/// to the vital's physiological fraction), the value counting up beside it, the banded state caption, and
-/// the same sparkline trail the classic StatTile drew. A frosted `NoopCard` tinted to the metric's accent,
-/// matching Today's Key-Metrics tiles. Presentation-only: value, banding and source are unchanged — this
-/// just gives each vital a real liquid gauge instead of a flat tile.
-private struct LiquidVitalTile: View {
-    let reading: BodyVitalReading
-
+private struct VitalsSection: View {
     var body: some View {
-        NoopCard(padding: 14, tint: reading.accent) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text("\(reading.label)").strandOverline()
-                Spacer(minLength: 8)
-                HStack(alignment: .center, spacing: 10) {
-                    // The signature liquid gauge — static (posed) so a grid of them doesn't each run a live
-                    // 30fps Canvas. nil fraction (no value) reads as an empty vessel, no fabricated fill.
-                    LiquidVessel(value: vesselFraction, tint: reading.metricColor, animated: false)
-                        .frame(width: 34, height: 34)
-                    if let value = reading.value {
-                        // The value counts up on appear (snaps under Reduce Motion), formatted exactly as
-                        // the classic tile did (the reading's own formatter + unit), so it's byte-identical.
-                        CountUpText(value: value,
-                                    format: { "\(reading.format($0)) \(reading.unit)" },
-                                    font: StrandFont.number(24),
-                                    color: reading.accent)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                    } else {
-                        Text("—").font(StrandFont.number(24)).foregroundStyle(reading.accent)
-                    }
-                    Spacer(minLength: 0)
-                }
-                #if !os(watchOS)
-                if let sparkline = reading.sparkline, sparkline.count > 1 {
-                    Sparkline(values: sparkline, gradient: Gradient(colors: [reading.metricColor.opacity(0.5), reading.metricColor]))
-                        .frame(height: 22).padding(.top, 6)
-                        .accessibilityHidden(true)
-                }
-                #endif
-                Text(reading.stateCaption)
-                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary).lineLimit(1)
-                    .padding(.top, 4)
-            }
+        MonitorReadings { readings in
+            overview(readings)
         }
-        .frame(minHeight: NoopMetrics.tileHeight, maxHeight: .infinity)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(reading.accessibilityText)
     }
 
-    /// The vessel's fill (0…1): the vital's value mapped onto its physiological span, matching Today's
-    /// per-metric `fracOver` denominators (HRV/120, RHR/100, respiratory/24, SpO₂ across 90…100, absolute
-    /// skin temp across 33…38 °C). nil when there's no value, so the gauge reads empty rather than faked.
-    private var vesselFraction: Double? {
-        guard let v = reading.value else { return nil }
-        func over(_ span: Double) -> Double { max(0.02, min(1, v / span)) }
-        func across(_ lo: Double, _ hi: Double) -> Double { max(0.02, min(1, (v - lo) / (hi - lo))) }
+    private func overview(_ readings: [BodyVitalReading]) -> some View {
+        let measured = readings.filter { $0.key != "spo2raw" && $0.value != nil }
+        let other = readings.filter { $0.key == "spo2raw" || $0.value == nil }
+        let flagged = measured.filter(\.isRangeException)
+        return VStack(alignment: .leading, spacing: NoopVisualStyle.itemGap) {
+            HStack {
+                Text("Vital Signs").font(StrandFont.title2)
+                Spacer()
+                if !flagged.isEmpty {
+                    Label("\(flagged.count) outside range", systemImage: "exclamationmark.circle.fill")
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(NoopVisualStyle.primaryText)
+                        .padding(.horizontal, 10).padding(.vertical, 6)
+                        .background(NoopVisualStyle.iconOrange.opacity(0.14), in: Capsule())
+                } else if !measured.isEmpty && measured.allSatisfy({ $0.comparison != nil }) {
+                    Label("All in range", systemImage: "checkmark.circle.fill")
+                        .font(StrandFont.footnote).foregroundStyle(NoopVisualStyle.mint)
+                }
+            }
+            NoopCard {
+                VStack(alignment: .leading, spacing: NoopVisualStyle.itemGap) {
+                    if measured.isEmpty {
+                        Text("No vital signs available yet").font(StrandFont.subhead)
+                    }
+                    ForEach(measured) { reading in
+                        HealthMonitorReadingRow(reading: reading)
+                        Divider()
+                    }
+                    DisclosureGroup("Missing readings & raw data") {
+                        VStack(alignment: .leading, spacing: NoopVisualStyle.itemGap) {
+                            ForEach(other) { reading in
+                                HealthMonitorReadingRow(reading: reading)
+                            }
+                            Text("Once NOOP has 14 nights of history, in-range compares each vital to your own baseline (approximate, not medical advice); until then, typical adult ranges apply.")
+                                .font(StrandFont.footnote)
+                        }
+                        .padding(.top, NoopVisualStyle.itemGap)
+                    }
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(NoopVisualStyle.secondaryText)
+                }
+                .tint(NoopVisualStyle.secondaryText)
+            }
+        }
+    }
+}
+
+/// Show the date alongside each result because different sources can lag by several nights.
+private struct HealthMonitorReadingRow: View {
+    let reading: BodyVitalReading
+
+    private var symbol: String {
         switch reading.key {
-        case "hrv":        return over(120)
-        case "rhr":        return over(100)
-        case "resp_rate":  return over(24)
-        case "spo2":       return across(90, 100)
-        case "spo2raw":    return across(0, 65535)   // raw PPG ADC mean over the u16 sensor span (#93)
-        case "skin_temp":
-            // Absolute skin temp (>= 20 °C) maps across a plausible wrist band; a small ±deviation
-            // maps around a half-full centre so a normal night reads mid-gauge, not empty.
-            return VitalBands.isAbsoluteSkinTemp(v) ? across(33, 38) : max(0.02, min(1, 0.5 + v / 4))
-        default:           return across(0, max(1, v * 1.5))
+        case "resp": "lungs.fill"
+        case "spo2", "spo2raw": "drop.fill"
+        case "rhr": "heart.fill"
+        case "hrv": "waveform.path.ecg"
+        default: "thermometer.medium"
+        }
+    }
+
+    /// The middle half is the actual comparison interval. Leave the outer quarters for exceptions.
+    private func rangeTrack(value: Double, range: ClosedRange<Double>) -> some View {
+        let span = range.upperBound - range.lowerBound
+        let ratio = span > 0 ? (value - range.lowerBound) / span : 0.5
+        let fraction = min(1, max(0, 0.25 + 0.5 * ratio))
+        let color = reading.isRangeException ? NoopVisualStyle.iconOrange : reading.metricColor
+        return GeometryReader { geo in
+            let width = max(0, geo.size.width - 10)
+            ZStack {
+                Capsule().fill(NoopVisualStyle.inset).frame(height: 5)
+                Capsule().fill(reading.metricColor.opacity(0.42)).frame(width: width / 2, height: 5)
+                Circle().fill(color).frame(width: 10, height: 10)
+                    .overlay(Circle().stroke(NoopVisualStyle.surface, lineWidth: 1.5))
+                    .offset(x: width * (fraction - 0.5))
+            }
+        }
+        .frame(height: 10)
+        .accessibilityHidden(true)
+    }
+
+    var body: some View {
+        if reading.value == nil {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(reading.label).font(StrandFont.headline)
+                Text(reading.missingCaption).font(StrandFont.footnote)
+            }
+        } else {
+            DisclosureGroup {
+                VStack(alignment: .leading, spacing: 8) {
+                    if let range = reading.comparison {
+                        LabeledContent {
+                            Text("\(reading.format(range.lowerBound)) – \(reading.format(range.upperBound)) \(reading.unit)")
+                        } label: {
+                            if reading.banding.basis == .personal { Text("Personal range") }
+                            else { Text("Typical range") }
+                        }
+                        .font(StrandFont.footnote)
+                    }
+                    if let source = reading.sourceText {
+                        LabeledContent("Source", value: source)
+                            .font(StrandFont.footnote)
+                            .foregroundStyle(NoopVisualStyle.secondaryText)
+                    } else if (reading.sparkline?.count ?? 0) < 2 {
+                        Text(reading.stateCaption).font(StrandFont.footnote)
+                    }
+                    if let values = reading.sparkline, values.count > 1 {
+                        Chart(Array(values.enumerated()), id: \.offset) { point in
+                            LineMark(x: .value("Reading", point.offset), y: .value(reading.unit, point.element))
+                                .foregroundStyle(reading.metricColor)
+                        }
+                        .chartYScale(domain: .automatic(includesZero: false))
+                        .chartXAxis(.hidden)
+                        .chartYAxis {
+                            AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { tick in
+                                AxisGridLine()
+                                if let value = tick.as(Double.self) {
+                                    AxisValueLabel { Text(reading.format(value)) }
+                                }
+                            }
+                        }
+                        .frame(height: 84)
+                    }
+                }
+                .padding(.vertical, 8)
+            } label: {
+                HStack(spacing: 10) {
+                    Image(systemName: symbol)
+                        .font(StrandFont.glyph(17, weight: .semibold))
+                        .foregroundStyle(reading.metricColor)
+                        .frame(width: 35, height: 35)
+                        .background(reading.metricColor.opacity(0.12), in: Circle())
+                    VStack(alignment: .leading, spacing: 5) {
+                        HStack(alignment: .firstTextBaseline, spacing: 4) {
+                            Text(reading.label).font(StrandFont.subhead.weight(.semibold))
+                            Spacer(minLength: 0)
+                            Text(reading.formattedValue ?? "—")
+                                .font(StrandFont.number(18)).fixedSize(horizontal: true, vertical: false)
+                        }
+                        if let range = reading.comparison, let value = reading.value {
+                            rangeTrack(value: value, range: range)
+                        }
+                        HStack(spacing: 4) {
+                            if reading.isRangeException {
+                                Image(systemName: "exclamationmark.circle.fill")
+                                    .foregroundStyle(NoopVisualStyle.iconOrange)
+                            }
+                            Text(reading.caveat ?? reading.direction ?? reading.stateText)
+                            Spacer(minLength: 0)
+                            if let secondary = reading.secondary { Text(secondary) }
+                            if let day = reading.day { Text(BodyVitalReading.dayLabel(day)) }
+                        }
+                        .font(StrandFont.caption)
+                        .foregroundStyle(NoopVisualStyle.secondaryText)
+                    }
+                }
+                .foregroundStyle(NoopVisualStyle.primaryText)
+                .frame(minHeight: 44)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(reading.accessibilityText)
+            }
         }
     }
 }
@@ -1471,13 +1427,6 @@ private struct SkinTempSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Skin temperature", overline: "From your nightly sensor")
-
-            // 1. Illness heads-up — only when the engine returned something worth surfacing.
-            if let illness = model.illnessSignal, illness.level != .quiet {
-                HeadsUpCard(result: illness, distance: model.illnessDistance)
-            }
-
             // 2. Body clock — shows nil-state copy via the engine's own confidence handling.
             if let phase = model.circadianPhase {
                 BodyClockCard(estimate: phase)
@@ -1516,8 +1465,7 @@ private struct SkinTempSection: View {
             // the section when cycle is OFF, but it is gated off for male profiles (#801), so the
             // section can also be blank when the opt-in doesn't apply AND nothing else has data. Show
             // the empty state in either case (cycle ON but thin, OR opt-in hidden with no other signal).
-            if (cycleEnabled || !cycleOptInApplies)
-                && model.illnessSignal == nil && model.circadianPhase == nil && model.cyclePhase == nil {
+            if model.circadianPhase == nil && (cycleEnabled ? model.cyclePhase == nil : !cycleOptInApplies) {
                 ComingSoon(what: "Wear the strap overnight and these read from your nightly skin temperature.",
                            symbol: "thermometer.medium")
             }
@@ -1545,7 +1493,7 @@ private struct HealthHubLinksSection: View {
             SectionHeader("Records & sources", overline: "On \(Platform.deviceNounPhrase)")
             linkRow(title: String(localized: "Lab Book"),
                     subtitle: String(localized: "Keep your bloods, BP and body numbers private, on \(Platform.deviceNounPhrase)."),
-                    symbol: "books.vertical.fill", tint: StrandPalette.metricCyan) { router.openLabBook() }
+                    symbol: "books.vertical.fill", tint: NoopVisualStyle.iconBlue) { router.openLabBook() }
             linkRow(title: String(localized: "Your Data, Fused"),
                     subtitle: String(localized: "The best-sourced number per metric across every band you use."),
                     symbol: "square.stack.3d.up.fill", tint: StrandPalette.accent) { router.openFusedRecord() }

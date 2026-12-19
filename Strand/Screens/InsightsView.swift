@@ -135,6 +135,19 @@ struct InsightsView: View {
         }
     }
 
+    private enum SectionMode: CaseIterable {
+        case patterns, journal, experiments
+
+        var title: String {
+            switch self {
+            case .patterns: return String(localized: "Patterns")
+            case .journal: return String(localized: "Journal")
+            case .experiments: return String(localized: "Experiments")
+            }
+        }
+    }
+
+    @State private var section: SectionMode = .patterns
     @State private var outcome: Outcome = .recovery
 
     // MARK: Personal-experiment state (LOCAL ONLY, UserDefaults-backed, single user)
@@ -208,7 +221,7 @@ struct InsightsView: View {
     @State private var currentDayKey = Repository.localDayKey(Date())
 
     var body: some View {
-        ScreenScaffold(title: "Insights", subtitle: "Interrogate what affects what.",
+        ScreenScaffold(title: "Insights", subtitle: "Explore how your habits relate to your scores.",
                        // PERF (scroll): lazy column, byte-identical layout (LazyVStack == eager VStack
                        // alignment/spacing/header). The content is one inner eager VStack, so any nested
                        // staggered reveals are unchanged; this only defers building that stack on scroll-in.
@@ -221,39 +234,35 @@ struct InsightsView: View {
                 ComingSoon(what: "Reading your journal and outcomes…")
             } else {
                 VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
-                    // v5: a single row into the "What moves you" hub, the lag-aware ranked-effect feed
-                    // + alcohol/caffeine dose-response. Reachable as its own destination too; this is the
-                    // honest in-Insights entry point.
-                    whatMovesYouLink
-                    // Native logging, always reachable: the account-free way into Insights.
-                    JournalLogCard(importedQuestions: importedQuestions,
-                                   answers: dayAnswers,
-                                   numericAnswers: dayNumeric,
-                                   dayOffset: $journalDayOffset,
-                                   onChanged: { Task { await load() } })
-                    // Mind, daily mood check-in + mood↔body correlations.
-                    // Self-contained (owns its own load/state); sits with the
-                    // journal card so the two daily-logging surfaces read as one
-                    // "log today" block above the derived insights.
-                    MindSection()
-                    // Caffeine window (#526), log an intake + a rough on-device "still active" hint.
-                    // Self-contained (owns its own UserDefaults-backed store); sits in the same
-                    // "log today" block. Opt-in: shows nothing until the user logs an intake.
-                    CaffeineLogCard()
-                    experimentSection
-                    if behaviours.isEmpty {
-                        // No journal yet, explain, without dead-ending on a paid export.
-                        NoopCard {
-                            Text("Log behaviours above. After a few days of answers, NOOP ranks how each one moves your charge, HRV and rest. Importing a WHOOP export (which includes its journal) backfills history instantly.")
-                                .font(StrandFont.subhead)
-                                .foregroundStyle(StrandPalette.textSecondary)
-                                .fixedSize(horizontal: false, vertical: true)
+                    SegmentedPillControl(SectionMode.allCases, selection: $section, adaptsToAvailableWidth: true) { $0.title }
+                        .frame(maxWidth: .infinity)
+                    switch section {
+                    case .journal:
+                        JournalLogCard(importedQuestions: importedQuestions,
+                                       answers: dayAnswers,
+                                       numericAnswers: dayNumeric,
+                                       dayOffset: $journalDayOffset,
+                                       onChanged: { Task { await load() } })
+                        MindSection()
+                        CaffeineLogCard()
+                    case .experiments:
+                        experimentSection
+                    case .patterns:
+                        whatMovesYouLink
+                        if behaviours.isEmpty {
+                            // No journal yet, explain, without dead-ending on a paid export.
+                            NoopCard {
+                                Text("Log behaviours in Journal. After a few days of answers, NOOP ranks how each one moves your charge, HRV and rest. Importing a WHOOP export (which includes its journal) backfills history instantly.")
+                                    .font(StrandFont.subhead)
+                                    .foregroundStyle(StrandPalette.textSecondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        } else {
+                            behaviourSection
                         }
-                    } else {
-                        behaviourSection
+                        activityCostSection
+                        relationshipsSection
                     }
-                    activityCostSection
-                    relationshipsSection
                 }
             }
         }
@@ -488,7 +497,7 @@ struct InsightsView: View {
         for w in workouts {
             // displaySport collapses the detector's "detected" token into one "Activity" bucket and
             // de-camelCases WHOOP sport names; manual/imported labels pass through unchanged.
-            let sport = WorkoutSource.displaySport(w.sport)
+            let sport = WorkoutSource.displaySport(w.classifiedSport)
             guard !sport.isEmpty else { continue }
             let day = AnalyticsEngine.dayString(w.startTs, offsetSec: tzOffset)
             activityDaysBySport[sport, default: []].insert(day)
@@ -1054,12 +1063,10 @@ struct InsightsView: View {
         return NoopCard(tint: outcome.domain.color) {
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
 
-                // Header: behaviour name + significance pill. The old direction dot becomes a small liquid
-                // vessel filled to the effect magnitude (|Cohen's d|, capped where large is about 0.8+) in
-                // the sign-aware tint, the leading-gauge idiom Today uses, so the strength reads at a glance.
+                // Arc length shows the magnitude of Cohen's d. Tint preserves the direction.
                 HStack(alignment: .center) {
                     HStack(spacing: 10) {
-                        LiquidVessel(value: min(1, abs(e.cohensD) / 0.8), tint: tintColor, animated: false)
+                        MetricRing(fraction: min(1, abs(e.cohensD) / 0.8), ramp: ScoreRamp(tint: tintColor))
                             .frame(width: 26, height: 26)
                             .accessibilityHidden(true)
                         Text(e.behavior)
@@ -1288,10 +1295,7 @@ struct InsightsView: View {
         let sentence = relationshipSentence(rel)
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
-                // Liquid magnitude accent: a small filling vessel showing |r| in the correlation's
-                // strength colour, the same leading-gauge idiom Today's card rows + vitals use. Static
-                // (a small gauge doesn't need live slosh); decorative, the exact r + a11y read below.
-                LiquidVessel(value: min(1, abs(r)), tint: strength, animated: false)
+                MetricRing(fraction: min(1, abs(r)), ramp: ScoreRamp(tint: strength))
                     .frame(width: 28, height: 28)
                     .accessibilityHidden(true)
                 Text(rel.title)
@@ -1380,11 +1384,9 @@ struct InsightsView: View {
         }
     }
 
-    /// Tint a correlation by strength, keyed on the recovery gradient so strong
-    /// positive reads mint and strong negative reads red.
     private func correlationColor(_ r: Double) -> Color {
-        // Map r∈[-1,1] → 0…1 of the recovery scale (−1 red, 0 gold, +1 mint).
-        StrandPalette.sample(stops: StrandPalette.recoveryStops, at: (r + 1) / 2)
+        let scale = Gradient(colors: [StrandPalette.statusCritical, StrandPalette.textTertiary, StrandPalette.statusPositive])
+        return StrandPalette.sample(stops: scale.stops, at: (r + 1) / 2)
     }
 
     private func relationshipSentence(_ rel: Relationship) -> String {

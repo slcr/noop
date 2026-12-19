@@ -26,7 +26,10 @@ public enum VitalBands {
         public let basis: Basis
         /// Valid nights backing the personal baseline (0 when none).
         public let nights: Int
-        public init(band: Band, basis: Basis, nights: Int) {
+        /// Comparison interval in the same units as the input reading.
+        public let range: ClosedRange<Double>?
+        public init(band: Band, basis: Basis, nights: Int, range: ClosedRange<Double>? = nil) {
+            self.range = range
             self.band = band
             self.basis = basis
             self.nights = nights
@@ -54,21 +57,24 @@ public enum VitalBands {
         guard let value else { return Result(band: .noData, basis: .population, nights: 0) }
         guard let cfg else {
             return Result(band: populationRange.contains(value) ? .inRange : .outOfRange,
-                          basis: .population, nights: 0)
+                          basis: .population, nights: 0, range: populationRange)
         }
         let state = Baselines.foldHistory(history, cfg: cfg)
         // Absolute-plausibility outer guard: a value outside the physiological bounds is
         // out-of-range no matter how wide the personal spread happens to be.
         guard cfg.minVal <= value && value <= cfg.maxVal else {
-            return Result(band: .outOfRange, basis: .population, nights: state.nValid)
+            return Result(band: .outOfRange, basis: .population, nights: state.nValid, range: populationRange)
         }
         if state.trusted {   // >= 14 valid nights and not stale
             let z = Baselines.deviation(value, state: state).z
+            let width = sigmaK * Baselines.sigma(state)
+            let lower = max(cfg.minVal, state.baseline - width)
+            let upper = min(cfg.maxVal, state.baseline + width)
             return Result(band: abs(z) <= sigmaK ? .inRange : .outOfRange,
-                          basis: .personal, nights: state.nValid)
+                          basis: .personal, nights: state.nValid, range: lower <= upper ? lower...upper : nil)
         }
         return Result(band: populationRange.contains(value) ? .inRange : .outOfRange,
-                      basis: .population, nights: state.nValid)
+                      basis: .population, nights: state.nValid, range: populationRange)
     }
 
     // MARK: - Skin temp (mixed semantics: absolute °C from CSV import vs ±°C on-device deviation)

@@ -1,4 +1,5 @@
 import Foundation
+import WhoopStore
 
 // MARK: - On-device activity-file import (GPX / TCX / FIT) — source "activity-file"
 //
@@ -427,6 +428,12 @@ public enum ActivityFileImporter {
         guard let raw = raw?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else {
             return "Activity"
         }
+        if let ride = RideDiscipline.resolve(raw) { return ride.rawValue }
+        return storageSport(from: raw)
+    }
+
+    /// Keep the historical activity-file key so re-importing an old ride updates it in place.
+    public static func storageSport(from raw: String) -> String {
         let lower = raw.lowercased()
         switch lower {
         case "run", "running", "treadmill_running", "trail_running": return "Running"

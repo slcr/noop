@@ -508,7 +508,7 @@ struct TrendsView: View {
                             color: StrandPalette.textPrimary)
             }
             PipBar(value: value, range: range, segments: 44, tint: ramp.tip, height: 12,
-                   gradient: Gradient(colors: ramp.colors))
+                   gradient: ramp.gradient)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(label))
@@ -579,27 +579,25 @@ struct TrendsView: View {
                 title: "Charge",
                 headline: "Learning your baseline",
                 message: "Charge needs \(Baselines.minNightsSeed) nights with HRV before its first score. Wear your strap overnight.",
-                tint: StrandPalette.chargeBright,
+                tint: ScoreRamp.recovery.tip,
                 progress: .init(have: nights, need: Baselines.minNightsSeed, unit: .nights))
         } else {
-            TrendEmptyCard.metric(title: "Charge", tint: StrandPalette.chargeBright,
+            TrendEmptyCard.metric(title: "Charge", tint: ScoreRamp.recovery.tip,
                                   total: recovery.total, overnight: true)
         }
     }
 
     private func chargeChart(_ pts: [TrendPoint]) -> some View {
-        // Charge world — the WHOOP recovery value scale (red→yellow→green) drawn as a crisp flat line
-        // with a bright "now" cap. No glow.
         let card = ChartCard(
             title: "Charge",
             height: NoopMetrics.chartHeight,
             chart: {
                 glowChart(points: pts,
-                          gradient: StrandPalette.recoveryGradient,
+                          gradient: ScoreRamp.recovery.gradient,
                           // Lift the ceiling ~6% so a near-100 peak and the now-cap halo
                           // clear the top gridline, matching the padded small multiples.
                           valueRange: 0...106,
-                          tip: StrandPalette.chargeBright,
+                          tip: ScoreRamp.recovery.tip,
                           valueFormat: { "\(Int($0.rounded()))" },
                           accessibilityLabel: String(localized: "Charge trend"))
             },
@@ -636,8 +634,6 @@ struct TrendsView: View {
             // No trailing window label — the range bar's overline already states it.
             SectionHeader("Daily signals")
             LazyVGrid(columns: cols, alignment: .leading, spacing: NoopMetrics.gap) {
-                // HRV / Resting HR are Charge sub-signals → the Charge (green) card world, each line
-                // keeping its established metric hue for legibility.
                 metricChart(
                     title: "Heart rate variability", unit: "ms",
                     accessibilityTitle: String(localized: "Heart rate variability"),
@@ -645,9 +641,7 @@ struct TrendsView: View {
                     points: hrvPts,
                     total: hrv.total,
                     overnight: true,
-                    gradient: gradient(StrandPalette.metricPurple),
-                    tip: StrandPalette.metricPurple,
-                    tint: nil,
+                    ramp: .hrv,
                     higherIsBetter: true,
                     range: valueRange(hrvPts, fallback: 20...120),
                     fmt: { "\(Int($0.rounded()))" }
@@ -659,9 +653,7 @@ struct TrendsView: View {
                     points: rhrPts,
                     total: rhr.total,
                     overnight: true,
-                    gradient: gradient(StrandPalette.metricRose),
-                    tip: StrandPalette.metricRose,
-                    tint: nil,
+                    ramp: .restingHeart,
                     higherIsBetter: false,
                     range: valueRange(rhrPts, fallback: 40...80),
                     fmt: { "\(Int($0.rounded()))" }
@@ -675,9 +667,7 @@ struct TrendsView: View {
                     points: strainPts,
                     total: strain.total,
                     overnight: false,
-                    gradient: StrandPalette.strainGradient,
-                    tip: StrandPalette.effortColor,
-                    tint: StrandPalette.effortColor,
+                    ramp: .effort,
                     higherIsBetter: nil,
                     range: valueRange(strainPts, fallback: 0...100),
                     fmt: { UnitFormatter.effortDisplay($0, scale: effortScale) }
@@ -698,25 +688,23 @@ struct TrendsView: View {
         total: Int,
         overnight: Bool,
         subtitle: String? = nil,
-        gradient: Gradient,
-        tip: Color,
-        tint: Color?,
+        ramp: ScoreRamp,
         higherIsBetter: Bool?,
         range: ClosedRange<Double>,
         fmt: @escaping (Double) -> String
     ) -> some View {
         if pts.count < TrendEmptyCard.minimumReadings {
-            TrendEmptyCard.metric(title: title, tint: tip, total: total, overnight: overnight)
+            TrendEmptyCard.metric(title: title, tint: ramp.tip, total: total, overnight: overnight)
         } else {
             let avg = mean(pts)
             let card = ChartCard(
                 title: title,
                 subtitle: subtitle,
                 height: NoopMetrics.chartHeight,
-                tint: tint,
+                tint: ramp.tip,
                 chart: {
-                    glowChart(points: pts, gradient: gradient, valueRange: range,
-                              tip: tip, valueFormat: { "\(fmt($0)) \(unit)" },
+                    glowChart(points: pts, gradient: ramp.gradient, valueRange: range,
+                              tip: ramp.tip, valueFormat: { "\(fmt($0)) \(unit)" },
                               accessibilityLabel: String(localized: "\(accessibilityTitle) trend"))
                 },
                 footer: {
@@ -750,7 +738,7 @@ struct TrendsView: View {
             TrendEmptyCard(title: "\(title)",
                            headline: "Your year fills in here",
                            message: "Each day with a Charge score adds a coloured square.",
-                           tint: StrandPalette.chargeBright)
+                           tint: ScoreRamp.recovery.tip)
         } else {
             NoopCard {
                 VStack(alignment: .leading, spacing: NoopMetrics.cardInnerSpacing) {
@@ -771,7 +759,11 @@ struct TrendsView: View {
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize()
-            LinearGradient(gradient: StrandPalette.recoveryGradient, startPoint: .leading, endPoint: .trailing)
+            HStack(spacing: 1) {
+                ForEach(ScoreRamp.chargeBands.indices, id: \.self) { i in
+                    Rectangle().fill(ScoreRamp.chargeBands[i])
+                }
+            }
                 .frame(maxWidth: .infinity)
                 .frame(height: NoopMetrics.indicatorTrackHeight)
                 .clipShape(Capsule())
@@ -787,14 +779,6 @@ struct TrendsView: View {
     }
 
     // MARK: Shared bits
-
-    /// Single-color gradient (for metric lines that aren't a value ramp).
-    private func gradient(_ color: Color) -> Gradient {
-        Gradient(stops: [
-            .init(color: color.opacity(0.55), location: 0.0),
-            .init(color: color, location: 1.0),
-        ])
-    }
 
     /// A domain-tinted `TrendChart` with a crisp flat line and a bright end-cap dot at the latest
     /// point. WHOOP-flat: no underglow blur layer — the single crisp line carries the data and the

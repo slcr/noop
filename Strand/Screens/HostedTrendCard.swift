@@ -87,18 +87,18 @@ struct HostedTrendCard: View {
         switch card {
         case .trendHRV:
             chart(title: "Heart rate variability", unit: "ms",
-                  colour: StrandPalette.metricPurple, fallback: 20...120, value: { $0.avgHrv },
+                  ramp: .hrv, fallback: 20...120, value: { $0.avgHrv },
                   fmt: { "\(Int($0.rounded()))" })
         case .trendRestingHR:
             chart(title: "Resting heart rate", unit: "bpm",
-                  colour: StrandPalette.metricRose, fallback: 40...90, value: { $0.restingHr.map(Double.init) },
+                  ramp: .restingHeart, fallback: 40...90, value: { $0.restingHr.map(Double.init) },
                   fmt: { "\(Int($0.rounded()))" })
         case .trendEffort:
             // Plotted on the stored 0-100 axis so the line's shape is scale-independent; only the
             // printed numbers follow the Effort-scale toggle, converted inside `fmt`, exactly as the
             // Trends tab does it (#268).
             chart(title: "Effort", unit: "/ \(UnitFormatter.effortScaleMax(effortScale))",
-                  colour: StrandPalette.effortColor, fallback: 0...100, value: { $0.strain },
+                  ramp: .effort, fallback: 0...100, value: { $0.strain },
                   fmt: { UnitFormatter.effortDisplay($0, scale: effortScale) })
         default:
             EmptyView()
@@ -106,7 +106,7 @@ struct HostedTrendCard: View {
     }
 
     @ViewBuilder
-    private func chart(title: LocalizedStringKey, unit: String, colour: Color,
+    private func chart(title: LocalizedStringKey, unit: String, ramp: ScoreRamp,
                        fallback: ClosedRange<Double>,
                        value: @escaping (DailyMetric) -> Double?,
                        fmt: @escaping (Double) -> String) -> some View {
@@ -117,14 +117,14 @@ struct HostedTrendCard: View {
         // a home-screen card has no room for, so without this the number would appear bare.
         let trailing = avg.map { "\(fmt($0)) \(unit)" }
         if pts.count < TrendEmptyCard.minimumReadings {
-            TrendEmptyCard.metric(title: title, tint: colour,
+            TrendEmptyCard.metric(title: title, tint: ramp.tip,
                                   total: days.reduce(0) { $0 + (value($1) == nil ? 0 : 1) },
                                   overnight: card != .trendEffort)
         } else {
             ChartCard(title: title, subtitle: nil, trailing: trailing,
-                      height: NoopMetrics.chartHeight, tint: colour) {
+                      height: NoopMetrics.chartHeight, tint: ramp.tip) {
                 TrendChart(points: pts,
-                           gradient: Gradient(colors: [colour.opacity(0.35), colour]),
+                           gradient: ramp.gradient,
                            valueRange: HostedTrendData.valueRange(pts, fallback: fallback),
                            showsArea: true,
                            // Hover OFF. The card sits inside a NavigationLink, so a scrubbing gesture here

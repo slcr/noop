@@ -52,7 +52,7 @@ struct NOOPLiveActivity: Widget {
                                 progress: Double(r) / 100.0,
                                 valueText: "\(r)",
                                 label: context.attributes.chargeLabel ?? "Charge",
-                                tint: StrandPalette.recoveryColor(Double(r)),
+                                tint: NoopVisualStyle.chargeRing(Double(r)),
                                 size: 30
                             )
                         }
@@ -61,7 +61,7 @@ struct NOOPLiveActivity: Widget {
                                 progress: Double(e) / 100.0,
                                 valueText: context.state.effortDisplay ?? "\(e)",
                                 label: context.attributes.effortLabel ?? "Effort",
-                                tint: StrandPalette.effortColor,
+                                tint: ScoreRamp.effort.tip,
                                 size: 30
                             )
                         }
@@ -260,7 +260,7 @@ private struct NOOPLockScreenBanner: View {
                             progress: Double(r) / 100.0,
                             valueText: "\(r)",
                             label: context.attributes.chargeLabel ?? "Charge",
-                            tint: StrandPalette.recoveryColor(Double(r)),
+                            tint: NoopVisualStyle.chargeRing(Double(r)),
                             size: 36
                         )
                     }
@@ -269,7 +269,7 @@ private struct NOOPLockScreenBanner: View {
                             progress: Double(e) / 100.0,
                             valueText: context.state.effortDisplay ?? "\(e)",
                             label: context.attributes.effortLabel ?? "Effort",
-                            tint: StrandPalette.effortColor,
+                            tint: ScoreRamp.effort.tip,
                             size: 36
                         )
                     }
@@ -282,17 +282,11 @@ private struct NOOPLockScreenBanner: View {
 
 // MARK: - Subcomponents
 
-/// Accent color reflecting the current HR zone (warm coral at rest, then cool→hot across Zones 1–5).
+/// Live HR uses the same zone colours as the workout charts and legends.
 private func liveZoneAccent(zone: Int?, isLive: Bool) -> Color {
     guard isLive else { return .secondary }
-    switch zone ?? 0 {
-    case 1: return StrandPalette.zone1
-    case 2: return StrandPalette.statusPositive
-    case 3: return StrandPalette.zone3
-    case 4: return StrandPalette.zone4
-    case 5: return StrandPalette.statusCritical
-    default: return StrandPalette.liquidHeart
-    }
+    guard let zone, (1...5).contains(zone) else { return StrandPalette.liquidHeart }
+    return StrandPalette.hrZoneColor(zone)
 }
 
 /// Compact capsule showing the current HR zone (`Z1`–`Z5`).

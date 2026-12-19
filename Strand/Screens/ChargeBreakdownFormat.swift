@@ -40,8 +40,8 @@ enum ChargeBreakdownFormat {
     /// green peak, one that limited it (negative) reads the red depleted end, and a neutral term
     /// reads tertiary text so it doesn't shout. Pure.
     static func chipColor(deltaPoints: Int) -> Color {
-        if deltaPoints > 0 { return StrandPalette.recoveryColor(100) }   // green peak end of the ramp
-        if deltaPoints < 0 { return StrandPalette.recoveryColor(0) }     // red depleted end of the ramp
+        if deltaPoints > 0 { return NoopVisualStyle.chargeRing(100) }   // green peak end of the ramp
+        if deltaPoints < 0 { return NoopVisualStyle.chargeRing(0) }     // red depleted end of the ramp
         return StrandPalette.textTertiary
     }
 
@@ -271,6 +271,53 @@ struct ChargeLegacyRRGapNote: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(ChargeBreakdownFormat.chargeLegacyRRGapAccessibility)
+    }
+}
+
+/// A4: the Charge calibration countdown, shared by both Today screens. `banked` is the number of valid
+/// nights gathered so far; the copy comes from the pure `ChargeBreakdownFormat` helpers. Slate
+/// confidence tier, no fabricated number.
+struct ChargeCalibrationNote: View {
+    let banked: Int
+
+    var body: some View {
+        let remaining = max(1, Baselines.minNightsSeed - banked)
+        let countdown = ChargeBreakdownFormat.calibrationCountdown(nightsRemaining: remaining)
+        let unlock = ChargeBreakdownFormat.calibrationUnlockCopy(scoreName: String(localized: "Charge"))
+        let progress = ChargeBreakdownFormat.calibrationProgress(banked: banked, seed: Baselines.minNightsSeed)
+        NoopCard(padding: 14, tint: StrandPalette.chargeColor) {
+            HStack(alignment: .top, spacing: 12) {
+                Image(icon: "gauge.with.dots.needle.bottom.50percent")
+                    .font(StrandFont.glyph(16, weight: .semibold))
+                    .foregroundStyle(StrandPalette.chargeColor)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(countdown)
+                        .font(StrandFont.headline)
+                        .foregroundStyle(StrandPalette.textPrimary)
+                        // Clear of classic Today's dismiss button in the corner.
+                        .padding(.trailing, NoopMetrics.space6)
+                    Text(unlock)
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(progress)
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textTertiary)
+                    // #731: when the countdown restarted because the user tapped "Recalibrate baseline",
+                    // say so, otherwise the natural response to a fresh countdown is to tap it again,
+                    // which resets it once more. nil (and no line) for anyone who never recalibrated.
+                    if let restarted = ChargeBreakdownFormat.currentCalibrationRestartCause() {
+                        Text(restarted)
+                            .font(StrandFont.footnote)
+                            .foregroundStyle(StrandPalette.textTertiary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Charge baseline calibrating. \(countdown), \(unlock). \(progress).")
     }
 }
 

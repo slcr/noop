@@ -168,6 +168,11 @@ final class AICoachEngine: ObservableObject {
     /// Local day the current transcript was last written on; nil while it is empty. Drives the day
     /// boundary in `send` — see `isStaleConversation`.
     private var conversationDay: Int?
+    /// The conversation `messages` belongs to. Every stored turn carries it, so retiring a chat only
+    /// starts a new id and the old one stays in the history.
+    @Published private(set) var conversationId = UUID().uuidString
+    /// The stored conversations, newest first, for the history sheet.
+    @Published private(set) var conversations: [CoachConversationSummary] = []
     @Published var sending = false
     @Published var errorText: String?
 
@@ -355,16 +360,20 @@ final class AICoachEngine: ObservableObject {
     /// Contextual suggestion chips for the composer, derived from today's bands via `CoachSuggestions`.
     /// Reads only on-device `repo.days`; pure. Returns the stable generic fallback when there is no
     /// usable data for today.
-    var suggestions: [String] { CoachSuggestions.suggestions(for: repo.days.last, recent: repo.days) }
+    var suggestions: [String] {
+        CoachSuggestions.suggestions(for: repo.days.last, recent: repo.days).map(CoachPrompts.localized)
+    }
 
     /// K7: Follow-up suggestion chips shown after each assistant reply. These are generic
     /// conversational follow-ups (not data-derived) so the user can dig deeper without typing.
-    static let followUpSuggestions: [String] = [
-        "Tell me more about that",
-        "What should I do next?",
-        "How does today compare to this week?",
-        "Give me a specific action plan",
-    ]
+    static var followUpSuggestions: [String] {
+        [
+            String(localized: "Tell me more about that"),
+            String(localized: "What should I do next?"),
+            String(localized: "How does today compare to this week?"),
+            String(localized: "Give me a specific action plan"),
+        ]
+    }
 
     /// K12: Rough token estimate for the next send, based on the current draft + context size.
     /// Uses the standard ~4 chars/token heuristic. This is an estimate only — actual token counts
@@ -476,8 +485,7 @@ final class AICoachEngine: ObservableObject {
         // Retire the transcript with the connection. This side used not to, so returning to the setup
         // screen left the whole conversation sitting behind it — including whatever the user had told a
         // coach they were in the middle of disconnecting from.
-        messages = []
-        conversationDay = nil
+        startFreshConversation()
         // The error belongs to the connection being retired, so it goes with it. Harmless while only
         // the chat rendered an error, and a visible defect the moment the setup card does too, because
         // the card this returns to would open carrying "That API key was rejected" above an empty key
@@ -513,8 +521,7 @@ final class AICoachEngine: ObservableObject {
         AIKeyStore.clear()
         // Same reasoning as `disconnect`: clearing the key returns the user to the setup screen. Leaving
         // it meant a "clear my key" on Apple removed the credential and kept the conversation.
-        messages = []
-        conversationDay = nil
+        startFreshConversation()
         // The error belongs to the connection being retired, so it goes with it. Harmless while only
         // the chat rendered an error, and a visible defect the moment the setup card does too, because
         // the card this returns to would open carrying "That API key was rejected" above an empty key
@@ -678,60 +685,105 @@ final class AICoachEngine: ObservableObject {
     /// Coach screen's `.task` re-fires (e.g. a tab re-select).
     private var didLoadPersistedMessages = false
 
-    /// Load the conversation persisted by a PRIOR launch (PRD-K2), so relaunching doesn't lose it.
-    /// Called from the Coach screen's `.task` (mirroring `startBriefIfNeeded`) rather than `init`,
-    /// which is synchronous and runs for every screen the app builds, not just Coach. Best-effort: a
-    /// store failure just leaves the transcript empty, matching pre-K2 behaviour — never crashes.
+    /// Load the newest conversation persisted by a PRIOR launch (PRD-K2), so relaunching doesn't lose
+    /// it, and the history list. Called from the Coach screen's `.task` rather than `init`, which is
+    /// synchronous and runs for every screen the app builds. Best-effort: a store failure just leaves
+    /// the transcript empty — never crashes.
     func loadPersistedMessagesIfNeeded() async {
         guard !didLoadPersistedMessages else { return }
         didLoadPersistedMessages = true
-        guard messages.isEmpty, let store = await repo.storeHandle() else { return }
-        guard let rows = try? await store.coachMessages(), !rows.isEmpty else { return }
+        await refreshConversations()
+        guard messages.isEmpty, let newest = conversations.first,
+              let store = await repo.storeHandle(),
+              let rows = try? await store.coachMessages(conversationId: newest.id), !rows.isEmpty else { return }
         // Recover the day this transcript was last written on FROM THE ROWS. `conversationDay` lives in
         // memory, so a process restart brought it back nil, and `isStaleConversation(nil, ...)` is false
-        // by design (nothing sent yet is never stale), which meant a restored conversation from any
-        // previous day was never retired, by `send` or by anything else (#2087).
-        let newest = rows.map(\.createdAt).max() ?? 0
-        let lastDay = Self.localEpochDay(Date(timeIntervalSince1970: TimeInterval(newest)))
-        // Retire by NOT restoring. The next append replaces the stored rows wholesale, so nothing is
-        // deleted here and a transcript is never destroyed by merely opening the screen.
+        // by design (nothing sent yet is never stale) (#2087).
+        let lastDay = Self.localEpochDay(Date(timeIntervalSince1970: TimeInterval(newest.updatedAt)))
+        // Retire by NOT restoring: an earlier day's chat stays in the history and today starts fresh.
         guard !Self.isStaleConversation(lastEpochDay: lastDay, todayEpochDay: Self.localEpochDay()) else {
             return
         }
-        messages = rows
-            .sorted { $0.orderIndex < $1.orderIndex }
-            .map { ChatMessage(id: UUID(uuidString: $0.id) ?? UUID(),
-                                role: ChatMessage.Role(rawValue: $0.role) ?? .user,
-                                text: $0.text) }
+        messages = Self.chatMessages(rows)
+        conversationId = newest.id
         conversationDay = lastDay
     }
 
-    /// Replace the ENTIRE persisted conversation with the current in-memory `messages`. Called once
-    /// per completed send/brief (not per streamed chunk) so a streamed reply's several in-place text
-    /// mutations don't hammer the store. Fire-and-forget; a store failure never blocks the UI — the
-    /// in-memory transcript (what the user sees) is unaffected either way.
+    private static func chatMessages(_ rows: [CoachMessageRow]) -> [ChatMessage] {
+        rows.sorted { $0.orderIndex < $1.orderIndex }
+            .map { ChatMessage(id: UUID(uuidString: $0.id) ?? UUID(),
+                               role: ChatMessage.Role(rawValue: $0.role) ?? .user,
+                               text: $0.text) }
+    }
+
+    /// Re-read the history list from the store.
+    func refreshConversations() async {
+        guard let store = await repo.storeHandle(),
+              let list = try? await store.coachConversations() else { return }
+        conversations = list
+    }
+
+    /// Replace the current conversation's stored turns with the in-memory `messages`. Called once per
+    /// completed send/brief (not per streamed chunk). Fire-and-forget; a store failure never blocks
+    /// the UI — the in-memory transcript (what the user sees) is unaffected either way.
     private func persistMessages() {
         let snapshot = messages
         let providerId = provider.rawValue
+        let id = conversationId
         Task {
             guard let store = await repo.storeHandle() else { return }
+            let now = Int(Date().timeIntervalSince1970)
             let rows = snapshot.enumerated().map { index, m in
                 CoachMessageRow(id: m.id.uuidString, role: m.role.rawValue, text: m.text,
-                                 provider: providerId, createdAt: Int(Date().timeIntervalSince1970),
-                                 orderIndex: index)
+                                provider: providerId, createdAt: now, orderIndex: index, conversationId: id)
             }
-            try? await store.replaceCoachMessages(rows)
+            try? await store.replaceCoachMessages(rows, conversationId: id)
+            await refreshConversations()
         }
     }
 
-    /// The Coach toolbar's "Clear conversation" action: wipes both the in-memory transcript and the
-    /// persisted table. Fire-and-forget on the store side; the in-memory clear is immediate.
-    func clearConversation() {
+    /// Point the engine at a new, empty conversation. The previous one stays stored.
+    private func startFreshConversation() {
         messages = []
         conversationDay = nil
-        droppedSummary = nil      // K13: reset the summary cache on clear
+        conversationId = UUID().uuidString
+        droppedSummary = nil      // K13: the summary belongs to the old conversation
         droppedSummaryKey = []
-        Task { try? await repo.storeHandle()?.clearCoachMessages() }
+    }
+
+    /// The Coach screen's "New chat" action.
+    func newConversation() {
+        guard !sending else { return }
+        errorText = nil
+        startFreshConversation()
+    }
+
+    /// Open a stored conversation from the history. It continues as today's chat, so the next send
+    /// does not retire it as stale: the user chose to pick it back up.
+    func openConversation(_ id: String) async {
+        guard !sending, id != conversationId || messages.isEmpty,
+              let store = await repo.storeHandle(),
+              let rows = try? await store.coachMessages(conversationId: id), !rows.isEmpty else { return }
+        startFreshConversation()
+        messages = Self.chatMessages(rows)
+        conversationId = id
+        conversationDay = Self.localEpochDay()
+        errorText = nil
+    }
+
+    /// Delete a stored conversation. Deleting the open one also empties the screen.
+    func deleteConversation(_ id: String) {
+        if id == conversationId { startFreshConversation() }
+        conversations.removeAll { $0.id == id }
+        Task {
+            try? await repo.storeHandle()?.deleteCoachConversation(id: id)
+            await refreshConversations()
+        }
+    }
+
+    /// The Coach menu's "Delete conversation" action: removes the open conversation.
+    func clearConversation() {
+        deleteConversation(conversationId)
     }
 
     /// K5: surface a brief generated by the SCHEDULED morning-brief notification as the first Coach
@@ -739,22 +791,18 @@ final class AICoachEngine: ObservableObject {
     /// No-op if a conversation already exists, so it never duplicates into an active chat.
     func surfaceScheduledBrief(_ text: String) {
         guard messages.isEmpty else { return }
-        appendMessage(ChatMessage(role: .assistant, text: "Today's brief\n\n" + text))
+        appendMessage(ChatMessage(role: .assistant, text: Self.briefPrefix + text))
         conversationDay = Self.localEpochDay()
         persistMessages()
     }
 
     /// Retire yesterday's in-memory chat when Coach is opened, before checking for today's
     /// scheduled brief. A process kept alive overnight does not reload persisted messages, so the
-    /// one-time load check cannot clear that chat. Keep the stored rows until a new turn or brief
-    /// replaces them, as the existing restored-chat path does.
+    /// one-time load check cannot clear that chat. Its stored rows stay in the history.
     func retireStaleConversationIfNeeded() {
         guard Self.isStaleConversation(lastEpochDay: conversationDay,
                                        todayEpochDay: Self.localEpochDay()) else { return }
-        messages = []
-        conversationDay = nil
-        droppedSummary = nil
-        droppedSummaryKey = []
+        startFreshConversation()
     }
 
     /// K5: append an explicitly-generated brief (the Coach settings "Generate now" button) as a new
@@ -762,7 +810,7 @@ final class AICoachEngine: ObservableObject {
     /// mid-conversation tap still shows the fresh brief.
     func appendGeneratedBrief(_ text: String) {
         retireStaleConversationIfNeeded()
-        appendMessage(ChatMessage(role: .assistant, text: "Today's brief\n\n" + text))
+        appendMessage(ChatMessage(role: .assistant, text: Self.briefPrefix + text))
         conversationDay = Self.localEpochDay()
         persistMessages()
     }
@@ -881,18 +929,30 @@ final class AICoachEngine: ObservableObject {
     /// Proactively generate "Today's brief" the first time the Coach opens, readiness + a training
     /// prescription + one recovery tip, without the user typing. Requires a key + data consent.
     /// K1: streams the brief the same way `send` does.
+    ///
+    /// At most once per local day: with a history, every "New chat" would otherwise open with another
+    /// brief, each saved as its own conversation. Today's brief stays reachable in the history.
     func startBriefIfNeeded() async {
         guard isConfigured, dataConsent, messages.isEmpty, !sending else { return }
+        let today = Self.localEpochDay()
+        guard UserDefaults.standard.object(forKey: Self.autoBriefDayKey) as? Int != today else { return }
         guard let key = resolvedKey else { return }
+        // Claimed before the request so a second trigger mid-flight cannot start another brief, and
+        // released when nothing arrived so a failed brief is tried again on the next open.
+        UserDefaults.standard.set(today, forKey: Self.autoBriefDayKey)
         errorText = nil
         sending = true
-        defer { sending = false; persistMessages() }
+        defer {
+            sending = false
+            if messages.isEmpty { UserDefaults.standard.removeObject(forKey: Self.autoBriefDayKey) }
+            persistMessages()
+        }
 
         let context = await buildFullContext()
         let wire: [(role: ChatMessage.Role, content: String)] =
             [(.user, context + "\n\n---\n\n" + Self.briefInstruction)]
 
-        let prefix = "Today's brief\n\n"
+        let prefix = Self.briefPrefix
         let placeholder = ChatMessage(role: .assistant, text: prefix)
         appendMessage(placeholder)
         var accumulated = ""
@@ -950,6 +1010,11 @@ final class AICoachEngine: ObservableObject {
     /// K5: The brief instruction shared by the interactive `startBriefIfNeeded()` (streamed into the
     /// chat) and the headless `generateBrief()` below (used by the scheduled morning-brief notification).
     /// Kept in one place so the two paths never drift.
+    private static let autoBriefDayKey = "ai.lastAutoBriefDay"
+
+    /// The heading a brief opens with, in the app's language.
+    static var briefPrefix: String { String(localized: "Today's brief") + "\n\n" }
+
     private static let briefInstruction = """
     Based on the data above, give me TODAY'S coaching brief in three short parts: \
     (1) my readiness in one line, citing charge, HRV and rest; \

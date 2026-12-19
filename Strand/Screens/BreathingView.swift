@@ -116,6 +116,7 @@ private struct BreathingContent: View {
     @State private var pace: PaceSelection = .catalog("coherence_5_5")
     @State private var sessionLength: SessionLength = .ten
     @State private var showEdu = false
+    @State private var focused = false
     @State private var running = false
 
     /// 0 = fully contracted, 1 = fully expanded. Drives the orb scale.
@@ -179,35 +180,50 @@ private struct BreathingContent: View {
     }
 
     var body: some View {
-        ScreenScaffold(title: "Breathe",
-                       subtitle: "Haptic-paced breathing · find your pace · calm down",
-                       // Liquid finish: the same full-bleed day-of-sky backdrop Today + the other liquid
-                       // tabs carry, so Breathe sits in one atmosphere.
-                       topBackground: liquidScaffoldSky()) {
+        ZStack {
+            #if os(iOS)
+            setup
+                .accessibilityHidden(focused)
+                .fullScreenCover(isPresented: $focused) {
+                    session.interactiveDismissDisabled()
+                }
+            #else
+            if focused { session } else { setup }
+            #endif
+        }
+        .onRRPackets(live) { rr in
+            if !focused { ingest(rr) }
+        }
+        .onDisappear {
+            guard !focused else { return }
+            model.stopRealtimeHR()
+            controller.stop()
+            tonePlayer.deactivate()
+        }
+        .onAppear {
+            model.startRealtimeHR()
+            controllerBox.prepare(model: model, live: live)
+            if audioCues { tonePlayer.activate() }
+        }
+        .onChangeCompat(of: audioCues) { on in
+            on ? tonePlayer.activate() : tonePlayer.deactivate()
+        }
+    }
 
-            modeSwitch
-            StressCheckInCard(center: nudgeCenter) { startOneMinuteCue() }
+    private var setup: some View {
+        ScreenScaffold(title: "Breathe",
+                       topBackground: liquidScaffoldSky(height: 560),
+                       topBackgroundScrollHeight: 560) {
+            if !running {
+                modeSwitch
+                StressCheckInCard(center: nudgeCenter) { startOneMinuteCue() }
+            }
 
             switch mode {
             case .breathe:   breatheMode
             case .resonance: ResonanceModeView(controller: controller, live: live, lockedBpm: lockedBpm)
             case .calm:      CalmModeView(controller: controller, live: live, model: model)
             }
-        }
-        .onReceive(phaseTimer) { now in
-            guard running else { return }
-            advance(now: now)
-        }
-        .onReceive(secondTimer) { _ in
-            guard running else { return }
-            sessionSeconds += 1
-            if let target = sessionLength.targetSeconds, sessionSeconds >= target {
-                stop()
-            }
-        }
-        // rrSeq-keyed: equal consecutive packets both count (see RRPacketObserver.swift).
-        .onRRPackets(live) { rr in
-            ingest(rr)
         }
         .onChangeCompat(of: pace) { newPace in
             if running { stop() }
@@ -224,17 +240,68 @@ private struct BreathingContent: View {
             if running { stop() }
             controller.stop()
         }
-        .onChangeCompat(of: audioCues) { on in
-            // Spin the audio engine up the moment the user opts in (so the first phase tone isn't
-            // swallowed by start-up latency); tear it back down when they switch it off.
-            on ? tonePlayer.activate() : tonePlayer.deactivate()
+    }
+
+    private var session: some View {
+        VStack(spacing: NoopMetrics.space3) {
+            HStack {
+                Text(pace.label).font(StrandFont.headline)
+                Spacer()
+                Button { audioCues.toggle() } label: {
+                    Image(icon: audioCues ? "speaker.wave.2.fill" : "speaker.slash.fill")
+                        .frame(width: 44, height: 44)
+                        .background(.regularMaterial, in: Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Audio cues")
+                .accessibilityValue(audioCues ? "On" : "Off")
+            }
+            statusRow
+            breathingOrb.frame(maxWidth: 420, maxHeight: 420)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            if live.bonded || model.bpm != nil || rmssd != nil {
+                readoutRow
+            }
+            if rmssd != nil {
+                HStack {
+                    Text("Coherence estimate").font(StrandFont.footnote)
+                    LiquidTube(frac: coherenceFraction, tint: StrandPalette.breathingBright, height: 6)
+                        .accessibilityHidden(true)
+                    StatePill("\(coherenceLabel)", tone: coherenceTone, showsDot: true)
+                }
+                .accessibilityElement(children: .combine)
+            }
+            NoopButton("Stop session", systemImage: "stop.fill", kind: .secondary, fullWidth: true) {
+                stop()
+            }
         }
-        .onAppear {
-            model.startRealtimeHR()
-            controllerBox.prepare(model: model, live: live)
-            if audioCues { tonePlayer.activate() }
+        .padding(NoopMetrics.space4)
+        .frame(maxWidth: 540)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background {
+            ZStack {
+                StrandPalette.surfaceBase
+                RadialGradient(colors: [StrandPalette.breathingBright.opacity(0.24), .clear],
+                               center: .center, startRadius: 0, endRadius: 390)
+            }.ignoresSafeArea()
         }
-        .onDisappear { model.stopRealtimeHR(); stop(); controller.stop(); tonePlayer.deactivate() }
+        .onAppear { if !running { start() } }
+        .onDisappear { if running { stop() } }
+        .onReceive(phaseTimer) { now in
+            guard running else { return }
+            advance(now: now)
+        }
+        .onReceive(secondTimer) { _ in
+            guard running else { return }
+            sessionSeconds += 1
+            if let target = sessionLength.targetSeconds, sessionSeconds >= target {
+                stop()
+            }
+        }
+        // rrSeq-keyed: equal consecutive packets both count (see RRPacketObserver.swift).
+        .onRRPackets(live) { rr in
+            if focused { ingest(rr) }
+        }
     }
 
     // MARK: - Mode switch
@@ -248,9 +315,16 @@ private struct BreathingContent: View {
     // MARK: - Breathe mode (the shipped fixed-pace trainer)
 
     @ViewBuilder private var breatheMode: some View {
-        statusRow
+        statusRow.frame(maxWidth: .infinity)
         orbCard
         controlRow
+            .padding(NoopMetrics.space2)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: NoopMetrics.cardRadius))
+        if !running {
+            pacePills
+            durationPills
+        }
+        audioCueToggle
         if let line = outcomeLine { outcomeCard(line) }
         readoutRow
         coherenceCard
@@ -271,18 +345,18 @@ private struct BreathingContent: View {
     // MARK: - Status row
 
     private var statusRow: some View {
-        HStack(spacing: 10) {
-            StatePill(running ? "Session live" : "Ready",
-                      tone: running ? .accent : .neutral,
-                      pulsing: running)
+        VStack(spacing: NoopMetrics.space2) {
+            HStack {
+                StatePill(running ? "Session live" : "Ready",
+                          tone: running ? .accent : .neutral,
+                          pulsing: running)
 
-            if live.bonded {
-                StatePill("Haptics on", tone: .positive, showsDot: true)
-            } else {
-                StatePill("Visual only", tone: .warning, showsDot: true)
+                if live.bonded {
+                    StatePill("Haptics on", tone: .positive, showsDot: true)
+                } else {
+                    StatePill("Visual only", tone: .warning, showsDot: true)
+                }
             }
-
-            Spacer()
 
             HStack(spacing: 6) {
                 if let target = sessionLength.targetSeconds {
@@ -295,7 +369,7 @@ private struct BreathingContent: View {
                         .foregroundStyle(StrandPalette.textPrimary)
                 }
                 Text("·").foregroundStyle(StrandPalette.textTertiary)
-                Text("\(breathCount) breaths")
+                Text(breathCount == 1 ? "1 breath" : "\(breathCount) breaths")
                     .font(StrandFont.captionNumber)
                     .foregroundStyle(StrandPalette.textSecondary)
             }
@@ -305,60 +379,46 @@ private struct BreathingContent: View {
     // MARK: - The orb
 
     private var orbCard: some View {
-        StrandCard(padding: 24, tint: StrandPalette.restColor) {
-            VStack(spacing: 18) {
-                HStack {
-                    Text(pace.label.uppercased()).strandOverline()
-                    Spacer()
-                    Button {
-                        showEdu = true
-                    } label: {
-                        Image(icon: "info.circle")
-                            .font(StrandFont.glyph(16, weight: .semibold))
-                            .foregroundStyle(StrandPalette.textSecondary)
-                    }
-                    .accessibilityLabel(String(localized: "Protocol info"))
-                    if selectedBpm > 0 {
-                        Text(String(format: "%.1f br/min", selectedBpm))
-                            .font(StrandFont.captionNumber)
-                            .foregroundStyle(StrandPalette.textSecondary)
-                    } else if isGuided {
-                        Text(String(localized: "Guided"))
-                            .font(StrandFont.captionNumber)
-                            .foregroundStyle(StrandPalette.textSecondary)
-                    }
+        VStack(spacing: NoopMetrics.space3) {
+            HStack {
+                Text(pace.label.uppercased()).strandOverline()
+                Spacer()
+                Button {
+                    showEdu = true
+                } label: {
+                    Image(icon: "info.circle")
+                        .font(StrandFont.glyph(16, weight: .semibold))
+                        .foregroundStyle(StrandPalette.textSecondary)
                 }
+                .accessibilityLabel(String(localized: "Protocol info"))
+                if selectedBpm > 0 {
+                    Text(String(format: "%.1f br/min", selectedBpm))
+                        .font(StrandFont.captionNumber)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                } else if isGuided {
+                    Text(String(localized: "Guided"))
+                        .font(StrandFont.captionNumber)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                }
+            }
 
-                ZStack {
-                    ScenicHeroBackground(domain: .rest, starCount: 56)
-                        .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
-                    breathingOrb
-                        .padding(.vertical, 6)
-                }
-                .frame(height: 320)
+            breathingOrb
+                .frame(height: running ? 300 : 240)
                 .frame(maxWidth: .infinity)
-
-                Text(running ? phaseWord : selectedTagline)
+            if !running {
+                Text(selectedTagline)
                     .font(StrandFont.subhead)
-                    .foregroundStyle(running ? StrandPalette.restBright : StrandPalette.textSecondary)
+                    .foregroundStyle(StrandPalette.textSecondary)
                     .multilineTextAlignment(.center)
-                    .animation(.easeInOut(duration: 0.2), value: phaseWord)
-                    .animation(.easeInOut(duration: 0.2), value: running)
-
-                pacePills
-                durationPills
-                audioCueToggle
             }
         }
     }
 
-    /// Opt-in audio pacer toggle, sitting on the orb card so it reads as part of the breathing setup.
-    /// Default off; flipping it primes/tears down the tone engine via the onChange hook above.
     private var audioCueToggle: some View {
         HStack(spacing: 10) {
             Image(icon: audioCues ? "speaker.wave.2.fill" : "speaker.slash.fill")
                 .font(StrandFont.glyph(13, weight: .semibold))
-                .foregroundStyle(audioCues ? StrandPalette.restBright : StrandPalette.textTertiary)
+                .foregroundStyle(audioCues ? StrandPalette.breathingBright : StrandPalette.textTertiary)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
                 Text("Audio cues")
@@ -475,38 +535,35 @@ private struct BreathingContent: View {
     private var breathingOrb: some View {
         GeometryReader { geo in
             let maxDiameter = min(geo.size.width, geo.size.height)
-            // The breath ring — the resting track the vessel breathes within. Crisp 1px stroke, no glow.
             ZStack {
-                Circle()
-                    .strokeBorder(StrandPalette.restColor.opacity(0.28), lineWidth: 1)
+                let progress = reduceMotion ? reducedSteadyOrb : orbProgress
+                Circle().strokeBorder(StrandPalette.breathingColor.opacity(0.2), lineWidth: 1)
                     .frame(width: maxDiameter, height: maxDiameter)
-
-                // The pacer is now the canonical liquid vessel: it FILLS on the inhale and drains on the
-                // exhale as `orbProgress` (0 contracted → 1 expanded) drives the level, so the breath is
-                // cued by water rising and falling rather than a swelling disc. Rest-tinted to match the
-                // world; under Reduce Motion `orbProgress` parks at a steady mid-level (no pulsing), and
-                // the phase word + haptics still carry the pace.
-                LiquidVessel(value: orbProgress, tint: StrandPalette.restColor, animated: running)
-                    .frame(width: maxDiameter, height: maxDiameter)
+                ForEach(0..<3, id: \.self) { layer in
+                    Circle()
+                        .fill(LinearGradient(colors: [StrandPalette.breathingBright.opacity(0.18),
+                                                      StrandPalette.breathingColor.opacity(0.09)],
+                                             startPoint: .topLeading, endPoint: .bottomTrailing))
+                        .overlay(Circle().strokeBorder(StrandPalette.breathingBright.opacity(0.35), lineWidth: 1))
+                        .frame(width: maxDiameter, height: maxDiameter)
+                        .scaleEffect(0.72 - CGFloat(layer) * 0.075 + progress * 0.28)
+                }
 
                 VStack(spacing: 2) {
-                    if let bpm = model.bpm {
-                        CountUpText(value: Double(bpm),
-                                    format: { "\(Int($0.rounded()))" },
-                                    font: StrandFont.number(40),
-                                    color: StrandPalette.textPrimary)
+                    if running {
+                        Text(phaseWord)
+                            .font(StrandFont.title2)
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: maxDiameter * 0.75)
+                            .minimumScaleFactor(0.75)
                     } else {
-                        Text("—")
-                            .font(StrandFont.number(40))
-                            .foregroundStyle(StrandPalette.textPrimary)
+                        Image(icon: "wind")
+                            .font(StrandFont.glyph(36, weight: .medium))
+                            .foregroundStyle(StrandPalette.breathingColor)
+                            .accessibilityHidden(true)
                     }
-                    Text(String(localized: "BPM"))
-                        .font(StrandFont.footnote)
-                        .tracking(0.8)
-                        .foregroundStyle(StrandPalette.textTertiary)
                 }
-                .shadow(color: .black.opacity(0.5), radius: 6, y: 1)
-                .allowsHitTesting(false)   // taps fall through to the vessel → splash
+                .foregroundStyle(StrandPalette.textPrimary)
             }
             .frame(width: geo.size.width, height: geo.size.height)
         }
@@ -516,17 +573,16 @@ private struct BreathingContent: View {
 
     private var controlRow: some View {
         HStack(spacing: NoopMetrics.space3) {
-            NoopButton(running ? "Stop session" : "Start session",
-                       systemImage: running ? "stop.fill" : "play.fill",
-                       kind: running ? .destructive : .primary, fullWidth: true) {
-                running ? stop() : start()
+            NoopButton("Start session", systemImage: "play.fill", kind: .primary, fullWidth: true) {
+                focused = true
             }
 
-            NoopButton("Test buzz", systemImage: "waveform.path", kind: .secondary) {
-                model.buzz(loops: 1)
+            if !running && live.bonded {
+                NoopButton("Test buzz", systemImage: "waveform.path", kind: .secondary) {
+                    model.buzz(loops: 1)
+                }
+                .help("Fire a single haptic pulse on the strap (requires a bonded connection)")
             }
-            .disabled(!live.bonded)
-            .help("Fire a single haptic pulse on the strap (requires a bonded connection)")
         }
     }
 
@@ -543,11 +599,11 @@ private struct BreathingContent: View {
     }
 
     private func outcomeCard(_ line: String) -> some View {
-        StrandCard(padding: 14, tint: StrandPalette.restColor) {
+        StrandCard(padding: 14, tint: StrandPalette.breathingColor) {
             HStack(spacing: 10) {
                 Image(icon: "wind")
                     .font(StrandFont.glyph(14, weight: .semibold))
-                    .foregroundStyle(StrandPalette.restBright)
+                    .foregroundStyle(StrandPalette.breathingBright)
                     .accessibilityHidden(true)
                 Text(line)
                     .font(StrandFont.footnote)
@@ -598,7 +654,7 @@ private struct BreathingContent: View {
             readoutTile(label: String(localized: "Pace"),
                         value: selectedBpm > 0 ? String(format: "%.1f", selectedBpm) : (isGuided ? "—" : "—"),
                         unit: "br/min",
-                        accent: StrandPalette.restBright,
+                        accent: StrandPalette.breathingBright,
                         caption: paceCaption)
         }
     }
@@ -619,7 +675,7 @@ private struct BreathingContent: View {
 
     private func readoutTile(label: String, value: String, unit: String,
                              accent: Color, caption: String) -> some View {
-        StrandCard(padding: 14, tint: StrandPalette.restColor) {
+        StrandCard(padding: NoopMetrics.space2, tint: StrandPalette.breathingColor) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(label.uppercased()).strandOverline()
                 Spacer(minLength: 6)
@@ -636,8 +692,9 @@ private struct BreathingContent: View {
                 }
                 Text(caption)
                     .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textTertiary)
-                    .lineLimit(1)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
                     .padding(.top, 4)
             }
         }
@@ -647,7 +704,7 @@ private struct BreathingContent: View {
     // MARK: - Coherence estimate
 
     private var coherenceCard: some View {
-        StrandCard(tint: StrandPalette.restColor) {
+        StrandCard(tint: StrandPalette.breathingColor) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
                     Text("Coherence estimate").strandOverline()
@@ -658,7 +715,7 @@ private struct BreathingContent: View {
                 // The coherence estimate as a filling liquid tube (the same horizontal vessel Today's Key
                 // Metrics use), Rest-tinted, filling to the RMSSD-derived fraction — replaces the flat
                 // gradient capsule. Live so it sloshes as the reading updates through a session.
-                LiquidTube(frac: coherenceFraction, tint: StrandPalette.restBright, height: 10)
+                LiquidTube(frac: coherenceFraction, tint: StrandPalette.breathingBright, height: 10)
                     .accessibilityLabel("Coherence estimate")
                     .accessibilityValue("\(Int(coherenceFraction * 100)) percent")
 
@@ -742,6 +799,7 @@ private struct BreathingContent: View {
     private func stop() {
         let wasRunning = running
         running = false
+        focused = false
         ScreenIdle.keepAwake(false)
         phaseDeadline = .distantFuture
         phaseLabel = nil
@@ -1050,7 +1108,7 @@ private struct ResonanceModeView: View {
     }
 
     private var explainerCard: some View {
-        StrandCard(tint: StrandPalette.restColor) {
+        StrandCard(tint: StrandPalette.breathingColor) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     Text("Find your resonance pace").strandOverline()
@@ -1092,7 +1150,7 @@ private struct ResonanceModeView: View {
     }
 
     private var sweepProgressCard: some View {
-        StrandCard(tint: StrandPalette.restColor) {
+        StrandCard(tint: StrandPalette.breathingColor) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     Text(controller.sweepLabel ?? String(localized: "Sweeping…"))
@@ -1104,7 +1162,7 @@ private struct ResonanceModeView: View {
 
                 // Sweep progress as a filling liquid tube (the liquid idiom used across the redesign),
                 // Rest-tinted so it reads as one with the breathe world.
-                LiquidTube(frac: controller.sweepProgress, tint: StrandPalette.restColor, height: 10)
+                LiquidTube(frac: controller.sweepProgress, tint: StrandPalette.breathingColor, height: 10)
                     .accessibilityLabel("Sweep progress")
                     .accessibilityValue("\(Int(controller.sweepProgress * 100)) percent")
 
@@ -1116,7 +1174,7 @@ private struct ResonanceModeView: View {
     }
 
     private func resultCard(_ result: ResonanceEngine.SweepResult) -> some View {
-        StrandCard(tint: StrandPalette.restColor) {
+        StrandCard(tint: StrandPalette.breathingColor) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     Text(result.didLock ? "Your resonance pace" : "Couldn't lock today").strandOverline()
@@ -1129,7 +1187,7 @@ private struct ResonanceModeView: View {
                     CountUpText(value: result.lockedBpm,
                                 format: { String(format: "%.1f", $0) },
                                 font: StrandFont.number(40),
-                                color: StrandPalette.restBright)
+                                color: StrandPalette.breathingBright)
                     Text("br/min")
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textTertiary)
@@ -1154,7 +1212,7 @@ private struct ResonanceModeView: View {
     }
 
     private func lockedCard(_ bpm: Double) -> some View {
-        StrandCard(tint: StrandPalette.restColor) {
+        StrandCard(tint: StrandPalette.breathingColor) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     Text("Your locked pace").strandOverline()
@@ -1165,7 +1223,7 @@ private struct ResonanceModeView: View {
                     CountUpText(value: bpm,
                                 format: { String(format: "%.1f", $0) },
                                 font: StrandFont.number(34),
-                                color: StrandPalette.restBright)
+                                color: StrandPalette.breathingBright)
                     Text("br/min")
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textTertiary)
@@ -1195,7 +1253,7 @@ private struct ResonanceModeView: View {
                     // Each pace's RSA amplitude as a static liquid tube — the same horizontal vessel used
                     // across the redesign. An unscored pace reads muted via a dimmed Rest tint.
                     LiquidTube(frac: (s.rsaAmplitude ?? 0) / max(maxRsa, 0.0001),
-                               tint: StrandPalette.restBright.opacity(s.scored ? 1 : 0.35),
+                               tint: StrandPalette.breathingBright.opacity(s.scored ? 1 : 0.35),
                                height: 8, animated: false)
                     Text(s.rsaAmplitude.map { String(format: "%.1f", $0) } ?? "—")
                         .font(StrandFont.captionNumber)
@@ -1256,7 +1314,7 @@ private struct CalmModeView: View {
     }
 
     private var explainerCard: some View {
-        StrandCard(tint: StrandPalette.restColor) {
+        StrandCard(tint: StrandPalette.breathingColor) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     Text("Calm me").strandOverline()
@@ -1304,7 +1362,7 @@ private struct CalmModeView: View {
     }
 
     private var liveCard: some View {
-        StrandCard(tint: StrandPalette.restColor) {
+        StrandCard(tint: StrandPalette.breathingColor) {
             VStack(spacing: 14) {
                 HStack {
                     Text("Settling").strandOverline()
@@ -1332,7 +1390,7 @@ private struct CalmModeView: View {
                             .foregroundStyle(StrandPalette.textTertiary)
                         Text(controller.calmTargetBpm.map { String(format: "%.0f", $0) } ?? "—")
                             .font(StrandFont.number(22))
-                            .foregroundStyle(StrandPalette.restBright)
+                            .foregroundStyle(StrandPalette.breathingBright)
                     }
                     Spacer()
                 }
@@ -1353,7 +1411,7 @@ private struct CalmModeView: View {
     }
 
     private func outcomeCard(_ line: String) -> some View {
-        StrandCard(padding: 14, tint: StrandPalette.restColor) {
+        StrandCard(padding: 14, tint: StrandPalette.breathingColor) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 10) {
                     Image(systemName: controller.calmDidNotFall ? "minus.circle" : "checkmark.circle")

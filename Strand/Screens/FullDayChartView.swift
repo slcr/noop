@@ -403,7 +403,7 @@ struct FullDayChartView: View {
             .map { w in
                 .init(start: Date(timeIntervalSince1970: TimeInterval(w.startTs)),
                       end: Date(timeIntervalSince1970: TimeInterval(w.endTs)),
-                      symbol: sportSymbol(w.sport), sport: w.sport, source: w.source)
+                      symbol: sportSymbol(w.classifiedSport), sport: w.classifiedSport, source: w.source)
             }
         guard !Task.isCancelled else { return }
         // The pure, headless-tested selection (StrandDesignTests) — window = the shown DAY, not the zoom.
@@ -488,8 +488,9 @@ struct FullDayChartView: View {
         case .hr:
             return Gradient(colors: [StrandPalette.metricRose.opacity(0.55), StrandPalette.metricRose])
         case .skinTemp:
-            return Gradient(colors: [StrandPalette.strain033.opacity(0.55), StrandPalette.strain033])
-        case .hrv, .spo2:
+            return Gradient(colors: [StrandPalette.metricAmber.opacity(0.55), StrandPalette.metricAmber])
+        case .hrv: return ScoreRamp.hrv.gradient
+        case .spo2:
             return Gradient(colors: [StrandPalette.sleepLight.opacity(0.55), StrandPalette.sleepLight])
         case .respiration, .motion, .ouraMovement:
             return Gradient(colors: [StrandPalette.textSecondary.opacity(0.5), StrandPalette.textSecondary])

@@ -97,7 +97,7 @@ public struct OverviewHRChart: View {
         height: CGFloat = 220,
         showsHover: Bool = true,
         touchScrub: Bool = false,
-        workoutTint: Color = StrandPalette.strain033,
+        workoutTint: Color = ScoreRamp.effort.tip,
         zoomDomain: Binding<ClosedRange<Date>?> = .constant(nil),
         zoomBounds: ClosedRange<Date>? = nil,
         valueFormat: @escaping (Double) -> String = { String(Int($0.rounded())) },
@@ -802,8 +802,8 @@ private struct ZoomPanModifier: ViewModifier {
             points: pts,
             sleep: .init(start: pts.first!.date, end: pts.first!.date.addingTimeInterval(6 * 3600 + 6 * 60), label: "6:06"),
             workouts: [.init(start: pts[200].date, end: pts[215].date, symbol: "figure.run")],
-            recovery: .init(date: pts.first!.date.addingTimeInterval(6 * 3600), label: "67% Recovery", color: StrandPalette.recoveryColor(67)),
-            effort: .init(date: pts.last!.date, label: "12.5 Effort", color: StrandPalette.strainColor(12.5), alignment: .trailing),
+            recovery: .init(date: pts.first!.date.addingTimeInterval(6 * 3600), label: "67% Recovery", color: NoopVisualStyle.chargeRing(67)),
+            effort: .init(date: pts.last!.date, label: "12.5 Effort", color: ScoreRamp.effort.tip, alignment: .trailing),
             valueRange: 45...140
         )
     }

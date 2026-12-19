@@ -81,7 +81,7 @@ enum AppleHealthImport {
                        maxHr: w.maxHr.map { Int($0.rounded()) }, strain: nil,
                        distanceM: w.distanceM, zonesJSON: nil, notes: nil, steps: nil)
         }
-        let workoutsWritten = try await store.upsertWorkouts(workouts, deviceId: deviceId)
+        let workoutsWritten = try await store.upsertWorkouts(workouts, deviceId: deviceId, genericRide: RidePreferences.genericRide)
 
         // #1205: GPS routes from workout-routes/*.gpx, keyed like the workout rows (startTs | sport).
         // Existing routes (recorded in-app, or an earlier import) are never overwritten or evicted.

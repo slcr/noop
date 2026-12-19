@@ -14,6 +14,33 @@ final class WorkoutSourceTests: XCTestCase {
                    strain: strain, distanceM: nil, zonesJSON: nil, notes: nil, steps: nil)
     }
 
+    func testRideFiltersAndSpeed() {
+        var gravel = WorkoutRow(startTs: 100, endTs: 3700, sport: "Cycling", source: "apple_health",
+            durationS: 3600, energyKcal: nil, avgHr: nil, maxHr: nil, strain: 12, distanceM: 24_000,
+            zonesJSON: nil, notes: nil, steps: nil)
+        gravel.rideLabel = .gravel
+        let road = row(start: 4000, end: 5000, sport: "Road cycling", source: "manual")
+        let run = row(start: 6000, end: 7000, sport: "Running", source: "manual")
+        let rows = [gravel, road, run]
+        XCTAssertEqual(WorkoutFilter(sport: WorkoutFilter.allCycling).apply(rows), [gravel, road])
+        XCTAssertEqual(WorkoutFilter(sport: "Gravel").apply(rows), [gravel])
+        XCTAssertEqual(WorkoutFilter(search: "gravel").apply(rows), [gravel])
+        XCTAssertEqual(gravel.rideSpeedKmh, 24)
+        XCTAssertNil(road.rideSpeedKmh)
+        XCTAssertFalse(WorkoutMerge.canMerge([gravel, road]))
+        XCTAssertTrue(WorkoutCatalog.matching("cycling").contains { $0.name == "Gravel" })
+    }
+
+    func testGravelAndGenericRecordingCountOnce() {
+        let gravel = row(start: 100, end: 4000, sport: "Gravel", source: "manual")
+        var generic = row(start: 105, end: 4000, sport: "Cycling", source: "apple_health", avgHr: 140)
+        generic.rideDefault = .road
+        let result = WorkoutSource.dedupCrossSource([gravel, generic])
+        XCTAssertEqual(result.map(\.classifiedSport), ["Gravel"])
+        generic.rideOverride = .indoor
+        XCTAssertEqual(WorkoutSource.dedupCrossSource([gravel, generic]).first?.ride, .indoor)
+    }
+
     // MARK: - classify
 
     func testClassifyOrdersNoopBeforeWhoop() {

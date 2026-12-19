@@ -138,8 +138,8 @@ struct TrainingLoadCard: View {
 
     private var legend: some View {
         HStack(spacing: NoopMetrics.space2 * 2) {
-            legendDot(color: StrandPalette.gold, label: "CTL · Fitness")
-            legendDot(color: StrandPalette.strain100, label: "ATL · Fatigue")
+            legendDot(color: ScoreRamp.fitness, label: "CTL · Fitness")
+            legendDot(color: ScoreRamp.fatigue, label: "ATL · Fatigue")
             Spacer()
         }
     }
@@ -168,7 +168,7 @@ struct TrainingLoadCard: View {
             title: "Training Load",
             headline: "Building your training load",
             message: "Needs \(Self.minimum) days in a row with Effort. Then it compares your fitness with recent fatigue.",
-            tint: StrandPalette.effortColor,
+            tint: ScoreRamp.fatigue,
             progress: .init(have: contiguousDays, need: Self.minimum, unit: .days))
     }
 }

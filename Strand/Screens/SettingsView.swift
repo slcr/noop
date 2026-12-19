@@ -186,8 +186,6 @@ struct SettingsView: View {
     // App-owned copy language. Apple binds a bundle localization at process launch, so this writes the
     // standard AppleLanguages override and takes effect after the user reopens NOOP.
     @AppStorage(AppLanguage.storageKey) private var appLanguageRaw = AppLanguage.system.rawValue
-    // Chart colour style: Titanium (brand) or Classic (throwback red→green). Re-colours gauges + charts.
-    @AppStorage(ChartStyle.storageKey) private var chartStyleRaw = ChartStyle.titanium.rawValue
     // Sleep tab stage-CHART shape: Classic per-stage rows, or the WHOOP-style stepped hypnogram Filled/Ribbon.
     @AppStorage(SleepChartStyle.storageKey) private var sleepChartStyleRaw = SleepChartStyle.classic.rawValue
     // Chrome accent colour (mint / WHOOP blue / custom). Chrome only — never the data colour worlds.
@@ -1136,21 +1134,19 @@ struct SettingsView: View {
         )
     }
 
-    /// The Theme PRESET is derived from the four coordinated prefs (no stored value): reads which preset
-    /// the live combination matches (or `.custom`), and on pick writes accent + chart + backdrop + opacity.
+    /// The Theme PRESET is derived from the three coordinated prefs (no stored value): reads which preset
+    /// the live combination matches (or `.custom`), and on pick writes accent + backdrop + opacity.
     private var themePresetBinding: Binding<ThemePreset> {
         Binding(
             get: {
                 ThemePreset.matching(
                     accent: AccentColor.resolve(accentRaw),
-                    chart: ChartStyle.resolve(chartStyleRaw),
                     backdrop: showDayCycleBackground,
                     cardOpacity: cardOpacityPercent)
             },
             set: { preset in
                 guard let r = preset.recipe else { return }   // .custom → no-op
                 accentRaw = r.accent.rawValue
-                chartStyleRaw = r.chart.rawValue
                 showDayCycleBackground = r.backdrop
                 cardOpacityPercent = r.cardOpacity
             }
@@ -1160,7 +1156,7 @@ struct SettingsView: View {
     private var appearanceCard: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
             SettingsGroup(title: "Theme", blurb: "Tap a tile to try it. The app changes right away.") {
-                // Presets are derived, not stored: changing accent, chart colours, background or
+                // Presets are derived, not stored: changing accent, background or
                 // transparency below leaves none of them selected.
                 PreviewChoice(title: "Preset",
                               options: ThemePreset.selectable.map { ($0, $0.label) },
@@ -1172,7 +1168,7 @@ struct SettingsView: View {
                               selection: $appearanceRaw) { ThemePreview(mode: AppearanceMode.resolve($0)) }
                 rowDivider
                 // Chrome accent colour — the links/buttons/selection tint only. The recovery/strain/sleep
-                // DATA colours follow "Chart colours" below, never this. Custom reveals a colour well.
+                // DATA colours stay fixed. Custom reveals a colour well.
                 PreviewChoice(title: "Accent",
                               options: AccentColor.allCases.map { ($0.rawValue, $0.label) },
                               selection: returning($accentRaw, to: "accent")) { raw in
@@ -1202,14 +1198,6 @@ struct SettingsView: View {
                 #endif
             }
             SettingsGroup(title: "Charts", blurb: "Only the drawing changes. Your numbers stay the same.") {
-                // Default = NOOP's clean metric ramps; Classic = the throwback red→amber→green
-                // readiness scale (cool→hot zones, green→red stress). Both schemes.
-                PreviewChoice(title: "Chart colours",
-                              options: ChartStyle.allCases.map { ($0.rawValue, $0.label) },
-                              selection: returning($chartStyleRaw, to: "charts"),
-                              minTileWidth: 120, tileHeight: 60) { ChartColoursPreview(style: ChartStyle.resolve($0)) }
-                    .id("charts")
-                rowDivider
                 // Falls back to Classic on a night with no timestamped segments.
                 PreviewChoice(title: "Sleep chart",
                               options: SleepChartStyle.allCases.map { ($0.rawValue, $0.label) },

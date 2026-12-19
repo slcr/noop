@@ -1,4 +1,12 @@
 import Foundation
+import WhoopStore
+
+enum RidePreferences {
+    static let key = "workouts.genericRide"
+    static var genericRide: RideDiscipline {
+        UserDefaults.standard.string(forKey: key).flatMap(RideDiscipline.init(rawValue:)) ?? .gravel
+    }
+}
 
 /// The named-sport catalogue for the workout pickers (manual add/edit + live tracking). The stored
 /// `WorkoutRow.sport` round-trips through CSV / Apple-Health export, so names must not change.
@@ -24,6 +32,8 @@ enum WorkoutCatalog {
         Sport(name: "Running", isDistanceSport: true),
         Sport(name: "Walking", isDistanceSport: true),
         Sport(name: "Hiking", isDistanceSport: true),
+        Sport(name: "Gravel", isDistanceSport: true),
+        Sport(name: "Road cycling", isDistanceSport: true),
         Sport(name: "Cycling", isDistanceSport: true),
         Sport(name: "Open-water swim", isDistanceSport: true),
         Sport(name: "Rowing", isDistanceSport: true),
@@ -92,7 +102,7 @@ enum WorkoutCatalog {
         Sport(name: "Field hockey", isDistanceSport: false),
         Sport(name: "CrossFit", isDistanceSport: false),
         Sport(name: "Kickboxing", isDistanceSport: false),
-        Sport(name: "Mountain biking", isDistanceSport: false),
+        Sport(name: "Mountain biking", isDistanceSport: true),
         Sport(name: "Skateboarding", isDistanceSport: false),
         Sport(name: "Stand-up paddleboard", isDistanceSport: false),
         Sport(name: "Spinning", isDistanceSport: false),
@@ -115,9 +125,7 @@ enum WorkoutCatalog {
         Sport(name: "Wheelchair", isDistanceSport: false),
         Sport(name: "Gaming", isDistanceSport: false),
         Sport(name: "Motor racing", isDistanceSport: false),
-        // Asked for by a user. GPS off, like every EXTRA sport regardless of whether it has a route
-        // (Mountain biking and Rucking sit the same way). Worth revisiting for all of them together
-        // rather than singling this out.
+        // Keep GPS off by default for Nordic walking, like Rucking.
         Sport(name: "Nordic walking", isDistanceSport: false),
         // WHOOP-parity batch 2 (twin of ExerciseTypes EXTRA). GPS off throughout.
         Sport(name: "Ballet", isDistanceSport: false),
@@ -154,7 +162,10 @@ enum WorkoutCatalog {
     static func matching(_ query: String) -> [Sport] {
         let q = query.trimmingCharacters(in: .whitespaces)
         guard !q.isEmpty else { return all }
-        return all.filter { $0.name.range(of: q, options: .caseInsensitive) != nil }
+        return all.filter {
+            $0.name.range(of: q, options: .caseInsensitive) != nil ||
+                (RideDiscipline.resolve($0.name) != nil && ["cycling", "bike", "biking", "ride"].contains { $0.hasPrefix(q.lowercased()) })
+        }
     }
 
     /// Sports where a step count is meaningful, feet on the ground, so the workout summary can show

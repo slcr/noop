@@ -10,7 +10,7 @@ import OuraProtocol
 
 /// Live — the connected strap in real time, in the liquid finish. Built on the shared design system
 /// (ScreenScaffold chrome + day-of-sky backdrop, StrandPalette, StrandFont) and the liquid vocabulary
-/// (LiquidVessel for the live BPM gauge, LiquidThread for the live HR trace, LiquidTube for the effort
+/// (MetricRing for the live BPM gauge, LiquidThread for the live HR trace, LiquidTube for the effort
 /// bars, frosted `card {}` surfaces, LiquidPressStyle on tappable rows) so it lines up with the Today
 /// screen instead of the old flat-card layout.
 ///
@@ -118,8 +118,7 @@ struct LiveView: View {
     @State private var showHRVSnapshot = false
 
     var body: some View {
-        ScreenScaffold(title: "Live Body Console",
-                       subtitle: "Current physiology, strap trust, and session controls in one working view.",
+        ScreenScaffold(title: "Live",
                        topBackground: liquidScaffoldSky()) {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 consoleHeader
@@ -150,7 +149,6 @@ struct LiveView: View {
                 if Self.shouldShowStandardHRNote(live.standardHRMode) {
                     standardHRNote(live.standardHRMode ?? "")
                 }
-                signalTrustRail
                 sessionConsole
                 // Show the strap picker whenever we're not actively streaming, so a user with both a
                 // WHOOP 4 and a 5/MG can switch between them. (It used to hide once `bonded`, which is
@@ -167,7 +165,8 @@ struct LiveView: View {
                     ringControls
                 }
                 manageDevicesRow
-                LiveLogCard()
+                DisclosureGroup("Signal quality") { signalTrustRail }
+                DisclosureGroup("Strap log and diagnostics") { LiveLogCard() }
             }
         }
         .onAppear { refreshLiveSession(); consumeActiveWorkoutRequest() }
@@ -301,9 +300,9 @@ struct LiveView: View {
         .overlay(Capsule().strokeBorder(StrandPalette.hairline, lineWidth: 1))
     }
 
-    // MARK: - Body console (live BPM vessel + live physiology)
+    // MARK: - Body console (live BPM ring + live physiology)
 
-    /// The console's centrepiece: a live BPM LiquidVessel beside a live-physiology stack (R-R tube,
+    /// The console's centrepiece: a live BPM ring beside a live-physiology stack (R-R tube,
     /// rolling RMSSD, last frame/event). Side-by-side on a wide window (Mac), stacked on a narrow one
     /// (iPhone) via ViewThatFits. Both halves are leaf views that own LiveState so the 1 Hz HR / R-R
     /// notifies re-render only them, not the whole console. The card carries the Effort tint world.
@@ -870,9 +869,9 @@ private struct LiveHeaderStats: View {
     private var lastSyncLabel: String { LiveSyncFormat.lastSyncLabel(live.lastSyncedAt) }
 }
 
-/// The console centrepiece's HR half: a live BPM LiquidVessel (fills to the HR-zone fraction) with the
+/// The console centrepiece's HR half: a live BPM ring (fills to the HR-zone fraction) with the
 /// count-up numeral over it, the zone label, and the trust caption. Owns LiveState so the ~1 Hz HR notify
-/// re-renders only this leaf. The vessel replaces the old flat pulse-ring, the count-up number replaces
+/// re-renders only this leaf. The ring replaces the old flat pulse-ring, the count-up number replaces
 /// the CountUpText numeral.
 private struct LiveHeartReadout: View {
     /// Resolved by the parent (#2075); this leaf does not re-derive it.
@@ -893,13 +892,13 @@ private struct LiveHeartReadout: View {
         return model.profile.hrZoneSet.zoneNumber(forBPM: Double(bpm))
     }
 
-    /// The focal vessel / numeral colour: the live HR-zone hue when streaming, the Effort world otherwise.
+    /// The focal ring / numeral colour: the live HR-zone hue when streaming, the Effort world otherwise.
     private var hrTint: Color {
         guard displayHR != nil else { return StrandPalette.textTertiary }
         return liveZone >= 1 ? StrandPalette.hrZoneColor(liveZone) : StrandPalette.effortColor
     }
 
-    /// The vessel fill: HR as a fraction of the profile's max HR (nil = empty, no data yet).
+    /// The ring fill: HR as a fraction of the profile's max HR (nil = empty, no data yet).
     private var hrFrac: Double? {
         guard let bpm = displayHR, hrMax > 0 else { return nil }
         return max(0.02, min(1, Double(bpm) / Double(hrMax)))
@@ -915,19 +914,18 @@ private struct LiveHeartReadout: View {
                 .tracking(StrandFont.overlineTracking)
                 .foregroundStyle(StrandPalette.textSecondary)
             ZStack {
-                // The live BPM gauge: a liquid vessel that fills to the HR-zone fraction and sloshes.
-                LiquidVessel(value: hrFrac, tint: tint, animated: displayHR != nil)
+                MetricRing(fraction: hrFrac, ramp: ScoreRamp(tint: tint), stroke: 11)
                     .frame(width: 210, height: 210)
                 VStack(spacing: 0) {
                     // The big focal HR numeral counts up to the live value (the hero number); a crisp
                     // em-dash while there's no HR yet.
                     if displayHR != nil {
-                        CountUpNumber(value: shown, font: StrandFont.rounded(88, weight: .semibold))
+                        CountUpNumber(value: shown, font: StrandFont.rounded(68, weight: .semibold))
                             .foregroundStyle(tint)
                             .shadow(color: .black.opacity(0.4), radius: 6, y: 1)
                     } else {
                         Text("—")
-                            .font(StrandFont.rounded(88, weight: .semibold))
+                            .font(StrandFont.rounded(68, weight: .semibold))
                             .foregroundStyle(StrandPalette.textTertiary)
                     }
                     Text("bpm")
@@ -941,7 +939,7 @@ private struct LiveHeartReadout: View {
                             .padding(.top, NoopMetrics.space1)
                     }
                 }
-                .allowsHitTesting(false)   // taps fall through to the vessel → splash
+                .allowsHitTesting(false)
             }
             .frame(width: 210, height: 210)
             .accessibilityElement(children: .ignore)
@@ -957,7 +955,7 @@ private struct LiveHeartReadout: View {
         .onChangeCompat(of: displayHR) { rollTo($0) }
     }
 
-    /// Roll the count-up numeral to the new HR, matching the vessel's fill animation.
+    /// Roll the count-up numeral to the new HR, matching the ring's fill animation.
     private func rollTo(_ v: Int?) {
         guard let v else { shown = 0; return }
         withAnimation(.easeOut(duration: 0.6)) { shown = Double(v) }
@@ -1236,11 +1234,11 @@ private struct ActiveWorkoutLive: View {
                 stat(String(localized: "Avg"), workout.avgHr > 0 ? "\(workout.avgHr)" : "—")
                 stat(String(localized: "Peak"), workout.peakHr > 0 ? "\(workout.peakHr)" : "—")
                 stat(String(localized: "Effort"), UnitFormatter.effortDisplay(workout.liveStrain, scale: effortScale),
-                     tint: StrandPalette.strainColor(workout.liveStrain))
+                     tint: ScoreRamp.effort.tip)
             }
             // A liquid effort tube — the live effort as a fraction of the 0–100 strain axis.
             LiquidTube(frac: max(0, min(1, workout.liveStrain / 100)),
-                       tint: StrandPalette.strainColor(workout.liveStrain), height: 10, animated: true)
+                       tint: ScoreRamp.effort.tip, height: 10, animated: true)
                 .accessibilityHidden(true)
         }
     }
@@ -1407,7 +1405,7 @@ private enum LiveSyncFormat {
 
 // MARK: - Signal Trust tile
 
-/// One card in the Signal Trust rail: a small liquid vessel gauge + ALL-CAPS title, a coloured value,
+/// One card in the Signal Trust rail: a small liquid ring gauge + ALL-CAPS title, a coloured value,
 /// and a one-line detail. The whole card is combined into a single accessibility element so VoiceOver
 /// reads "Heart rate: 62 bpm. Streaming now." rather than three disjoint fragments.
 private struct SignalTrustTile: View {
@@ -1430,8 +1428,7 @@ private struct SignalTrustTile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                // The signal's liquid gauge — a static-posed small vessel (no per-frame cost).
-                LiquidVessel(value: tile.frac, tint: tile.tint, animated: false)
+                MetricRing(fraction: tile.frac, ramp: ScoreRamp(tint: tile.tint))
                     .frame(width: 22, height: 22)
                     .accessibilityHidden(true)
                 Text(tile.title.uppercased())

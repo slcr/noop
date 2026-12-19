@@ -34,6 +34,9 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
     // by `#if os(iOS)` — a runtime size-class check alone would also narrow the Mac detail pane.
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var hSizeClass
+    /// True when pushed onto a NavigationStack (or shown in a sheet). The system bar above already holds
+    /// the back button, so the in-content title sits right under it, like a large title.
+    @Environment(\.isPresented) private var isPresented
     #endif
 
     /// Bumped (via the environment) when the iOS tab shell wants THIS screen scrolled to the top — an
@@ -65,7 +68,9 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
             // Unified side margins matching the floating navigation bar so every page's cards + header line up
             // to the same edges (2026-07-02); macOS keeps the classic 28 in the #else branch.
             .padding(.horizontal, NoopMetrics.screenHPadding)
-            .padding(.top, 24)
+            // The status bar (root tabs) or the back-button bar (pushed screens) already clears the top,
+            // so the title starts close under it instead of leaving an empty band (2026-12-19).
+            .padding(.top, isPresented ? 0 : NoopMetrics.space2)
             // The tab bar floats over the scroll content, so the last card sat hidden behind it.
             // Reserve extra bottom scroll room so every screen's final card clears the floating bar.
             .padding(.bottom, NoopMetrics.tabBarClearance)

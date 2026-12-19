@@ -217,17 +217,8 @@ struct StressView: View {
     private func content(_ model: StressModel) -> some View {
         VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
 
-            // 1. HERO — the liquid stress-level vessel + band + one plain-English line, all in one card.
             heroCard(model)
                 .staggeredAppear(index: 0)
-
-            // 1b. ADVANCED HRV readouts (additive, on-demand). A separate, clearly-labelled card
-            //     that appears only when at least one engine returned a value. It sits BELOW the
-            //     hero and never alters the hero, the markers or the timeline.
-            if hasAdvancedReadouts {
-                advancedReadoutsCard()
-                    .staggeredAppear(index: 1)
-            }
 
             // 2. Today's numbers — uniform tiles in one grid.
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
@@ -253,9 +244,10 @@ struct StressView: View {
             trendSection(model)
                 .staggeredAppear(index: 3)
 
-            // 5. Transparency — how the number is built.
-            methodologyCard(model)
-                .staggeredAppear(index: 4)
+            if hasAdvancedReadouts {
+                DisclosureGroup("Advanced HRV") { advancedReadoutsCard() }
+            }
+            DisclosureGroup("How stress is calculated") { methodologyCard(model) }
         }
         // The sustained-stress suggestion opens the existing Breathe trainer in a sheet —
         // in-app and passive (no alert / notification), inheriting the app environment.
@@ -432,16 +424,8 @@ struct StressView: View {
                 }
 
                 HStack(alignment: .center, spacing: NoopMetrics.space5) {
-                    // The stress-level vessel: fills to score/3, tinted to the live band, the value
-                    // counting up over it. Taps splash the gauge (the numeral is hit-transparent).
                     StressHeroGauge(score: model.score, tint: StressRamp.color(model.score))
-
                     VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                        Text(model.band.title)
-                            .font(StrandFont.overline)
-                            .tracking(StrandFont.overlineTracking)
-                            .foregroundStyle(StressRamp.color(model.score))
-                        // One plain-English line beside the gauge.
                         Text(model.explanation)
                             .font(StrandFont.subhead)
                             .foregroundStyle(StrandPalette.textSecondary)
@@ -707,12 +691,8 @@ struct StressView: View {
     }
 }
 
-// MARK: - Stress hero gauge (liquid vessel + count-up score)
+// MARK: - Stress hero gauge
 
-/// The stress-level vessel: a LiquidVessel filled to `score`/3 and tinted to the live band, with the
-/// 0–3 value counting up over it and "of 3" beneath (the Today HeroScoreCell / Live BPM-gauge idiom).
-/// CountUpText self-animates the number roll; the numeral is hit-transparent so a tap reaches the
-/// vessel and splashes it.
 private struct StressHeroGauge: View {
     let score: Double        // 0–3
     let tint: Color
@@ -721,7 +701,7 @@ private struct StressHeroGauge: View {
 
     var body: some View {
         ZStack {
-            LiquidVessel(value: frac, tint: tint, animated: true)
+            MetricRing(fraction: frac, ramp: ScoreRamp(tint: tint), stroke: 7)
                 .frame(width: 104, height: 104)
             VStack(spacing: 0) {
                 // CountUpText self-animates (counts up from 0 on appear, re-rolls on value change),
@@ -729,15 +709,14 @@ private struct StressHeroGauge: View {
                 CountUpText(
                     value: score,
                     format: { StressTrace.formatLevel($0) },
-                    font: StrandFont.rounded(34, weight: .bold),
-                    color: .white
+                    font: StrandFont.rounded(30, weight: .bold),
+                    color: StrandPalette.textPrimary
                 )
-                .shadow(color: .black.opacity(0.5), radius: 6, y: 1)
                 Text("of 3")
                     .font(StrandFont.caption)
                     .foregroundStyle(StrandPalette.textSecondary)
             }
-            .allowsHitTesting(false)   // taps fall through to the vessel → splash
+            .allowsHitTesting(false)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(String(localized: "Stress \(StressTrace.formatLevel(score)) of 3"))

@@ -63,13 +63,13 @@ struct TrainingLoadChart: View {
             ForEach(ctlRows) { r in
                 LineMark(x: .value("Day", r.date), y: .value("CTL", r.ctl),
                          series: .value("Series", "CTL"))
-                    .foregroundStyle(StrandPalette.gold)
+                    .foregroundStyle(ScoreRamp.fitness)
                     .interpolationMethod(.catmullRom)
             }
             ForEach(atlRows) { r in
                 LineMark(x: .value("Day", r.date), y: .value("ATL", r.atl),
                          series: .value("Series", "ATL"))
-                    .foregroundStyle(StrandPalette.strain100)
+                    .foregroundStyle(ScoreRamp.fatigue)
                     .interpolationMethod(.catmullRom)
             }
         }
@@ -86,9 +86,9 @@ struct TrainingLoadChart: View {
                        let pyATL = proxy.position(forY: p.atl) {
                         let cx = px + plot.minX
                         CrosshairRule(x: cx, height: geo.size.height)
-                        HighlightDot(color: StrandPalette.gold)
+                        HighlightDot(color: ScoreRamp.fitness)
                             .position(x: cx, y: pyCTL + plot.minY)
-                        HighlightDot(color: StrandPalette.strain100)
+                        HighlightDot(color: ScoreRamp.fatigue)
                             .position(x: cx, y: pyATL + plot.minY)
                         PositionedTooltip(
                             anchor: CGPoint(x: cx, y: min(pyCTL, pyATL) + plot.minY),

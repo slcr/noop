@@ -188,6 +188,39 @@ final class Repository: ObservableObject {
     /// tier), so none of them can fold a different history than the score was computed against. nil until
     /// the first refresh.
     @Published private(set) var chargeBaselines: ChargeBaselines.Resolved?
+
+    // Display only. Never feed an Apple SDNN estimate back into strap history or readiness.
+    private var appleCharge: AppleCharge?
+
+    struct AppleCharge: Equatable, Sendable {
+        let day: String
+        let score: Double
+
+        nonisolated func provisionalScore(for key: String, recovery: Double?, calibration: Int?) -> Double? {
+            guard day == key, recovery == nil, let calibration,
+                  (0..<Baselines.minNightsSeed).contains(calibration) else { return nil }
+            return score
+        }
+
+        // Daily rows are unique per source and day. Exclude today from both baseline inputs.
+        nonisolated static func estimate(day: String, apple: [DailyMetric]) -> Self? {
+            guard let row = apple.first(where: { $0.day == day }), let sdnn = row.avgHrv,
+                  (Baselines.hrvCfg.minVal...Baselines.hrvCfg.maxVal).contains(sdnn) else { return nil }
+            let start = Baselines.cutoffKey(todayKey: day, carryDays: ChargeBaselines.windowDays - 1)
+            let prior = apple.filter { $0.day >= start && $0.day < day }.sorted { $0.day < $1.day }
+            let rhr = row.restingHr.flatMap { value in
+                (Baselines.restingHRCfg.minVal...Baselines.restingHRCfg.maxVal).contains(Double(value)) ? value : nil
+            }
+            let result = WatchRecovery.compute(todaySDNN: sdnn, todayRHR: rhr,
+                sdnnHistory: prior.compactMap(\.avgHrv),
+                rhrHistory: prior.compactMap { $0.restingHr.map(Double.init) })
+            return result.recovery.map { Self(day: day, score: $0) }
+        }
+    }
+
+    func provisionalAppleCharge(day: String, recovery: Double?, calibration: Int?) -> Double? {
+        appleCharge?.provisionalScore(for: day, recovery: recovery, calibration: calibration)
+    }
     /// Cached sleep sessions over the recent window, oldest→newest.
     @Published var sleeps: [CachedSleepSession] = []
     /// Imported (export-verbatim) sleep figures by day. Empty until a WHOOP import lands.
@@ -850,6 +883,7 @@ final class Repository: ObservableObject {
         let importedSleep: [String: ImportedSleepFigures]
         let days: [DailyMetric]
         let chargeBaselines: ChargeBaselines.Resolved
+        let appleCharge: AppleCharge?
         let sleeps: [CachedSleepSession]
         let vitalRows: [SourcedDailyMetric]
         let freshness: RepositoryFreshness
@@ -961,6 +995,7 @@ final class Repository: ObservableObject {
         // #2525: the Charge baselines' inputs, read on the main actor before detaching: today's local day
         // (the same local-calendar key the engine anchors its fold on) and the two recalibration epochs the
         // engine reads from the same UserDefaults keys.
+        let logicalKey = Self.logicalDayKey(now)
         let chargeAnchorDay = AnalyticsEngine.dayString(nowTs, offsetSec: TimeZone.current.secondsFromGMT(for: now))
         let hrvEpoch = Baselines.hrvBaselineEpoch()
         let recoveryEpoch = Baselines.recoveryBaselineEpoch()
@@ -986,17 +1021,19 @@ final class Repository: ObservableObject {
             // and IntelligenceEngine re-keys the computed DAILY row from it; collect those edited days so the
             // merge lets the computed row's SLEEP fields win there (imports still win on every un-edited day).
             let editedDays = Self.userEditedDays(compSleep)
+            let days = Self.mergeActivityFileSteps(
+                into: Self.mergeDaily(imported: imported, computed: computed, userEditedDays: editedDays),
+                activityFile)
+            let today = Self.resolveToday(days: days, logicalKey: logicalKey, localKey: chargeAnchorDay)
             return MergedCaches(
                 importedSleep: fig,
-                days: Self.mergeActivityFileSteps(
-                    into: Self.mergeDaily(imported: imported, computed: computed, userEditedDays: editedDays),
-                    activityFile
-                ),
+                days: days,
                 // From the two buckets BEFORE `mergeDaily` blends them: the rule needs to know which nights
                 // are imported and which are the wearer's own.
                 chargeBaselines: ChargeBaselines.resolve(imported: imported, own: computed,
                                                          anchorDay: chargeAnchorDay,
                                                          hrvEpoch: hrvEpoch, recoveryEpoch: recoveryEpoch),
+                appleCharge: AppleCharge.estimate(day: today?.day ?? logicalKey, apple: apple),
                 sleeps: Self.mergeSleep(imported: impSleep, computed: compSleep),
                 vitalRows: Self.sourceRows(imported: imported, computed: computed, apple: apple),
                 freshness: Self.computeFreshness(imported: imported, computed: computed, apple: apple,
@@ -1014,6 +1051,7 @@ final class Repository: ObservableObject {
         let unchanged = loaded
             && merged.days == days
             && merged.chargeBaselines == chargeBaselines
+            && merged.appleCharge == appleCharge
             && merged.sleeps == sleeps
             && merged.importedSleep == importedSleep
             && merged.vitalRows == vitalRows
@@ -1025,6 +1063,7 @@ final class Repository: ObservableObject {
         self.importedSleep = merged.importedSleep
         self.days = merged.days
         self.chargeBaselines = merged.chargeBaselines
+        self.appleCharge = merged.appleCharge
         self.sleeps = merged.sleeps
         self.vitalRows = merged.vitalRows
         self.freshness = merged.freshness
@@ -2775,6 +2814,13 @@ final class Repository: ObservableObject {
         _ = try? await store.deleteJournal(deviceId: Self.journalDeviceId, day: day, question: question)
     }
 
+    func classifyRides(_ rows: [WorkoutRow], as discipline: RideDiscipline) async throws {
+        guard let store = await ensureStore() else { throw CocoaError(.fileWriteUnknown) }
+        let ids = Self.workoutNamespaces(rawIds: rawPhysiologyReadIds(store: store))
+        try await store.classifyRides(rows, as: discipline, deviceIds: ids)
+        refreshSeq += 1
+    }
+
     /// All workouts (WHOOP + Apple Health + manual + grandfathered detected bouts), newest first.
     ///
     /// Legacy detected bouts remain surfaced with an honest "Detected" badge and stay editable,
@@ -2946,10 +2992,14 @@ final class Repository: ObservableObject {
             // like the avg/max reconcile , the workout-PK upsert would wipe it, and the backend rescore
             // persists the durable value on the next analyze tick.
             let newStrain = row.strain ?? r.strain
-            return WorkoutRow(startTs: row.startTs, endTs: row.endTs, sport: row.sport,
+            var result = WorkoutRow(startTs: row.startTs, endTs: row.endTs, sport: row.sport,
                               source: row.source, durationS: row.durationS, energyKcal: row.energyKcal,
                               avgHr: r.avg, maxHr: newMax, strain: newStrain, distanceM: row.distanceM,
                               zonesJSON: row.zonesJSON, notes: row.notes, steps: row.steps)
+            result.rideLabel = row.rideLabel
+            result.rideOverride = row.rideOverride
+            result.rideDefault = row.rideDefault
+            return result
         }
     }
 

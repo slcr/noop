@@ -20,6 +20,39 @@ final class IntelligenceWatchRecoveryTests: XCTestCase {
                     strain: nil, exerciseCount: nil)
     }
 
+    func testAppleEstimateUsesOnlyPriorAppleDaysAndHandsOffToStrap() throws {
+        let day = "2026-06-10"
+        let prior = (3...9).map { appleRow(day: "2026-06-0\($0)", hrv: 45, rhr: 52) }
+        let future = appleRow(day: "2026-06-11", hrv: 95, rhr: 75)
+        for hrv in [30.0, 45.0, 65.0] {
+            let today = appleRow(day: day, hrv: hrv, rhr: 54)
+            let estimate = try XCTUnwrap(Repository.AppleCharge.estimate(day: day, apple: [future, today] + prior))
+            let expected = WatchRecovery.compute(todaySDNN: hrv, todayRHR: 54,
+                sdnnHistory: Array(repeating: 45, count: 7), rhrHistory: Array(repeating: 52, count: 7))
+            XCTAssertEqual(estimate.score, expected.recovery)
+            for nights in 0..<Baselines.minNightsSeed {
+                XCTAssertEqual(estimate.provisionalScore(for: day, recovery: nil, calibration: nights), estimate.score)
+            }
+            XCTAssertNil(estimate.provisionalScore(for: day, recovery: 0, calibration: 2))
+            XCTAssertNil(estimate.provisionalScore(for: day, recovery: nil, calibration: nil))
+            XCTAssertNil(estimate.provisionalScore(for: day, recovery: nil, calibration: Baselines.minNightsSeed))
+            XCTAssertNil(estimate.provisionalScore(for: future.day, recovery: nil, calibration: 1))
+        }
+    }
+
+    func testAppleEstimateRejectsStaleThinAndMissingInputs() {
+        let day = "2026-06-10"
+        let prior = (3...9).map { appleRow(day: "2026-06-0\($0)", hrv: 45, rhr: nil) }
+        XCTAssertNil(Repository.AppleCharge.estimate(day: day, apple: prior))
+        for hrv: Double? in [nil, 0, 999, .nan] {
+            XCTAssertNil(Repository.AppleCharge.estimate(day: day, apple: prior + [appleRow(day: day, hrv: hrv, rhr: 50)]))
+        }
+        let today = appleRow(day: day, hrv: 50, rhr: nil)
+        let stale = appleRow(day: "2026-05-01", hrv: 45, rhr: nil)
+        XCTAssertNil(Repository.AppleCharge.estimate(day: day, apple: Array(prior.dropFirst()) + [today, stale]))
+        XCTAssertNotNil(Repository.AppleCharge.estimate(day: day, apple: prior + [today]))
+    }
+
     /// Ten consecutive apple-health days (avgHrv + restingHr populated, recovery nil). With ~10 nights the
     /// trailing baseline crosses the engine's minimum, so the LATEST day comes out scored — non-nil recovery
     /// and a non-calibrating confidence — which is the whole point of the fold for a watch-only user.

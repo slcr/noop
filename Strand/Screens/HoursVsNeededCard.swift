@@ -32,9 +32,9 @@ struct HoursVsNeededCard: View {
                 value: pctValue(need.latest),
                 caption: tileCaption(latestDay: need.latestDay, latest: need.latest,
                                      typical: need.typical, suffix: "%"),
-                accent: need.latest.map { StrandPalette.recoveryColor(min(100, $0)) } ?? StrandPalette.textPrimary,
+                accent: need.latest.map { _ in ScoreRamp.rest.tip } ?? StrandPalette.textPrimary,
                 sparkline: spark(need.series),
-                sparkColor: StrandPalette.restColor)
+                sparkColor: ScoreRamp.rest.tip)
                 .frame(maxWidth: .infinity)
         }
     }
