@@ -41,14 +41,18 @@ struct LiftLogView: View {
     var body: some View {
         ScreenScaffold(
             title: "Lift Log",
-            subtitle: "Build a program once, then tap through it at the gym. Kept on \(Platform.deviceNounPhrase).",
-            onRefresh: { await load() }
+            onRefresh: { await load() },
+            topBackground: liquidScaffoldSky()
         ) {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
-                headerCard
                 programsSection
                 weekSection
                 historySection
+                Text("Lifting adds volume and set counts. It never changes your Effort, which stays measured from heart rate.")
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 4)
             }
         }
         // Also on a saved session: the session sheet lives above this screen and cannot tell it
@@ -67,37 +71,6 @@ struct LiftLogView: View {
         }
     }
 
-    // MARK: - Header
-
-    private var headerCard: some View {
-        NoopCard(tint: StrandPalette.effortColor) {
-            VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-                HStack(spacing: NoopMetrics.rowSpacing) {
-                    Image(icon: "dumbbell.fill")
-                        .font(StrandFont.glyph(16, weight: .semibold))
-                        .foregroundStyle(StrandPalette.effortColor)
-                        .frame(width: 30, height: 30)
-                        .background(StrandPalette.effortColor.opacity(0.14),
-                                    in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Your log book")
-                            .font(StrandFont.headline)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                        Text("Programs, sessions and per-set history")
-                            .font(StrandFont.caption)
-                            .foregroundStyle(StrandPalette.textSecondary)
-                    }
-                    Spacer(minLength: 0)
-                }
-                Text("Lifting adds volume and set counts. It never changes your Effort, which stays measured from heart rate.")
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-    }
-
     // MARK: - Programs
 
     private var programsSection: some View {
@@ -109,76 +82,89 @@ struct LiftLogView: View {
             } else if programs.isEmpty {
                 emptyState
             } else {
-                ForEach(programs, id: \.id) { program in
-                    programRow(program)
+                NoopCard(padding: 0) {
+                    VStack(spacing: 0) {
+                        ForEach(Array(programs.enumerated()), id: \.element.id) { idx, program in
+                            programRow(program)
+                            if idx < programs.count - 1 {
+                                Divider().overlay(StrandPalette.hairline)
+                                    .padding(.leading, NoopMetrics.cardPadding)
+                            }
+                        }
+                    }
                 }
             }
 
-            HStack(spacing: NoopMetrics.rowSpacing) {
-                Button {
-                    editing = ProgramEditTarget(id: "new", program: nil)
-                } label: {
-                    Label("New program", systemImage: "plus")
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: NoopMetrics.rowSpacing) {
+                    newProgramButton(fullWidth: true).fixedSize(horizontal: true, vertical: false)
+                        .frame(maxWidth: .infinity)
+                    importProgramButton(fullWidth: false).fixedSize(horizontal: true, vertical: false)
                 }
-                .buttonStyle(NoopButtonStyle(.secondary))
-
-                // Filling a dozen exercise lines by hand on a phone is the most tedious thing in the
-                // feature; a spreadsheet on a computer does it in a couple of minutes.
-                Button {
-                    importing = true
-                } label: {
-                    Label("Import", systemImage: "tablecells")
+                VStack(spacing: NoopMetrics.rowSpacing) {
+                    newProgramButton(fullWidth: true)
+                    importProgramButton(fullWidth: true)
                 }
-                .buttonStyle(NoopButtonStyle(.secondary))
             }
         }
+    }
+
+    private func newProgramButton(fullWidth: Bool) -> some View {
+        Button {
+            editing = ProgramEditTarget(id: "new", program: nil)
+        } label: {
+            Label("New program", systemImage: "plus")
+        }
+        .buttonStyle(NoopButtonStyle(.secondary, fullWidth: fullWidth))
+    }
+
+    // Filling a dozen exercise lines by hand on a phone is the most tedious thing in the
+    // feature; a spreadsheet on a computer does it in a couple of minutes.
+    private func importProgramButton(fullWidth: Bool) -> some View {
+        Button {
+            importing = true
+        } label: {
+            Label("Import", icon: "tray.and.arrow.down")
+        }
+        .buttonStyle(NoopButtonStyle(.secondary, fullWidth: fullWidth))
     }
 
     private var emptyState: some View {
-        NoopCard {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("No programs yet")
-                    .font(StrandFont.headline)
-                    .foregroundStyle(StrandPalette.textPrimary)
-                Text("A program is a name and an ordered list of exercises with your targets — working sets, reps, weight, rest and your own technique note.")
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
+        DataPendingNote(
+            title: "No programs yet",
+            message: "A program is a name and an ordered list of exercises with your targets — working sets, reps, weight, rest and your own technique note.",
+            symbol: "dumbbell.fill"
+        )
     }
 
     private func programRow(_ program: LiftProgramRow) -> some View {
-        NoopCard {
-            HStack(spacing: NoopMetrics.gap) {
-                Button {
-                    editing = ProgramEditTarget(id: program.id, program: program)
-                } label: {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(program.name)
-                            .font(StrandFont.headline)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                        if let note = program.note, !note.isEmpty {
-                            Text(note)
-                                .font(StrandFont.caption)
-                                .foregroundStyle(StrandPalette.textSecondary)
-                                .lineLimit(3)
-                        }
-                        Text("Tap to edit")
-                            .font(StrandFont.footnote)
-                            .foregroundStyle(StrandPalette.textTertiary)
+        HStack(spacing: NoopMetrics.gap) {
+            Button {
+                editing = ProgramEditTarget(id: program.id, program: program)
+            } label: {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(program.name)
+                        .font(StrandFont.headline)
+                        .foregroundStyle(StrandPalette.textPrimary)
+                    if let note = program.note, !note.isEmpty {
+                        Text(note)
+                            .font(StrandFont.caption)
+                            .foregroundStyle(StrandPalette.textSecondary)
+                            .lineLimit(2)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
-
-                Button(session.isActive ? "Running" : "Start") { Task { await start(program) } }
-                    .buttonStyle(.noopPrimary)
-                    .frame(maxWidth: 110)
-                    .accessibilityLabel("Start this program")
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+
+            Button(session.isActive ? "Running" : "Start") { Task { await start(program) } }
+                .buttonStyle(.noopPrimary)
+                .frame(maxWidth: 104)
+                .accessibilityLabel("Start this program")
         }
+        .padding(.horizontal, NoopMetrics.cardPadding)
+        .padding(.vertical, 14)
     }
 
     // MARK: - Start a session
@@ -239,11 +225,17 @@ struct LiftLogView: View {
                         }
                         // The band is named and sourced, never phrased as a target NOOP sets for
                         // anyone: this is not a medical device and does not prescribe.
-                        Text("Counted from the muscles you assigned each exercise: direct sets count once, indirect ones half. The tick is about 4 sets a week — below that, studies across GROUPS of people stop reliably detecting growth. It is a research reference, not a target for you, and above it gains continue with strongly diminishing returns and no clear ceiling, so the bar has no \"full\".")
-                            .font(StrandFont.footnote)
-                            .foregroundStyle(StrandPalette.textTertiary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.top, 2)
+                        DisclosureGroup("About") {
+                            Text("Counted from the muscles you assigned each exercise: direct sets count once, indirect ones half. The tick is about 4 sets a week — below that, studies across GROUPS of people stop reliably detecting growth. It is a research reference, not a target for you, and above it gains continue with strongly diminishing returns and no clear ceiling, so the bar has no \"full\".")
+                                .font(StrandFont.footnote)
+                                .foregroundStyle(StrandPalette.textTertiary)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.top, 6)
+                        }
+                        .font(StrandFont.footnote.weight(.medium))
+                        .foregroundStyle(StrandPalette.textSecondary)
+                        .tint(StrandPalette.textSecondary)
+                        .padding(.top, 4)
                     }
                 }
             }
@@ -289,7 +281,7 @@ struct LiftLogView: View {
             }
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(StrandPalette.surfaceRaised)
+                    Capsule().fill(NoopVisualStyle.inset)
                     Capsule()
                         // Muted below the floor — below it growth is not reliably detectable, which
                         // is worth showing — and the ordinary accent above it. Never a "done" colour.
@@ -323,37 +315,46 @@ struct LiftLogView: View {
                         .foregroundStyle(StrandPalette.textSecondary)
                 }
             } else {
-                ForEach(history, id: \.id) { session in
-                    Button {
-                        viewing = SessionDetailTarget(id: session.id, session: session)
-                    } label: {
-                        historyRow(session)
+                NoopCard(padding: 0) {
+                    VStack(spacing: 0) {
+                        ForEach(Array(history.enumerated()), id: \.element.id) { idx, session in
+                            Button {
+                                viewing = SessionDetailTarget(id: session.id, session: session)
+                            } label: {
+                                historyRow(session)
+                            }
+                            .buttonStyle(.plain)
+                            if idx < history.count - 1 {
+                                Divider().overlay(StrandPalette.hairline)
+                                    .padding(.leading, NoopMetrics.cardPadding)
+                            }
+                        }
                     }
-                    .buttonStyle(.plain)
                 }
             }
         }
     }
 
     private func historyRow(_ session: LiftSessionRow) -> some View {
-        NoopCard {
-            HStack(spacing: NoopMetrics.gap) {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(session.programName ?? String(localized: "Session"))
-                        .font(StrandFont.headline)
-                        .foregroundStyle(StrandPalette.textPrimary)
-                    Text(Date(timeIntervalSince1970: TimeInterval(session.startTs))
-                            .formatted(date: .abbreviated, time: .shortened))
-                        .font(StrandFont.caption)
-                        .foregroundStyle(StrandPalette.textSecondary)
-                }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
-                    .font(StrandFont.glyph(12, weight: .semibold))
+        HStack(spacing: NoopMetrics.gap) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(session.programName ?? String(localized: "Session"))
+                    .font(StrandFont.headline)
+                    .foregroundStyle(StrandPalette.textPrimary)
+                Text(Date(timeIntervalSince1970: TimeInterval(session.startTs))
+                        .formatted(date: .abbreviated, time: .shortened))
+                    .font(StrandFont.caption)
                     .foregroundStyle(StrandPalette.textSecondary)
-                    .accessibilityHidden(true)
             }
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right")
+                .font(StrandFont.glyph(12, weight: .semibold))
+                .foregroundStyle(StrandPalette.textTertiary)
+                .accessibilityHidden(true)
         }
+        .padding(.horizontal, NoopMetrics.cardPadding)
+        .padding(.vertical, 14)
+        .contentShape(Rectangle())
     }
 
     // MARK: - Load

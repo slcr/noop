@@ -33,6 +33,7 @@ struct WorkoutDetailView: View {
     @EnvironmentObject private var repo: Repository
     @StateObject private var profile = ProfileStore()
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
 
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
     @AppStorage(UnitPrefs.distanceSystemKey) private var distanceSystemRaw = ""
@@ -211,14 +212,35 @@ struct WorkoutDetailView: View {
         case .yoga, .stretching: return "workoutYoga"
         case .rowing, .rowMachine: return "workoutRow"
         case .tennis: return "workoutTennis"
-        default: return "sceneMorning"
+        default:
+            let hour = Calendar.current.component(.hour, from: Date(timeIntervalSince1970: TimeInterval(row.startTs)))
+            return DayCycleScene.assetName(hour: hour)
         }
     }
 
     private var workoutScene: some View {
         Color.clear.overlay {
-            Image(sceneName).resizable().scaledToFill()
+            Image(sceneName)
+                .resizable()
+                .scaledToFill()
+                .saturation(colorScheme == .dark ? 0.88 : 1.0)
+                .brightness(colorScheme == .dark ? -0.14 : 0)
         }
+        .overlay {
+            if colorScheme == .dark {
+                // Cool twilight grade matching ScoreScenes dark variants so daytime workout photos
+                // sit calmly under dark-mode chrome without glaring highlights.
+                LinearGradient(
+                    colors: [
+                        NoopVisualStyle.canvas.opacity(0.46),
+                        NoopVisualStyle.canvas.opacity(0.28)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            }
+        }
+        .overlay(AtmosphericGrainOverlay(fadesBottom: false))
         .clipped()
         .mask(LinearGradient(stops: [
             .init(color: .black, location: 0.35),
@@ -228,8 +250,9 @@ struct WorkoutDetailView: View {
     }
 
     private var headerCard: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-            Label(WorkoutSource.displaySport(row.classifiedSport), systemImage: sportSymbol(row.classifiedSport))
+        let shape = RoundedRectangle(cornerRadius: NoopVisualStyle.cardRadius, style: .continuous)
+        return VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+            Label(WorkoutSource.displaySport(row.classifiedSport), icon: sportSymbol(row.classifiedSport))
                 .font(StrandFont.title2)
                 .accessibilityAddTraits(.isHeader)
             Text("\(dateLabel(row.startTs)) · \(timeRangeLabel(row.startTs, row.endTs))")
@@ -257,7 +280,8 @@ struct WorkoutDetailView: View {
             }
         }
         .padding(NoopMetrics.space4)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: NoopMetrics.cardRadius))
+        .frostedGlass(in: shape)
+        .softLift(in: shape)
         .padding(.top, 128)
     }
 

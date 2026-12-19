@@ -2454,6 +2454,7 @@ private struct SleepPerformanceNightScene: View {
                     }
                 }
                 .frame(width: w, height: h, alignment: .center)
+                .overlay(AtmosphericGrainOverlay(fadesBottom: false))
                 .clipped()
                 .allowsHitTesting(false)
 

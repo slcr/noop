@@ -92,7 +92,8 @@ struct WeeklyDigestView: View {
                        // is byte-identical layout. The content is kept in its inner VStack(sectionGap=22)
                        // for pixel-identical spacing (the scaffold stack is 20pt), so the win is partial
                        // until those rows are promoted to direct children.
-                       lazy: true) {
+                       lazy: true,
+                       topBackground: liquidScaffoldSky()) {
             if repo.days.isEmpty {
                 ComingSoon(what: repo.loaded
                     ? "A weekly digest needs a few days of history. Wear your strap or import your WHOOP export in Data Sources."

@@ -123,7 +123,7 @@ struct CaffeineLogCard: View {
             store.log(drink, at: at)
         } label: {
             VStack(spacing: 6) {
-                Image(systemName: drink.symbol)
+                Image(icon: drink.symbol)
                     .font(StrandFont.glyph(18, weight: .medium))
                     .foregroundStyle(count > 0 ? StrandPalette.accent : StrandPalette.textSecondary)
                     .frame(height: 22)

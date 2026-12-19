@@ -132,10 +132,9 @@ struct WhatsNewView: View {
         HStack {
             Spacer()
             Button(action: onClose) {
-                Text("Got it").frame(minWidth: 120).padding(.vertical, 4)
+                Text("Got it").frame(minWidth: 100)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(StrandPalette.accent)
+            .buttonStyle(NoopButtonStyle(.primary))
             .keyboardShortcut(.defaultAction)
         }
         .padding(16)

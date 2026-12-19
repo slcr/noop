@@ -434,14 +434,13 @@ struct LiquidTodayView: View {
                     // Reduce-motion (and low-power) users get the same sky posed still — no twinkle/breath.
                     // Also static until the first data load settles, so launch isn't fighting a live sky too.
                     // "Sky behind cards" (opt-in): fill the whole backdrop with a softer settle so the sky
-                    // reads under every card, instead of the default 340 top band that dissolves to canvas.
+                    // reads under every card, instead of the default 360 top band that dissolves to canvas.
                     Group {
                         if poseStill || !dataLoaded { LiquidSkyStatic(hour: liveHour, settleStrength: skyBehindCards ? 0.78 : 1) }
                         else { LiquidSky(hour: liveHour, settleStrength: skyBehindCards ? 0.78 : 1) }
                     }
                     .frame(maxWidth: .infinity)
-                    .frame(height: skyBehindCards ? nil : 340, alignment: .top)
-                    .overlay(alignment: .top) { DashboardLight() }
+                    .frame(height: skyBehindCards ? nil : 360, alignment: .top)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
                 }
@@ -1375,8 +1374,8 @@ struct LiquidTodayView: View {
     private func workoutCard(_ w: WorkoutRow) -> some View {
         card {
             HStack(spacing: NoopMetrics.space3) {
-                Image(systemName: sportSymbol(w.classifiedSport))
-                    .font(StrandFont.title2)
+                Image(icon: sportSymbol(w.classifiedSport))
+                    .font(StrandFont.glyph(18, weight: .semibold))
                     .foregroundStyle(NoopVisualStyle.activityRing)
                     .frame(width: 38, height: 38)
                     .background(NoopVisualStyle.activityRing.opacity(0.11), in: Circle())

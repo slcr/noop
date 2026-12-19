@@ -19,21 +19,20 @@ struct StorageView: View {
 
     var body: some View {
         ScreenScaffold(title: "Storage",
-                       subtitle: "Where NOOP's on-device space is going, and a one-tap clean-up.") {
+                       subtitle: "Where NOOP's on-device space is going, and a one-tap clean-up.",
+                       topBackground: liquidScaffoldSky()) {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
                 if loading && report == nil {
                     StatePill("Measuring…", tone: .accent, pulsing: true)
-                        .staggeredAppear(index: 0)
                 } else if let report {
-                    breakdownCard(report).staggeredAppear(index: 0)
-                    cleanUpCard(report).staggeredAppear(index: 1)
+                    breakdownCard(report)
+                    cleanUpCard(report)
                 } else {
                     DataPendingNote(title: "Storage unavailable",
                                     message: "Couldn't read the local store right now. Try again in a moment.",
                                     symbol: "internaldrive")
-                        .staggeredAppear(index: 0)
                 }
-                explainerCard.staggeredAppear(index: 2)
+                explainerCard
             }
         }
         .task { await load() }
@@ -42,35 +41,38 @@ struct StorageView: View {
     // MARK: - Cards
 
     private func breakdownCard(_ r: AppModel.StorageReport) -> some View {
-        StrandCard {
-            VStack(alignment: .leading, spacing: NoopMetrics.cardInnerSpacing) {
-                Text("On-device footprint")
-                    .font(StrandFont.headline)
-                    .foregroundStyle(StrandPalette.textPrimary)
+        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+            Text("On-device footprint")
+                .font(StrandFont.headline)
+                .foregroundStyle(StrandPalette.textPrimary)
+                .padding(.horizontal, 4)
 
-                row(icon: "cylinder.split.1x2",
-                    label: "Health database",
-                    bytes: r.db,
-                    tint: StrandPalette.accent)
-                Divider().overlay(StrandPalette.hairline)
-                row(icon: "tray.full",
-                    label: "Leftover import copies",
-                    bytes: r.inbox,
-                    tint: r.inbox > 0 ? StrandPalette.statusWarning : StrandPalette.textTertiary,
-                    note: r.inbox > 0 ? "Reclaimable" : nil)
-                Divider().overlay(StrandPalette.hairline)
-                row(icon: "clock.arrow.circlepath",
-                    label: "Import temp files",
-                    bytes: r.importTemp,
-                    tint: r.importTemp > 0 ? StrandPalette.statusWarning : StrandPalette.textTertiary,
-                    note: r.importTemp > 0 ? "Reclaimable" : nil)
+            NoopCard(padding: 0) {
+                VStack(spacing: 0) {
+                    row(icon: "externaldrive.fill",
+                        label: "Health database",
+                        bytes: r.db,
+                        tint: NoopVisualStyle.iconBlue)
+                    Divider().overlay(StrandPalette.hairline).padding(.leading, 58)
+                    row(icon: "tray.full",
+                        label: "Leftover import copies",
+                        bytes: r.inbox,
+                        tint: r.inbox > 0 ? StrandPalette.statusWarning : StrandPalette.textTertiary,
+                        note: r.inbox > 0 ? "Reclaimable" : nil)
+                    Divider().overlay(StrandPalette.hairline).padding(.leading, 58)
+                    row(icon: "clock.arrow.circlepath",
+                        label: "Import temp files",
+                        bytes: r.importTemp,
+                        tint: r.importTemp > 0 ? StrandPalette.statusWarning : StrandPalette.textTertiary,
+                        note: r.importTemp > 0 ? "Reclaimable" : nil)
+                }
             }
         }
     }
 
     private func cleanUpCard(_ r: AppModel.StorageReport) -> some View {
         let reclaimable = r.inbox + r.importTemp
-        return StrandCard {
+        return NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.cardInnerSpacing) {
                 Text("Clean up")
                     .font(StrandFont.headline)
@@ -104,10 +106,18 @@ struct StorageView: View {
     }
 
     private var explainerCard: some View {
-        DataPendingNote(
-            title: "Why does this grow?",
-            message: "When you import an Apple Health or WHOOP export, iOS hands NOOP a private copy of the file. NOOP reads it, saves your data into the health database, then deletes the copy. Older builds didn't delete every copy. This screen reclaims any that were left behind.",
-            symbol: "questionmark.circle")
+        NoopCard {
+            DisclosureGroup("Why does this grow?") {
+                Text("When you import an Apple Health or WHOOP export, iOS hands NOOP a private copy of the file. NOOP reads it, saves your data into the health database, then deletes the copy. Older builds didn't delete every copy. This screen reclaims any that were left behind.")
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
+            }
+            .font(StrandFont.subhead.weight(.medium))
+            .foregroundStyle(StrandPalette.textSecondary)
+            .tint(StrandPalette.textSecondary)
+        }
     }
 
     // MARK: - Row
@@ -116,9 +126,10 @@ struct StorageView: View {
                      tint: Color, note: LocalizedStringKey? = nil) -> some View {
         HStack(spacing: NoopMetrics.space3) {
             Image(icon: icon)
-                .font(StrandFont.headline)
+                .font(StrandFont.glyph(15, weight: .semibold))
                 .foregroundStyle(tint)
-                .frame(width: 24)
+                .frame(width: 30, height: 30)
+                .background(tint.opacity(0.12), in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(label)
@@ -135,6 +146,9 @@ struct StorageView: View {
                 .font(StrandFont.bodyNumber)
                 .foregroundStyle(StrandPalette.textSecondary)
         }
+        .padding(.horizontal, NoopMetrics.cardPadding)
+        .padding(.vertical, 12)
+        .frame(minHeight: 48)
     }
 
     // MARK: - Data

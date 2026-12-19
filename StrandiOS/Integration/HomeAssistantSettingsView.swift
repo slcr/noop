@@ -21,8 +21,10 @@ struct HomeAssistantSettingsView: View {
     }
 
     var body: some View {
-        ScreenScaffold(title: "Home Assistant", subtitle: "Send WHOOP data from NOOP to your own Home Assistant instance.") {
-            VStack(spacing: 14) {
+        ScreenScaffold(title: "Home Assistant",
+                       subtitle: "Send WHOOP data from NOOP to your own Home Assistant instance.",
+                       topBackground: liquidScaffoldSky()) {
+            VStack(spacing: NoopMetrics.gap) {
                 connectionCard
                 exportCard
             }
@@ -30,10 +32,18 @@ struct HomeAssistantSettingsView: View {
     }
 
     private var connectionCard: some View {
-        StrandCard(padding: 20) {
+        NoopCard {
             VStack(alignment: .leading, spacing: 12) {
-                Label("Connection", icon: "house.fill")
-                    .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
+                HStack(spacing: 12) {
+                    Image(icon: "house.fill")
+                        .font(StrandFont.glyph(16, weight: .semibold))
+                        .foregroundStyle(NoopVisualStyle.iconCyan)
+                        .frame(width: 32, height: 32)
+                        .background(NoopVisualStyle.iconCyan.opacity(0.12), in: Circle())
+                        .accessibilityHidden(true)
+                    Text("Connection")
+                        .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
+                }
                 TextField("https://homeassistant.example.com", text: $endpoint)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
@@ -53,13 +63,19 @@ struct HomeAssistantSettingsView: View {
                     Text("Preview: sensor.\(sanitizedPrefix)_recovery, sensor.\(sanitizedPrefix)_heart_rate")
                         .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                 }
-                HStack {
-                    Button("Save connection", action: saveConnection)
-                        .buttonStyle(.borderedProminent)
-                        .tint(StrandPalette.accent)
-                    Button("Test connection", action: testConnection)
-                        .buttonStyle(.bordered)
-                        .disabled(isWorking || !hasSavedToken)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: NoopMetrics.rowSpacing) {
+                        NoopButton("Save connection", kind: .primary, action: saveConnection)
+                            .fixedSize(horizontal: true, vertical: false)
+                        NoopButton("Test connection", kind: .secondary, action: testConnection)
+                            .fixedSize(horizontal: true, vertical: false)
+                            .disabled(isWorking || !hasSavedToken)
+                    }
+                    VStack(spacing: NoopMetrics.rowSpacing) {
+                        NoopButton("Save connection", kind: .primary, fullWidth: true, action: saveConnection)
+                        NoopButton("Test connection", kind: .secondary, fullWidth: true, action: testConnection)
+                            .disabled(isWorking || !hasSavedToken)
+                    }
                 }
                 if hasSavedToken {
                     Button("Remove saved token", role: .destructive) {
@@ -69,14 +85,15 @@ struct HomeAssistantSettingsView: View {
                         status = "Saved token removed from this iPhone."
                         statusIsError = false
                     }
-                    .font(StrandFont.caption)
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.statusCritical)
                 }
                 Text("Create a Home Assistant long-lived access token in your HA profile. The token stays in iOS Keychain (accessible after first unlock for background sync). NOOP only writes sensor states; it never reads data or commands from Home Assistant.")
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let status {
                     Text(status).font(StrandFont.caption)
-                        .foregroundStyle(statusIsError ? .red : StrandPalette.accent)
+                        .foregroundStyle(statusIsError ? StrandPalette.statusCritical : StrandPalette.statusPositive)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -84,13 +101,21 @@ struct HomeAssistantSettingsView: View {
     }
 
     private var exportCard: some View {
-        StrandCard(padding: 20) {
-            VStack(alignment: .leading, spacing: 10) {
-                Label("NOOP sensors", icon: "waveform.path.ecg")
-                    .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
+        NoopCard {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 12) {
+                    Image(icon: "waveform.path.ecg")
+                        .font(StrandFont.glyph(16, weight: .semibold))
+                        .foregroundStyle(NoopVisualStyle.iconGreen)
+                        .frame(width: 32, height: 32)
+                        .background(NoopVisualStyle.iconGreen.opacity(0.12), in: Circle())
+                        .accessibilityHidden(true)
+                    Text("NOOP sensors")
+                        .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
+                }
                 Toggle(isOn: $automaticExport) {
                     Text("Automatically push in background & after sync")
-                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                        .font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch).tint(StrandPalette.accent)
                 .disabled(!hasSavedToken || endpoint.isEmpty)
@@ -113,12 +138,12 @@ struct HomeAssistantSettingsView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Button(action: exportNow) {
-                    HStack {
-                        if isWorking { ProgressView().tint(.white) }
+                    HStack(spacing: NoopMetrics.space2) {
+                        if isWorking { ProgressView().controlSize(.small).tint(StrandPalette.onAccent) }
                         Text("Send latest data now")
                     }
                 }
-                .buttonStyle(.borderedProminent).tint(StrandPalette.accent)
+                .buttonStyle(NoopButtonStyle(.primary, fullWidth: true))
                 .disabled(isWorking || !hasSavedToken || endpoint.isEmpty)
                 Text("Home Assistant's REST state API creates entities such as sensor.\(sanitizedPrefix)_recovery with device_class and state_class metadata — zero HA YAML required.")
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)

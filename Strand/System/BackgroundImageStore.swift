@@ -215,6 +215,7 @@ struct BackgroundImageBackdrop: View {
         if let image = store.image {
             scaled(image)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .overlay(AtmosphericGrainOverlay(fadesBottom: false))
                 .clipped()
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)

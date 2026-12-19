@@ -201,7 +201,8 @@ struct AppleHealthView: View {
                        // inner VStack(spacing: sectionGap=22) to preserve the 22pt inter-section spacing
                        // (the scaffold stack is 20pt), so the lazy win is partial until those sections are
                        // promoted to direct children — kept as one node here to stay pixel-identical.
-                       lazy: true) {
+                       lazy: true,
+                       topBackground: liquidScaffoldSky()) {
             if loaded && !hasAnyData {
                 #if os(iOS)
                 // No data yet, but iOS can grant live access right here — keep the Enable card above
@@ -431,8 +432,7 @@ struct AppleHealthView: View {
                     } label: {
                         Label("Enable Apple Health", icon: "heart.fill")
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(StrandPalette.metricCyan)
+                    .buttonStyle(NoopButtonStyle(.primary, fullWidth: true))
                     if health.auth == .denied {
                         Text("If you don't see the prompt, enable NOOP under Settings › Health › Data Access & Devices.")
                             .font(StrandFont.footnote)
@@ -464,8 +464,7 @@ struct AppleHealthView: View {
                     } label: {
                         Label("Sync now", icon: "arrow.triangle.2.circlepath")
                     }
-                    .buttonStyle(.bordered)
-                    .tint(StrandPalette.metricCyan)
+                    .buttonStyle(NoopButtonStyle(.secondary))
                     .disabled(health.syncing)
                 }
 

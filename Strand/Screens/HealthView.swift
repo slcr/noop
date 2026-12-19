@@ -151,7 +151,7 @@ private struct SyncStatusSection: View {
 
     private var syncButton: some View {
         Button { model.ble.syncNow() } label: {
-            Label(live.backfilling ? "Syncing…" : "Sync now", systemImage: "arrow.triangle.2.circlepath")
+            Label(live.backfilling ? "Syncing…" : "Sync now", icon: "arrow.triangle.2.circlepath")
                 .font(StrandFont.subhead)
                 .frame(minHeight: 44)
         }
@@ -1246,7 +1246,7 @@ private struct VitalsSection: View {
                 Text("Vital Signs").font(StrandFont.title2)
                 Spacer()
                 if !flagged.isEmpty {
-                    Label("\(flagged.count) outside range", systemImage: "exclamationmark.circle.fill")
+                    Label("\(flagged.count) outside range", icon: "exclamationmark.circle.fill")
                         .font(StrandFont.footnote)
                         .foregroundStyle(NoopVisualStyle.primaryText)
                         .padding(.horizontal, 10).padding(.vertical, 6)
@@ -1364,7 +1364,7 @@ private struct HealthMonitorReadingRow: View {
                 .padding(.vertical, 8)
             } label: {
                 HStack(spacing: 10) {
-                    Image(systemName: symbol)
+                    Image(icon: symbol)
                         .font(StrandFont.glyph(17, weight: .semibold))
                         .foregroundStyle(reading.metricColor)
                         .frame(width: 35, height: 35)
@@ -1381,7 +1381,7 @@ private struct HealthMonitorReadingRow: View {
                         }
                         HStack(spacing: 4) {
                             if reading.isRangeException {
-                                Image(systemName: "exclamationmark.circle.fill")
+                                Image(icon: "exclamationmark.circle.fill")
                                     .foregroundStyle(NoopVisualStyle.iconOrange)
                             }
                             Text(reading.caveat ?? reading.direction ?? reading.stateText)

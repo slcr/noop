@@ -346,14 +346,6 @@ struct RhythmView: View {
                 summaryCard
                 plotCard
                 statsCard
-                if let rhythmExportURL {
-                    // #1298: hand the clinician the DATA, never a verdict. A neutral CSV export.
-                    ShareLink(item: rhythmExportURL) {
-                        Label("Share", icon: "square.and.arrow.up")
-                            .font(StrandFont.subhead)
-                    }
-                    .tint(StrandPalette.restColor)
-                }
             }
 
             methodologyCard
@@ -420,6 +412,13 @@ struct RhythmView: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text("LAST NIGHT").strandOverline()
                     Spacer()
+                    if let rhythmExportURL {
+                        ShareLink(item: rhythmExportURL) {
+                            Label("Share", icon: "square.and.arrow.up")
+                                .font(StrandFont.footnote.weight(.medium))
+                        }
+                        .tint(StrandPalette.restColor)
+                    }
                     ScoreStatePill(confidenceState, text: confidenceText)
                 }
                 statusChip
@@ -489,42 +488,62 @@ struct RhythmView: View {
         }
     }
 
-    // MARK: Stats card — the descriptive numbers (equal-height tiles)
+    // MARK: Stats card — the descriptive numbers in one calm card
 
     private var statsCard: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             SectionHeader("The numbers", overline: "DESCRIPTIVE STATS")
-            HStack(spacing: NoopMetrics.gap) {
-                StatTile(label: "SHORT AXIS",
-                         value: fmt(headlineWindow?.sd1, "%.0f"),
-                         caption: String(localized: "SD1 · ms"),
-                         accent: StrandPalette.restBright)
-                StatTile(label: "LONG AXIS",
-                         value: fmt(headlineWindow?.sd2, "%.0f"),
-                         caption: String(localized: "SD2 · ms"),
-                         accent: StrandPalette.restColor)
-            }
-            HStack(spacing: NoopMetrics.gap) {
-                StatTile(label: "CLOUD SHAPE",
-                         value: fmt(headlineWindow?.sd1sd2, "%.2f"),
-                         caption: String(localized: "SD1:SD2 ratio"),
-                         accent: StrandPalette.metricCyan)
-                StatTile(label: "BEAT-TO-BEAT",
-                         value: percent(headlineWindow?.normRmssd),
-                         caption: String(localized: "variation index"),
-                         accent: StrandPalette.metricPurple)
-            }
-            HStack(spacing: NoopMetrics.gap) {
-                StatTile(label: "EXTRA / SKIPPED",
-                         value: percent(headlineWindow?.ectopicFraction),
-                         caption: String(localized: "of beats"),
-                         accent: StrandPalette.restColor)
-                StatTile(label: "BEATS READ",
-                         value: headlineWindow.map { "\($0.nBeats)" } ?? "—",
-                         caption: String(localized: "clean intervals"),
-                         accent: StrandPalette.textSecondary)
+            NoopCard(padding: 0) {
+                VStack(spacing: 0) {
+                    statPairRow(
+                        ("SHORT AXIS", fmt(headlineWindow?.sd1, "%.0f"), String(localized: "SD1 · ms"), StrandPalette.restBright),
+                        ("LONG AXIS", fmt(headlineWindow?.sd2, "%.0f"), String(localized: "SD2 · ms"), StrandPalette.restColor)
+                    )
+                    Divider().overlay(StrandPalette.hairline)
+                    statPairRow(
+                        ("CLOUD SHAPE", fmt(headlineWindow?.sd1sd2, "%.2f"), String(localized: "SD1:SD2 ratio"), StrandPalette.metricCyan),
+                        ("BEAT-TO-BEAT", percent(headlineWindow?.normRmssd), String(localized: "variation index"), StrandPalette.metricPurple)
+                    )
+                    Divider().overlay(StrandPalette.hairline)
+                    statPairRow(
+                        ("EXTRA / SKIPPED", percent(headlineWindow?.ectopicFraction), String(localized: "of beats"), StrandPalette.restColor),
+                        ("BEATS READ", headlineWindow.map { "\($0.nBeats)" } ?? "—", String(localized: "clean intervals"), StrandPalette.textSecondary)
+                    )
+                }
             }
         }
+    }
+
+    private func statPairRow(
+        _ left: (LocalizedStringKey, String, String, Color),
+        _ right: (LocalizedStringKey, String, String, Color)
+    ) -> some View {
+        HStack(spacing: 0) {
+            statCell(label: left.0, value: left.1, caption: left.2, accent: left.3)
+            Rectangle()
+                .fill(StrandPalette.hairline)
+                .frame(width: 0.5)
+                .padding(.vertical, 12)
+            statCell(label: right.0, value: right.1, caption: right.2, accent: right.3)
+        }
+    }
+
+    private func statCell(label: LocalizedStringKey, value: String, caption: String, accent: Color) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(label).strandOverline()
+            Text(value)
+                .font(StrandFont.number(22))
+                .foregroundStyle(accent)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text(caption)
+                .font(StrandFont.caption)
+                .foregroundStyle(StrandPalette.textTertiary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, NoopMetrics.cardPadding)
+        .padding(.vertical, 14)
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Empty / thin-night state
@@ -553,14 +572,17 @@ struct RhythmView: View {
     // MARK: Methodology
 
     private var methodologyCard: some View {
-        StrandCard {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("How this is measured").strandOverline()
+        NoopCard {
+            DisclosureGroup("How this is measured") {
                 Text("During quiet, still, resting windows, NOOP looks at the timing between your heartbeats (R-R intervals) and draws their Poincaré scatter. From the cloud it computes its short and long axes (SD1, SD2) and a few plain regularity numbers. Movement and noisy windows are skipped, not shown. These are transparent, published descriptive statistics: a picture of your timing, never a clinical measurement.")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
             }
+            .font(StrandFont.subhead.weight(.medium))
+            .foregroundStyle(StrandPalette.textSecondary)
+            .tint(StrandPalette.textSecondary)
         }
     }
 

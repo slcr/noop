@@ -65,7 +65,6 @@ struct LabBookView: View {
         ) {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 headerCard
-                importCard
                 if !loaded {
                     ComingSoon(what: "Reading your logbook…", symbol: "books.vertical")
                 } else if markers.isEmpty {
@@ -106,17 +105,17 @@ struct LabBookView: View {
         }
     }
 
-    // MARK: - Header (count + scope + actions)
+    // MARK: - Header (count + add + CSV import in one compact card)
 
     private var headerCard: some View {
-        NoopCard(tint: StrandPalette.metricCyan) {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 10) {
+        NoopCard {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 12) {
                     Image(icon: "books.vertical.fill")
-                        .font(StrandFont.glyph(16, weight: .semibold))
-                        .foregroundStyle(StrandPalette.metricCyan)
-                        .frame(width: 30, height: 30)
-                        .background(StrandPalette.metricCyan.opacity(0.14), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                        .font(StrandFont.glyph(17, weight: .semibold))
+                        .foregroundStyle(NoopVisualStyle.iconBlue)
+                        .frame(width: 34, height: 34)
+                        .background(NoopVisualStyle.iconBlue.opacity(0.12), in: Circle())
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(countLine).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
@@ -128,24 +127,53 @@ struct LabBookView: View {
                         showingDisclaimer = true
                     } label: {
                         Image(icon: "info.circle")
-                            .font(StrandFont.glyph(16, weight: .regular))
+                            .font(StrandFont.glyph(17, weight: .regular))
                             .foregroundStyle(StrandPalette.textTertiary)
+                            .frame(width: 32, height: 32)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("What Lab Book is (and isn't)")
                 }
-                Text("It's a notebook, not a lab. NOOP lines up the numbers you enter. It doesn't test, read, or judge them. Not medical advice.")
-                    .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Button {
-                    showingEditor = true
-                } label: {
-                    Label("Add a reading", systemImage: "plus")
+
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: NoopMetrics.rowSpacing) {
+                        addReadingButton(fullWidth: false).fixedSize(horizontal: true, vertical: false)
+                        importCsvButton(fullWidth: false).fixedSize(horizontal: true, vertical: false)
+                    }
+                    VStack(spacing: NoopMetrics.rowSpacing) {
+                        addReadingButton(fullWidth: true)
+                        importCsvButton(fullWidth: true)
+                    }
                 }
-                .buttonStyle(.noopPrimary)
-                .accessibilityLabel("Add a marker reading")
+
+                if let s = csvSummary {
+                    Text(s).font(StrandFont.footnote)
+                        .foregroundStyle(csvFailed ? StrandPalette.statusWarning : StrandPalette.statusPositive)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
+    }
+
+    private func addReadingButton(fullWidth: Bool) -> some View {
+        Button {
+            showingEditor = true
+        } label: {
+            Label("Add a reading", systemImage: "plus")
+        }
+        .buttonStyle(NoopButtonStyle(.primary, fullWidth: fullWidth))
+        .accessibilityLabel("Add a marker reading")
+    }
+
+    private func importCsvButton(fullWidth: Bool) -> some View {
+        Button {
+            presentCsvImporter()
+        } label: {
+            Label(csvImporting ? "Importing…" : "Choose CSV…", icon: "tray.and.arrow.down")
+        }
+        .buttonStyle(NoopButtonStyle(.secondary, fullWidth: fullWidth))
+        .disabled(csvImporting)
+        .accessibilityLabel("Choose a markers CSV file to import")
     }
 
     /// Whole-phrase variants per count so translators see complete phrases (never stitched plurals).
@@ -156,51 +184,6 @@ struct LabBookView: View {
         case (true, false):  return String(localized: "1 marker tracked · \(markers.count) readings")
         case (false, true):  return String(localized: "\(keys) markers tracked · 1 reading")
         case (false, false): return String(localized: "\(keys) markers tracked · \(markers.count) readings")
-        }
-    }
-
-    // MARK: - Import entry (the Phase-2 markers CSV importer, LabMarkerCsvImport)
-    //
-    // The cross-platform floor is manual entry (above). The bulk markers CSV import is the
-    // Phase-2 engine (LabMarkerCsvImport, spec §"Phasing"): (date, marker, value, unit) rows
-    // with tolerant headers, catalog + custom marker mapping, and skip-and-count on anything
-    // unreadable. The picker follows the Data Sources idiom (DocumentPicker on iOS,
-    // .fileImporter on macOS).
-
-    private var importCard: some View {
-        NoopCard(padding: 18, tint: StrandPalette.metricAmber) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 10) {
-                    Image(icon: "tray.and.arrow.down.fill")
-                        .font(StrandFont.glyph(16, weight: .semibold))
-                        .foregroundStyle(StrandPalette.metricAmber)
-                        .frame(width: 30, height: 30)
-                        .background(StrandPalette.metricAmber.opacity(0.14), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-                        .accessibilityHidden(true)
-                    Text("Import readings").font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
-                    Spacer(minLength: 8)
-                }
-                Text("Bring in a markers CSV (date, marker, value, unit). Names that match the catalog fold onto your existing markers; anything else comes in as a custom marker. Rows that can't be read are skipped and counted, never guessed. Everything you import stays on \(Platform.deviceNounPhrase).")
-                    .font(StrandFont.subhead)
-                    .foregroundStyle(StrandPalette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: 10) {
-                    Button {
-                        presentCsvImporter()
-                    } label: {
-                        Label(csvImporting ? "Importing…" : "Choose CSV…", icon: "tray.and.arrow.down")
-                    }
-                    .buttonStyle(.noopPrimary)
-                    .disabled(csvImporting)
-                    .accessibilityLabel("Choose a markers CSV file to import")
-                    if csvImporting { ProgressView().controlSize(.small) }
-                }
-                if let s = csvSummary {
-                    Text(s).font(StrandFont.subhead)
-                        .foregroundStyle(csvFailed ? StrandPalette.statusWarning : StrandPalette.statusPositive)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
         }
     }
 

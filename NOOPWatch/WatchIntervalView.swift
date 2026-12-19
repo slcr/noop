@@ -64,13 +64,20 @@ struct WatchIntervalView: View {
         return min(1, max(0, done / Double(phaseDuration)))
     }
 
-    /// The active phase's reset token: WORK uses the Effort blue, REST the Rest blue-grey, DONE the
-    /// positive green. Tints the flat ring arc + the phase chip only (no glow), matching the phone.
+    /// The active phase's OKLCH ramp and accent colour, matching the phone's Interval Timer.
+    private var phaseRamp: ScoreRamp {
+        switch phase {
+        case .work: return .effort
+        case .rest: return .rest
+        case .done: return .recovery
+        }
+    }
+
     private var phaseColor: Color {
         switch phase {
-        case .work: return StrandPalette.effortColor
-        case .rest: return StrandPalette.restColor
-        case .done: return StrandPalette.statusPositive
+        case .work: return ScoreRamp.effort.tip
+        case .rest: return ScoreRamp.rest.tip
+        case .done: return ScoreRamp.recovery.tip
         }
     }
 
@@ -163,17 +170,23 @@ struct WatchIntervalView: View {
         // Stroke scales with the ring so it stays proportional from a 41mm right up to an Ultra.
         let lineWidth: CGFloat = max(7, min(11, diameter * 0.085))
         let fraction = isFinished ? 1 : intervalProgress
+        let arcGradient = AngularGradient(
+            gradient: phaseRamp.gradient,
+            center: .center,
+            startAngle: .degrees(0),
+            endAngle: .degrees(max(12, 360 * fraction))
+        )
         return ZStack {
-            // Visible full-circle track so the arc reads as a fraction of a circle (WHOOP-style).
             Circle()
-                .stroke(StrandPalette.textPrimary.opacity(0.10),
+                .stroke(NoopVisualStyle.inset,
                         style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-            // Flat, crisp solid arc — no glow.
-            Circle()
-                .trim(from: 0, to: max(0.0001, CGFloat(min(max(fraction, 0), 1))))
-                .rotation(.degrees(-90))
-                .stroke(phaseColor, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-                .animation(.snappy, value: fraction)
+            if fraction > 0 {
+                Circle()
+                    .trim(from: 0, to: CGFloat(min(max(fraction, 0), 1)))
+                    .stroke(arcGradient, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .animation(.snappy, value: fraction)
+            }
             // Centred countdown number + caption.
             VStack(spacing: 2) {
                 Text(isFinished ? "✓" : "\(remaining)")

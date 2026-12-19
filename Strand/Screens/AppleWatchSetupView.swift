@@ -98,10 +98,9 @@ struct AppleWatchSetupView: View {
                 Button {
                     withAnimation(.easeInOut(duration: 0.2)) { step = .permission }
                 } label: {
-                    Text("Continue").frame(minWidth: 120).padding(.vertical, 4)
+                    Text("Continue").frame(minWidth: 100)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(StrandPalette.accent)
+                .buttonStyle(NoopButtonStyle(.primary))
                 .keyboardShortcut(.defaultAction)
                 .accessibilityHint("Goes to the Apple Health permission step")
             }
@@ -111,18 +110,16 @@ struct AppleWatchSetupView: View {
                 Button("Back") {
                     withAnimation(.easeInOut(duration: 0.2)) { step = .intro }
                 }
-                .buttonStyle(.bordered)
-                .tint(StrandPalette.accent)
+                .buttonStyle(NoopButtonStyle(.secondary))
                 Spacer()
                 #if os(iOS)
                 if health.auth == .authorized {
                     Button {
                         onClose()
                     } label: {
-                        Text("Done").frame(minWidth: 120).padding(.vertical, 4)
+                        Text("Done").frame(minWidth: 100)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(StrandPalette.accent)
+                    .buttonStyle(NoopButtonStyle(.primary))
                     .keyboardShortcut(.defaultAction)
                 } else {
                     Button("Not now") { onClose() }
@@ -131,8 +128,7 @@ struct AppleWatchSetupView: View {
                 }
                 #else
                 Button("Close") { onClose() }
-                    .buttonStyle(.bordered)
-                    .tint(StrandPalette.accent)
+                    .buttonStyle(NoopButtonStyle(.secondary))
                 #endif
             }
             .padding(16)
@@ -147,11 +143,10 @@ struct AppleWatchSetupView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 10) {
                         Image(icon: "applewatch")
-                            .font(StrandFont.glyph(18, weight: .semibold))
+                            .font(StrandFont.glyph(17, weight: .semibold))
                             .foregroundStyle(StrandPalette.accent)
                             .frame(width: 34, height: 34)
-                            .background(StrandPalette.accent.opacity(0.14),
-                                        in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .background(StrandPalette.accent.opacity(0.12), in: Circle())
                             .accessibilityHidden(true)
                         Text("Your watch, NOOP's brain")
                             .font(StrandFont.headline)

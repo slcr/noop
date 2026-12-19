@@ -22,33 +22,33 @@ private func hx(_ hex: UInt32) -> Color {
 }
 
 /// The ten keyframes mirror the real app's day-cycle scenes (SceneHeroBackground),
-/// as pure gradients rather than painted art.
+/// as pure atmospheric gradients anchored to the Bevel dark canvas (#151A2B).
 let liquidSkyKeys: [LiquidSkyStop] = [
-    .init(h: 0,    top: hx(0x12172E), mid: hx(0x181F38), hor: hx(0x1F2545), stars: 0.20, warm: 0),
-    .init(h: 5,    top: hx(0x191D3F), mid: hx(0x1F2343), hor: hx(0x25294F), stars: 0.12, warm: 0),
-    .init(h: 6.5,  top: hx(0x262044), mid: hx(0x24294E), hor: hx(0x202F4B), stars: 0.06, warm: 0),
-    .init(h: 8.5,  top: hx(0x122C4E), mid: hx(0x1B2A4D), hor: hx(0x202844), stars: 0, warm: 0),
-    .init(h: 11,   top: hx(0x132848), mid: hx(0x192442), hor: hx(0x202644), stars: 0, warm: 0),
-    .init(h: 14,   top: hx(0x152C51), mid: hx(0x192846), hor: hx(0x202644), stars: 0, warm: 0),
-    .init(h: 17.5, top: hx(0x242247), mid: hx(0x1E2449), hor: hx(0x1E2847), stars: 0, warm: 0),
-    .init(h: 19.5, top: hx(0x232046), mid: hx(0x1B2143), hor: hx(0x1F2645), stars: 0.05, warm: 0),
-    .init(h: 22,   top: hx(0x161C37), mid: hx(0x181F38), hor: hx(0x1F2545), stars: 0.16, warm: 0),
-    .init(h: 24,   top: hx(0x12172E), mid: hx(0x181F38), hor: hx(0x1F2545), stars: 0.20, warm: 0),
+    .init(h: 0,    top: hx(0x1B2752), mid: hx(0x1B2344), hor: hx(0x151A2B), stars: 0.20, warm: 0),
+    .init(h: 5,    top: hx(0x242B5B), mid: hx(0x22264B), hor: hx(0x151A2B), stars: 0.12, warm: 0.15),
+    .init(h: 6.5,  top: hx(0x3A2A56), mid: hx(0x2E2B52), hor: hx(0x151A2B), stars: 0.06, warm: 0.35),
+    .init(h: 8.5,  top: hx(0x1D3B68), mid: hx(0x1E2E54), hor: hx(0x151A2B), stars: 0,    warm: 0.20),
+    .init(h: 11,   top: hx(0x1B3C6E), mid: hx(0x1C2E54), hor: hx(0x151A2B), stars: 0,    warm: 0),
+    .init(h: 14,   top: hx(0x1C3F72), mid: hx(0x1C2F56), hor: hx(0x151A2B), stars: 0,    warm: 0),
+    .init(h: 17.5, top: hx(0x3A2C56), mid: hx(0x2A284E), hor: hx(0x151A2B), stars: 0,    warm: 0.40),
+    .init(h: 19.5, top: hx(0x30295A), mid: hx(0x23244B), hor: hx(0x151A2B), stars: 0.05, warm: 0.15),
+    .init(h: 22,   top: hx(0x1E2B58), mid: hx(0x1C2446), hor: hx(0x151A2B), stars: 0.16, warm: 0),
+    .init(h: 24,   top: hx(0x1B2752), mid: hx(0x1B2344), hor: hx(0x151A2B), stars: 0.20, warm: 0),
 ]
 
 /// Light appearance keeps the same time-of-day movement without beginning from the dark-only
-/// keyframes above. The soft daylight settles naturally into the light canvas.
+/// keyframes above. Soft atmospheric top tones dissolve naturally into the #F8F8FC canvas.
 private let liquidLightSkyKeys: [LiquidSkyStop] = [
-    .init(h: 0,    top: hx(0xE7E8FC), mid: hx(0xF2F2FF), hor: hx(0xF8F8FC), stars: 0.08, warm: 0),
-    .init(h: 5,    top: hx(0xE8EBFF), mid: hx(0xF7F3FF), hor: hx(0xFBF7FB), stars: 0.05, warm: 0),
-    .init(h: 6.5,  top: hx(0xFFEBEF), mid: hx(0xFFF5F0), hor: hx(0xF9F7FD), stars: 0.02, warm: 0),
-    .init(h: 8.5,  top: hx(0xFFEFE4), mid: hx(0xFFF9F5), hor: hx(0xF9F7FC), stars: 0, warm: 0),
-    .init(h: 11,   top: hx(0xE2F3FF), mid: hx(0xF1F8FF), hor: hx(0xF9F8FD), stars: 0, warm: 0),
-    .init(h: 14,   top: hx(0xDDF5FF), mid: hx(0xF0F8FE), hor: hx(0xF8F8FC), stars: 0, warm: 0),
-    .init(h: 17.5, top: hx(0xFFEFEB), mid: hx(0xFFF3F5), hor: hx(0xF9F7FD), stars: 0, warm: 0),
-    .init(h: 19.5, top: hx(0xEEE6FF), mid: hx(0xF5F0FF), hor: hx(0xF9F8FC), stars: 0.02, warm: 0),
-    .init(h: 22,   top: hx(0xE7E9FF), mid: hx(0xF0F1FF), hor: hx(0xF8F8FC), stars: 0.06, warm: 0),
-    .init(h: 24,   top: hx(0xE7E8FC), mid: hx(0xF2F2FF), hor: hx(0xF8F8FC), stars: 0.08, warm: 0),
+    .init(h: 0,    top: hx(0xD6DCFA), mid: hx(0xE8ECFD), hor: hx(0xF8F8FC), stars: 0.03, warm: 0),
+    .init(h: 5,    top: hx(0xDCE2FC), mid: hx(0xEFEBF9), hor: hx(0xF8F8FC), stars: 0.02, warm: 0.10),
+    .init(h: 6.5,  top: hx(0xFADCE4), mid: hx(0xFDEEE8), hor: hx(0xF8F8FC), stars: 0,    warm: 0.30),
+    .init(h: 8.5,  top: hx(0xFBE4D4), mid: hx(0xFDF3EC), hor: hx(0xF8F8FC), stars: 0,    warm: 0.20),
+    .init(h: 11,   top: hx(0xCBE7FF), mid: hx(0xE6F4FF), hor: hx(0xF8F8FC), stars: 0,    warm: 0),
+    .init(h: 14,   top: hx(0xC6E6FF), mid: hx(0xE4F3FF), hor: hx(0xF8F8FC), stars: 0,    warm: 0),
+    .init(h: 17.5, top: hx(0xFCE0D6), mid: hx(0xFDEFF0), hor: hx(0xF8F8FC), stars: 0,    warm: 0.35),
+    .init(h: 19.5, top: hx(0xDFD7FA), mid: hx(0xEFEAFC), hor: hx(0xF8F8FC), stars: 0.01, warm: 0.12),
+    .init(h: 22,   top: hx(0xD4DCFA), mid: hx(0xE8ECFD), hor: hx(0xF8F8FC), stars: 0.03, warm: 0),
+    .init(h: 24,   top: hx(0xD6DCFA), mid: hx(0xE8ECFD), hor: hx(0xF8F8FC), stars: 0.03, warm: 0),
 ]
 
 private func lerp(_ a: Double, _ b: Double, _ t: Double) -> Double { a + (b - a) * t }
@@ -124,27 +124,31 @@ struct LiquidSky: View {
         // so there is no hard seam where the sky meets the page — light mode made this glaring.
         let dark = scheme == .dark
         let settle = Color(.sRGB,
-                           red: dark ? 29.0 / 255.0 : 242.0 / 255.0,
-                           green: dark ? 30.0 / 255.0 : 242.0 / 255.0,
-                           blue: dark ? 35.0 / 255.0 : 247.0 / 255.0,
+                           red: dark ? 21.0 / 255.0 : 248.0 / 255.0,
+                           green: dark ? 26.0 / 255.0 : 248.0 / 255.0,
+                           blue: dark ? 43.0 / 255.0 : 252.0 / 255.0,
                            opacity: 1)
-        if Self.pausesFrames(hour: hour ?? liveHour(), light: !dark, poseStill: motion.poseStill(reduceMotion)) {
-            // One frame, with no timeline behind it: the breath sits at mid-cycle (`now` 0). A timeline built
-            // with `paused: true` is not the same thing. Measured on Today with the stars gone, it made the
-            // render server busier, not quieter: 46 CPU-seconds a minute against 22 while the loop animated
-            // the sky at 20 fps.
-            let h = hour ?? liveHour()
-            Canvas { ctx, size in
-                render(ctx, size, hour: h, now: 0, settle: settle, light: !dark)
-            }
-        } else {
-            TimelineView(.animation(minimumInterval: 1.0 / 20.0)) { tl in
-                let now = liquidSeconds(tl.date)
-                let h = hour ?? liveHour()
+        let poseStill = motion.poseStill(reduceMotion)
+        let h = hour ?? liveHour()
+        ZStack {
+            if Self.pausesFrames(hour: h, light: !dark, poseStill: poseStill) {
+                // One frame, with no timeline behind it: the breath sits at mid-cycle (`now` 0). A timeline built
+                // with `paused: true` is not the same thing. Measured on Today with the stars gone, it made the
+                // render server busier, not quieter: 46 CPU-seconds a minute against 22 while the loop animated
+                // the sky at 20 fps.
                 Canvas { ctx, size in
-                    render(ctx, size, hour: h, now: now, settle: settle, light: !dark)
+                    render(ctx, size, hour: h, now: 0, settle: settle, light: !dark)
+                }
+            } else {
+                TimelineView(.animation(minimumInterval: 1.0 / 20.0)) { tl in
+                    let now = liquidSeconds(tl.date)
+                    let liveH = hour ?? liveHour()
+                    Canvas { ctx, size in
+                        render(ctx, size, hour: liveH, now: now, settle: settle, light: !dark)
+                    }
                 }
             }
+            AtmosphericGrainOverlay()
         }
     }
 
@@ -180,20 +184,25 @@ struct LiquidSky: View {
         ctx.fill(Path(CGRect(x: 0, y: 0, width: w, height: h)),
                  with: .linearGradient(Gradient(stops: [
                     .init(color: S.top, location: 0),
-                    .init(color: S.mid, location: 0.5),
-                    .init(color: S.hor, location: 0.9)]),
+                    .init(color: S.mid, location: 0.48),
+                    .init(color: S.hor, location: 0.92)]),
                                        startPoint: CGPoint(x: 0, y: 0), endPoint: CGPoint(x: 0, y: h)))
+        // One quiet centered atmospheric lift behind the header & rings (replaces the old side blobs).
+        let glowCenter = CGPoint(x: w * 0.5, y: h * 0.18)
+        let glowColor: Color = {
+            if S.warm > 0.05 {
+                return light ? hx(0xFFD6B8).opacity(0.24 * S.warm) : hx(0xFFA876).opacity(0.14 * S.warm)
+            }
+            return light ? Color.white.opacity(0.32) : hx(0x6E8CFF).opacity(0.13)
+        }()
+        ctx.fill(Path(CGRect(x: 0, y: 0, width: w, height: h * 0.85)),
+                 with: .radialGradient(Gradient(colors: [glowColor, .clear]),
+                                       center: glowCenter, startRadius: 0, endRadius: max(w, h) * 0.62))
         // slow breath of light low in the sky
         let breathe = 0.5 + 0.5 * sin(now * 0.22)
         ctx.fill(Path(CGRect(x: 0, y: h * 0.45, width: w, height: h * 0.55)),
-                 with: .linearGradient(Gradient(colors: [.white.opacity(0), .white.opacity(0.05 + breathe * 0.03)]),
+                 with: .linearGradient(Gradient(colors: [.white.opacity(0), .white.opacity((light ? 0.04 : 0.03) + breathe * 0.02)]),
                                        startPoint: CGPoint(x: 0, y: h * 0.45), endPoint: CGPoint(x: 0, y: h)))
-        if S.warm > 0.01 {
-            let warm = Color(.sRGB, red: 1, green: 200/255, blue: 120/255, opacity: 1)
-            ctx.fill(Path(CGRect(x: 0, y: h * 0.55, width: w, height: h * 0.45)),
-                     with: .linearGradient(Gradient(colors: [warm.opacity(0), warm.opacity(S.warm * 0.10)]),
-                                           startPoint: CGPoint(x: 0, y: h * 0.55), endPoint: CGPoint(x: 0, y: h)))
-        }
         // stars
         if liquidSkyHasVisibleStars(S.stars) {
             for s in liquidStars {
@@ -268,31 +277,44 @@ struct LiquidSkyStatic: View {
         let h = hour ?? liveHour()
         let dark = scheme == .dark
         let settle = Color(.sRGB,
-                           red: dark ? 29.0 / 255.0 : 242.0 / 255.0,
-                           green: dark ? 30.0 / 255.0 : 242.0 / 255.0,
-                           blue: dark ? 35.0 / 255.0 : 247.0 / 255.0,
+                           red: dark ? 21.0 / 255.0 : 248.0 / 255.0,
+                           green: dark ? 26.0 / 255.0 : 248.0 / 255.0,
+                           blue: dark ? 43.0 / 255.0 : 252.0 / 255.0,
                            opacity: 1)
-        Canvas { ctx, size in
-            let S = liquidSkyAt(h, light: !dark)
-            let w = size.width, hh = size.height
-            ctx.fill(Path(CGRect(x: 0, y: 0, width: w, height: hh)),
-                     with: .linearGradient(Gradient(stops: [
-                        .init(color: S.top, location: 0),
-                        .init(color: S.mid, location: 0.5),
-                        .init(color: S.hor, location: 0.9)]),
-                                           startPoint: CGPoint(x: 0, y: 0), endPoint: CGPoint(x: 0, y: hh)))
-            if liquidSkyHasVisibleStars(S.stars) {
-                for s in liquidStars {
-                    let o = liquidStarOpacity(stars: S.stars, depth: s.z, twinkle: 0)
-                    if o < liquidStarMinOpacity { continue }
-                    let sz = 0.6 + s.z * 0.8
-                    ctx.fill(Path(CGRect(x: s.x * w, y: s.y * hh, width: sz, height: sz)),
-                             with: .color(.white.opacity(o)))
+        ZStack {
+            Canvas { ctx, size in
+                let S = liquidSkyAt(h, light: !dark)
+                let w = size.width, hh = size.height
+                ctx.fill(Path(CGRect(x: 0, y: 0, width: w, height: hh)),
+                         with: .linearGradient(Gradient(stops: [
+                            .init(color: S.top, location: 0),
+                            .init(color: S.mid, location: 0.48),
+                            .init(color: S.hor, location: 0.92)]),
+                                               startPoint: CGPoint(x: 0, y: 0), endPoint: CGPoint(x: 0, y: hh)))
+                let glowColor: Color = {
+                    if S.warm > 0.05 {
+                        return !dark ? hx(0xFFD6B8).opacity(0.24 * S.warm) : hx(0xFFA876).opacity(0.14 * S.warm)
+                    }
+                    return !dark ? Color.white.opacity(0.32) : hx(0x6E8CFF).opacity(0.13)
+                }()
+                ctx.fill(Path(CGRect(x: 0, y: 0, width: w, height: hh * 0.85)),
+                         with: .radialGradient(Gradient(colors: [glowColor, .clear]),
+                                               center: CGPoint(x: w * 0.5, y: hh * 0.18),
+                                               startRadius: 0, endRadius: max(w, hh) * 0.62))
+                if liquidSkyHasVisibleStars(S.stars) {
+                    for s in liquidStars {
+                        let o = liquidStarOpacity(stars: S.stars, depth: s.z, twinkle: 0)
+                        if o < liquidStarMinOpacity { continue }
+                        let sz = 0.6 + s.z * 0.8
+                        ctx.fill(Path(CGRect(x: s.x * w, y: s.y * hh, width: sz, height: sz)),
+                                 with: .color(.white.opacity(o)))
+                    }
                 }
+                ctx.fill(Path(CGRect(x: 0, y: hh * 0.45, width: w, height: hh * 0.55)),
+                         with: .linearGradient(Gradient(colors: [settle.opacity(0), settle.opacity(settleStrength)]),
+                                               startPoint: CGPoint(x: 0, y: hh * 0.45), endPoint: CGPoint(x: 0, y: hh)))
             }
-            ctx.fill(Path(CGRect(x: 0, y: hh * 0.45, width: w, height: hh * 0.55)),
-                     with: .linearGradient(Gradient(colors: [settle.opacity(0), settle.opacity(settleStrength)]),
-                                           startPoint: CGPoint(x: 0, y: hh * 0.45), endPoint: CGPoint(x: 0, y: hh)))
+            AtmosphericGrainOverlay()
         }
     }
 

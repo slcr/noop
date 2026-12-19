@@ -11,7 +11,8 @@ struct NotificationSettingsView: View {
 
     var body: some View {
         ScreenScaffold(title: "Notifications",
-                       subtitle: "Buzz your strap when these apps notify you. Everything runs on \(Platform.deviceNounPhrase).") {
+                       subtitle: "Buzz your strap when these apps notify you. Everything runs on \(Platform.deviceNounPhrase).",
+                       topBackground: liquidScaffoldSky()) {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
                 masterCard
                     .staggeredAppear(index: 0)
@@ -298,27 +299,27 @@ private struct AlertSection<Content: View>: View {
     let icon: String
     let title: String
     var blurb: String? = nil
-    /// The section overline ("Alerts" by default). Lets a section group itself in the Bevel idiom.
+    /// Retained for source compatibility with callers.
     var overline: String = String(localized: "Alerts")
     @ViewBuilder var content: () -> Content
 
     var body: some View {
-        StrandCard(padding: 20, tint: StrandPalette.accent) {
+        NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.space4) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("\(overline)").strandOverline()
-                    HStack(spacing: NoopMetrics.space2 + 2) {
-                        Image(icon: icon)
-                            .foregroundStyle(StrandPalette.accent)
-                            .accessibilityHidden(true)
-                        Text(title)
-                            .font(StrandFont.title2)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                    }
+                HStack(spacing: 12) {
+                    Image(icon: icon)
+                        .font(StrandFont.glyph(16, weight: .semibold))
+                        .foregroundStyle(StrandPalette.accent)
+                        .frame(width: 32, height: 32)
+                        .background(StrandPalette.accent.opacity(0.12), in: Circle())
+                        .accessibilityHidden(true)
+                    Text(title)
+                        .font(StrandFont.headline)
+                        .foregroundStyle(StrandPalette.textPrimary)
                 }
                 if let blurb {
                     Text(blurb)
-                        .font(StrandFont.subhead)
+                        .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }

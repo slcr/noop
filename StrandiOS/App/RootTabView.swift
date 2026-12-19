@@ -705,8 +705,8 @@ private struct MoreShortcut: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Image(systemName: route.item.icon)
-                    .font(StrandFont.glyph(24, weight: .semibold))
+                Image(icon: route.item.icon)
+                    .font(StrandFont.glyph(22, weight: .semibold))
                     .foregroundStyle(route.tint)
                     .frame(width: 40, height: 40)
                     .background(route.tint.opacity(0.12), in: Circle())

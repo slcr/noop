@@ -1461,6 +1461,7 @@ struct MetricDetailView: View {
                     // Anchor to the foreground (horizon, ridge, shoreline): the scenes keep their
                     // calm, detail-free space in the upper middle, which the ring covers anyway.
                     .frame(width: proxy.size.width, height: proxy.size.height, alignment: .bottom)
+                    .overlay(AtmosphericGrainOverlay(fadesBottom: false))
                     .clipped()
                     // Fade only into the canvas below; the top runs full-bleed under the bar.
                     .mask(LinearGradient(stops: [

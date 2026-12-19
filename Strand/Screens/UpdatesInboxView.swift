@@ -149,10 +149,9 @@ struct UpdatesInboxView: View {
                 StrandHaptic.selection.play()
                 withAnimation(StrandMotion.interactive) { updateStore.markAllRead() }
             } label: {
-                Text("Mark all read").frame(minWidth: 120).padding(.vertical, 4)
+                Text("Mark all read")
             }
-            .buttonStyle(.borderedProminent)
-            .tint(StrandPalette.accent)
+            .buttonStyle(NoopButtonStyle(.primary))
             .disabled(updateStore.unreadCount == 0)
         }
         .padding(16)
@@ -196,10 +195,10 @@ private struct UpdateRow: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .top, spacing: 12) {
                     Image(icon: symbol)
-                        .font(StrandFont.headline)
+                        .font(StrandFont.glyph(15, weight: .semibold))
                         .foregroundStyle(tint)
-                        .frame(width: 24)
-                        .padding(.top, 1)
+                        .frame(width: 32, height: 32)
+                        .background(tint.opacity(0.12), in: Circle())
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(item.title)

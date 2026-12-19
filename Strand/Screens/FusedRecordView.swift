@@ -81,7 +81,8 @@ struct FusedRecordView: View {
     var body: some View {
         ScreenScaffold(
             title: "Your Data, Fused",
-            subtitle: subtitle
+            subtitle: subtitle,
+            topBackground: liquidScaffoldSky()
         ) {
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                 if isMultiSource { dayBadgeRow }

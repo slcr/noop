@@ -457,15 +457,14 @@ struct JournalLogCard: View {
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
-            HStack {
+            HStack(spacing: NoopMetrics.space3) {
                 Button("Cancel") { renaming = nil }
-                    .buttonStyle(.bordered)
-                Spacer()
+                    .buttonStyle(NoopButtonStyle(.secondary, fullWidth: true))
                 Button("Save") {
                     catalog.rename(item.canonical, to: renameDraft)
                     renaming = nil
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(NoopButtonStyle(.primary, fullWidth: true))
             }
         }
         .padding(NoopMetrics.space4)

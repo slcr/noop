@@ -1030,7 +1030,7 @@ struct WorkoutsView: View {
             VStack(alignment: .leading, spacing: 12) {
                 // Identical header for every card.
                 HStack(spacing: 10) {
-                    Image(systemName: sportIcon(g.sport))
+                    Image(icon: sportIcon(g.sport))
                         .font(StrandFont.glyph(15, weight: .semibold))
                         .foregroundStyle(StrandPalette.effortColor)
                         .frame(width: 22, alignment: .center)
@@ -1438,7 +1438,7 @@ struct WorkoutsView: View {
 
             // Sport ("detected" reads as "Activity")
             HStack(spacing: 7) {
-                Image(systemName: sportIcon(row.classifiedSport))
+                Image(icon: sportIcon(row.classifiedSport))
                     .font(StrandFont.glyph(12, weight: .medium))
                     .foregroundStyle(StrandPalette.textSecondary)
                     .frame(width: 16)
@@ -1517,7 +1517,7 @@ struct WorkoutsView: View {
                 if selectionMode {
                     compactSelectionGlyph(selectable: selectable, isSelected: isSelected)
                 }
-                Image(systemName: sportIcon(row.classifiedSport))
+                Image(icon: sportIcon(row.classifiedSport))
                     .font(StrandFont.glyph(15, weight: .medium))
                     .foregroundStyle(StrandPalette.textSecondary)
                     .frame(width: 22)

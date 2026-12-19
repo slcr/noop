@@ -43,6 +43,15 @@ struct QuickLogWidgetView: View {
     @Environment(\.widgetFamily) private var family
     let entry: QuickLogEntry
 
+    private func tint(for destination: QuickLogDestination) -> Color {
+        switch destination {
+        case .hydration: return NoopVisualStyle.iconCyan
+        case .caffeine:  return NoopVisualStyle.iconOrange
+        case .journal:   return NoopVisualStyle.iconViolet
+        case .workout:   return ScoreRamp.effort.tip
+        }
+    }
+
     var body: some View {
         Group {
             switch family {
@@ -56,19 +65,23 @@ struct QuickLogWidgetView: View {
                 Label(entry.destination.title, systemImage: entry.destination.symbol)
                     .font(StrandFont.headline)
             default:
+                let accent = tint(for: entry.destination)
                 VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                     Label("Quick Log", systemImage: "plus.circle.fill")
                         .font(StrandFont.caption)
                         .foregroundStyle(StrandPalette.textSecondary)
                     Spacer(minLength: 0)
                     Image(systemName: entry.destination.symbol)
-                        .font(StrandFont.title1)
-                        .foregroundStyle(StrandPalette.accent)
+                        .font(StrandFont.glyph(22, weight: .semibold))
+                        .foregroundStyle(accent)
+                        .frame(width: 44, height: 44)
+                        .background(accent.opacity(0.14), in: Circle())
                     Text(entry.destination.title)
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
                         .lineLimit(2)
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
         }
         .widgetURL(entry.destination.url)
@@ -82,22 +95,28 @@ struct QuickLogWidgetView: View {
                 .foregroundStyle(StrandPalette.textSecondary)
             HStack(spacing: NoopMetrics.space2) {
                 ForEach(QuickLogDestination.allCases) { destination in
+                    let accent = tint(for: destination)
+                    let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
                     Link(destination: destination.url) {
-                        VStack(spacing: NoopMetrics.space2) {
+                        VStack(spacing: 6) {
                             Image(systemName: destination.symbol)
-                                .font(StrandFont.title2)
-                                .foregroundStyle(StrandPalette.accent)
+                                .font(StrandFont.glyph(17, weight: .semibold))
+                                .foregroundStyle(accent)
+                                .frame(width: 34, height: 34)
+                                .background(accent.opacity(0.14), in: Circle())
                             Text(destination.title)
-                                .font(StrandFont.caption)
+                                .font(StrandFont.caption.weight(.medium))
                                 .foregroundStyle(StrandPalette.textPrimary)
-                                .lineLimit(2)
-                                .multilineTextAlignment(.center)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .padding(.vertical, NoopMetrics.space2)
-                        .background(StrandPalette.surfaceRaised,
-                                    in: RoundedRectangle(cornerRadius: NoopMetrics.space3))
-                        .contentShape(Rectangle())
+                        .padding(.vertical, 8)
+                        .padding(.horizontal, 4)
+                        .background(NoopVisualStyle.surface, in: shape)
+                        .overlay(shape.strokeBorder(NoopVisualStyle.liftHairline,
+                                                    lineWidth: NoopVisualStyle.liftHairlineWidth))
+                        .contentShape(shape)
                     }
                     .buttonStyle(.plain)
                     .accessibilityElement(children: .ignore)

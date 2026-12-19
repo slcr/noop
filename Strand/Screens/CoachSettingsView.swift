@@ -53,11 +53,7 @@ struct CoachSettingsView: View {
                                .accessibilityLabel("Close coach settings")
                        }) {
             modelBar
-            consentBar
-            // v5: a SECOND opt-in, only meaningful once data access is on, folds a summary of the
-            // new on-device signals (your strongest patterns + Lab Book) into the coach context.
-            if coach.dataConsent { onDeviceSignalsBar }
-            if coach.dataConsent && coach.provider == .gemini { multimodalChartBar }
+            dataSharingCard
             systemPromptBar
             morningBriefBar
         }
@@ -152,81 +148,102 @@ struct CoachSettingsView: View {
         }
     }
 
-    /// Explicit, revocable permission for the coach to read & send the user's data. Off by default.
-    /// A frosted Charge-tinted card so it reads as part of the green Coach world, not a flat panel.
-    private var consentBar: some View {
-        NoopCard(padding: 14, tint: StrandPalette.chargeColor) {
-            HStack(spacing: 10) {
-                Image(icon: coach.dataConsent ? "lock.open.fill" : "lock.fill")
-                    .foregroundStyle(coach.dataConsent ? StrandPalette.accent : StrandPalette.textTertiary)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("Let the coach use my data")
-                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                    // The ON line NAMES what a session carries rather than saying "workouts" and
-                    // leaving the reader to guess how much that is: the sport, how long, how far and how
-                    // hard, per session. This toggle is the only place someone is asked to agree to it.
-                    Text(coach.dataConsent
-                         ? "On: your charge, rest, HRV and workouts are sent to the provider, each workout with its sport, duration, distance and heart rate."
-                         : "Off: the coach answers generally and sends none of your metrics.")
-                        .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-                        .fixedSize(horizontal: false, vertical: true)
+    /// Explicit, revocable data-sharing permissions grouped into one calm card instead of three stacked cards.
+    private var dataSharingCard: some View {
+        NoopCard(padding: 0) {
+            VStack(spacing: 0) {
+                consentRow
+                    .padding(NoopMetrics.cardPadding)
+                if coach.dataConsent {
+                    Divider().overlay(StrandPalette.hairline).padding(.leading, NoopMetrics.cardPadding)
+                    onDeviceSignalsRow
+                        .padding(NoopMetrics.cardPadding)
                 }
-                Spacer(minLength: 8)
-                Toggle("", isOn: $coach.dataConsent)
-                    .labelsHidden().toggleStyle(.switch).tint(StrandPalette.accent)
-                    .accessibilityLabel("Let the coach use my data")
+                if coach.dataConsent && coach.provider == .gemini {
+                    Divider().overlay(StrandPalette.hairline).padding(.leading, NoopMetrics.cardPadding)
+                    multimodalChartRow
+                        .padding(NoopMetrics.cardPadding)
+                }
             }
+        }
+    }
+
+    private var consentRow: some View {
+        HStack(spacing: 12) {
+            Image(icon: coach.dataConsent ? "lock.open.fill" : "lock.fill")
+                .font(StrandFont.glyph(15, weight: .semibold))
+                .foregroundStyle(coach.dataConsent ? StrandPalette.accent : StrandPalette.textTertiary)
+                .frame(width: 30, height: 30)
+                .background((coach.dataConsent ? StrandPalette.accent : StrandPalette.textTertiary).opacity(0.12), in: Circle())
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Let the coach use my data")
+                    .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                // The ON line NAMES what a session carries rather than saying "workouts" and
+                // leaving the reader to guess how much that is: the sport, how long, how far and how
+                // hard, per session. This toggle is the only place someone is asked to agree to it.
+                Text(coach.dataConsent
+                     ? "On: your charge, rest, HRV and workouts are sent to the provider, each workout with its sport, duration, distance and heart rate."
+                     : "Off: the coach answers generally and sends none of your metrics.")
+                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 8)
+            Toggle("", isOn: $coach.dataConsent)
+                .labelsHidden().toggleStyle(.switch).tint(StrandPalette.accent)
+                .accessibilityLabel("Let the coach use my data")
         }
     }
 
     /// The v5 second opt-in: include a SUMMARY of the new on-device signals (strongest n-of-1 patterns +
     /// Lab Book markers). Summary-only, never raw readings, so the no-raw-egress posture holds.
-    private var onDeviceSignalsBar: some View {
-        NoopCard(padding: 14, tint: StrandPalette.chargeColor) {
-            HStack(spacing: 10) {
-                Image(icon: coach.includeOnDeviceSignals ? "checklist.checked" : "checklist")
-                    .foregroundStyle(coach.includeOnDeviceSignals ? StrandPalette.accent : StrandPalette.textTertiary)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("Also share my patterns & Lab Book")
-                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                    Text(coach.includeOnDeviceSignals
-                         ? "On: a short summary of your strongest patterns and logged health numbers is added. Summaries only, never raw readings."
-                         : "Off: only your core metrics are shared, not your patterns or Lab Book.")
-                        .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 8)
-                Toggle("", isOn: $coach.includeOnDeviceSignals)
-                    .labelsHidden().toggleStyle(.switch).tint(StrandPalette.accent)
-                    .accessibilityLabel("Also share my patterns and Lab Book with the coach")
+    private var onDeviceSignalsRow: some View {
+        HStack(spacing: 12) {
+            Image(icon: coach.includeOnDeviceSignals ? "checklist.checked" : "checklist")
+                .font(StrandFont.glyph(15, weight: .semibold))
+                .foregroundStyle(coach.includeOnDeviceSignals ? StrandPalette.accent : StrandPalette.textTertiary)
+                .frame(width: 30, height: 30)
+                .background((coach.includeOnDeviceSignals ? StrandPalette.accent : StrandPalette.textTertiary).opacity(0.12), in: Circle())
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Also share my patterns & Lab Book")
+                    .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                Text(coach.includeOnDeviceSignals
+                     ? "On: a short summary of your strongest patterns and logged health numbers is added. Summaries only, never raw readings."
+                     : "Off: only your core metrics are shared, not your patterns or Lab Book.")
+                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            Spacer(minLength: 8)
+            Toggle("", isOn: $coach.includeOnDeviceSignals)
+                .labelsHidden().toggleStyle(.switch).tint(StrandPalette.accent)
+                .accessibilityLabel("Also share my patterns and Lab Book with the coach")
         }
     }
 
     /// K11: Third opt-in — send a chart image alongside the text when using Gemini's multimodal
     /// API. Only shown when the provider is Gemini. OFF by default.
-    private var multimodalChartBar: some View {
-        NoopCard(padding: 14, tint: StrandPalette.chargeColor) {
-            HStack(spacing: 10) {
-                Image(systemName: coach.multimodalChartEnabled ? "photo.badge.checkmark" : "photo")
-                    .foregroundStyle(coach.multimodalChartEnabled ? StrandPalette.accent : StrandPalette.textTertiary)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("Send chart image to Gemini")
-                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                    Text(coach.multimodalChartEnabled
-                         ? "On: a chart snapshot of your trends is sent with each question. Gemini can analyze the visual."
-                         : "Off: only text is sent. Enable to let Gemini see your charts.")
-                        .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 8)
-                Toggle("", isOn: $coach.multimodalChartEnabled)
-                    .labelsHidden().toggleStyle(.switch).tint(StrandPalette.accent)
-                    .accessibilityLabel("Send chart image to Gemini")
+    private var multimodalChartRow: some View {
+        HStack(spacing: 12) {
+            Image(systemName: coach.multimodalChartEnabled ? "photo.badge.checkmark" : "photo")
+                .font(StrandFont.glyph(15, weight: .semibold))
+                .foregroundStyle(coach.multimodalChartEnabled ? StrandPalette.accent : StrandPalette.textTertiary)
+                .frame(width: 30, height: 30)
+                .background((coach.multimodalChartEnabled ? StrandPalette.accent : StrandPalette.textTertiary).opacity(0.12), in: Circle())
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Send chart image to Gemini")
+                    .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                Text(coach.multimodalChartEnabled
+                     ? "On: a chart snapshot of your trends is sent with each question. Gemini can analyze the visual."
+                     : "Off: only text is sent. Enable to let Gemini see your charts.")
+                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            Spacer(minLength: 8)
+            Toggle("", isOn: $coach.multimodalChartEnabled)
+                .labelsHidden().toggleStyle(.switch).tint(StrandPalette.accent)
+                .accessibilityLabel("Send chart image to Gemini")
         }
     }
 
@@ -242,9 +259,12 @@ struct CoachSettingsView: View {
                         if promptExpanded { promptDraft = coach.customSystemPrompt }
                     }
                 } label: {
-                    HStack(spacing: 10) {
-                        Image(systemName: "text.alignleft")
+                    HStack(spacing: 12) {
+                        Image(icon: "square.and.pencil")
+                            .font(StrandFont.glyph(15, weight: .semibold))
                             .foregroundStyle(coach.hasCustomSystemPrompt ? StrandPalette.accent : StrandPalette.textTertiary)
+                            .frame(width: 30, height: 30)
+                            .background((coach.hasCustomSystemPrompt ? StrandPalette.accent : StrandPalette.textTertiary).opacity(0.12), in: Circle())
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 1) {
                             Text("Coach instructions")
@@ -305,9 +325,12 @@ struct CoachSettingsView: View {
     private var morningBriefBar: some View {
         NoopCard(padding: 14, tint: StrandPalette.chargeColor) {
             VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 10) {
+                HStack(spacing: 12) {
                     Image(icon: briefEnabled ? "sunrise.fill" : "sunrise")
+                        .font(StrandFont.glyph(15, weight: .semibold))
                         .foregroundStyle(briefEnabled ? StrandPalette.accent : StrandPalette.textTertiary)
+                        .frame(width: 30, height: 30)
+                        .background((briefEnabled ? StrandPalette.accent : StrandPalette.textTertiary).opacity(0.12), in: Circle())
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 1) {
                         Text("Morning brief").font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)

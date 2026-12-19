@@ -43,7 +43,8 @@ struct InsightsHubView: View {
                        // PERF (scroll): lazy column — byte-identical layout (LazyVStack == eager VStack
                        // alignment/spacing/header). The content is one inner eager VStack, so the staggered
                        // mover reveal is unchanged; this only defers building that stack until it scrolls in.
-                       lazy: true) {
+                       lazy: true,
+                       topBackground: liquidScaffoldSky()) {
             if !model.loaded {
                 ComingSoon(what: "Reading your journal and outcomes…")
             } else {
@@ -81,7 +82,6 @@ struct InsightsHubView: View {
             } else {
                 ForEach(model.ranked.indices, id: \.self) { i in
                     moverCard(model.ranked[i])
-                        .staggeredAppear(index: i)
                 }
             }
         }

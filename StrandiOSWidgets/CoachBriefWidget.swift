@@ -105,38 +105,41 @@ struct CoachBriefWidgetView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
                 Image(systemName: "sparkles")
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(StrandPalette.accent)
+                    .font(StrandFont.glyph(11, weight: .semibold))
+                    .foregroundStyle(NoopVisualStyle.iconViolet)
+                    .frame(width: 22, height: 22)
+                    .background(NoopVisualStyle.iconViolet.opacity(0.14), in: Circle())
                 Text("Coach Brief")
-                    .font(.system(size: 13, weight: .bold))
+                    .font(StrandFont.caption.weight(.semibold))
                     .foregroundStyle(StrandPalette.textSecondary)
-                Spacer()
+                Spacer(minLength: 0)
             }
             if entry.briefText == nil {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("No brief yet")
-                        .font(.system(size: 14, weight: .medium))
-                        .foregroundStyle(StrandPalette.textTertiary)
+                        .font(StrandFont.subhead.weight(.medium))
+                        .foregroundStyle(StrandPalette.textSecondary)
                     Text("Enable Morning Brief in Coach settings to see today's readiness here.")
-                        .font(.system(size: 11))
+                        .font(StrandFont.caption)
                         .foregroundStyle(StrandPalette.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             } else {
                 Text(briefDisplay)
-                    .font(.system(size: 12))
+                    .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textPrimary)
                     .lineLimit(5)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.85)
             }
             Spacer(minLength: 0)
             if let date = entry.briefDate {
                 Text(date, format: .dateTime.hour().minute())
-                    .font(.caption2)
+                    .font(StrandFont.caption)
                     .foregroundStyle(StrandPalette.textTertiary)
+                    .monospacedDigit()
             }
         }
-        .padding(12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
     // MARK: - Text helpers

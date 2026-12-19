@@ -67,20 +67,25 @@ struct AutoWorkoutCard: View {
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
 
-                HStack(spacing: NoopMetrics.space3) {
-                    Button {
-                        save(w)
-                    } label: {
-                        Label("Save it", systemImage: "checkmark")
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: NoopMetrics.space3) {
+                        Button { save(w) } label: { Label("Save it", systemImage: "checkmark") }
+                            .buttonStyle(NoopButtonStyle(.primary))
+                            .fixedSize(horizontal: true, vertical: false)
+                            .disabled(saving)
+                        Button("Not a workout") { dismiss(w) }
+                            .buttonStyle(NoopButtonStyle(.secondary))
+                            .fixedSize(horizontal: true, vertical: false)
+                            .disabled(saving)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(StrandPalette.accent)
-                    .disabled(saving)
-
-                    Button("Not a workout") { dismiss(w) }
-                        .buttonStyle(.bordered)
-                        .disabled(saving)
-                    Spacer()
+                    VStack(spacing: NoopMetrics.rowSpacing) {
+                        Button { save(w) } label: { Label("Save it", systemImage: "checkmark") }
+                            .buttonStyle(NoopButtonStyle(.primary, fullWidth: true))
+                            .disabled(saving)
+                        Button("Not a workout") { dismiss(w) }
+                            .buttonStyle(NoopButtonStyle(.secondary, fullWidth: true))
+                            .disabled(saving)
+                    }
                 }
             }
         }

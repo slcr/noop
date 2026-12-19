@@ -228,7 +228,7 @@ struct CardsPreview: View {
 
     private func sample(_ title: LocalizedStringKey, icon: String, tint: Color, value: String) -> some View {
         HStack(spacing: NoopMetrics.space3) {
-            Image(systemName: icon).foregroundStyle(tint)
+            Image(icon: icon).foregroundStyle(tint)
             Text(title).foregroundStyle(StrandPalette.textPrimary)
             Spacer(minLength: NoopMetrics.space2)
             Text(verbatim: value).monospacedDigit().foregroundStyle(StrandPalette.textPrimary)

@@ -11,17 +11,21 @@ struct ShortcutExportSettingsView: View {
 
     var body: some View {
         ScreenScaffold(title: "Shortcuts Export",
-                       subtitle: "Strap data into Apple Health without HealthKit, for sideloaded installs.") {
+                       subtitle: "Strap data into Apple Health without HealthKit, for sideloaded installs.",
+                       topBackground: liquidScaffoldSky()) {
             exportCard
         }
     }
 
     private var exportCard: some View {
-        StrandCard(padding: 20) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 10) {
+        NoopCard {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 12) {
                     Image(icon: "square.and.arrow.up.on.square.fill")
-                        .foregroundStyle(StrandPalette.accent)
+                        .font(StrandFont.glyph(16, weight: .semibold))
+                        .foregroundStyle(NoopVisualStyle.iconGreen)
+                        .frame(width: 32, height: 32)
+                        .background(NoopVisualStyle.iconGreen.opacity(0.12), in: Circle())
                         .accessibilityHidden(true)
                     Text("Shortcuts file export")
                         .font(StrandFont.headline)
@@ -29,7 +33,7 @@ struct ShortcutExportSettingsView: View {
                 }
                 Toggle(isOn: $enabled) {
                     Text("Export for Shortcuts (Apple Health)")
-                        .font(StrandFont.subhead)
+                        .font(StrandFont.body)
                         .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch)

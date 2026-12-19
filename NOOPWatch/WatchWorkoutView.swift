@@ -166,7 +166,8 @@ struct WatchWorkoutView: View {
     /// The big live wrist heart rate, SF-Rounded, on a near-black Effort-tinted card. A dash until the
     /// first in-session sample lands.
     private var heroHeartRate: some View {
-        VStack(spacing: 1) {
+        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+        return VStack(spacing: 1) {
             Text("HEART RATE")
                 .font(StrandFont.overline)
                 .tracking(StrandFont.overlineTracking)
@@ -174,7 +175,7 @@ struct WatchWorkoutView: View {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Image(systemName: "heart.fill")
                     .font(.system(size: 13))
-                    .foregroundStyle(StrandPalette.statusCritical)
+                    .foregroundStyle(StrandPalette.metricRose)
                 Text(workout.bpm.map(String.init) ?? "–")
                     .font(StrandFont.rounded(40, weight: .semibold))
                     .monospacedDigit()
@@ -187,7 +188,8 @@ struct WatchWorkoutView: View {
                 .foregroundStyle(StrandPalette.textTertiary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(StrandPalette.surfaceRaised, in: RoundedRectangle(cornerRadius: 14))
+        .background(StrandPalette.surfaceRaised, in: shape)
+        .overlay(shape.strokeBorder(NoopVisualStyle.liftHairline, lineWidth: NoopVisualStyle.liftHairlineWidth))
     }
 
     /// Active energy from the watch's own builder, the watch-native stand-in for the phone's building
@@ -202,7 +204,8 @@ struct WatchWorkoutView: View {
     }
 
     private func stat(_ title: String, _ value: String, unit: String, tint: Color) -> some View {
-        VStack(spacing: 2) {
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        return VStack(spacing: 2) {
             Text(title)
                 .font(StrandFont.overlineScaled(9))
                 .tracking(StrandFont.overlineTracking)
@@ -218,7 +221,8 @@ struct WatchWorkoutView: View {
                 .foregroundStyle(StrandPalette.textTertiary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(StrandPalette.surfaceRaised, in: RoundedRectangle(cornerRadius: 12))
+        .background(StrandPalette.surfaceRaised, in: shape)
+        .overlay(shape.strokeBorder(NoopVisualStyle.liftHairline, lineWidth: NoopVisualStyle.liftHairlineWidth))
     }
 
     /// Pause/Resume and End sit SIDE BY SIDE on one row so both are always on screen without scrolling.

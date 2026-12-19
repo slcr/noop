@@ -77,7 +77,9 @@ struct NoopLimitationsView: View {
     ]
 
     var body: some View {
-        ScreenScaffold(title: "NOOP Limitations", subtitle: "What each WHOOP can read") {
+        ScreenScaffold(title: "NOOP Limitations",
+                       subtitle: "What each WHOOP can read",
+                       topBackground: liquidScaffoldSky()) {
             tableCard
             legendCard
         }
@@ -146,8 +148,10 @@ struct NoopLimitationsView: View {
 
     private func supportCell(_ state: LimitState) -> some View {
         Image(icon: state.glyph)
-            .font(StrandFont.glyph(15, weight: .semibold))
+            .font(StrandFont.glyph(12, weight: .bold))
             .foregroundStyle(state.tint)
+            .frame(width: 24, height: 24)
+            .background(state.tint.opacity(0.12), in: Circle())
             .frame(width: 52)
             .accessibilityHidden(true)
     }

@@ -43,6 +43,7 @@ public struct SceneScreenBackground: View {
             }
             // Dark mode writes in white, which a daylight sky would swallow.
             .overlay(Color.black.opacity(colorScheme == .dark && !DayCycleScene.isDark(hour: hour) ? 0.4 : 0))
+            .overlay(AtmosphericGrainOverlay(fadesBottom: false))
             .frame(maxWidth: .infinity)
             .frame(height: height)
             .clipped()
@@ -60,5 +61,85 @@ public struct SceneScreenBackground: View {
             .frame(maxHeight: .infinity, alignment: .top)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
+    }
+}
+
+/// Fine, static film-grain texture tiled once over skies and hero photographs.
+///
+/// Built once per process as a 128×128 premultiplied RGBA speckle tile (alternating faint black and
+/// white micro-speckles), so it composites in a single standard alpha pass with no `.overlay` blend
+/// cost, no timers, and zero per-frame CPU work.
+public struct AtmosphericGrainOverlay: View {
+    public var opacity: Double?
+    public var fadesBottom: Bool
+    @Environment(\.colorScheme) private var colorScheme
+
+    public init(opacity: Double? = nil, fadesBottom: Bool = true) {
+        self.opacity = opacity
+        self.fadesBottom = fadesBottom
+    }
+
+    private static let tile: CGImage? = {
+        let size = 128
+        var bytes = [UInt8](repeating: 0, count: size * size * 4)
+        var state: UInt64 = 0x9E37_79B9_7F4A_7C15
+        for i in 0..<(size * size) {
+            state &+= 0x9E37_79B9_7F4A_7C15
+            var z = state
+            z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
+            z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
+            z ^= z >> 31
+            let sample = Int(z >> 56) // 0...255
+            let delta = sample - 128
+            let alpha = UInt8(min(255, abs(delta) * 2))
+            let shade: UInt8 = delta >= 0 ? alpha : 0 // premultiplied white (alpha) or black (0)
+            let base = i * 4
+            bytes[base] = shade
+            bytes[base + 1] = shade
+            bytes[base + 2] = shade
+            bytes[base + 3] = alpha
+        }
+        let data = Data(bytes)
+        guard let provider = CGDataProvider(data: data as CFData) else { return nil }
+        return CGImage(
+            width: size,
+            height: size,
+            bitsPerComponent: 8,
+            bitsPerPixel: 32,
+            bytesPerRow: size * 4,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
+            provider: provider,
+            decode: nil,
+            shouldInterpolate: false,
+            intent: .defaultIntent
+        )
+    }()
+
+    public var body: some View {
+        if let tile = Self.tile {
+            let effectiveOpacity = opacity ?? (colorScheme == .dark ? 0.065 : 0.055)
+            let grain = Image(decorative: tile, scale: 2.0)
+                .resizable(resizingMode: .tile)
+                .opacity(effectiveOpacity)
+            Group {
+                if fadesBottom {
+                    grain.mask(
+                        LinearGradient(
+                            stops: [
+                                .init(color: .white, location: 0.0),
+                                .init(color: .white, location: 0.45),
+                                .init(color: .clear, location: 0.92),
+                            ],
+                            startPoint: .top, endPoint: .bottom
+                        )
+                    )
+                } else {
+                    grain
+                }
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
     }
 }

@@ -1169,7 +1169,7 @@ struct InsightsView: View {
         return NoopCard(tint: accent) {
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                 HStack(alignment: .center, spacing: 8) {
-                    Image(systemName: sportSymbol(cost.sport))
+                    Image(icon: sportSymbol(cost.sport))
                         .font(StrandFont.glyph(14, weight: .semibold))
                         .foregroundStyle(accent)
                         .frame(width: 20)

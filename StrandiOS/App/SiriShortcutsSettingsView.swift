@@ -10,20 +10,30 @@ import StrandDesign
 /// do exactly that: tip the user on the spoken phrase and deep-link into the Shortcuts app, scoped to
 /// this app automatically.
 struct SiriShortcutsSettingsView: View {
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var tipStyle: SiriTipViewStyle {
+        colorScheme == .dark ? .dark : .light
+    }
+
     var body: some View {
         ScreenScaffold(title: "Siri & Shortcuts",
-                       subtitle: "Run NOOP actions hands-free.") {
+                       subtitle: "Run NOOP actions hands-free.",
+                       topBackground: liquidScaffoldSky()) {
             tips
             shortcutsCard
         }
     }
 
     private var tips: some View {
-        StrandCard(padding: 20) {
+        NoopCard {
             VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 10) {
+                HStack(spacing: 12) {
                     Image(icon: "mic.fill")
-                        .foregroundStyle(StrandPalette.accent)
+                        .font(StrandFont.glyph(16, weight: .semibold))
+                        .foregroundStyle(NoopVisualStyle.iconPink)
+                        .frame(width: 32, height: 32)
+                        .background(NoopVisualStyle.iconPink.opacity(0.12), in: Circle())
                         .accessibilityHidden(true)
                     Text("Ready-made actions")
                         .font(StrandFont.headline)
@@ -34,21 +44,24 @@ struct SiriShortcutsSettingsView: View {
                     .foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
                 SiriTipView(intent: SyncStrapIntent(), isVisible: .constant(true))
-                    .siriTipViewStyle(.dark)
+                    .siriTipViewStyle(tipStyle)
                 SiriTipView(intent: BuzzStrapIntent(), isVisible: .constant(true))
-                    .siriTipViewStyle(.dark)
+                    .siriTipViewStyle(tipStyle)
                 SiriTipView(intent: MarkMomentIntent(), isVisible: .constant(true))
-                    .siriTipViewStyle(.dark)
+                    .siriTipViewStyle(tipStyle)
             }
         }
     }
 
     private var shortcutsCard: some View {
-        StrandCard(padding: 20) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 10) {
+        NoopCard {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 12) {
                     Image(icon: "square.stack.3d.up.fill")
-                        .foregroundStyle(StrandPalette.accent)
+                        .font(StrandFont.glyph(16, weight: .semibold))
+                        .foregroundStyle(NoopVisualStyle.iconBlue)
+                        .frame(width: 32, height: 32)
+                        .background(NoopVisualStyle.iconBlue.opacity(0.12), in: Circle())
                         .accessibilityHidden(true)
                     Text("Build your own")
                         .font(StrandFont.headline)

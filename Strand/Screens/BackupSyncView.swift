@@ -29,7 +29,8 @@ struct BackupSyncView: View {
     var body: some View {
         ScreenScaffold(
             title: "Backup & Sync",
-            subtitle: "Save a full backup to a folder you choose - point it at Google Drive, iCloud or Dropbox for off-device sync."
+            subtitle: "Save a full backup to a folder you choose - point it at Google Drive, iCloud or Dropbox for off-device sync.",
+            topBackground: liquidScaffoldSky()
         ) {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 folderCard
@@ -64,13 +65,21 @@ struct BackupSyncView: View {
     // MARK: - Cards
 
     private var folderCard: some View {
-        StrandCard(padding: 20) {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Backup folder")
-                    .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
+        NoopCard {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 10) {
+                    Image(icon: "folder")
+                        .font(StrandFont.glyph(16, weight: .semibold))
+                        .foregroundStyle(NoopVisualStyle.iconBlue)
+                        .frame(width: 32, height: 32)
+                        .background(NoopVisualStyle.iconBlue.opacity(0.12), in: Circle())
+                        .accessibilityHidden(true)
+                    Text("Backup folder")
+                        .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
+                }
                 Text(folderLabel.map { String(localized: "Saving to: \($0)") }
                      ?? String(localized: "No folder chosen yet. Pick one your cloud app already syncs, or any local folder."))
-                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Text("Tip: choose a folder in iCloud Drive and your backups sync to all your Apple devices automatically, no account setup needed.")
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.accent)
@@ -88,14 +97,14 @@ struct BackupSyncView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 NoopButton(folderLabel == nil ? "Choose folder" : "Change folder",
-                           systemImage: "folder", kind: .secondary) { chooseFolder() }
+                           systemImage: "folder", kind: .secondary, fullWidth: true) { chooseFolder() }
                     .disabled(busy)
                 #if os(iOS)
                 // #52: some iOS 26 users can't select a folder in the system picker (its "Open" button
                 // never fires). This backs up inside NOOP's own Files-visible folder instead — no picker.
                 if !FolderBackup.useInternalFolder {
                     NoopButton("Use NOOP's own folder (browse in Files)",
-                               systemImage: "iphone", kind: .tertiary) { useNoopFolder() }
+                               systemImage: "iphone", kind: .tertiary, fullWidth: true) { useNoopFolder() }
                         .disabled(busy)
                 }
                 #endif
@@ -104,7 +113,7 @@ struct BackupSyncView: View {
     }
 
     private var autoCard: some View {
-        StrandCard(padding: 20, tint: auto && folderLabel != nil ? StrandPalette.accent : nil) {
+        NoopCard {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .center, spacing: 16) {
                     VStack(alignment: .leading, spacing: 2) {
@@ -120,6 +129,7 @@ struct BackupSyncView: View {
                         .disabled(folderLabel == nil)
                         .onChangeCompat(of: auto) { on in FolderBackup.autoEnabled = on }
                 }
+                Divider().overlay(StrandPalette.hairline)
                 // Retention: how many dated snapshots to keep. Wired to FolderBackup.keepCount; the next
                 // backup prunes the oldest beyond this count (BackupSync.snapshotsToPrune, unchanged).
                 HStack(alignment: .center, spacing: 16) {
@@ -165,14 +175,22 @@ struct BackupSyncView: View {
     }
 
     private var restoreCard: some View {
-        StrandCard(padding: 20) {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Restore")
-                    .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
+        NoopCard {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 10) {
+                    Image(icon: "arrow.uturn.backward")
+                        .font(StrandFont.glyph(16, weight: .semibold))
+                        .foregroundStyle(NoopVisualStyle.iconOrange)
+                        .frame(width: 32, height: 32)
+                        .background(NoopVisualStyle.iconOrange.opacity(0.12), in: Circle())
+                        .accessibilityHidden(true)
+                    Text("Restore")
+                        .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
+                }
                 Text("Replace this device's data with one of the backups in your folder. This overwrites current data, so back up first if you're unsure.")
                     .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
-                NoopButton("Restore from a backup…", systemImage: "arrow.uturn.backward", kind: .secondary) {
+                NoopButton("Restore from a backup…", systemImage: "arrow.uturn.backward", kind: .secondary, fullWidth: true) {
                     openRestorePicker()
                 }
                 .disabled(folderLabel == nil || busy)

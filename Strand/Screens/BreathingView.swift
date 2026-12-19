@@ -317,9 +317,11 @@ private struct BreathingContent: View {
     @ViewBuilder private var breatheMode: some View {
         statusRow.frame(maxWidth: .infinity)
         orbCard
+        let controlShape = RoundedRectangle(cornerRadius: NoopVisualStyle.cardRadius, style: .continuous)
         controlRow
             .padding(NoopMetrics.space2)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: NoopMetrics.cardRadius))
+            .frostedGlass(in: controlShape)
+            .softLift(in: controlShape)
         if !running {
             pacePills
             durationPills

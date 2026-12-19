@@ -30,7 +30,8 @@ struct RawDataCollectorView: View {
     var body: some View {
         ScreenScaffold(
             title: "5/MG Raw Data Collector",
-            subtitle: "Record a bounded 100 Hz motion session and export its complete timeline."
+            subtitle: "Record a bounded 100 Hz motion session and export its complete timeline.",
+            topBackground: liquidScaffoldSky()
         ) {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
                 coverageCard

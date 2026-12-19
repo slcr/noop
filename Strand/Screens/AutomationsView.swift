@@ -53,7 +53,8 @@ struct AutomationsView: View {
                        // PERF: the cards are direct children of the scaffold column, so the LazyVStack
                        // path (byte-identical layout) genuinely builds the off-screen cards on demand
                        // instead of constructing all eight/nine + their toggle subtrees up-front.
-                       lazy: true) {
+                       lazy: true,
+                       topBackground: liquidScaffoldSky()) {
             #if os(iOS)
             wristAlertsCard
             #endif
@@ -145,7 +146,7 @@ struct AutomationsView: View {
                     Button {
                         model.runMacAction(behavior.doubleTapAction, shortcut: behavior.doubleTapShortcut)
                     } label: { Label("Test action", icon: "play.fill") }
-                    .buttonStyle(.bordered).tint(StrandPalette.accent)
+                    .buttonStyle(NoopButtonStyle(.secondary))
                     .disabled(behavior.doubleTapAction == .none)
                     Spacer()
                     // Live-observing leaf: re-renders on its own when the strap's bond state flips, so a
@@ -394,7 +395,7 @@ struct AutomationsView: View {
                         Button {
                             router.openRhythm()
                         } label: { Label("Open", icon: "waveform.path") }
-                        .buttonStyle(.bordered).tint(StrandPalette.accent)
+                        .buttonStyle(NoopButtonStyle(.secondary))
                     }
                     .frame(minHeight: 42).padding(.vertical, 4)
                 }
@@ -527,7 +528,7 @@ struct AutomationsView: View {
     }
 
     private var rowDivider: some View {
-        Rectangle().fill(StrandPalette.hairline).frame(height: 1).padding(.vertical, 4)
+        Divider().overlay(StrandPalette.hairline).padding(.vertical, 4)
     }
 }
 
@@ -549,31 +550,34 @@ private struct BondStatePill: View {
 
 private struct Section2<Content: View>: View {
     let icon: String; let title: String; var blurb: String? = nil
-    /// When this automation is enabled the card carries a brighter brand-green wash; otherwise a
-    /// faint one — so an active automation reads at a glance. Presentation-only.
+    /// When this automation is enabled the icon badge carries the brand accent; otherwise subtle neutral.
     var active: Bool = false
     @ViewBuilder var content: () -> Content
     var body: some View {
-        StrandCard(padding: 20, tint: StrandPalette.accent) {
-            VStack(alignment: .leading, spacing: 16) {
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 8) {
-                        Text("Automation").strandOverline()
-                        if active {
-                            Text("ON").font(StrandFont.overline)
-                                .tracking(StrandFont.overlineTracking)
-                                .foregroundStyle(StrandPalette.accent)
-                        }
-                    }
-                    HStack(spacing: 10) {
-                        Image(icon: icon)
-                            .foregroundStyle(active ? StrandPalette.accent : StrandPalette.textSecondary)
-                            .accessibilityHidden(true)
-                        Text(title).font(StrandFont.title2).foregroundStyle(StrandPalette.textPrimary)
+        NoopCard {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 12) {
+                    Image(icon: icon)
+                        .font(StrandFont.glyph(16, weight: .semibold))
+                        .foregroundStyle(active ? StrandPalette.accent : StrandPalette.textSecondary)
+                        .frame(width: 32, height: 32)
+                        .background((active ? StrandPalette.accent : StrandPalette.textSecondary).opacity(0.12),
+                                    in: Circle())
+                        .accessibilityHidden(true)
+                    Text(title).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
+                    Spacer(minLength: 8)
+                    if active {
+                        Text("ON")
+                            .font(StrandFont.overline)
+                            .tracking(StrandFont.overlineTracking)
+                            .foregroundStyle(StrandPalette.accent)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(StrandPalette.accent.opacity(0.12), in: Capsule())
                     }
                 }
                 if let blurb {
-                    Text(blurb).font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
+                    Text(blurb).font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 content()

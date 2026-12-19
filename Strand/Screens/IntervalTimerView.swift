@@ -76,8 +76,16 @@ struct IntervalTimerView: View {
         return workSeconds * rounds + restSeconds * max(0, rounds - 1)
     }
 
-    /// The active phase's reset token: WORK uses the Effort blue, REST the Rest blue-grey, DONE the
-    /// positive green. Tints the flat ring arc + the phase chip only (no glow).
+    /// The active phase's OKLCH ramp and accent colour: WORK uses Effort, REST uses Rest,
+    /// DONE uses Recovery.
+    private var phaseRamp: ScoreRamp {
+        switch phase {
+        case .work: return .effort
+        case .rest: return .rest
+        case .done: return .recovery
+        }
+    }
+
     private var phaseColor: Color {
         switch phase {
         case .work: return StrandPalette.effortColor
@@ -88,21 +96,30 @@ struct IntervalTimerView: View {
 
     private var isFinished: Bool { phase == .done }
 
+    private struct Preset: Identifiable {
+        let id: String
+        let work: Int
+        let rest: Int
+        let rounds: Int
+        var label: String { "\(work)/\(rest)" }
+    }
+
+    private static let presets: [Preset] = [
+        Preset(id: "20-10", work: 20, rest: 10, rounds: 8),
+        Preset(id: "30-15", work: 30, rest: 15, rounds: 8),
+        Preset(id: "40-20", work: 40, rest: 20, rounds: 8),
+        Preset(id: "45-15", work: 45, rest: 15, rounds: 10),
+    ]
+
     // MARK: Body
 
     var body: some View {
         ScreenScaffold(title: "Interval Timer",
-                       subtitle: "Silent haptic HIIT: the strap buzzes the transitions") {
+                       topBackground: liquidScaffoldSky(height: 560),
+                       topBackgroundScrollHeight: 560) {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
-                let cards: [AnyView] = [
-                    AnyView(statusRow),
-                    AnyView(stageCard),
-                    AnyView(overviewCard),
-                    AnyView(configCard),
-                ]
-                ForEach(Array(cards.enumerated()), id: \.offset) { index, card in
-                    card.staggeredAppear(index: index)
-                }
+                stageCard
+                configCard
             }
         }
         .onReceive(ticker) { _ in tick() }
@@ -133,79 +150,87 @@ struct IntervalTimerView: View {
         #endif
     }
 
-    // MARK: Status row
+    // MARK: Stage card — the countdown hero + integrated session progress
 
-    private var statusRow: some View {
-        HStack(spacing: 10) {
-            if live.bonded {
-                StatePill("Buzz cues on", tone: .positive)
-            } else {
-                StatePill("Connect strap for buzz cues", tone: .warning)
-            }
-            Spacer()
-            if running {
-                StatePill("Running", tone: .accent, pulsing: true)
-            } else if isFinished {
-                StatePill("Complete", tone: .positive)
-            } else {
-                StatePill("Paused", tone: .neutral, showsDot: false)
-            }
-        }
-    }
-
-    // MARK: Stage card — the countdown hero on a flat opaque surface
-
-    /// The running timer is the hero: a clean flat phase-progress ring (GlowRing-style — visible
-    /// track, solid arc, NO glow/bloom) with the countdown at its centre, on a flat opaque
-    /// surfaceRaised card. Design Reset: no scenic backdrop, no tinted frost, no gauge gradient —
-    /// the active phase's reset token tints only the arc + chip, the card stays WHOOP-grey.
     private var stageCard: some View {
-        StrandCard(padding: 24) {
+        NoopCard(padding: 20) {
             VStack(spacing: 18) {
-                // Phase chip + round chip line.
-                HStack {
+                HStack(alignment: .center) {
                     phaseChip
                     Spacer()
                     roundChip
                 }
 
-                // The flat hero progress ring with the countdown at its centre.
                 heroRing
                     .frame(maxWidth: .infinity)
                     .animation(.snappy, value: remaining)
 
                 controls
 
-                if !live.bonded {
-                    Label("Bond your strap on the Live screen to feel the transitions hands-free.",
-                          systemImage: "wave.3.right")
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("Session")
+                            .font(StrandFont.footnote.weight(.medium))
+                            .foregroundStyle(StrandPalette.textSecondary)
+                        Spacer()
+                        Text("\(timeString(elapsed)) / \(timeString(totalPlanned))")
+                            .font(StrandFont.captionNumber)
+                            .foregroundStyle(StrandPalette.textPrimary)
+                    }
+
+                    PipBar(value: sessionProgress, range: 0...1, segments: 24,
+                           tint: phaseColor, height: 8)
+                        .accessibilityLabel("Session progress")
+                        .accessibilityValue("\(Int((sessionProgress * 100).rounded())) percent")
+
+                    HStack(spacing: 8) {
+                        overviewStat(String(localized: "Work"), "\(workSeconds)s", StrandPalette.effortColor)
+                        overviewStat(String(localized: "Rest"), "\(restSeconds)s", StrandPalette.restColor)
+                        overviewStat(String(localized: "Rounds"), "\(rounds)", StrandPalette.textPrimary)
+                        overviewStat(String(localized: "Remaining"), timeString(max(0, totalPlanned - elapsed)), StrandPalette.textSecondary)
+                    }
+                }
+                .padding(.top, 2)
+
+                HStack(spacing: 6) {
+                    Circle()
+                        .fill(live.bonded ? StrandPalette.statusPositive : StrandPalette.textTertiary)
+                        .frame(width: 6, height: 6)
+                        .accessibilityHidden(true)
+                    Text(live.bonded ? "Buzz cues on" : "Connect strap for buzz cues")
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textTertiary)
-                        .frame(maxWidth: .infinity, alignment: .center)
                 }
+                .frame(maxWidth: .infinity, alignment: .center)
             }
         }
     }
 
-    /// Flat phase-progress ring (GlowRing look — visible track + solid reset-token arc, no bloom)
-    /// with the countdown number + caption centred. The arc springs to the live fraction; no
-    /// separate bloom driver.
+    /// Bevel-style phase-progress ring with OKLCH ramp gradient, subtle groove, and tabular countdown.
     private var heroRing: some View {
-        let diameter: CGFloat = 240
-        let lineWidth: CGFloat = 18
+        let diameter: CGFloat = 232
+        let lineWidth: CGFloat = 16
         let fraction = isFinished ? 1 : intervalProgress
+        let arcGradient = AngularGradient(
+            gradient: phaseRamp.gradient,
+            center: .center,
+            startAngle: .degrees(0),
+            endAngle: .degrees(max(12, 360 * fraction))
+        )
         return ZStack {
-            // Visible full-circle track, so the arc reads as a fraction of a circle (WHOOP-style).
             Circle()
-                .stroke(StrandPalette.textPrimary.opacity(0.10),
+                .fill(NoopVisualStyle.inset.opacity(0.45))
+                .padding(lineWidth * 0.5)
+            Circle()
+                .stroke(NoopVisualStyle.inset,
                         style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-            // Flat, crisp solid arc — no glow.
-            Circle()
-                .trim(from: 0, to: max(0.0001, CGFloat(min(max(fraction, 0), 1))))
-                .rotation(.degrees(-90))
-                .stroke(phaseColor, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-                .animation(.snappy, value: fraction)
-            // Centred countdown number + caption.
+            if fraction > 0 {
+                Circle()
+                    .trim(from: 0, to: CGFloat(min(max(fraction, 0), 1)))
+                    .stroke(arcGradient, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .animation(.snappy, value: fraction)
+            }
             VStack(spacing: 4) {
                 Text(isFinished ? "✓" : "\(remaining)")
                     .font(GlowRing.centerFont(diameter: diameter))
@@ -215,91 +240,76 @@ struct IntervalTimerView: View {
                     .minimumScaleFactor(0.5)
                     .contentTransition(.numericText())
                 Text(isFinished ? "SESSION DONE" : "SECONDS")
-                    .font(StrandFont.footnote)
-                    .tracking(1.5)
+                    .font(StrandFont.overline)
+                    .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textTertiary)
             }
-            .padding(.horizontal, lineWidth + 4)
+            .padding(.horizontal, lineWidth + 8)
         }
         .frame(width: diameter, height: diameter)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(isFinished ? "Session done" : "\(remaining) seconds remaining in \(phase.label)")
     }
 
-    /// Frosted phase pill (WORK / REST / DONE) tinted to the active world.
     private var phaseChip: some View {
-        Text(phase.label)
-            .font(StrandFont.rounded(15, weight: .heavy))
-            .tracking(2)
-            .foregroundStyle(phaseColor)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .background(phaseColor.opacity(0.16), in: Capsule(style: .continuous))
-            .overlay(Capsule(style: .continuous).strokeBorder(phaseColor.opacity(0.35), lineWidth: 1))
+        HStack(spacing: 6) {
+            Circle()
+                .fill(phaseColor)
+                .frame(width: 7, height: 7)
+                .accessibilityHidden(true)
+            Text(phase.label)
+                .font(StrandFont.footnote.weight(.bold))
+                .tracking(1.4)
+                .foregroundStyle(phaseColor)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .background(phaseColor.opacity(0.14), in: Capsule(style: .continuous))
     }
 
-    /// Frosted round chip — "ROUND n / N".
     private var roundChip: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 5) {
             Text("ROUND").strandOverline()
             Text("\(min(currentRound, rounds))")
-                .font(StrandFont.number(18))
+                .font(StrandFont.number(17))
                 .foregroundStyle(StrandPalette.textPrimary)
             Text("/ \(rounds)")
-                .font(StrandFont.number(18))
+                .font(StrandFont.number(17))
                 .foregroundStyle(StrandPalette.textTertiary)
         }
         .padding(.horizontal, 12)
-        .padding(.vertical, 7)
-        .background(StrandPalette.surfaceInset, in: Capsule(style: .continuous))
-        .overlay(Capsule(style: .continuous).strokeBorder(StrandPalette.hairline, lineWidth: 1))
+        .padding(.vertical, 6)
+        .background(NoopVisualStyle.inset, in: Capsule(style: .continuous))
     }
 
     private var controls: some View {
-        HStack(spacing: NoopMetrics.space3) {
-            NoopButton(running ? "Pause" : (isFinished ? "Restart" : "Start"),
-                       systemImage: running ? "pause.fill" : "play.fill",
-                       kind: .primary, fullWidth: true) {
-                if isFinished { resetToStart() }
-                toggleRunning()
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: NoopMetrics.space3) {
+                startButton(fullWidth: true)
+                resetButton(fullWidth: false).fixedSize(horizontal: true, vertical: false)
             }
-
-            NoopButton("Reset", systemImage: "arrow.counterclockwise",
-                       kind: .secondary, fullWidth: true) {
-                stopAndReset()
+            VStack(spacing: NoopMetrics.rowSpacing) {
+                startButton(fullWidth: true)
+                resetButton(fullWidth: true)
             }
-            .disabled(!running && remaining == phaseDuration && currentRound == 1 && phase == .work && elapsed == 0)
         }
     }
 
-    // MARK: Overview card — elapsed / planned
-
-    private var overviewCard: some View {
-        StrandCard {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("Session").strandOverline()
-                    Spacer()
-                    Text("\(timeString(elapsed)) / \(timeString(totalPlanned))")
-                        .font(StrandFont.bodyNumber)
-                        .foregroundStyle(StrandPalette.textPrimary)
-                }
-
-                // Slim total-session progress as the NOOP signature segmented bar — it cascades up as the
-                // session advances, tinted to the Effort world. Flat, crisp, no glow.
-                PipBar(value: sessionProgress, range: 0...1, segments: 28,
-                       tint: StrandPalette.effortColor, height: 10)
-                    .accessibilityLabel("Session progress")
-                    .accessibilityValue("\(Int((sessionProgress * 100).rounded())) percent")
-
-                HStack(spacing: 0) {
-                    overviewStat(String(localized: "Work"), "\(workSeconds)s", StrandPalette.effortColor)
-                    overviewStat(String(localized: "Rest"), "\(restSeconds)s", StrandPalette.restColor)
-                    overviewStat(String(localized: "Rounds"), "\(rounds)", StrandPalette.textPrimary)
-                    overviewStat(String(localized: "Remaining"), timeString(max(0, totalPlanned - elapsed)), StrandPalette.textSecondary)
-                }
-            }
+    private func startButton(fullWidth: Bool) -> some View {
+        NoopButton(running ? "Pause" : (isFinished ? "Restart" : "Start"),
+                   systemImage: running ? "pause.fill" : "play.fill",
+                   kind: .primary, fullWidth: fullWidth) {
+            if isFinished { resetToStart() }
+            toggleRunning()
         }
+    }
+
+    private func resetButton(fullWidth: Bool) -> some View {
+        NoopButton("Reset", systemImage: "arrow.uturn.backward",
+                   kind: .secondary, fullWidth: fullWidth) {
+            stopAndReset()
+        }
+        .disabled(!running && remaining == phaseDuration && currentRound == 1 && phase == .work && elapsed == 0)
     }
 
     private var sessionProgress: Double {
@@ -309,24 +319,16 @@ struct IntervalTimerView: View {
 
     private func overviewStat(_ label: String, _ value: String, _ color: Color) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            // Same shape, and the same hazard, as IntelligenceView's day-row stat: four equal columns
-            // with NO gap (`HStack(spacing: 0)` above), so a label wide enough to fill its column runs
-            // into the next. "REMAINING" is the longest label on either screen at nine characters, and
-            // the value here is a time string that grows to "1:23:45" on a long session, so BOTH are
-            // protected rather than just the label.
-            //
-            // Not yet reported here; found by sweeping for the shape after the Intelligence card was
-            // seen rendering "CHARGEEFFORT" on a device. Larger Dynamic Type is where either bites.
-            Text(label.uppercased())
-                .font(StrandFont.footnote)
+            Text(label)
+                .font(StrandFont.caption)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.75)
             Text(value)
-                .font(StrandFont.number(18))
+                .font(StrandFont.number(17))
                 .foregroundStyle(color)
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .minimumScaleFactor(0.65)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -334,37 +336,62 @@ struct IntervalTimerView: View {
     // MARK: Config card
 
     private var configCard: some View {
-        StrandCard {
-            VStack(alignment: .leading, spacing: 14) {
-                Text("Configure").strandOverline()
-                configStepper(title: String(localized: "Work"), unit: String(localized: "sec"), value: $workSeconds,
-                              range: 5...600, step: 5, tint: StrandPalette.effortColor)
-                Divider().overlay(StrandPalette.hairline)
-                configStepper(title: String(localized: "Rest"), unit: String(localized: "sec"), value: $restSeconds,
-                              range: 5...600, step: 5, tint: StrandPalette.restColor)
-                Divider().overlay(StrandPalette.hairline)
-                configStepper(title: String(localized: "Rounds"), unit: nil, value: $rounds,
-                              range: 1...30, step: 1, tint: StrandPalette.textPrimary)
+        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+            Text("Configure")
+                .font(StrandFont.headline)
+                .foregroundStyle(StrandPalette.textPrimary)
+                .padding(.horizontal, 4)
+
+            NoopCard(padding: 0) {
+                VStack(spacing: 0) {
+                    HStack(spacing: 8) {
+                        ForEach(Self.presets) { preset in
+                            let selected = workSeconds == preset.work && restSeconds == preset.rest && rounds == preset.rounds
+                            Button {
+                                workSeconds = preset.work
+                                restSeconds = preset.rest
+                                rounds = preset.rounds
+                            } label: {
+                                Text(verbatim: preset.label)
+                                    .font(StrandFont.captionNumber.weight(.semibold))
+                                    .foregroundStyle(selected ? StrandPalette.onAccent : StrandPalette.textSecondary)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 8)
+                                    .background(selected ? StrandPalette.accent : NoopVisualStyle.inset,
+                                                in: Capsule(style: .continuous))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.horizontal, NoopMetrics.cardPadding)
+                    .padding(.vertical, 12)
+
+                    Divider().overlay(StrandPalette.hairline).padding(.leading, NoopMetrics.cardPadding)
+                    configStepper(title: String(localized: "Work"), unit: String(localized: "sec"), value: $workSeconds,
+                                  range: 5...600, step: 5, tint: StrandPalette.effortColor)
+                    Divider().overlay(StrandPalette.hairline).padding(.leading, NoopMetrics.cardPadding)
+                    configStepper(title: String(localized: "Rest"), unit: String(localized: "sec"), value: $restSeconds,
+                                  range: 5...600, step: 5, tint: StrandPalette.restColor)
+                    Divider().overlay(StrandPalette.hairline).padding(.leading, NoopMetrics.cardPadding)
+                    configStepper(title: String(localized: "Rounds"), unit: nil, value: $rounds,
+                                  range: 1...30, step: 1, tint: StrandPalette.textPrimary)
+                }
+                .disabled(running)
+                .opacity(running ? StrandPalette.disabledOpacity : 1)
             }
-            .disabled(running)
-            .opacity(running ? StrandPalette.disabledOpacity : 1)
         }
     }
 
     private func configStepper(title: String, unit: String?, value: Binding<Int>,
                                range: ClosedRange<Int>, step: Int, tint: Color) -> some View {
         HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
-                Text("\(range.lowerBound)-\(range.upperBound)\(unit.map { " \($0)" } ?? "") · step \(step)")
-                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-            }
+            Text(title).font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
             Spacer()
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text("\(value.wrappedValue)")
-                    .font(StrandFont.number(24))
+                    .font(StrandFont.number(20))
                     .foregroundStyle(tint)
-                    .frame(minWidth: 44, alignment: .trailing)
+                    .frame(minWidth: 40, alignment: .trailing)
                 if let unit {
                     Text(unit).font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                 }
@@ -373,6 +400,9 @@ struct IntervalTimerView: View {
                 .labelsHidden()
                 .accessibilityLabel("\(title) \(unit ?? "")")
         }
+        .padding(.horizontal, NoopMetrics.cardPadding)
+        .padding(.vertical, 12)
+        .frame(minHeight: 48)
     }
 
     // MARK: Timer logic
