@@ -86,6 +86,8 @@
 	<true/>
 	<key>NOOPReleaseTag</key>
 	<string>$(NOOP_RELEASE_TAG)</string>
+	<key>NSAlarmKitUsageDescription</key>
+	<string>NOOP rings your iPhone at your wake time, like a Clock alarm, so you wake up even in silent mode or a Focus.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>

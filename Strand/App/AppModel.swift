@@ -1761,6 +1761,12 @@ final class AppModel: ObservableObject {
             return
         }
         ble.armStrapAlarm(at: next)
+        // The iPhone's AlarmKit alarm rings at this same schedule and breaks through silent mode, so a
+        // notification at the same minute would only be a second, quieter copy of it.
+        if PhoneWakeAlarm.isEnabled {
+            Self.cancelSmartAlarmBackupNotification()
+            return
+        }
         // Replace (remove + re-add by stable identifier) on every re-arm so the backup never stacks.
         // The log sink hops to the main actor because the auth check completes off-main and LiveState is
         // @MainActor - the same Task hop the importTraceSink uses.

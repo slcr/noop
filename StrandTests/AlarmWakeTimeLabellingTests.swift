@@ -37,7 +37,7 @@ final class AlarmWakeTimeLabellingTests: XCTestCase {
     /// is on. It drives the reminder too, so read alone it could be taken for an alarm that will go off.
     func testTheWakeTimeSaysWhenItWakesYou() throws {
         let src = try Self.alarmViewSource()
-        XCTAssertTrue(src.contains("It only wakes you when the strap alarm is on."),
+        XCTAssertTrue(src.contains("Wakes you only when the strap alarm is on."),
                       "the wake time must say when it wakes anybody, next to the field itself")
     }
 
@@ -62,8 +62,9 @@ final class AlarmWakeTimeLabellingTests: XCTestCase {
         let src = try Self.alarmViewSource()
         let helper = try Self.body(of: "private func rearmStrapAlarmIfOn() {", in: src)
         XCTAssertTrue(helper.contains("if behavior.smartAlarmEnabled { model.applySmartAlarm() }"))
-        // Only the alarm's own switch and its weekday chips call it directly: both only matter to the alarm.
-        XCTAssertEqual(src.components(separatedBy: "model.applySmartAlarm()").count - 1, 3,
+        // Only the alarm's own switch calls it directly. The weekday chips moved into the schedule card when
+        // the iPhone alarm started sharing them, so they re-arm through the gated helper too.
+        XCTAssertEqual(src.components(separatedBy: "model.applySmartAlarm()").count - 1, 2,
                        "schedule edits must re-arm through rearmStrapAlarmIfOn, not applySmartAlarm")
     }
 
@@ -71,51 +72,25 @@ final class AlarmWakeTimeLabellingTests: XCTestCase {
     /// that evening and reads it, and selecting the day again has to bring it back unchanged.
     func testDeselectingAnAlarmDayKeepsItsPerDayTime() throws {
         let src = try Self.alarmViewSource()
-        XCTAssertTrue(src.contains(".onChangeCompat(of: behavior.smartAlarmWeekdays) { _ in model.applySmartAlarm() }"),
+        XCTAssertTrue(src.contains(".onChangeCompat(of: behavior.smartAlarmWeekdays) { _ in rearmStrapAlarmIfOn() }"),
                       "a weekday change only re-arms; it must not clear overrides")
         XCTAssertTrue(src.contains("ForEach(Self.weekdayOrder, id: \\.self) { weekday in"),
                       "the per-day editor lists every day, since the reminder fires every evening")
     }
 
-    /// #1864 made the per-day overrides drive the STRAP ALARM as well as the nudge, but the copy still
-    /// read as though they only moved the evening reminder, while the editor sat under the wind-down
-    /// card. A day set there re-times the buzz on the wrist, and the screen has to say so.
-    func testThePerDayCopySaysItMovesTheStrapAlarmToo() throws {
-        let src = try Self.alarmViewSource()
-        XCTAssertTrue(src.contains("These times move your strap alarm AND the evening reminder"),
-                      "per-day overrides drive applySmartAlarm(), so the copy must name the strap alarm")
-    }
-
-    /// With one schedule a day without an override has exactly one fallback, and the explainer says so
-    /// instead of naming two times that are now always equal.
+    /// With one schedule a day without an override has exactly one fallback, the usual wake time. The
+    /// per-day rows say so themselves ("no time of its own"), so no second fallback may be named.
+    ///
+    /// The screen was cut down to short rows on 2026-12-19, which retired the paragraph that used to
+    /// pin "these times move your strap alarm AND the evening reminder", and the separate line naming
+    /// what wakes you: the hero's countdown answers that, through the same gated funnel.
     func testUntouchedDaysHaveOneFallback() throws {
         let src = try Self.alarmViewSource()
-        XCTAssertTrue(src.contains("Days you leave alone use the usual wake time above."))
+        XCTAssertTrue(src.contains("Text(\"no time of its own\")"))
         XCTAssertFalse(src.contains("and time the reminder from"),
                        "there is no second fallback left to name")
-    }
-
-    /// The line naming what wakes you must resolve the NEXT fire, not print `smartAlarmMinutes`.
-    ///
-    /// The first draft of this very change printed the base time, which is wrong on exactly the days the
-    /// reporter had changed: their Saturday override is 20:30 while the base is 10:00. A screen built to
-    /// stop people misreading which time wakes them cannot itself state a time that will not.
-    func testTheWakesYouLineResolvesTheNextFireRatherThanTheBaseTime() throws {
-        let src = try Self.alarmViewSource()
         XCTAssertTrue(src.contains("AppModel.nextSmartAlarmDate("),
-                      "the answer line must come from the same resolver applySmartAlarm arms the strap from")
-        guard let range = src.range(of: "private var nextStrapAlarmLabel: String? {") else {
-            return XCTFail("nextStrapAlarmLabel not found")
-        }
-        // Bounded at the property's own closing brace, not a character budget: a fixed prefix would run
-        // on into the next declaration and scan code this test is not talking about.
-        let after = src[range.upperBound...]
-        let close = try XCTUnwrap(after.range(of: "\n    }"), "nextStrapAlarmLabel's closing brace not found")
-        let body = String(after[..<close.lowerBound])
-        XCTAssertTrue(body.contains("nextStrapAlarm()"),
-                      "it must resolve through the funnel, which is what passes the per-day overrides in")
-        XCTAssertFalse(body.contains("timeLabel("),
-                       "timeLabel is 24-hour regardless of locale; this line uses a localised template")
+                      "alarm readouts come from the same resolver applySmartAlarm arms the strap from")
     }
 
     /// No countdown, and no hero alarm figure, for an alarm that will not arm.
@@ -140,7 +115,7 @@ final class AlarmWakeTimeLabellingTests: XCTestCase {
         let after = src[funnel.upperBound...]
         let close = try XCTUnwrap(after.range(of: "\n    }"), "nextStrapAlarm's closing brace not found")
         let body = String(after[..<close.lowerBound])
-        XCTAssertTrue(body.contains("guard behavior.smartAlarmEnabled, strapAlarmWillArm else"),
+        XCTAssertTrue(body.contains("guard (behavior.smartAlarmEnabled && strapAlarmWillArm) || phoneRings else"),
                       "the funnel is where the gate belongs, so no readout can skip it")
     }
 
