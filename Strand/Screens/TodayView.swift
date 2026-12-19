@@ -2315,6 +2315,11 @@ struct TodayView: View {
                 recoveryStatePill(score: score)
                     .layoutPriority(1)
             }
+            // The row overlaps the day photo, whose brightness changes by the hour; the card surface keeps
+            // the text and tinted pills readable over all of it.
+            .padding(.horizontal, showDayCycleBackground ? NoopMetrics.space4 : 0)
+            .padding(.vertical, showDayCycleBackground ? NoopMetrics.space2 : 0)
+            .background(showDayCycleBackground ? NoopVisualStyle.surface : .clear, in: Capsule(style: .continuous))
             .accessibilityElement(children: .combine)
 
             // S4: the Synthesis card collapses to a single one-liner that EXPANDS on tap. Default collapsed
