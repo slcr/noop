@@ -4,6 +4,9 @@
 Usage: generate_tabler_symbols.py <unpacked @tabler/icons-webfont 3.30.0 package>
 Needs fontTools. The webfont already holds Tabler's strokes as filled outlines, which is the form
 Xcode's custom symbol template requires.
+
+NOOP draws Tabler at a 1.75 stroke, a quarter lighter than Tabler's default 2. The webfont ships that
+weight as its "300" variant (200 = 1.5, 300 = 1.75, the unprefixed files = 2).
 """
 import json, re, shutil, sys
 from pathlib import Path
@@ -15,9 +18,10 @@ from fontTools.ttLib import TTFont
 
 root = Path(__file__).resolve().parent.parent / "Packages/StrandDesign/Sources/StrandDesign"
 dist = Path(sys.argv[1]) / "dist"
-font = TTFont(dist / "fonts/tabler-icons-outline.ttf")
+VARIANT = "tabler-icons-300-outline"  # stroke 1.75
+font = TTFont(dist / f"fonts/{VARIANT}.ttf")
 glyphs, cmap = font.getGlyphSet(), font.getBestCmap()
-css = (dist / "tabler-icons-outline.css").read_text()
+css = (dist / f"{VARIANT}.css").read_text()
 codes = {n: int(c, 16) for n, c in re.findall(r'\.ti-([\w-]+):before\s*\{\s*content:\s*"\\([0-9a-f]+)"', css)}
 
 swift = (root / "TablerIcons.swift").read_text()
