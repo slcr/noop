@@ -146,29 +146,51 @@ public struct ScoreRing: View {
     }
 
     private var floatingBody: some View {
-        let stroke = NoopVisualStyle.floatingScoreStroke
+        // `prominent` scales the same plate up for a detail screen's hero.
+        let stroke = prominent ? 14 : NoopVisualStyle.floatingScoreStroke
+        let rim = prominent ? NoopMetrics.space4 : NoopMetrics.space2
         return ZStack {
-            Circle()
-                .fill(NoopVisualStyle.surface.opacity(0.55))
-                .shadow(color: NoopVisualStyle.shadow.opacity(0.10), radius: 10, y: 4)
-            MetricRing(fraction: fraction, ramp: ramp, stroke: stroke, track: ink.opacity(0.07))
-                .padding(NoopMetrics.space1)
+            // Raised outer plate: solid surface with a hairline that darkens toward the bottom edge,
+            // as if lit from above.
             Circle()
                 .fill(NoopVisualStyle.surface)
-                .shadow(color: NoopVisualStyle.shadow.opacity(0.16), radius: 6, y: 3)
-                .padding(stroke + NoopMetrics.space2)
-            HStack(alignment: .firstTextBaseline, spacing: 2) {
-                Text(value).font(StrandFont.number(30, weight: .bold))
+                .overlay(Circle().strokeBorder(
+                    LinearGradient(colors: [ink.opacity(0.04), ink.opacity(0.16)],
+                                   startPoint: .topTrailing, endPoint: .bottomLeading),
+                    lineWidth: NoopMetrics.hairlineWidth))
+                .shadow(color: NoopVisualStyle.shadow.opacity(0.10), radius: 10, y: 4)
+            // Recessed groove the progress arc runs in: darker toward the top, where the plate's
+            // edge would shade it.
+            Circle()
+                .strokeBorder(
+                    LinearGradient(colors: [ink.opacity(0.13), ink.opacity(0.07)],
+                                   startPoint: .top, endPoint: .bottom),
+                    lineWidth: stroke)
+                .padding(rim)
+            MetricRing(fraction: fraction, ramp: ramp, stroke: stroke, track: .clear)
+                .padding(rim)
+            // Inner disc sits a touch above the groove, with its own lit hairline.
+            Circle()
+                .fill(NoopVisualStyle.surface)
+                .overlay(Circle().strokeBorder(
+                    LinearGradient(colors: [ink.opacity(0.10), ink.opacity(0.02)],
+                                   startPoint: .top, endPoint: .bottom),
+                    lineWidth: NoopMetrics.hairlineWidth))
+                .shadow(color: NoopVisualStyle.shadow.opacity(0.12), radius: 3, y: 1.5)
+                .padding(rim + stroke)
+            HStack(alignment: .firstTextBaseline, spacing: prominent ? 2 : 3) {
+                Text(value).font(StrandFont.number(prominent ? 46 : 21, weight: prominent ? .bold : .semibold))
                 if fraction != nil && showsPercent {
-                    Text("%").font(StrandFont.headline)
+                    Text("%").font(prominent ? StrandFont.title2 : StrandFont.caption.weight(.semibold))
                 }
             }
             .lineLimit(1).minimumScaleFactor(0.6)
-            .padding(.horizontal, stroke + NoopMetrics.space3)
+            .padding(.horizontal, rim + stroke + NoopMetrics.space2)
             .foregroundStyle(ink)
         }
         .aspectRatio(1, contentMode: .fit)
-        .frame(maxWidth: NoopVisualStyle.floatingScoreDiameter)
+        .frame(maxWidth: prominent ? NoopVisualStyle.floatingScoreDiameterProminent
+                                   : NoopVisualStyle.floatingScoreDiameter)
     }
 
     private var standardBody: some View {

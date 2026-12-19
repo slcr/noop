@@ -1292,10 +1292,7 @@ struct MetricDetailView: View {
                         let number = effort ? UnitFormatter.effortDisplay(v, scale: effortScale)
                                             : String(Int(v.rounded()))
                         ScoreRing(value: number, fraction: fraction, ramp: scoreRamp(v),
-                                  showsPercent: !effort, prominent: true)
-                            .padding(NoopMetrics.space2)
-                            .background(StrandPalette.surfaceRaised, in: Circle())
-                            .shadow(color: NoopVisualStyle.shadow.opacity(0.2), radius: 14, y: 7)
+                                  showsPercent: !effort, prominent: true, floating: true)
                             .frame(maxWidth: .infinity)
                             .background { scoreBackdrop }
                         let scale = String(localized: "of \(UnitFormatter.effortScaleMax(effortScale))")
@@ -1366,15 +1363,17 @@ struct MetricDetailView: View {
                     .frame(width: proxy.size.width, height: proxy.size.height,
                            alignment: metric.key == "sleep_performance" ? .bottom : .center)
                     .clipped()
+                    // Fade only into the canvas below; the top runs full-bleed under the bar.
                     .mask(LinearGradient(stops: [
-                        .init(color: .clear, location: 0),
-                        .init(color: .white, location: 0.30),
-                        .init(color: .white, location: 0.78),
+                        .init(color: .white, location: 0),
+                        .init(color: .white, location: 0.80),
                         .init(color: .clear, location: 1)
                     ], startPoint: .top, endPoint: .bottom))
             }
             .padding(.horizontal, -NoopMetrics.screenPadding)
-            .padding(.vertical, -NoopMetrics.space3)
+            .padding(.bottom, -NoopMetrics.space3)
+            // Reach past the range control and the navigation bar to the top of the screen.
+            .padding(.top, -NoopVisualStyle.scoreBackdropTopReach)
             .accessibilityHidden(true)
             .allowsHitTesting(false)
         }
