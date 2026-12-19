@@ -46,8 +46,8 @@ All screenshots use the app's built-in synthetic demo data. None of it is a real
 you slept. Each runs from 0 to 100 and opens into its own history.
 
 <p align="center">
-  <img src="docs/assets/screenshots/effort.webp" alt="Effort detail over an alpine sunrise" width="24%">
-  <img src="docs/assets/screenshots/charge.webp" alt="Charge detail over a still lake" width="24%">
+  <img src="docs/assets/screenshots/effort.webp" alt="Effort detail over a desert sunrise" width="24%">
+  <img src="docs/assets/screenshots/charge.webp" alt="Charge detail over a spring meadow" width="24%">
   <img src="docs/assets/screenshots/rest.webp" alt="Rest detail over violet mountains" width="24%">
   <img src="docs/assets/screenshots/charge-breakdown.webp" alt="Breakdown of the points each signal added to or took from Charge" width="24%">
 </p>
@@ -74,8 +74,8 @@ you slept. Each runs from 0 to 100 and opens into its own history.
 
 <p align="center">
   <img src="docs/assets/screenshots/coach-personality.webp" alt="Coach personality picker showing Friend" width="24%">
-  <img src="docs/assets/screenshots/coach.webp" alt="Coach setup with provider, model and API key" width="24%">
-  <img src="docs/assets/screenshots/insights.webp" alt="Daily journal for tracking habits" width="24%">
+  <img src="docs/assets/screenshots/coach.webp" alt="Coach chat with suggested prompts and local-model privacy note" width="24%">
+  <img src="docs/assets/screenshots/insights.webp" alt="Insights showing behaviour effects and habit patterns" width="24%">
   <img src="docs/assets/screenshots/explore.webp" alt="Explore list of heart metrics" width="24%">
 </p>
 
