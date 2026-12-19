@@ -175,25 +175,58 @@ struct StrandiOSApp: App {
             noopDeviceId: model.deviceId
         )
         _health = StateObject(wrappedValue: bridge)
-        // Register a separate, always-on-while-authorized refresh task for Apple Health write-back.
+        // Register a separate, always-on-while-authorized refresh task for Apple Health write-back
+        // and background Home Assistant export.
         // The operation is write-only and bounded to the bridge's recent window; fresh BLE offloads still
         // use the immediate hook below. BGTaskScheduler chooses the actual wake time.
-        HealthWritebackBackgroundScheduler.register { [weak bridge] in
-            guard let bridge else { return false }
-            let succeeded = await bridge.writeBackAfterNewData()
-            // A person can revoke every write type in Settings while NOOP is closed. Stop requesting
-            // wakes once the cold-launched bridge can no longer resume a prior share grant.
-            if bridge.auth != .authorized {
+        HealthWritebackBackgroundScheduler.register { [weak bridge, weak model] in
+            var healthSucceeded = true
+            if let bridge, bridge.auth == .authorized {
+                healthSucceeded = await bridge.writeBackAfterNewData()
+            }
+            var haSucceeded = true
+            if let model {
+                haSucceeded = await HomeAssistantExport.exportIfAutoEnabled(
+                    repository: model.repo,
+                    strapModel: model.deviceRegistry?.activeDevice?.model,
+                    reason: "bg-refresh",
+                    force: true,
+                    log: { [weak model] line in model?.live.append(log: line) }
+                )
+            }
+            // Keep wakes scheduled while either Apple Health or Home Assistant auto-export is enabled.
+            let keepScheduled = (bridge?.auth == .authorized) || HomeAssistantExport.isAutoExportConfigured
+            if !keepScheduled {
                 HealthWritebackBackgroundScheduler.cancel()
             }
-            return succeeded
+            return healthSucceeded && haSucceeded
         }
-        // #1021: publish to Apple Health when an offload lands, not only on foreground entry - the
-        // scenePhase pass below starts the offload and wrote to Health in parallel with it, so a night
-        // synced on open only reached Health at the next launch. Weak so the scene owns the bridge's
+        // #1021: publish to Apple Health and Home Assistant when an offload lands, not only on foreground
+        // entry - the scenePhase pass below starts the offload and wrote to Health in parallel with it, so
+        // a night synced on open only reached Health at the next launch. Weak so the scene owns the bridge's
         // lifetime; the bridge no-ops unless Health was authorized.
-        model.healthWriteBack = { [weak bridge] in
+        model.healthWriteBack = { [weak bridge, weak model] in
             _ = await bridge?.writeBackAfterNewData()
+            if let model {
+                await HomeAssistantExport.exportIfAutoEnabled(
+                    repository: model.repo,
+                    strapModel: model.deviceRegistry?.activeDevice?.model,
+                    reason: "post-sync",
+                    force: true,
+                    log: { [weak model] line in model?.live.append(log: line) }
+                )
+            }
+        }
+        model.postCadenceExport = { [weak bridge, weak model] in
+            _ = await bridge?.writeBackAfterNewData()
+            if let model {
+                await HomeAssistantExport.exportIfAutoEnabled(
+                    repository: model.repo,
+                    strapModel: model.deviceRegistry?.activeDevice?.model,
+                    reason: "cadence",
+                    log: { [weak model] line in model?.live.append(log: line) }
+                )
+            }
         }
     }
 
@@ -362,7 +395,7 @@ struct StrandiOSApp: App {
                 Task {
                     health.refreshAuthIfPreviouslyGranted()
                     HealthWritebackBackgroundScheduler.updateSchedule(
-                        isAuthorized: health.auth == .authorized)
+                        isAuthorized: health.auth == .authorized || HomeAssistantExport.isAutoExportConfigured)
                     await HealthSyncRefreshCoordinator.run(
                         sync: { await health.sync() },
                         refresh: {
@@ -382,7 +415,16 @@ struct StrandiOSApp: App {
                 model.rearmSyncReminder()
                 // Re-submit on every transition because iOS may discard an old best-effort request.
                 HealthWritebackBackgroundScheduler.updateSchedule(
-                    isAuthorized: health.auth == .authorized)
+                    isAuthorized: health.auth == .authorized || HomeAssistantExport.isAutoExportConfigured)
+                // Push latest state to Home Assistant on app exit as well (throttled inside).
+                Task {
+                    await HomeAssistantExport.exportIfAutoEnabled(
+                        repository: model.repo,
+                        strapModel: model.deviceRegistry?.activeDevice?.model,
+                        reason: "background",
+                        log: { line in model.live.append(log: line) }
+                    )
+                }
                 // #1538: same reasoning for the re-score continuation, plus one case of its own. A pass
                 // can be left owed with NOTHING scheduled — a foreground pass killed by a force-quit
                 // never runs the deferral path that submits the request, and iOS can discard a request

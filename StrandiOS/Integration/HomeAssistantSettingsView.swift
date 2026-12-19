@@ -3,14 +3,22 @@ import SwiftUI
 import StrandDesign
 
 struct HomeAssistantSettingsView: View {
+    @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var repo: Repository
     @AppStorage(HomeAssistantExport.endpointKey) private var endpoint = ""
     @AppStorage(HomeAssistantExport.enabledKey) private var automaticExport = false
+    @AppStorage(HomeAssistantExport.entityPrefixKey) private var entityPrefix = HomeAssistantPayload.defaultPrefix
+    @AppStorage(HomeAssistantExport.lastExportTsKey) private var lastExportTs = 0.0
+    @AppStorage(HomeAssistantExport.lastExportStatusKey) private var lastExportStatus = ""
     @State private var token = ""
     @State private var hasSavedToken = HomeAssistantExport.hasToken()
     @State private var isWorking = false
     @State private var status: String?
     @State private var statusIsError = false
+
+    private var sanitizedPrefix: String {
+        HomeAssistantPayload.sanitizePrefix(entityPrefix)
+    }
 
     var body: some View {
         ScreenScaffold(title: "Home Assistant", subtitle: "Send WHOOP data from NOOP to your own Home Assistant instance.") {
@@ -35,6 +43,16 @@ struct HomeAssistantSettingsView: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .textFieldStyle(.roundedBorder)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Entity prefix (use different prefixes per person, e.g. noop_chris / noop_laura)")
+                        .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                    TextField("noop", text: $entityPrefix)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .textFieldStyle(.roundedBorder)
+                    Text("Preview: sensor.\(sanitizedPrefix)_recovery, sensor.\(sanitizedPrefix)_heart_rate")
+                        .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
+                }
                 HStack {
                     Button("Save connection", action: saveConnection)
                         .buttonStyle(.borderedProminent)
@@ -53,7 +71,7 @@ struct HomeAssistantSettingsView: View {
                     }
                     .font(StrandFont.caption)
                 }
-                Text("Create a Home Assistant long-lived access token in your HA profile. The token stays in iOS Keychain. NOOP only writes sensor states; it never reads data or commands from Home Assistant.")
+                Text("Create a Home Assistant long-lived access token in your HA profile. The token stays in iOS Keychain (accessible after first unlock for background sync). NOOP only writes sensor states; it never reads data or commands from Home Assistant.")
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let status {
@@ -71,14 +89,29 @@ struct HomeAssistantSettingsView: View {
                 Label("NOOP sensors", systemImage: "waveform.path.ecg")
                     .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                 Toggle(isOn: $automaticExport) {
-                    Text("Automatically export after data refresh")
+                    Text("Automatically push in background & after sync")
                         .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch).tint(StrandPalette.accent)
                 .disabled(!hasSavedToken || endpoint.isEmpty)
-                Text("Publishes a recent heart-rate sample plus the latest available daily recovery, strain, sleep, HRV, resting heart rate, steps, SpO₂, respiration, skin temperature, and strap battery as sensor entities. Automatic export is off until you turn it on.")
+                .onChangeCompat(of: automaticExport) { enabled in
+                    if enabled && HomeAssistantExport.isAutoExportConfigured {
+                        HealthWritebackBackgroundScheduler.schedule()
+                    }
+                }
+                Text("Publishes live heart rate, recovery, strain, sleep duration & stages (deep/REM/light/start/end), HRV (with SDNN attribute), resting HR, steps, active calories, SpO₂, respiration, skin temperature, and strap battery. Pushes automatically in the background after strap offloads, periodic refreshes, and iOS background wakes.")
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
+                if lastExportTs > 0 {
+                    let date = Date(timeIntervalSince1970: lastExportTs)
+                    Text("Last push: \(date.formatted(date: .abbreviated, time: .shortened))\(lastExportStatus.isEmpty ? "" : " — \(lastExportStatus)")")
+                        .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if !lastExportStatus.isEmpty {
+                    Text(lastExportStatus)
+                        .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 Button(action: exportNow) {
                     HStack {
                         if isWorking { ProgressView().tint(.white) }
@@ -87,7 +120,7 @@ struct HomeAssistantSettingsView: View {
                 }
                 .buttonStyle(.borderedProminent).tint(StrandPalette.accent)
                 .disabled(isWorking || !hasSavedToken || endpoint.isEmpty)
-                Text("Home Assistant's REST state API creates entities such as sensor.noop_recovery. States appear after export and are refreshed on the next enabled export.")
+                Text("Home Assistant's REST state API creates entities such as sensor.\(sanitizedPrefix)_recovery with device_class and state_class metadata — zero HA YAML required.")
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -99,6 +132,7 @@ struct HomeAssistantSettingsView: View {
             guard HomeAssistantExport.isValidBaseURL(endpoint) else {
                 throw HomeAssistantExport.ExportError.invalidURL
             }
+            entityPrefix = HomeAssistantPayload.sanitizePrefix(entityPrefix)
             if !token.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 try HomeAssistantExport.saveToken(token)
                 token = ""
@@ -106,6 +140,9 @@ struct HomeAssistantSettingsView: View {
                 throw HomeAssistantExport.ExportError.missingConfiguration
             }
             hasSavedToken = HomeAssistantExport.hasToken()
+            if HomeAssistantExport.isAutoExportConfigured {
+                HealthWritebackBackgroundScheduler.schedule()
+            }
             status = "Connection settings saved."
             statusIsError = false
         } catch { show(error) }
@@ -127,8 +164,13 @@ struct HomeAssistantSettingsView: View {
         isWorking = true
         Task {
             do {
-                let result = try await HomeAssistantExport.exportLatest(repository: repo, baseURL: endpoint)
-                status = "Updated \(result.entitiesUpdated) sensor states for \(result.day ?? "the latest day")."
+                let result = try await HomeAssistantExport.exportLatest(
+                    repository: repo,
+                    baseURL: endpoint,
+                    entityPrefix: sanitizedPrefix,
+                    strapModel: model.deviceRegistry?.activeDevice?.model
+                )
+                status = "Updated \(result.entitiesUpdated) sensor states for \(result.day ?? "live state")."
                 statusIsError = false
             } catch { show(error) }
             isWorking = false

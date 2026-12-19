@@ -113,6 +113,7 @@ final class HealthKitBridge: ObservableObject {
         if let sleep = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) { s.insert(sleep) }
         s.insert(HKObjectType.workoutType())
         s.insert(HKSeriesType.workoutRoute())
+        s.insert(HKSeriesType.heartbeat())
         return s
     }
 
@@ -138,7 +139,7 @@ final class HealthKitBridge: ObservableObject {
         .dietaryCaffeine
     ]
     private static let quantityWriteIds: [HKQuantityTypeIdentifier] = [
-        .restingHeartRate, .heartRateVariabilitySDNN, .oxygenSaturation, .respiratoryRate
+        .restingHeartRate, .heartRateVariabilitySDNN, .oxygenSaturation, .respiratoryRate, .bodyTemperature
     ]
     /// Identifiers that must NEVER enter a `requestAuthorization(toShare:)` set, filtered out of every
     /// write set below (#1366). HealthKit reserves some quantity types to Apple Watch —
@@ -874,6 +875,7 @@ final class HealthKitBridge: ObservableObject {
         await attempt { try await migrateStrandedHealthRecords(fromTs: fromTs, nowTs: nowTs) }
         await attempt { try await writeVitals(whoopStore: whoopStore, days: days, sessions: sessions, holdingDays: openDays) }
         await attempt { try await writeSleep(sessions: sessions) }
+        await attempt { try await writeHeartbeatSeries(sessions: sessions) }
         await attempt { try await writeHeartRate(fromTs: fromTs, nowTs: nowTs) }
         await attempt { try await writeWorkouts(whoopStore: whoopStore, fromTs: fromTs, toTs: nowTs) }
         if let firstError { throw firstError }
@@ -958,12 +960,14 @@ final class HealthKitBridge: ObservableObject {
         guard let fromDate = cal.date(byAdding: .day, value: -days, to: Date()) else { return }
         let from = HealthKitBridge.dayString(fromDate)
 
-        // day (of wake) → wake instant. Ascending session order means the latest wake of a day wins,
-        // matching collectSleep's end-date day attribution.
+        // day (of wake) → instant strictly inside the sleep session (60 s before wake) so Health
+        // readers filtering overnight recovery metrics by `[sleepStart, sleepEnd)` (e.g. Bevel)
+        // never drop a sample sitting on the exact wake boundary.
         var wakeByDay: [String: Date] = [:]
         for s in sessions where s.endTs > s.effectiveStartTs {
             let wake = Date(timeIntervalSince1970: TimeInterval(s.endTs))
-            wakeByDay[HealthKitBridge.dayString(wake)] = wake
+            let inSleepTs = HealthWriteback.vitalTimestamp(sleepStart: s.effectiveStartTs, sleepEnd: s.endTs)
+            wakeByDay[HealthKitBridge.dayString(wake)] = Date(timeIntervalSince1970: TimeInterval(inSleepTs))
         }
         // Read NOOP's COMPUTED dailies (deviceId + "-noop"), which is the only place a strap-only
         // user's recovery/HRV/RHR/SpO₂/resp lives, then union with any imported `noopDeviceId` rows so
@@ -1036,6 +1040,11 @@ final class HealthKitBridge: ObservableObject {
             }
             if let rr = row.respRateBpm {
                 add(.respiratoryRate, HKUnit.count().unitDivided(by: .minute()), rr, row.day, at)
+            }
+            if let tempC = HealthWriteback.validBodyTemperatureC(row.skinTempC) {
+                add(.bodyTemperature, .degreeCelsius(), tempC, row.day, at)
+            } else {
+                retract(.bodyTemperature, row.day)
             }
         }
         guard !candidates.isEmpty || !retracted.isEmpty else { return }
@@ -1119,6 +1128,75 @@ final class HealthKitBridge: ObservableObject {
         ])
         _ = try? await store.deleteObjects(of: type, predicate: pred)
         try await store.save(samples)
+    }
+
+    /// Write clean overnight beat-to-beat tachogram blocks (`HKHeartbeatSeriesSample`) from the
+    /// strap's raw R-R intervals so Apple Health readers like Bevel can compute native RMSSD
+    /// directly inside each sleep window.
+    ///
+    /// Dedup mirrors `writeSleep`: every block for a bridged night carries
+    /// `HKMetadataKeyExternalUUID = noop:heartbeatSeries:<earliestStartTs>`, and any prior blocks
+    /// authored by `HKSource.default()` for any absorbed fragment key are deleted before writing.
+    private func writeHeartbeatSeries(sessions: [CachedSleepSession]) async throws {
+        let seriesType = HKSeriesType.heartbeat()
+        guard store.authorizationStatus(for: seriesType) == .sharingAuthorized else { return }
+
+        let blocks = sessions.map { SleepStageTotals.NightBlock(start: $0.effectiveStartTs, end: $0.endTs) }
+        let groups = SleepStageTotals.bridgedNightGroups(blocks, offsetSec: TimeZone.current.secondsFromGMT())
+            .map { g in
+                g.indices.map { i -> HealthWriteback.SleepFragment in
+                    let s = sessions[i]
+                    return .init(startTs: s.startTs, effectiveStartTs: s.effectiveStartTs,
+                                 endTs: s.endTs, stagesJSON: s.stagesJSON)
+                }
+            }
+        let entries = HealthWriteback.mergedSleepPlan(groups: groups)
+        guard !entries.isEmpty else { return }
+
+        for entry in entries {
+            let rrRows = await repo.rrIntervals(from: entry.spanStart, to: entry.spanEnd, limit: 60_000)
+            let windows = HealthWriteback.heartbeatSeriesWindows(
+                intervals: rrRows.map { (ts: $0.ts, rrMs: $0.rrMs) },
+                sleepStart: entry.spanStart,
+                sleepEnd: entry.spanEnd
+            )
+            let deleteKeys = entry.allKeyStartTs.map { HealthWriteback.appleHealthHeartbeatSeriesKey(startTs: $0) }
+            let pred = NSCompoundPredicate(andPredicateWithSubpredicates: [
+                HKQuery.predicateForObjects(from: HKSource.default()),
+                HKQuery.predicateForObjects(withMetadataKey: HKMetadataKeyExternalUUID, allowedValues: deleteKeys),
+            ])
+            _ = try? await store.deleteObjects(of: seriesType, predicate: pred)
+            guard !windows.isEmpty else { continue }
+
+            let key = HealthWriteback.appleHealthHeartbeatSeriesKey(startTs: entry.keyStartTs)
+            for window in windows {
+                let builder = HKHeartbeatSeriesBuilder(
+                    healthStore: store,
+                    device: .local(),
+                    start: Date(timeIntervalSince1970: TimeInterval(window.startTs))
+                )
+                for beat in window.beats {
+                    try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Void, Error>) in
+                        builder.addHeartbeatWithTimeInterval(
+                            sinceSeriesStartDate: beat.offsetSeconds,
+                            precededByGap: beat.precededByGap
+                        ) { ok, err in
+                            if let err { cont.resume(throwing: err) }
+                            else if !ok {
+                                cont.resume(throwing: NSError(
+                                    domain: "NOOP.HealthKit", code: 1,
+                                    userInfo: [NSLocalizedDescriptionKey: "Failed to append heartbeat sample"]
+                                ))
+                            } else {
+                                cont.resume()
+                            }
+                        }
+                    }
+                }
+                try await builder.addMetadata([HKMetadataKeyExternalUUID: key])
+                _ = try await builder.finishSeries()
+            }
+        }
     }
 
     /// UserDefaults key for the HR write cursor (the newest bucket ts we've written). Per-strap so a

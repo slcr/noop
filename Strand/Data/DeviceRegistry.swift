@@ -20,6 +20,11 @@ final class DeviceRegistry: ObservableObject {
     /// first `reload()` and if the registry can't be read.
     @Published private(set) var activeDeviceId: String = "my-whoop"
 
+    /// The currently active paired device record, if loaded.
+    var activeDevice: PairedDevice? {
+        devices.first(where: { $0.id == activeDeviceId })
+    }
+
     private let store: DeviceRegistryStore
 
     init(store: DeviceRegistryStore) {

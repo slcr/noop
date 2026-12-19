@@ -98,25 +98,62 @@ final class HomeAssistantAPIClientTests: XCTestCase {
 
     func testPayloadMapsNOOPMetricsToNamedHomeAssistantSensors() {
         let day = DailyMetric(day: "2026-10-11", totalSleepMin: 412.6, efficiency: 0.91,
-                              deepMin: nil, remMin: nil, lightMin: nil, disturbances: nil,
+                              deepMin: 96, remMin: 108, lightMin: 208.6, disturbances: 4,
                               restingHr: 52, avgHrv: 67.5, recovery: 84, strain: 12.3,
-                              exerciseCount: nil, spo2Pct: 97.4, respRateBpm: 15.8,
-                              steps: 8_765, skinTempC: 33.2)
+                              exerciseCount: 1, spo2Pct: 97.4, skinTempDevC: 0.14, respRateBpm: 15.8,
+                              steps: 8_765, activeKcalEst: 642.4, avgSdnn: 59.3, skinTempC: 33.24)
+        let sleep = CachedSleepSession(startTs: 1_760_133_600, endTs: 1_760_160_000,
+                                       efficiency: 0.91, restingHr: 52, avgHrv: 67.5, stagesJSON: nil)
 
-        let updates = HomeAssistantPayload.states(day: day, recentHeartRate: 68,
-                                                  batterySoc: 78.26, charging: false)
+        let updates = HomeAssistantPayload.states(day: day, latestSleep: sleep, recentHeartRate: 68,
+                                                  batterySoc: 78.26, charging: false,
+                                                  strapModel: "WHOOP 5.0")
         let byID = Dictionary(uniqueKeysWithValues: updates.map { ($0.entityID, $0) })
 
-        XCTAssertEqual(updates.count, 13)
+        XCTAssertEqual(updates.count, 23)
         XCTAssertEqual(byID["sensor.noop_status"]?.state, "ok")
         XCTAssertEqual(byID["sensor.noop_status"]?.attributes["heart_rate_bpm"] as? Int, 68)
+        XCTAssertEqual(byID["sensor.noop_status"]?.attributes["strap_model"] as? String, "WHOOP 5.0")
+        XCTAssertEqual(byID["sensor.noop_heart_rate"]?.state, "68")
+        XCTAssertEqual(byID["sensor.noop_heart_rate"]?.attributes["unit_of_measurement"] as? String, "bpm")
         XCTAssertEqual(byID["sensor.noop_recovery"]?.state, "84.0")
-        XCTAssertEqual(byID["sensor.noop_sleep_hours"]?.state, String(412.6 / 60))
+        XCTAssertEqual(byID["sensor.noop_sleep_hours"]?.state, "6.88")
+        XCTAssertEqual(byID["sensor.noop_sleep_hours"]?.attributes["device_class"] as? String, "duration")
+        XCTAssertEqual(byID["sensor.noop_sleep_deep_hours"]?.state, "1.6")
+        XCTAssertEqual(byID["sensor.noop_sleep_rem_hours"]?.state, "1.8")
+        XCTAssertEqual(byID["sensor.noop_sleep_light_hours"]?.state, "3.48")
+        XCTAssertEqual(byID["sensor.noop_sleep_disturbances"]?.state, "4")
         XCTAssertEqual(byID["sensor.noop_sleep_efficiency"]?.state, "91.0")
+        XCTAssertEqual(byID["sensor.noop_hrv"]?.attributes["sdnn_ms"] as? Double, 59.3)
+        XCTAssertEqual(byID["sensor.noop_skin_temp"]?.state, "33.24")
+        XCTAssertEqual(byID["sensor.noop_skin_temp"]?.attributes["device_class"] as? String, "temperature")
+        XCTAssertEqual(byID["sensor.noop_skin_temp_deviation"]?.state, "0.14")
+        XCTAssertEqual(byID["sensor.noop_active_calories"]?.state, "642.0")
         XCTAssertEqual(byID["sensor.noop_strap_battery"]?.state, "78.3")
+        XCTAssertEqual(byID["sensor.noop_strap_battery"]?.attributes["device_class"] as? String, "battery")
         XCTAssertEqual(byID["sensor.noop_spo2"]?.attributes["unit_of_measurement"] as? String, "%")
         XCTAssertEqual(byID["binary_sensor.noop_strap_charging"]?.state, "off")
         XCTAssertEqual(byID["sensor.noop_recovery"]?.attributes["noop_day"] as? String, "2026-10-11")
+        XCTAssertEqual(byID["sensor.noop_sleep_start"]?.attributes["device_class"] as? String, "timestamp")
+        XCTAssertEqual(byID["sensor.noop_sleep_end"]?.attributes["device_class"] as? String, "timestamp")
+    }
+
+    func testPayloadSupportsCustomEntityPrefixForMultiPersonHouseholds() {
+        XCTAssertEqual(HomeAssistantPayload.sanitizePrefix("  NOOP-Chris! "), "noop_chris")
+        XCTAssertEqual(HomeAssistantPayload.sanitizePrefix("   "), "noop")
+        XCTAssertEqual(HomeAssistantPayload.friendlyPrefix(for: "noop_chris"), "NOOP Chris")
+
+        let updates = HomeAssistantPayload.states(day: nil, recentHeartRate: 71,
+                                                  batterySoc: 64.0, charging: true,
+                                                  entityPrefix: "NOOP Chris")
+        let byID = Dictionary(uniqueKeysWithValues: updates.map { ($0.entityID, $0) })
+
+        XCTAssertEqual(byID["sensor.noop_chris_heart_rate"]?.state, "71")
+        XCTAssertEqual(byID["sensor.noop_chris_heart_rate"]?.attributes["friendly_name"] as? String, "NOOP Chris Heart Rate")
+        XCTAssertEqual(byID["sensor.noop_chris_strap_battery"]?.state, "64.0")
+        XCTAssertEqual(byID["binary_sensor.noop_chris_strap_charging"]?.state, "on")
+        XCTAssertNotNil(byID["sensor.noop_chris_last_sync"])
+        XCTAssertNotNil(byID["sensor.noop_chris_status"])
     }
 
     func testPayloadOmitsUnavailableOrNonFiniteMeasurements() {

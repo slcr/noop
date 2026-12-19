@@ -108,15 +108,17 @@ struct RootTabView: View {
     private var tabSwipeEnabled: Bool { selectedTab != 0 && selectedTab != 3 }
 
     /// Automatic Home Assistant delivery is driven by completed local repository refreshes. It is a
-    /// separate task, so network latency can never sit on the BLE offload/write path.
+    /// separate task, so network latency can never sit on the BLE offload/write path. Background wakes
+    /// and post-offload pushes share the same throttled entry point in `HomeAssistantExport`.
     private func exportToHomeAssistantIfEnabled() {
-        guard UserDefaults.standard.bool(forKey: HomeAssistantExport.enabledKey),
+        guard HomeAssistantExport.isAutoExportConfigured,
               homeAssistantExportTask == nil else { return }
-        let endpoint = UserDefaults.standard.string(forKey: HomeAssistantExport.endpointKey) ?? ""
-        guard HomeAssistantExport.hasToken(), !endpoint.isEmpty else { return }
         homeAssistantExportTask = Task { @MainActor in
             defer { homeAssistantExportTask = nil }
-            _ = try? await HomeAssistantExport.exportLatest(repository: repo, baseURL: endpoint)
+            await HomeAssistantExport.exportIfAutoEnabled(
+                repository: repo,
+                reason: "refresh"
+            )
         }
     }
 

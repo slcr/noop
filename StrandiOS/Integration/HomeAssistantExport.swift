@@ -2,14 +2,23 @@
 import Foundation
 import Security
 
-/// User-owned, one-way publisher for the latest NOOP daily metrics and strap battery to Home Assistant.
-/// The long-lived Home Assistant token stays in Keychain. Calls happen only after an explicit manual
-/// export or while the user's default-off automatic-export switch is enabled.
+/// User-owned, one-way publisher for the latest NOOP daily metrics, sleep stages, live HR, and strap
+/// battery to Home Assistant. The long-lived Home Assistant token stays in iOS Keychain
+/// (`AfterFirstUnlockThisDeviceOnly` so background syncs work while locked). Calls happen only after
+/// an explicit manual export or while the user's default-off automatic-export switch is enabled.
 enum HomeAssistantExport {
     static let enabledKey = "noop.homeAssistantExportEnabled"
     static let endpointKey = "noop.homeAssistantBaseURL"
+    static let entityPrefixKey = "noop.homeAssistantEntityPrefix"
+    static let lastExportTsKey = "noop.homeAssistantLastExportTs"
+    static let lastExportStatusKey = "noop.homeAssistantLastExportStatus"
     private static let keychainService = "ca.zenastra.noop.home-assistant"
     private static let keychainAccount = "long-lived-access-token"
+
+    /// Single-flight guard for automatic background/foreground exports so overlapping triggers
+    /// (BLE offload + refreshSeq + BGAppRefresh) coalesce rather than stampeding Home Assistant.
+    @MainActor private static var inFlight = false
+    @MainActor private static var lastAttemptAt: Date?
 
     struct ResultSummary {
         let entitiesUpdated: Int
@@ -28,12 +37,32 @@ enum HomeAssistantExport {
             switch self {
             case .invalidURL: return "Enter a valid Home Assistant URL using http or https."
             case .missingConfiguration: return "Save the Home Assistant URL and access token first."
-            case .missingDailyData: return "NOOP has no daily metrics to send yet. Sync your WHOOP strap first."
+            case .missingDailyData: return "NOOP has no strap data to send yet. Sync your WHOOP strap first."
             case .response(let code): return "Home Assistant returned HTTP \(code). Check the URL and token."
             case .invalidResponse: return "Home Assistant returned an unexpected response."
             case .keychain(let status): return "iOS Keychain could not save the access token (\(status))."
             }
         }
+    }
+
+    static var isAutoExportConfigured: Bool {
+        let defaults = UserDefaults.standard
+        guard defaults.bool(forKey: enabledKey) else { return false }
+        let endpoint = defaults.string(forKey: endpointKey) ?? ""
+        return isValidBaseURL(endpoint) && hasToken()
+    }
+
+    static var configuredPrefix: String {
+        HomeAssistantPayload.sanitizePrefix(UserDefaults.standard.string(forKey: entityPrefixKey) ?? "")
+    }
+
+    static var lastExportDate: Date? {
+        let ts = UserDefaults.standard.double(forKey: lastExportTsKey)
+        return ts > 0 ? Date(timeIntervalSince1970: ts) : nil
+    }
+
+    static var lastExportStatus: String? {
+        UserDefaults.standard.string(forKey: lastExportStatusKey)
     }
 
     static func saveToken(_ token: String) throws {
@@ -78,18 +107,84 @@ enum HomeAssistantExport {
         catch { throw error }
     }
 
+    /// Background-safe automatic export entry point. Safe to call from BLE offload completion,
+    /// deferred re-score, 30-min cadence ticks, BGAppRefreshTask, and foreground refreshes.
+    /// Returns true on success (or when auto-export is disabled/throttled as a no-op).
     @MainActor
-    static func exportLatest(repository: Repository, baseURL: String) async throws -> ResultSummary {
+    @discardableResult
+    static func exportIfAutoEnabled(
+        repository: Repository,
+        strapModel: String? = nil,
+        reason: String,
+        force: Bool = false,
+        minInterval: TimeInterval = 60,
+        log: ((String) -> Void)? = nil
+    ) async -> Bool {
+        guard isAutoExportConfigured else { return true }
+        guard !inFlight else { return true }
+        let now = Date()
+        if !force, let last = lastAttemptAt, now.timeIntervalSince(last) < minInterval {
+            return true
+        }
+        let endpoint = UserDefaults.standard.string(forKey: endpointKey) ?? ""
+        inFlight = true
+        lastAttemptAt = now
+        defer { inFlight = false }
+        do {
+            let result = try await exportLatest(repository: repository, baseURL: endpoint,
+                                                entityPrefix: configuredPrefix, strapModel: strapModel)
+            let stamp = Date()
+            UserDefaults.standard.set(stamp.timeIntervalSince1970, forKey: lastExportTsKey)
+            UserDefaults.standard.set("Updated \(result.entitiesUpdated) entities (\(reason))",
+                                      forKey: lastExportStatusKey)
+            log?("Home Assistant: pushed \(result.entitiesUpdated) sensors (\(reason), day=\(result.day ?? "live"))")
+            return true
+        } catch ExportError.missingDailyData {
+            return true
+        } catch {
+            UserDefaults.standard.set("Failed (\(reason)): \(error.localizedDescription)",
+                                      forKey: lastExportStatusKey)
+            log?("Home Assistant: export failed (\(reason)) — \(error.localizedDescription)")
+            return false
+        }
+    }
+
+    @MainActor
+    static func exportLatest(
+        repository: Repository,
+        baseURL: String,
+        entityPrefix: String? = nil,
+        strapModel: String? = nil
+    ) async throws -> ResultSummary {
         guard let token = token() else { throw ExportError.missingConfiguration }
         guard HomeAssistantAPIClient.isValidBaseURL(baseURL) else { throw ExportError.invalidURL }
-        guard let day = repository.days.last else { throw ExportError.missingDailyData }
+
+        // On a cold background wake (BGAppRefreshTask), Repository may not have loaded its in-memory
+        // caches from SQLite yet. Refresh once so daily metrics and sleeps are populated before export.
+        if repository.days.isEmpty {
+            await repository.refresh()
+        }
+        let day = repository.days.last
+        let latestSleep = repository.sleeps.max(by: { $0.endTs < $1.endTs })
 
         let battery = await repository.latestBattery()
         let now = Int(Date().timeIntervalSince1970)
         let recentHR = await repository.hrSamples(deviceIds: repository.importedReadIds,
-                                                   from: now - 300, to: now, limit: 100).last
-        let entities = HomeAssistantPayload.states(day: day, recentHeartRate: recentHR?.bpm,
-                                                   batterySoc: battery?.soc, charging: battery?.charging)
+                                                   from: now - 600, to: now, limit: 100).last
+        guard day != nil || recentHR != nil || battery != nil else {
+            throw ExportError.missingDailyData
+        }
+
+        let resolvedPrefix = HomeAssistantPayload.sanitizePrefix(entityPrefix ?? configuredPrefix)
+        let entities = HomeAssistantPayload.states(
+            day: day,
+            latestSleep: latestSleep,
+            recentHeartRate: recentHR?.bpm,
+            batterySoc: battery?.soc,
+            charging: battery?.charging,
+            entityPrefix: resolvedPrefix,
+            strapModel: strapModel
+        )
         guard !entities.isEmpty else { throw ExportError.missingDailyData }
 
         let client = HomeAssistantAPIClient(baseURL: baseURL, token: token)
@@ -98,7 +193,9 @@ enum HomeAssistantExport {
             catch HomeAssistantAPIClient.APIError.invalidURL { throw ExportError.invalidURL }
             catch { throw error }
         }
-        return ResultSummary(entitiesUpdated: entities.count, day: day.day)
+        let stamp = Date()
+        UserDefaults.standard.set(stamp.timeIntervalSince1970, forKey: lastExportTsKey)
+        return ResultSummary(entitiesUpdated: entities.count, day: day?.day)
     }
 
     private static func token() -> String? {

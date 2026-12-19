@@ -354,4 +354,76 @@ final class HealthWritebackTests: XCTestCase {
         XCTAssertTrue(HealthWriteback.nightIsStillOpen(endTs: 1_000, newestHeartRateTs: 1_000, now: 1_000 + 2 * 3_600 - 1))
         XCTAssertFalse(HealthWriteback.nightIsStillOpen(endTs: 1_000, newestHeartRateTs: 1_000, now: 1_000 + 2 * 3_600))
     }
+
+    func testVitalTimestampStaysStrictlyInsideSleepWindow() {
+        let start = 1_700_000_000
+        let end = start + 8 * 3_600
+        let ts = HealthWriteback.vitalTimestamp(sleepStart: start, sleepEnd: end)
+        XCTAssertEqual(ts, end - 60)
+        XCTAssertGreaterThan(ts, start)
+        XCTAssertLessThan(ts, end)
+
+        let shortEnd = start + 90
+        let shortTs = HealthWriteback.vitalTimestamp(sleepStart: start, sleepEnd: shortEnd)
+        XCTAssertGreaterThan(shortTs, start)
+        XCTAssertLessThan(shortTs, shortEnd)
+    }
+
+    func testValidBodyTemperatureFiltersRangeAndRounds() {
+        XCTAssertEqual(HealthWriteback.validBodyTemperatureC(33.456), 33.46)
+        XCTAssertNil(HealthWriteback.validBodyTemperatureC(nil))
+        XCTAssertNil(HealthWriteback.validBodyTemperatureC(.nan))
+        XCTAssertNil(HealthWriteback.validBodyTemperatureC(18.0))
+        XCTAssertNil(HealthWriteback.validBodyTemperatureC(45.0))
+    }
+
+    func testHeartbeatSeriesKeyMatchesSleepIdentityFormat() {
+        XCTAssertEqual(HealthWriteback.appleHealthHeartbeatSeriesKey(startTs: 1_700_000_000),
+                       "noop:heartbeatSeries:1700000000")
+    }
+
+    func testHeartbeatSeriesWindowsPreserveExactRRIntervalsAndFlagGaps() {
+        let start = 1_700_000_000
+        let end = start + 2_000
+        var intervals: [(ts: Int, rrMs: Int)] = []
+        // Window 1: 40 clean beats alternating 800ms / 860ms (RMSSD = 60ms).
+        for i in 0..<40 {
+            let rr = (i % 2 == 0) ? 800 : 860
+            intervals.append((ts: start + i, rrMs: rr))
+        }
+        // Inject one artifact that must be filtered out.
+        intervals.append((ts: start + 10, rrMs: 120))
+        // Window 2 (after 900s stride): 30 beats with a 10-second dropout gap mid-window.
+        for i in 0..<15 {
+            intervals.append((ts: start + 900 + i, rrMs: 900))
+        }
+        for i in 0..<15 {
+            intervals.append((ts: start + 925 + i, rrMs: 920))
+        }
+
+        let windows = HealthWriteback.heartbeatSeriesWindows(
+            intervals: intervals, sleepStart: start, sleepEnd: end
+        )
+        XCTAssertEqual(windows.count, 2)
+
+        let w1 = windows[0]
+        XCTAssertEqual(w1.startTs, start)
+        XCTAssertEqual(w1.beats.count, 41) // initial beat at 0.0 + 40 intervals
+        XCTAssertEqual(w1.beats[0].offsetSeconds, 0.0, accuracy: 0.0001)
+        XCTAssertEqual(w1.beats[1].offsetSeconds - w1.beats[0].offsetSeconds, 0.800, accuracy: 0.0001)
+        XCTAssertEqual(w1.beats[2].offsetSeconds - w1.beats[1].offsetSeconds, 0.860, accuracy: 0.0001)
+        XCTAssertTrue(w1.beats.allSatisfy { !$0.precededByGap })
+
+        let w2 = windows[1]
+        XCTAssertEqual(w2.startTs, start + 900)
+        XCTAssertTrue(w2.beats.contains(where: { $0.precededByGap }),
+                      "dropout jump across 10s must set precededByGap so Bevel skips the artifact")
+        // Verify strictly increasing offsets in both windows.
+        for w in windows {
+            for i in 1..<w.beats.count {
+                XCTAssertGreaterThan(w.beats[i].offsetSeconds, w.beats[i - 1].offsetSeconds)
+            }
+            XCTAssertLessThan(Double(w.startTs) + w.durationSeconds, Double(end))
+        }
+    }
 }
