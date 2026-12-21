@@ -13,6 +13,9 @@ extension PersonalGoals.Kind {
         case .strength: return "Strength sessions a week"
         case .activeMinutes: return "Training minutes a week"
         case .weight: return "Goal weight"
+        case .workoutsMonth: return "Workouts a month"
+        case .workoutsYear: return "Workouts a year"
+        case .distanceYear: return "Distance a year"
         }
     }
 
@@ -20,7 +23,8 @@ extension PersonalGoals.Kind {
         switch self {
         case .steps: return "figure.walk"
         case .sleep: return "moon.fill"
-        case .workouts: return "figure.run"
+        case .workouts, .workoutsMonth, .workoutsYear: return "figure.run"
+        case .distanceYear: return "point.topleft.down.to.point.bottomright.curvepath"
         case .strength: return "dumbbell.fill"
         case .activeMinutes: return "stopwatch.fill"
         case .weight: return "scalemass.fill"
@@ -29,9 +33,9 @@ extension PersonalGoals.Kind {
 
     var ramp: ScoreRamp {
         switch self {
-        case .steps: return ScoreRamp(tint: NoopVisualStyle.iconCyan)
+        case .steps: return ScoreRamp(tint: StrandPalette.metricCyan)
         case .sleep: return .rest
-        case .workouts, .strength: return .effort
+        case .workouts, .strength, .workoutsMonth, .workoutsYear, .distanceYear: return .effort
         case .activeMinutes: return .recovery
         case .weight: return ScoreRamp(tint: NoopVisualStyle.iconBlue)
         }
@@ -45,6 +49,9 @@ extension PersonalGoals.Kind {
         case .workouts: return (3, 1, 1...21)
         case .strength: return (2, 1, 1...14)
         case .activeMinutes: return (150, 15, 15...1500)
+        case .workoutsMonth: return (12, 1, 1...90)
+        case .workoutsYear: return (150, 10, 10...1000)
+        case .distanceYear: return (1000, 50, 50...20_000)
         case .weight: return (0, 0, 0...0)
         }
     }
@@ -53,7 +60,11 @@ extension PersonalGoals.Kind {
         switch self {
         case .steps: return Int(value.rounded()).formatted()
         case .sleep: return ExerciseClock.hours(value * 60)
-        case .workouts, .strength: return String(Int(value.rounded()))
+        case .workouts, .strength, .workoutsMonth: return String(Int(value.rounded()))
+        case .workoutsYear: return Int(value.rounded()).formatted()
+        case .distanceYear:
+            let shown = system == .imperial ? value * UnitFormatter.milesPerKilometer : value
+            return "\(Int(shown.rounded()).formatted()) \(UnitFormatter.distanceUnit(system))"
         case .activeMinutes: return ExerciseClock.hours(value)
         case .weight: return "\(WeightView.decimal(LiftFormat.display(fromKilograms: value, system: system))) \(LiftFormat.weightUnit(system))"
         }
@@ -102,8 +113,7 @@ struct GoalsCard: View {
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(goal.kind.title).font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
-                Text(goal.kind.isWeekly ? "This week" : goal.kind == .weight ? "7-day average" : "Today")
-                    .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
+                caption(goal).font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
             }
             Spacer(minLength: 8)
             Text(verbatim: "\(goal.value.map { goal.kind.format($0, system: unitSystem) } ?? "—") / \(goal.kind.format(goal.target, system: unitSystem))")
@@ -113,6 +123,21 @@ struct GoalsCard: View {
         }
         .accessibilityElement(children: .combine)
     }
+
+    /// The span the goal is counted over; for a month or a year, how it stands against a steady pace.
+    private func caption(_ goal: PersonalGoals.Progress) -> Text {
+        switch goal.kind.period {
+        case .day: return Text("Today")
+        case .weekOfYear: return Text("This week")
+        case nil: return Text("7-day average")
+        case let period?:
+            let ahead = (goal.value ?? 0) - goal.target * PersonalGoals.elapsed(period, now: Date())
+            // Counts are whole, so less than one either way is on pace.
+            if goal.isReached || abs(ahead) < 1 { return Text(goal.isReached ? "Reached" : "On pace") }
+            let gap = goal.kind.format(abs(ahead), system: unitSystem)
+            return ahead > 0 ? Text("\(gap) ahead") : Text("\(gap) behind")
+        }
+    }
 }
 
 struct GoalsSheet: View {
@@ -121,17 +146,28 @@ struct GoalsSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var targets: [PersonalGoals.Kind: Double] = [:]
 
-    private let kinds = PersonalGoals.Kind.allCases.filter { $0 != .weight }
+    @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
+
+    private let groups: [(title: LocalizedStringKey, kinds: [PersonalGoals.Kind])] = [
+        ("Every day", [.steps, .sleep]),
+        ("Every week", [.workouts, .strength, .activeMinutes]),
+        ("Month and year", [.workoutsMonth, .workoutsYear, .distanceYear]),
+    ]
 
     var body: some View {
         ScreenScaffold(title: "Goals", subtitle: "Switch on what you want to keep an eye on.",
                        isSheet: true, onClose: { dismiss() }) {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
-                NoopCard {
-                    VStack(spacing: 16) {
-                        ForEach(kinds, id: \.self) { kind in
-                            row(kind)
-                            if kind != kinds.last { Divider().overlay(StrandPalette.hairline) }
+                ForEach(groups, id: \.kinds) { group in
+                    VStack(alignment: .leading, spacing: NoopMetrics.gap) {
+                        Text(group.title).strandOverline()
+                        NoopCard {
+                            VStack(spacing: 16) {
+                                ForEach(group.kinds, id: \.self) { kind in
+                                    row(kind)
+                                    if kind != group.kinds.last { Divider().overlay(StrandPalette.hairline) }
+                                }
+                            }
                         }
                     }
                 }
@@ -146,7 +182,7 @@ struct GoalsSheet: View {
         .frame(width: 480, height: 640)
         #endif
         .background(StrandPalette.surfaceBase)
-        .onAppear { for kind in kinds { targets[kind] = GoalStore.target(kind) } }
+        .onAppear { for kind in groups.flatMap(\.kinds) { targets[kind] = GoalStore.target(kind) } }
         .onDisappear { Task { await onChanged() } }
     }
 
@@ -166,7 +202,7 @@ struct GoalsSheet: View {
             if target > 0 {
                 Stepper(value: Binding(get: { target }, set: { set(kind, $0) }),
                         in: editing.range, step: editing.step) {
-                    Text(kind.format(target, system: .metric))
+                    Text(kind.format(target, system: UnitSystem(rawValue: unitSystemRaw) ?? .metric))
                         .font(StrandFont.bodyNumber)
                         .foregroundStyle(StrandPalette.textPrimary)
                 }

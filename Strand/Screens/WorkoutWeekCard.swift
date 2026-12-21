@@ -3,7 +3,7 @@ import StrandDesign
 import StrandAnalytics
 import WhoopStore
 
-// The Workouts screen's opening: this week in training, the weekly streak, and last week in review.
+// The Workouts screen's opening: this week in training, the weekly goal, and last week in review.
 // All of it reads the same calendar weeks as the personal goals (`TrainingWeek`).
 
 private extension Color {
@@ -45,18 +45,21 @@ struct WorkoutWeekCard: View {
 
     private func header(_ week: TrainingWeek.Summary, _ last: TrainingWeek.Summary) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("This week").strandOverline()
-            HStack(alignment: .firstTextBaseline) {
-                Text(ExerciseClock.hours(week.minutes))
-                    .font(StrandFont.number(30))
-                    .foregroundStyle(StrandPalette.textPrimary)
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("This week").strandOverline()
+                    Text(ExerciseClock.hours(week.minutes))
+                        .font(StrandFont.number(30))
+                        .foregroundStyle(StrandPalette.textPrimary)
+                }
+                .accessibilityElement(children: .combine)
                 Spacer(minLength: 8)
-                legendItem("Last week", last.minutes, .lastWeek)
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textSecondary)
+                StreakChip()
             }
+            legendItem("Last week", last.minutes, .lastWeek)
+                .font(StrandFont.footnote)
+                .foregroundStyle(StrandPalette.textSecondary)
         }
-        .accessibilityElement(children: .combine)
     }
 
     private func dayColumn(_ day: TrainingWeek.Day, before: Double, scale: PipScale, now: Date) -> some View {
@@ -137,7 +140,7 @@ struct WorkoutWeekCard: View {
         .accessibilityElement(children: .combine)
     }
 
-    // MARK: - Streak
+    // MARK: - Weekly goal
 
     @ViewBuilder private func streak(_ counts: [Int]) -> some View {
         if let streak = StreakCalculator.weekly(counts: counts, goal: Int(goal)) {
@@ -147,9 +150,9 @@ struct WorkoutWeekCard: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Group {
                                 if streak.weeks > 0 {
-                                    Text("\(streak.weeks) weeks in a row")
+                                    Text("\(streak.weeks) weeks on goal")
                                 } else {
-                                    Text("Weekly streak")
+                                    Text("Weekly goal")
                                 }
                             }
                             .font(StrandFont.headline)
@@ -173,7 +176,7 @@ struct WorkoutWeekCard: View {
             .accessibilityHint("Edit goals")
         } else {
             HStack {
-                Text("Set a weekly workout goal to start a streak.")
+                Text("Set how many workouts you want in a week.")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -188,9 +191,8 @@ struct WorkoutWeekCard: View {
     }
 
     private func status(_ streak: StreakCalculator.WeeklyStreak) -> Text {
-        if streak.isKept { return Text("Kept this week") }
-        return streak.weeks > 0 ? Text("\(streak.remaining) more this week to keep it")
-                                : Text("\(streak.remaining) more this week to start one")
+        if streak.isKept { return Text("Reached this week") }
+        return Text("\(streak.remaining) more this week")
     }
 }
 

@@ -31,6 +31,8 @@ enum TodaySection: String, CaseIterable, Identifiable {
     case yourCards
     case menstrualCycle
     case journal
+    /// The training streak and the week's quests.
+    case streak
     /// Cards hosted from the Trends / Sleep tabs (#today-hosted-cards). Renders the `HostedCardPrefs`
     /// selection in order; empty (and effectively invisible) until the user adds a card in Customise.
     /// Appended LAST so `decodeOrder`'s back-fill lands it predictably for existing saved orders.
@@ -51,13 +53,14 @@ enum TodaySection: String, CaseIterable, Identifiable {
         case .yourCards:      return String(localized: "Your Cards")
         case .menstrualCycle: return String(localized: "Menstrual Cycle")
         case .journal:        return String(localized: "Journal")
+        case .streak:         return String(localized: "Streak and quests")
         case .addedCards:     return String(localized: "Added Cards")
         }
     }
 
     /// Keep the day's guidance next to the scores and session controls near workouts.
     static let defaultOrder: [TodaySection] = [
-        .hero, .synthesis, .keyMetrics, .heartRate, .workouts, .liveSession, .recoveryVitals, .yourCards,
+        .hero, .synthesis, .keyMetrics, .heartRate, .workouts, .streak, .liveSession, .recoveryVitals, .yourCards,
         .menstrualCycle, .journal, .addedCards,
     ]
 }

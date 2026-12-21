@@ -5,9 +5,46 @@ import WhoopStore
 public enum PersonalGoals {
     public enum Kind: String, CaseIterable, Sendable {
         case steps, sleep, workouts, strength, activeMinutes, weight
+        case workoutsMonth, workoutsYear
+        /// Kilometres.
+        case distanceYear
 
-        /// Counted from the start of the week rather than for one day.
-        public var isWeekly: Bool { self == .workouts || self == .strength || self == .activeMinutes }
+        /// The span a goal is counted over. Nil for the weight, which has no deadline.
+        public var period: Calendar.Component? {
+            switch self {
+            case .steps, .sleep: return .day
+            case .workouts, .strength, .activeMinutes: return .weekOfYear
+            case .workoutsMonth: return .month
+            case .workoutsYear, .distanceYear: return .year
+            case .weight: return nil
+            }
+        }
+    }
+
+    /// The running month and year.
+    public struct LongTerm: Equatable, Sendable {
+        public var workoutsMonth = 0
+        public var workoutsYear = 0
+        public var kilometresYear = 0.0
+        public init() {}
+    }
+
+    public static func longTerm(_ rows: [WorkoutRow], now: Date, calendar: Calendar = .current) -> LongTerm {
+        func inside(_ period: Calendar.Component) -> [WorkoutRow] {
+            calendar.dateInterval(of: period, for: now).map { TrainingWeek.rows(rows, in: $0) } ?? []
+        }
+        let year = inside(.year)
+        var out = LongTerm()
+        out.workoutsMonth = inside(.month).count
+        out.workoutsYear = year.count
+        out.kilometresYear = year.compactMap(\.distanceM).reduce(0, +) / 1000
+        return out
+    }
+
+    /// How much of `period` has passed, 0 to 1: where a steady pace would stand now.
+    public static func elapsed(_ period: Calendar.Component, now: Date, calendar: Calendar = .current) -> Double {
+        guard let span = calendar.dateInterval(of: period, for: now), span.duration > 0 else { return 0 }
+        return min(1, max(0, now.timeIntervalSince(span.start) / span.duration))
     }
 
     public struct Progress: Equatable, Identifiable, Sendable {

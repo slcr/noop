@@ -35,6 +35,7 @@ enum TabRoute: Hashable {
     case health
     case hydration
     case coupled
+    case goals
 }
 
 extension View {
@@ -76,6 +77,7 @@ extension View {
             case .health: HealthView()
             case .hydration: HydrationView()
             case .coupled: CoupledView()
+            case .goals: GoalsView()
             }
         }
     }

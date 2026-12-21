@@ -1,6 +1,7 @@
 #if os(iOS)
 import SwiftUI
 import StrandDesign
+import StrandAnalytics
 
 /// iOS navigation shell. macOS uses a `NavigationSplitView` sidebar (`RootView`); on iPhone the
 /// natural analogue is a `TabView` with the most-used screens as tabs and everything else under a
@@ -519,7 +520,7 @@ struct RootTabView: View {
             .allowsHitTesting(false)
             .overlay(alignment: .bottom) {
                 Button(action: presentCoach) {
-                    CoachAvatar(size: 58, animated: !showCoach, thinking: coach.sending)
+                    TabBarCoach(animated: !showCoach, thinking: coach.sending)
                         .keyframeAnimator(initialValue: 1.0, trigger: coachBounce) { view, scale in
                             view.scaleEffect(reduceMotion ? 1 : scale)
                         } keyframes: { _ in
@@ -698,6 +699,27 @@ struct RootTabView: View {
 }
 
 /// Keep the fast-changing live value scoped to its own shortcut.
+/// The coach on the tab bar, looking the way today's Charge feels. Its own view, so a data refresh redraws
+/// the avatar and not the whole shell.
+private struct TabBarCoach: View {
+    let animated: Bool
+    let thinking: Bool
+    @EnvironmentObject private var repo: Repository
+
+    var body: some View {
+        CoachAvatar(size: 58, animated: animated, thinking: thinking, mood: mood)
+    }
+
+    private var mood: CoachMood {
+        guard let charge = repo.today?.recovery else { return .steady }
+        switch RecoveryScorer.band(charge) {
+        case "red": return .tired
+        case "green": return .rested
+        default: return .steady
+        }
+    }
+}
+
 private struct MoreShortcut: View {
     let route: MoreDestination
 

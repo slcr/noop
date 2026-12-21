@@ -17,6 +17,85 @@ extension Color {
     }
 }
 
+/// A colour in OKLCH: perceived lightness, chroma and hue in degrees.
+struct OKLCH: Equatable {
+    var l, c, h: Double
+
+    init(_ l: Double, _ c: Double, _ h: Double) { (self.l, self.c, self.h) = (l, c, h) }
+
+    /// From gamma-encoded sRGB in 0...1.
+    init(red: Double, green: Double, blue: Double) {
+        func linear(_ x: Double) -> Double { x <= 0.04045 ? x / 12.92 : pow((x + 0.055) / 1.055, 2.4) }
+        let r = linear(red), g = linear(green), b = linear(blue)
+        let l = cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
+        let m = cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
+        let s = cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
+        let a = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s
+        let bb = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s
+        self.init(0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, hypot(a, bb), atan2(bb, a) * 180 / .pi)
+    }
+
+    /// Linear sRGB, possibly out of gamut.
+    var linearRGB: [Double] {
+        let a = c * cos(h * .pi / 180), b = c * sin(h * .pi / 180)
+        func cube(_ x: Double) -> Double { x * x * x }
+        let l = cube(self.l + 0.3963377774 * a + 0.2158037573 * b)
+        let m = cube(self.l - 0.1055613458 * a - 0.0638541728 * b)
+        let s = cube(self.l - 0.0894841775 * a - 1.2914855480 * b)
+        return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+                -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+                -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s]
+    }
+
+    /// The luminous start of a ramp that ends in this colour: lighter at the same hue, with as much of its
+    /// chroma as sRGB can show there. Fading the tint instead mixes it with the card and turns it grey.
+    var rampStart: OKLCH {
+        var start = OKLCH(max(l, min(0.93, l + 0.2)), c, h)
+        while start.c > 0.005, !start.linearRGB.allSatisfy({ (-0.001...1.001).contains($0) }) { start.c -= 0.005 }
+        return start
+    }
+
+    /// Gamma-encoded sRGB, clamped to the gamut.
+    var sRGB: (r: Double, g: Double, b: Double) {
+        let v = linearRGB.map { x -> Double in
+            let x = min(1, max(0, x))
+            return x <= 0.0031308 ? 12.92 * x : 1.055 * pow(x, 1 / 2.4) - 0.055
+        }
+        return (v[0], v[1], v[2])
+    }
+}
+
+extension Color {
+    /// See `OKLCH.rampStart`. Follows the appearance of a dynamic colour.
+    var rampStart: Color {
+        #if os(watchOS)
+        let c = rgbaComponents
+        let s = OKLCH(red: c.r, green: c.g, blue: c.b).rampStart.sRGB
+        return Color(.sRGB, red: s.r, green: s.g, blue: s.b, opacity: c.a)
+        #elseif canImport(UIKit)
+        let base = UIColor(self)
+        return Color(uiColor: UIColor { trait in
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            base.resolvedColor(with: trait).getRed(&r, green: &g, blue: &b, alpha: &a)
+            let s = OKLCH(red: r, green: g, blue: b).rampStart.sRGB
+            return UIColor(red: s.r, green: s.g, blue: s.b, alpha: a)
+        })
+        #elseif canImport(AppKit)
+        let base = NSColor(self)
+        return Color(nsColor: NSColor(name: nil) { appearance in
+            var resolved = base
+            appearance.performAsCurrentDrawingAppearance { resolved = base.usingColorSpace(.sRGB) ?? base }
+            guard resolved.colorSpace.colorSpaceModel == .rgb else { return resolved }
+            let s = OKLCH(red: resolved.redComponent, green: resolved.greenComponent,
+                          blue: resolved.blueComponent).rampStart.sRGB
+            return NSColor(srgbRed: s.r, green: s.g, blue: s.b, alpha: resolved.alphaComponent)
+        })
+        #else
+        return self
+        #endif
+    }
+}
+
 // MARK: - Hex Color Helper
 
 public extension Color {

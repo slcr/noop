@@ -163,27 +163,15 @@ struct CalendarView: View {
     private func load() async {
         async let restSeries = repo.exploreSeries(key: "sleep_performance", source: "my-whoop")
         async let rows = repo.workoutRows()
-        let today = Repository.logicalDayKey(Date())
-        let from = Repository.localDayKey(Date().addingTimeInterval(-3 * 86_400))
-        async let steps = repo.resolvedSteps(from: from, to: today)
-        async let weights = repo.series(key: "weight", source: "apple-health", days: 30)
+        async let snapshot = GoalsSnapshot.load(repo)
         rest = Dictionary(await restSeries.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
-        let all = await rows
-        workouts = Dictionary(grouping: all) {
+        workouts = Dictionary(grouping: await rows) {
             Repository.localDayKey(Date(timeIntervalSince1970: TimeInterval($0.startTs)))
         }
         if let store = await repo.storeHandle() {
             programs = (try? await store.liftPrograms(deviceId: repo.deviceId)) ?? []
         }
-        let week = CalendarMonth.calendar.dateInterval(of: .weekOfYear, for: Date())
-        let counts = PersonalGoals.week(all, from: Int(week?.start.timeIntervalSince1970 ?? 0),
-                                        to: Int(week?.end.timeIntervalSince1970 ?? 0))
-        let weightPoints = await weights.map { WeightTrend.Point(day: $0.day, kg: $0.value) }
-        goals = GoalStore.progress(
-            week: counts,
-            stepsToday: await steps.values.first { $0.day == today }?.value,
-            sleepHours: repo.days.first { $0.day == today }?.totalSleepMin.map { $0 / 60 },
-            weightKg: WeightTrend.smoothed(weightPoints).last?.kg)
+        goals = await snapshot.goals
     }
 }
 

@@ -80,8 +80,9 @@ public struct ScoreRamp {
     public let colors: [Color]
     public var tip: Color { colors[colors.count - 1] }
 
+    /// A ramp for a tint without one of its own: from a lighter step of the same hue into the tint.
     public init(tint: Color) {
-        colors = [tint.opacity(0.55), tint]
+        colors = [tint.rampStart, tint]
     }
 
     private init(_ start: String, _ middle: String, _ end: String) {

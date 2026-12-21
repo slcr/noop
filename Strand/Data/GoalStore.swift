@@ -20,7 +20,7 @@ enum GoalStore {
     }
 
     /// The set goals with their progress, in display order.
-    static func progress(week: PersonalGoals.Week, stepsToday: Double?, sleepHours: Double?, weightKg: Double?,
+    static func progress(week: PersonalGoals.Week, longTerm: PersonalGoals.LongTerm = .init(), stepsToday: Double?, sleepHours: Double?, weightKg: Double?,
                          _ d: UserDefaults = .standard) -> [PersonalGoals.Progress] {
         PersonalGoals.Kind.allCases.compactMap { kind in
             let target = target(kind, d)
@@ -31,6 +31,9 @@ enum GoalStore {
             case .workouts: return .init(kind: kind, value: Double(week.workouts), target: target)
             case .strength: return .init(kind: kind, value: Double(week.strength), target: target)
             case .activeMinutes: return .init(kind: kind, value: week.activeMinutes, target: target)
+            case .workoutsMonth: return .init(kind: kind, value: Double(longTerm.workoutsMonth), target: target)
+            case .workoutsYear: return .init(kind: kind, value: Double(longTerm.workoutsYear), target: target)
+            case .distanceYear: return .init(kind: kind, value: longTerm.kilometresYear, target: target)
             case .weight:
                 let start = d.object(forKey: weightStartKey) as? Double
                 let fraction = weightKg.map {

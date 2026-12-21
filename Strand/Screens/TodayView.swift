@@ -1967,6 +1967,8 @@ struct TodayView: View {
             if selectedDayOffset == 0 { MenstrualCycleHomeCard() }
         case .journal:
             if selectedDayOffset == 0 { JournalReminderCard() }
+        case .streak:
+            if selectedDayOffset == 0 { StreakTodayCard() }
         case .addedCards:
             hostedCardsSection
         }

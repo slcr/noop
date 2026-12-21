@@ -1,5 +1,20 @@
 import SwiftUI
 
+/// How the wearer's day looks in the coach's eyes: heavy lids after a poor night, wide open after a good one.
+public enum CoachMood: Sendable {
+    case tired, steady, rested
+
+    var lid: CGFloat {
+        switch self {
+        case .tired: 0.45
+        case .steady: 1
+        case .rested: 1.12
+        }
+    }
+    /// Tired eyes also sit a little lower.
+    var drop: CGFloat { self == .tired ? 0.05 : 0 }
+}
+
 /// NOOP's coach: a glowing body with white eyes, both its personality's. It blinks and glances around at rest; while it
 /// is thinking it looks up, breathes, and a light turns round it.
 public struct CoachAvatar: View {
@@ -7,6 +22,7 @@ public struct CoachAvatar: View {
     private let animated: Bool
     private let thinking: Bool
     private let shown: CoachPersonality?
+    private let mood: CoachMood
 
     @AppStorage(CoachPersonality.storageKey) private var chosen = CoachPersonality.standard
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -16,14 +32,18 @@ public struct CoachAvatar: View {
     @State private var pulsing = false
 
     /// `personality` shows a given one instead of the stored choice.
-    public init(size: CGFloat, animated: Bool = true, thinking: Bool = false, personality: CoachPersonality? = nil) {
+    public init(size: CGFloat, animated: Bool = true, thinking: Bool = false, personality: CoachPersonality? = nil,
+                mood: CoachMood = .steady) {
         self.size = size
         self.animated = animated
         self.thinking = thinking
         self.shown = personality
+        self.mood = mood
     }
 
     private var personality: CoachPersonality { shown ?? chosen }
+    /// It is awake whenever it works.
+    private var eyes: CoachMood { thinking ? .steady : mood }
     private var shape: CoachBody { CoachBody(personality) }
     private var moves: Bool { animated && !motion.poseStill(reduceMotion) }
 
@@ -86,7 +106,8 @@ public struct CoachAvatar: View {
             }
         }
         .shadow(color: .black.opacity(0.2), radius: size * 0.02, y: size * 0.012)
-        .offset(x: gaze.width * size, y: (gaze.height + (personality == .commander ? 0.06 : -0.03)) * size)
+        .offset(x: gaze.width * size, y: (gaze.height + (personality == .commander ? 0.06 : -0.03) + eyes.drop) * size)
+        .animation(.easeInOut(duration: 0.4), value: eyes)
     }
 
     private func pair<Eye: View>(spacing: CGFloat, @ViewBuilder eye: (_ left: Bool) -> Eye) -> some View {
@@ -94,7 +115,7 @@ public struct CoachAvatar: View {
             eye(true)
             eye(false)
         }
-        .scaleEffect(y: blinking ? 0.1 : 1)
+        .scaleEffect(y: blinking ? 0.1 : eyes.lid)
     }
 
     /// Two heavy brows pulled down to the nose. They stay put through a blink.
@@ -135,7 +156,7 @@ public struct CoachAvatar: View {
             .overlay {
                 Ellipse().fill(Color(hex: "#0B3B45"))
                     .frame(width: size * 0.1, height: size * 0.13)
-                    .scaleEffect(y: blinking ? 0.1 : 1)
+                    .scaleEffect(y: blinking ? 0.1 : eyes.lid)
                     .offset(x: gaze.width * size * 0.7, y: gaze.height * size * 0.7)
             }
     }
