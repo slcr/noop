@@ -16,11 +16,11 @@ struct HeartRateEntry: TimelineEntry {
 
 struct HeartRateProvider: TimelineProvider {
     func placeholder(in context: Context) -> HeartRateEntry {
-        HeartRateEntry(date: Date(), snap: nil)
+        HeartRateEntry(date: Date(), snap: .placeholder)
     }
 
     func getSnapshot(in context: Context, completion: @escaping (HeartRateEntry) -> Void) {
-        completion(HeartRateEntry(date: Date(), snap: WidgetSnapshot.load()))
+        completion(HeartRateEntry(date: Date(), snap: WidgetSnapshot.load() ?? (context.isPreview ? .placeholder : nil)))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<HeartRateEntry>) -> Void) {
@@ -92,8 +92,6 @@ private struct HrTraceShape: Shape {
 
 struct HeartRateWidgetView: View {
     let entry: HeartRateEntry
-    private let scaleWidth: CGFloat = 28
-    private let scaleGap: CGFloat = 6
 
     /// Pruned on the way OUT as well as on the way in. A widget rendered hours after the last publish
     /// would otherwise draw a trace whose newest point is long stale, under a time axis implying it is
@@ -109,77 +107,69 @@ struct HeartRateWidgetView: View {
         HrDisplay.resolve(bpm: entry.snap?.bpm, newestPointTs: series.last?.ts, now: entry.date)
     }
     /// This widget shows heart rate without assigning a training zone.
-    private var accent: Color { StrandPalette.metricRose }
+    private var accent: Color { ScoreRamp.charge(0).tip }
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 6) {
-                Image(systemName: "heart.fill")
-                    .font(.system(size: 12))
-                    .foregroundStyle(accent)
-                Text("Heart rate")
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(StrandPalette.textPrimary)
-            }
-
-            HStack(alignment: .lastTextBaseline, spacing: 4) {
+    private var readout: some View {
+        VStack(spacing: 2) {
+            WidgetDisc(symbol: "heart.fill", tint: accent, diameter: 52)
+                .padding(.bottom, 4)
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(shown.bpm.map(String.init) ?? "—")
-                    .font(.system(size: 30, weight: .bold, design: .rounded))
+                    .font(StrandFont.number(32, weight: .bold))
                     .foregroundStyle(shown.stale ? StrandPalette.textSecondary : StrandPalette.textPrimary)
                 if shown.bpm != nil {
                     Text("bpm")
-                        .font(.system(size: 12))
+                        .font(StrandFont.rounded(12, weight: .semibold))
                         .foregroundStyle(StrandPalette.textSecondary)
                 }
+            }
+            if let updated = entry.snap?.updated, updated != .distantPast {
+                Text("Updated \(updated, format: .dateTime.hour().minute())")
+                    .font(StrandFont.rounded(11, weight: .semibold))
+                    .foregroundStyle(StrandPalette.textPrimary.opacity(0.75))
+            }
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .frame(width: 112)
+        .frame(maxHeight: .infinity)
+    }
+
+    private var panel: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text("Heart rate")
+                    .font(StrandFont.rounded(13, weight: .bold))
+                    .foregroundStyle(StrandPalette.textPrimary)
+                Spacer(minLength: 4)
                 if let stats {
                     Text("Min \(stats.min) • Max \(stats.max)")
-                        .font(.system(size: 11))
-                        .foregroundStyle(StrandPalette.textPrimary)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background(accent.opacity(0.18), in: Capsule())
-                        .padding(.leading, 6)
                 }
             }
-
-            if !series.isEmpty {
-                HStack(alignment: .top, spacing: scaleGap) {
-                    HrTraceChart(series: series, accent: accent)
-                    // A scale of one repeated number says nothing the headline has not, so it waits for
-                    // a range.
-                    if let stats, stats.max > stats.min {
-                        // Ticks computed ONCE, and the gap keyed on the INDEX. Comparing the value to
-                        // `.last` happened to work only because a scale is drawn solely when there is a
-                        // range; with two equal ticks it would have dropped a spacer and skewed the scale.
-                        let ticks = HrTrace.bpmTicks(stats)
-                        VStack(alignment: .trailing) {
-                            ForEach(Array(ticks.enumerated()), id: \.offset) { index, tick in
-                                Text("\(tick)")
-                                    .font(.system(size: 10))
-                                    .foregroundStyle(StrandPalette.textSecondary)
-                                if index < ticks.count - 1 { Spacer(minLength: 0) }
-                            }
-                        }
-                        .frame(width: scaleWidth)
-                    }
-                }
+            if series.isEmpty {
+                Text("No heart rate in the last three hours")
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                HrTraceChart(series: series, accent: accent)
                 HrTimeAxis(series: series)
-                    .padding(.trailing, stats.map { $0.max > $0.min } == true ? scaleWidth + scaleGap : 0)
             }
+        }
+        .font(StrandFont.rounded(11, weight: .semibold))
+        .foregroundStyle(StrandPalette.textSecondary)
+        .lineLimit(2)
+        .padding(10)
+        .widgetPanel()
+    }
 
-            Spacer(minLength: 0)
-            if let updated = entry.snap?.updated, updated != .distantPast {
-                HStack {
-                    Spacer()
-                    Text("Updated \(updated, format: .dateTime.hour().minute())")
-                        .font(.system(size: 10))
-                        .foregroundStyle(StrandPalette.textSecondary)
-                    Spacer()
-                }
-            }
+    var body: some View {
+        HStack(spacing: 12) {
+            readout
+            panel
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityText)
+        .widgetCanvas { WidgetSky(date: entry.date) }
     }
 
     /// One spoken sentence rather than a run of loose numbers. SwiftUI can combine the whole card, so
@@ -207,7 +197,7 @@ private struct HrTraceChart: View {
                     startPoint: .top, endPoint: .bottom,
                 ))
             HrTraceShape(series: series, filled: false)
-                .stroke(accent, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                .stroke(accent, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -225,7 +215,7 @@ private struct HrTimeAxis: View {
                 ForEach(Array(ticks.enumerated()), id: \.offset) { i, ts in
                     Text(Date(timeIntervalSince1970: TimeInterval(ts)),
                          format: .dateTime.hour().minute())
-                        .font(.system(size: 9))
+                        .font(StrandFont.rounded(9, weight: .semibold))
                         .foregroundStyle(StrandPalette.textSecondary)
                     if i < ticks.count - 1 { Spacer(minLength: 0) }
                 }
@@ -239,17 +229,11 @@ struct HeartRateWidget: Widget {
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: Self.kind, provider: HeartRateProvider()) { entry in
-            if #available(iOS 17.0, *) {
-                HeartRateWidgetView(entry: entry)
-                    .containerBackground(StrandPalette.surfaceBase, for: .widget)
-            } else {
-                HeartRateWidgetView(entry: entry)
-                    .padding()
-                    .background(StrandPalette.surfaceBase)
-            }
+            HeartRateWidgetView(entry: entry)
         }
         .configurationDisplayName("Heart Rate")
         .description("Live heart rate with the last three hours as a trace.")
         .supportedFamilies([.systemMedium])
+        .contentMarginsDisabled()
     }
 }

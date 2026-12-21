@@ -50,12 +50,12 @@ struct NOOPWidgetView: View {
         case .accessoryRectangular:
             rectangular
         case .systemLarge:
-            large
+            large.padding(14)
         case .systemMedium:
-            medium
+            medium.padding(14)
         default:
             // systemSmall (and any future compact family)
-            small
+            small.padding(14)
         }
     }
 
@@ -172,30 +172,38 @@ struct NOOPWidgetView: View {
 
     // MARK: - Home Screen: systemSmall
 
-    /// Compact three-ring hero. Diameter is capped so three hard-framed circles fit the narrowest
-    /// systemSmall content width (SE ~128pt after padding) without overlapping — see review on #1022.
+    /// Charge leads, Effort and Rest sit beside it. Three equal rings would be too small to read.
     private var small: some View {
         VStack(spacing: 6) {
-            headerRow
-            // 40pt × 3 = 120 ≤ 128 (SE) / 138 (15 Pro) content widths after 10pt padding.
-            scoreRings(diameter: 40, lineWidth: 4, labelFont: .system(size: 9, weight: .medium))
+            HStack(spacing: 6) {
+                scoreCell("Charge", text: snap.recovery.map(String.init), score: snap.recovery,
+                          ramp: .charge(snap.recovery.map(Double.init)), outOf: 100, diameter: 84,
+                          font: StrandFont.rounded(12, weight: .semibold))
+                VStack(spacing: 4) {
+                    scoreCell("Effort", text: effortText, score: snap.effort, ramp: .effort,
+                              outOf: snap.effortWhoop == true ? 21 : 100, diameter: 40,
+                              font: StrandFont.rounded(10, weight: .semibold), spacing: 1)
+                    scoreCell("Rest", text: snap.rest.map(String.init), score: snap.rest, ramp: .rest,
+                              outOf: 100, diameter: 40, font: StrandFont.rounded(10, weight: .semibold), spacing: 1)
+                }
+                .frame(width: 44)
+            }
             Spacer(minLength: 0)
             vitalsFooter(compact: true)
         }
-        .padding(10)
+        .padding(2)
     }
 
     // MARK: - Home Screen: systemMedium
 
     /// Wider three-ring row with room for a fuller vitals footer (live HR + strap battery).
     private var medium: some View {
-        VStack(spacing: 8) {
-            headerRow
-            scoreRings(diameter: 72, lineWidth: 7, labelFont: .caption2)
+        VStack(spacing: 5) {
+            scoreRings(diameter: 92, labelFont: StrandFont.rounded(12, weight: .semibold))
             Spacer(minLength: 0)
             vitalsFooter(compact: false)
         }
-        .padding(12)
+        .padding(.horizontal, 4)
     }
 
     // MARK: - Home Screen: systemLarge
@@ -203,9 +211,7 @@ struct NOOPWidgetView: View {
     /// Rings on top, then the richer stat grid (HRV, RHR, live HR, battery) — "show me more".
     private var large: some View {
         VStack(alignment: .leading, spacing: 12) {
-            headerRow
-            scoreRings(diameter: 88, lineWidth: 8, labelFont: .caption)
-            Divider()
+            scoreRings(diameter: 96, labelFont: StrandFont.rounded(13, weight: .semibold))
             HStack(alignment: .top, spacing: 0) {
                 statCell("HRV", value: snap.hrv.map { "\($0)" }, unit: "ms",
                          name: "Heart rate variability",
@@ -220,63 +226,46 @@ struct NOOPWidgetView: View {
                          name: "Strap battery",
                          spoken: snap.batteryPct.map { "\($0) percent" })
             }
-            Spacer(minLength: 0)
+            .padding(12)
+            .widgetPanel()
+            StepsWeekPanel(steps: snap.steps, date: entry.date)
+                .frame(maxHeight: .infinity)
         }
-        .padding(16)
+        .padding(4)
     }
 
     // MARK: - Shared pieces
 
-    private var headerRow: some View {
-        HStack {
-            Text("NOOP")
-                .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(StrandPalette.textSecondary)
-            Spacer()
-            Circle()
-                .fill(snap.bonded ? StrandPalette.statusPositive : StrandPalette.statusCritical)
-                .frame(width: 8, height: 8)
-                .accessibilityLabel(snap.bonded ? Text("Connected") : Text("Disconnected"))
-        }
-    }
-
     /// The Today hero trio as static score rings (widget-safe: no draw-in animation / onAppear race).
     /// Order matches TodayView: Charge · Effort · Rest. Each cell is honest-null ("–") until scored.
-    private func scoreRings(diameter: CGFloat, lineWidth: CGFloat, labelFont: Font) -> some View {
+    private func scoreRings(diameter: CGFloat, labelFont: Font) -> some View {
         HStack(alignment: .top, spacing: 0) {
-            WidgetScoreRing(
-                text: snap.recovery.map(String.init),
-                fraction: snap.recovery.map { Double($0) / 100 },
-                label: "Charge",
-                color: chargeColor,
-                diameter: diameter,
-                lineWidth: lineWidth,
-                labelFont: labelFont,
-                accessibilityOutOf: 100
-            )
-            WidgetScoreRing(
-                text: effortText,
-                // Fill is always the stored 0–100 axis so WHOOP 0–21 and native 0–100 agree on arc length.
-                fraction: snap.effort.map { Double($0) / 100 },
-                label: "Effort",
-                color: effortColor,
-                diameter: diameter,
-                lineWidth: lineWidth,
-                labelFont: labelFont,
-                accessibilityOutOf: (snap.effortWhoop == true) ? 21 : 100
-            )
-            WidgetScoreRing(
-                text: snap.rest.map(String.init),
-                fraction: snap.rest.map { Double($0) / 100 },
-                label: "Rest",
-                color: restColor,
-                diameter: diameter,
-                lineWidth: lineWidth,
-                labelFont: labelFont,
-                accessibilityOutOf: 100
-            )
+            scoreCell("Charge", text: snap.recovery.map(String.init), score: snap.recovery,
+                      ramp: .charge(snap.recovery.map(Double.init)), outOf: 100, diameter: diameter, font: labelFont)
+            // Fill is always the stored 0–100 axis so WHOOP 0–21 and native 0–100 agree on arc length.
+            scoreCell("Effort", text: effortText, score: snap.effort,
+                      ramp: .effort, outOf: snap.effortWhoop == true ? 21 : 100, diameter: diameter, font: labelFont)
+            scoreCell("Rest", text: snap.rest.map(String.init), score: snap.rest,
+                      ramp: .rest, outOf: 100, diameter: diameter, font: labelFont)
         }
         .frame(maxWidth: .infinity)
+    }
+
+    private func scoreCell(_ label: LocalizedStringKey, text: String?, score: Int?, ramp: ScoreRamp, outOf: Int,
+                           diameter: CGFloat, font: Font, spacing: CGFloat = 4) -> some View {
+        VStack(spacing: spacing) {
+            WidgetRing(value: text ?? "–", fraction: score.map { Double($0) / 100 }, ramp: ramp, showsPercent: false,
+                       diameter: diameter)
+            Text(label)
+                .font(font)
+                .foregroundStyle(StrandPalette.textSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(label))
+        .accessibilityValue(text.map { Text("\($0) out of \(outOf)") } ?? Text("No data"))
     }
 
     /// Home-Screen footer: heart rate, HRV, strap battery, under the score rings.
@@ -301,10 +290,15 @@ struct NOOPWidgetView: View {
                       name: "Heart rate variability", spoken: "\(hrv) milliseconds")
                 Spacer()
             }
+            if !snap.bonded {
+                Image(systemName: "antenna.radiowaves.left.and.right.slash")
+                    .foregroundStyle(ScoreRamp.charge(0).tip)
+                    .accessibilityLabel(Text("Disconnected"))
+            }
             vital(symbol: "battery.50", text: snap.batteryPct.map { "\($0)%" },
                   name: "Strap battery", spoken: snap.batteryPct.map { "\($0) percent" })
         }
-        .font(.caption2)
+        .font(StrandFont.rounded(12, weight: .semibold))
         .foregroundStyle(StrandPalette.textSecondary)
         .labelStyle(.titleAndIcon)
     }
@@ -318,7 +312,7 @@ struct NOOPWidgetView: View {
     /// Plain literals rather than `String(localized:)`, for the reason spelled out on `accessoryScore`:
     /// this extension does not carry the app's string catalog, so `String(localized:)` would look
     /// localized and render English anyway.
-    private func vital(symbol: String, text: String?, name: String, spoken: String?) -> some View {
+    private func vital(symbol: String, text: String?, name: LocalizedStringKey, spoken: String?) -> some View {
         Label(text ?? "–", systemImage: symbol)
             // Collapse first, like `accessoryScore` and `WidgetScoreRing` already do. A `Label` under
             // `.titleAndIcon` renders an image beside a text, so without this the bare number stays its
@@ -336,9 +330,9 @@ struct NOOPWidgetView: View {
     /// label, with "ms" and "bpm" spelled out letter by letter. Collapsing to one element lets the cell
     /// speak "Heart rate variability, 64 milliseconds". `spoken` falls back to the rendered value rather
     /// than to "No data", so a caller that omits it degrades to the old reading instead of lying.
-    private func statCell(_ label: String, value: String?, unit: String? = nil,
+    private func statCell(_ label: LocalizedStringKey, value: String?, unit: String? = nil,
                           tint: Color = StrandPalette.textPrimary,
-                          name: String? = nil, spoken: String? = nil) -> some View {
+                          name: LocalizedStringKey? = nil, spoken: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline, spacing: 2) {
                 Text(value ?? "–")
@@ -348,69 +342,13 @@ struct NOOPWidgetView: View {
                     Text(unit).font(.caption2).foregroundStyle(StrandPalette.textTertiary)
                 }
             }
-            Text(label).font(.caption2).foregroundStyle(StrandPalette.textTertiary)
+            Text(label).font(StrandFont.rounded(11, weight: .semibold)).foregroundStyle(StrandPalette.textSecondary)
+                .lineLimit(1).minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(name ?? label))
         .accessibilityValue(Text(spoken ?? value ?? "No data"))
-    }
-}
-
-// MARK: - WidgetScoreRing
-
-/// A static, widget-safe score ring: full-circle track + solid arc + centre number + caption.
-/// Deliberately avoids `GlowRing`'s draw-in `@State` animation — WidgetKit timelines don't reliably
-/// fire `onAppear`, so an animated ring can freeze empty (0 fill) until the next timeline rebuild.
-private struct WidgetScoreRing: View {
-    /// Centre read-out already formatted (whole number, or one-decimal WHOOP Effort).
-    let text: String?
-    /// Arc fill 0…1; nil draws the empty track only (unscored).
-    let fraction: Double?
-    let label: String
-    let color: Color
-    let diameter: CGFloat
-    let lineWidth: CGFloat
-    let labelFont: Font
-    let accessibilityOutOf: Int
-
-    private var clampedFraction: CGFloat {
-        guard let fraction else { return 0 }
-        return CGFloat(min(max(fraction, 0), 1))
-    }
-
-    var body: some View {
-        VStack(spacing: 4) {
-            ZStack {
-                Circle()
-                    .stroke(StrandPalette.textPrimary.opacity(0.10),
-                            style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-                if fraction != nil {
-                    Circle()
-                        // A genuine zero still draws a round-cap bead so scored-0 reads as data, not absence.
-                        .trim(from: 0, to: max(0.0001, clampedFraction))
-                        .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-                        .rotationEffect(.degrees(-90))
-                }
-                Text(text ?? "–")
-                    .font(StrandFont.rounded(diameter * 0.34, weight: .bold))
-                    .foregroundStyle(text == nil ? StrandPalette.textTertiary : StrandPalette.textPrimary)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-                    .padding(.horizontal, lineWidth + 2)
-            }
-            .frame(width: diameter, height: diameter)
-            Text(label)
-                .font(labelFont)
-                .foregroundStyle(StrandPalette.textTertiary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(label))
-        .accessibilityValue(Text(text.map { "\($0) out of \(accessibilityOutOf)" } ?? "unavailable"))
     }
 }
 
@@ -421,7 +359,7 @@ struct NOOPWidget: Widget {
         StaticConfiguration(kind: kind, provider: NOOPProvider()) { entry in
             if #available(iOS 17.0, *) {
                 NOOPWidgetView(entry: entry)
-                    .containerBackground(StrandPalette.surfaceBase, for: .widget)
+                    .containerBackground(for: .widget) { WidgetSky(date: entry.date) }
             } else {
                 NOOPWidgetView(entry: entry)
                     .padding()
@@ -434,5 +372,6 @@ struct NOOPWidget: Widget {
             .systemSmall, .systemMedium, .systemLarge,
             .accessoryCircular, .accessoryInline, .accessoryRectangular
         ])
+        .contentMarginsDisabled()
     }
 }

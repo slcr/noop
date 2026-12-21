@@ -41,6 +41,7 @@ struct QuickLogProvider: AppIntentTimelineProvider {
 
 struct QuickLogWidgetView: View {
     @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetRenderingMode) private var mode
     let entry: QuickLogEntry
 
     private func tint(for destination: QuickLogDestination) -> Color {
@@ -65,65 +66,54 @@ struct QuickLogWidgetView: View {
                 Label(entry.destination.title, systemImage: entry.destination.symbol)
                     .font(StrandFont.headline)
             default:
-                let accent = tint(for: entry.destination)
-                VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-                    Label("Quick Log", systemImage: "plus.circle.fill")
-                        .font(StrandFont.caption)
-                        .foregroundStyle(StrandPalette.textSecondary)
-                    Spacer(minLength: 0)
-                    Image(systemName: entry.destination.symbol)
-                        .font(StrandFont.glyph(22, weight: .semibold))
-                        .foregroundStyle(accent)
-                        .frame(width: 44, height: 44)
-                        .background(accent.opacity(0.14), in: Circle())
+                VStack(spacing: 8) {
+                    WidgetDisc(symbol: entry.destination.symbol, tint: tint(for: entry.destination), diameter: 78)
+                        .overlay(alignment: .bottomTrailing) {
+                            // Its two colours would merge into a blob on a tinted Home Screen.
+                            if mode == .fullColor {
+                                Image(systemName: "plus.circle.fill")
+                                    .font(.system(size: 22, weight: .semibold))
+                                    .symbolRenderingMode(.palette)
+                                    .foregroundStyle(.white, tint(for: entry.destination))
+                                    .accessibilityHidden(true)
+                            }
+                        }
                     Text(entry.destination.title)
-                        .font(StrandFont.headline)
+                        .font(StrandFont.rounded(17, weight: .bold))
                         .foregroundStyle(StrandPalette.textPrimary)
-                        .lineLimit(2)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
         .widgetURL(entry.destination.url)
-        .containerBackground(for: .widget) { StrandPalette.surfaceBase }
+        .containerBackground(for: .widget) { WidgetSky(date: entry.date) }
     }
 
     private var medium: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-            Label("Quick Log", systemImage: "plus.circle.fill")
-                .font(StrandFont.caption)
-                .foregroundStyle(StrandPalette.textSecondary)
-            HStack(spacing: NoopMetrics.space2) {
-                ForEach(QuickLogDestination.allCases) { destination in
-                    let accent = tint(for: destination)
-                    let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    Link(destination: destination.url) {
-                        VStack(spacing: 6) {
-                            Image(systemName: destination.symbol)
-                                .font(StrandFont.glyph(17, weight: .semibold))
-                                .foregroundStyle(accent)
-                                .frame(width: 34, height: 34)
-                                .background(accent.opacity(0.14), in: Circle())
-                            Text(destination.title)
-                                .font(StrandFont.caption.weight(.medium))
-                                .foregroundStyle(StrandPalette.textPrimary)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.8)
-                        }
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .padding(.vertical, 8)
-                        .padding(.horizontal, 4)
-                        .background(NoopVisualStyle.surface, in: shape)
-                        .overlay(shape.strokeBorder(NoopVisualStyle.liftHairline,
-                                                    lineWidth: NoopVisualStyle.liftHairlineWidth))
-                        .contentShape(shape)
+        HStack(spacing: 8) {
+            ForEach(QuickLogDestination.allCases) { destination in
+                Link(destination: destination.url) {
+                    VStack(spacing: 10) {
+                        WidgetDisc(symbol: destination.symbol, tint: tint(for: destination), diameter: 54)
+                        Text(destination.title)
+                            .font(StrandFont.rounded(13, weight: .semibold))
+                            .foregroundStyle(StrandPalette.textPrimary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(Text(destination.title))
+                    .padding(.horizontal, 4)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .widgetPanel()
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(destination.title))
             }
         }
+        .padding(12)
     }
 }
 
@@ -137,6 +127,7 @@ struct QuickLogWidget: Widget {
         .configurationDisplayName("Quick Log")
         .description("Open NOOP to log water, caffeine, a workout, or your journal.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular])
+        .contentMarginsDisabled()
     }
 }
 

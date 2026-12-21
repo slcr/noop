@@ -19,3 +19,11 @@ Edit the attached photograph. Keep the exact same place, camera position, framin
 - Just after sunrise. Pale blue sky with a warm peach and apricot glow near the saddle, warm light on the left mountain slopes, light mist lifting from the water, fresh and clear. No visible sun.
 - Golden sunset. Muted blue sky at the top that turns to apricot, tangerine and soft coral near the saddle, warm light on the peaks, lavender shadows, warm reflections on the water. No visible sun.
 - Dusk, blue hour after sunset. Deep blue sky that turns to violet and a thin band of dusty rose at the saddle, one or two first faint stars, mountains in hazy indigo layers, calm dark blue water. No moon.
+
+# Widget night scenes
+
+The dark versions of `widgetLake`, `widgetMeadow` and `widgetDesert` in `StrandiOSWidgets/WidgetScenes.xcassets` are Codex edits of the light score scenes. Same place, camera and framing, very slight film grain, only light and sky changed to a vivid blue hour just after sunset: dark enough for white text, strongly saturated, never grey or hazy.
+
+- Lake: sapphire to violet-indigo sky, glowing magenta-rose band at the mountains, mirrored in deep blue water.
+- Meadow: teal to emerald sky, mint-turquoise band at the horizon, deep green meadow, violet bellflowers catching light.
+- Desert: violet to plum sky, ember orange band at the horizon, dark plum hills, Joshua trees as warm silhouettes.

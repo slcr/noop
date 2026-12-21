@@ -10,6 +10,12 @@ public struct DayValue: Codable, Equatable {
         let byDay = Dictionary(values.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
         return (today - 6...today).map { byDay[$0] }
     }
+
+    /// The mean of a week's earlier days, to measure today against when no goal is set. nil without any.
+    static func averageBeforeToday(_ week: [Int?]) -> Int? {
+        let earlier = week.dropLast().compactMap { $0 }
+        return earlier.isEmpty ? nil : earlier.reduce(0, +) / earlier.count
+    }
 }
 
 /// The latest night, for the sleep widget.
@@ -93,6 +99,23 @@ extension WidgetSnapshot {
 
 extension WidgetSnapshot {
     /// Sample glances for the widget gallery only.
+    static func sampleHeartRate(now: Date = Date()) -> [HrPoint] {
+        let end = Int64(now.timeIntervalSince1970)
+        return (0..<170).map { minute in
+            let t = Double(minute)
+            let walk = 34 * exp(-pow((t - 95) / 16, 2))
+            return HrPoint(ts: end - Int64(169 - minute) * 60, bpm: Int(60 + 4 * sin(t / 9) + 2 * sin(t / 2.3) + walk))
+        }
+    }
+
+    static func sampleStress(now: Date = Date()) -> [StressPoint] {
+        let start = Int64(Calendar.current.startOfDay(for: now).timeIntervalSince1970)
+        let levels: [Double?] = [0.4, 0.3, 0.3, 0.5, 0.9, 1.4, 1.8, nil, 1.6, 2.2, 1.7, 1.1]
+        return levels.enumerated().map {
+            StressPoint(ts: start + Int64($0.offset + 6) * 3600, level: $0.element, moving: $0.element == nil)
+        }
+    }
+
     static func sampleSleep(now: Date = Date()) -> SleepGlance {
         let today = localDayNumber(now)
         let wake = Calendar.current.startOfDay(for: now).addingTimeInterval(6.9 * 3_600)

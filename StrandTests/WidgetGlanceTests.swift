@@ -20,6 +20,11 @@ final class WidgetGlanceTests: XCTestCase {
         XCTAssertEqual(DayValue.week(values, endingOn: 100), [2, nil, nil, nil, 3, nil, 4])
     }
 
+    func testAverageLeavesOutTodayAndEmptyDays() {
+        XCTAssertEqual(DayValue.averageBeforeToday([1_000, nil, 3_000, nil, nil, nil, 50]), 2_000)
+        XCTAssertNil(DayValue.averageBeforeToday([nil, nil, nil, nil, nil, nil, 50]))
+    }
+
     /// After midnight yesterday's count must not stand under today.
     func testYesterdaysStepsMoveOutOfTodaysSlot() {
         XCTAssertNil(DayValue.week([DayValue(day: today, value: 6_000)], endingOn: today + 1)[6])

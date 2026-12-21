@@ -155,6 +155,7 @@ public struct WidgetSnapshot: Codable, Equatable {
         WidgetSnapshot(recovery: 72, bpm: 58, batteryPct: 84, bonded: true, updated: Date(),
                        effort: 38, rest: 81, hrv: 64, restingHr: 52,
                        effortDisplay: "38", effortWhoop: false,
+                       hrSeries: sampleHeartRate(), stressSeries: sampleStress(), stressDay: localDayNumber(Date()),
                        sleep: sampleSleep(), steps: sampleSteps(), vitals: sampleVitals())
     }
 

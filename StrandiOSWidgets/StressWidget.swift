@@ -18,11 +18,11 @@ struct StressEntry: TimelineEntry {
 
 struct StressProvider: TimelineProvider {
     func placeholder(in context: Context) -> StressEntry {
-        StressEntry(date: Date(), snap: nil)
+        StressEntry(date: Date(), snap: .placeholder)
     }
 
     func getSnapshot(in context: Context, completion: @escaping (StressEntry) -> Void) {
-        completion(StressEntry(date: Date(), snap: WidgetSnapshot.load()))
+        completion(StressEntry(date: Date(), snap: WidgetSnapshot.load() ?? (context.isPreview ? .placeholder : nil)))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<StressEntry>) -> Void) {
@@ -118,9 +118,6 @@ private struct StressMovingMarksShape: Shape {
 
 struct StressWidgetView: View {
     let entry: StressEntry
-    private let scaleWidth: CGFloat = 14
-    private let scaleGap: CGFloat = 6
-
     /// Resolved on read, so a curve scored for a day that is over is dropped rather than drawn. Measured
     /// from `entry.date` rather than `Date()` because WidgetKit renders an entry at ITS date, which is
     /// the same reasoning the heart-rate widget's prune follows.
@@ -130,103 +127,80 @@ struct StressWidgetView: View {
     private var stats: StressTrace.Stats? { StressTrace.stats(series) }
     private var latest: Double? { series.last(where: { $0.level != nil })?.level }
 
-    // The ramp's band anchors, taken from the palette tokens the Stress screen's own ramp is built from,
-    // rather than local hexes. Blue calm, green steady, amber tense.
-    private var calm: Color { StrandPalette.accent }
-    private var steady: Color { StrandPalette.statusPositive }
-    private var tense: Color { StrandPalette.statusWarning }
+    // Calm, steady and tense in the score ramps' own colours.
+    private var calm: ScoreRamp { .rest }
+    private var steady: ScoreRamp { .age(.younger) }
+    private var tense: ScoreRamp { .effort }
 
     /// Vertical, because `StressTrace.segments` maps the score onto Y off a FIXED domain: height already
     /// encodes level, so one top-to-bottom gradient paints every run the colour its own score deserves.
     /// The screen's ramp read upward.
     private var rampGradient: LinearGradient {
-        LinearGradient(colors: [tense, steady, calm], startPoint: .top, endPoint: .bottom)
+        LinearGradient(colors: [tense.tip, steady.tip, calm.tip], startPoint: .top, endPoint: .bottom)
+    }
+
+    private var level: (ramp: ScoreRamp, name: LocalizedStringKey) {
+        switch latest ?? 0 {
+        case ..<1: return (calm, "LOW")
+        case ..<StressTrace.highBandFloor: return (steady, "MEDIUM")
+        default: return (tense, "HIGH")
+        }
+    }
+
+    private var readout: some View {
+        VStack(spacing: 0) {
+            WidgetRing(value: latest.map { StressTrace.formatLevel($0) } ?? "—",
+                       fraction: latest.map { $0 / StressTrace.domainMax },
+                       ramp: level.ramp, showsPercent: false)
+                .padding(.bottom, 4)
+            Text("Stress")
+                .font(StrandFont.rounded(18, weight: .bold))
+                .foregroundStyle(StrandPalette.textPrimary)
+            if latest != nil {
+                Text(level.name)
+                    .font(StrandFont.rounded(11, weight: .semibold))
+                    .foregroundStyle(StrandPalette.textPrimary.opacity(0.75))
+            }
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .frame(width: 112)
+        .frame(maxHeight: .infinity)
+    }
+
+    @ViewBuilder private var panel: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let stats, let peak = stats.peak.level {
+                HStack(spacing: 4) {
+                    Text("Peak").font(StrandFont.rounded(13, weight: .bold)).foregroundStyle(StrandPalette.textPrimary)
+                    Spacer(minLength: 4)
+                    // Data, not copy: the only word with a translation is "Peak".
+                    Text(verbatim: StressTrace.formatLevel(peak) + " · " + Date(timeIntervalSince1970: TimeInterval(stats.peak.ts))
+                        .formatted(date: .omitted, time: .shortened))
+                        .foregroundStyle(StrandPalette.textSecondary)
+                }
+                StressCurveChart(series: series, ramp: rampGradient, fillTint: steady.tip, dotTint: tense.tip)
+                StressTimeAxis(series: series)
+            } else {
+                Text("No stress reading yet today")
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+        .font(StrandFont.rounded(11, weight: .semibold))
+        .padding(10)
+        .widgetPanel()
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Stress")
-                .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(StrandPalette.textPrimary)
-
-            HStack(alignment: .lastTextBaseline, spacing: 4) {
-                Text(latest.map { StressTrace.formatLevel($0) } ?? "—")
-                    .font(.system(size: 30, weight: .bold, design: .rounded))
-                    .foregroundStyle(StrandPalette.textPrimary)
-                if latest != nil {
-                    Text("of 3")
-                        .font(.system(size: 12))
-                        .foregroundStyle(StrandPalette.textSecondary)
-                }
-                if let stats, let peak = stats.peak.level {
-                    // "Peak" is a catalog key the app already carries in every locale; the value and the
-                    // time are DATA, so they are formatted into a plain String and shown verbatim. That
-                    // keeps a translator's job to the word that has one, and adds no catalog entry for a
-                    // string that is otherwise punctuation.
-                    let peakTime = Date(timeIntervalSince1970: TimeInterval(stats.peak.ts))
-                        .formatted(date: .omitted, time: .shortened)
-                    HStack(spacing: 4) {
-                        Text("Peak")
-                        Text(verbatim: StressTrace.formatLevel(peak) + " · " + peakTime)
-                    }
-                    .font(.system(size: 11))
-                    .foregroundStyle(StrandPalette.textPrimary)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(tense.opacity(0.18), in: Capsule())
-                    .padding(.leading, 6)
-                }
-            }
-
-            if stats != nil {
-                HStack(alignment: .top, spacing: scaleGap) {
-                    // The scale sits on the LEFT, where the Stress screen puts it. (The heart-rate
-                    // widget puts its scale on the right, which is right for a trace whose numbers are
-                    // read off the end.) Fixed rather than derived, because that is what the domain is:
-                    // an axis that moved with the day would make two days impossible to compare.
-                    let ticks = StressTrace.levelTicks()
-                    VStack(alignment: .trailing) {
-                        ForEach(Array(ticks.enumerated()), id: \.offset) { index, tick in
-                            Text("\(tick)")
-                                .font(.system(size: 10))
-                                .foregroundStyle(StrandPalette.textSecondary)
-                            if index < ticks.count - 1 { Spacer(minLength: 0) }
-                        }
-                    }
-                    .frame(width: scaleWidth)
-                    StressCurveChart(series: series, ramp: rampGradient,
-                                     fillTint: steady, dotTint: tense)
-                }
-                StressTimeAxis(series: series)
-                    .padding(.leading, scaleWidth + scaleGap)
-            }
-
-            Spacer(minLength: 0)
-            if let updated = entry.snap?.updated, updated != .distantPast {
-                HStack {
-                    Spacer()
-                    // Both halves are catalog keys the app already carries, `avg %@` and `Updated %@`,
-                    // joined by a separator with nothing in it to translate. One composite key would have
-                    // needed a new entry in ten locales to say what these two already say.
-                    if let stats {
-                        HStack(spacing: 0) {
-                            Text("avg \(StressTrace.formatLevel(stats.mean))")
-                            Text(verbatim: " · ")
-                            Text("Updated \(updated, format: .dateTime.hour().minute())")
-                        }
-                        .font(.system(size: 10))
-                        .foregroundStyle(StrandPalette.textSecondary)
-                    } else {
-                        Text("Updated \(updated, format: .dateTime.hour().minute())")
-                            .font(.system(size: 10))
-                            .foregroundStyle(StrandPalette.textSecondary)
-                    }
-                    Spacer()
-                }
-            }
+        HStack(spacing: 12) {
+            readout
+            panel
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityText)
+        .widgetCanvas { WidgetScene(name: "widgetDesert") }
     }
 
     /// One spoken sentence rather than a run of loose numbers, the same choice the heart-rate widget
@@ -267,7 +241,7 @@ private struct StressCurveChart: View {
                         startPoint: .top, endPoint: .bottom,
                     ))
                 StressCurveShape(series: series, filled: false)
-                    .stroke(ramp, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                    .stroke(ramp, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
                 StressHighDotsShape(series: series)
                     .fill(dotTint)
             }
@@ -293,7 +267,7 @@ private struct StressTimeAxis: View {
                 ForEach(Array(ticks.enumerated()), id: \.offset) { i, ts in
                     Text(Date(timeIntervalSince1970: TimeInterval(ts)),
                          format: .dateTime.hour().minute())
-                        .font(.system(size: 9))
+                        .font(StrandFont.rounded(9, weight: .semibold))
                         .foregroundStyle(StrandPalette.textSecondary)
                     if i < ticks.count - 1 { Spacer(minLength: 0) }
                 }
@@ -307,17 +281,11 @@ struct StressWidget: Widget {
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: Self.kind, provider: StressProvider()) { entry in
-            if #available(iOS 17.0, *) {
-                StressWidgetView(entry: entry)
-                    .containerBackground(StrandPalette.surfaceBase, for: .widget)
-            } else {
-                StressWidgetView(entry: entry)
-                    .padding()
-                    .background(StrandPalette.surfaceBase)
-            }
+            StressWidgetView(entry: entry)
         }
         .configurationDisplayName("Stress")
         .description("Today's stress as an hour-by-hour curve.")
         .supportedFamilies([.systemMedium])
+        .contentMarginsDisabled()
     }
 }
