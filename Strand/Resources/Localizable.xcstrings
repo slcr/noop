@@ -263670,6 +263670,238 @@
           }
         }
       }
+    },
+    "Apple Health · Provisional": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Health · Vorläufig"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Health · Provisional"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Health · Provisoire"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Health · Provvisorio"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Health · Tymczasowo"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Health · Provisório"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Health · Предварительно"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple 健康 · 临时"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple 健康 · 臨時"
+          }
+        }
+      }
+    },
+    "Provisional Charge from Apple Health": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorläufige Energie aus Apple Health"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Energía provisional de Apple Health"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Énergie provisoire d'Apple Health"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Energia provvisoria da Apple Health"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tymczasowa energia z Apple Health"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Energia provisória da Apple Health"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предварительный заряд из Apple Health"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "来自 Apple 健康的临时能量值"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "來自 Apple 健康的臨時能量值"
+          }
+        }
+      }
+    },
+    "Provisional Charge from Apple Health · %lld%%": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorläufige Energie aus Apple Health · %lld%%"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Energía provisional de Apple Health · %lld%%"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Énergie provisoire d'Apple Health · %lld%%"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Energia provvisoria da Apple Health · %lld%%"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tymczasowa energia z Apple Health · %lld%%"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Energia provisória da Apple Health · %lld%%"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предварительный заряд из Apple Health · %lld%%"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "来自 Apple 健康的临时能量值 · %lld%%"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "來自 Apple 健康的臨時能量值 · %lld%%"
+          }
+        }
+      }
+    },
+    "This estimate compares today’s Apple Health HRV with your recent Apple Health history. It also uses resting heart rate when available. WHOOP is still calibrating.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Schätzung vergleicht deine heutige Apple Health-HRV mit deinem aktuellen Apple Health-Verlauf. Sofern verfügbar, fließt auch die Ruheherzfrequenz ein. WHOOP kalibriert noch."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta estimación compara tu VFC de Apple Health de hoy con tu historial reciente de Apple Health. También usa la frecuencia cardíaca en reposo cuando está disponible. WHOOP sigue calibrándose."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette estimation compare votre VFC Apple Health du jour à votre historique récent Apple Health. Elle utilise aussi la fréquence cardiaque au repos lorsqu'elle est disponible. WHOOP est encore en cours de calibration."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa stima confronta l'HRV odierna di Apple Health con la tua cronologia recente di Apple Health. Usa anche la frequenza cardiaca a riposo quando disponibile. WHOOP è ancora in calibrazione."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To oszacowanie porównuje dzisiejsze HRV z Apple Health z Twoją niedawną historią Apple Health. Gdy to możliwe, uwzględnia także tętno spoczynkowe. WHOOP nadal się kalibruje."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta estimativa compara a tua VFC de hoje da Apple Health com o teu histórico recente da Apple Health. Também usa a frequência cardíaca em repouso quando disponível. O WHOOP ainda está a calibrar."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эта оценка сравнивает сегодняшнюю ВСР из Apple Health с вашей недавней историей в Apple Health. При наличии также учитывается пульс в покое. WHOOP всё ещё калибруется."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此估算将你今天的 Apple 健康 HRV 与近期的 Apple 健康记录进行比较，并在可用时结合静息心率。WHOOP 仍在校准中。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此估算會將你今天的 Apple 健康 HRV 與近期的 Apple 健康紀錄進行比較，並在可用時結合靜息心率。WHOOP 仍在校準中。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

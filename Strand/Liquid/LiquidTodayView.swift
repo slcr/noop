@@ -1067,13 +1067,9 @@ struct LiquidTodayView: View {
     private var keyMetricsSection: some View {
         VStack(spacing: NoopMetrics.gap) {
             NavigationLink(value: TabRoute.metricExplorer) {
-                HStack(spacing: NoopMetrics.space2) {
-                    sectionHead("Key Metrics", trailing: keyMetricsDetailed ? trendWindowLabel : nil)
-                    Image(systemName: "chevron.right").font(StrandFont.caption.weight(.bold))
-                        .foregroundStyle(StrandPalette.textSecondary)
-                }
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
+                sectionHead("Key Metrics", trailing: keyMetricsDetailed ? trendWindowLabel : nil, showsChevron: true)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Show all metrics")
@@ -1240,12 +1236,17 @@ struct LiquidTodayView: View {
 
     /// `trailing` is optional so a section can omit it entirely rather than carry a caption for
     /// something it is not drawing (the Key Metrics window label, when the trend graphs are off).
-    private func sectionHead(_ title: String, trailing: String? = nil) -> some View {
-        HStack(alignment: .firstTextBaseline) {
+    private func sectionHead(_ title: String, trailing: String? = nil, showsChevron: Bool = false) -> some View {
+        HStack(alignment: .center, spacing: NoopMetrics.space2) {
             Text(LocalizedStringKey(title)).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
             Spacer()
             if let trailing {
                 Text(LocalizedStringKey(trailing)).font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
+            }
+            if showsChevron {
+                Image(systemName: "chevron.right").font(StrandFont.caption.weight(.bold))
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .accessibilityHidden(true)
             }
         }
         .padding(.horizontal, 2)
