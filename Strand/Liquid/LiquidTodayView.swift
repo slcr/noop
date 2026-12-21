@@ -341,7 +341,12 @@ struct LiquidTodayView: View {
                         // the card self-hides when the reminder toggle is off (an empty branch renders
                         // nothing yet keeps its slot).
                         case .journal: if selectedDayOffset == 0 { JournalReminderCard() }
-                        case .streak: if selectedDayOffset == 0 { StreakTodayCard() }
+                        case .streak:
+                            if selectedDayOffset == 0 {
+                                StreakTodayCard()
+                                // The running Body Age plan's week (self-hides without one).
+                                BodyAgePlanTodayCard()
+                            }
                         // #today-hosted-cards: cards the user pulled in from the Trends/Sleep tabs, in the
                         // order they arranged. Empty (renders nothing) until they add one in Customise.
                         // Today-only, matching the classic TodayView.

@@ -90,6 +90,101 @@ final class BodyAgeHistoryTests: XCTestCase {
         XCTAssertEqual(run.previous?.day, "2026-12-05")
     }
 
+    /// Answers move no trend: they step once and then stay.
+    func testPaceIgnoresAnsweredFactors() {
+        let strap = ["rhr": -1.0, "hrv": -0.5, "sleep": 0.2]
+        let history = BodyAgeHistory(weeks: [
+            week("2026-12-05", years: strap),
+            week("2026-12-12", years: strap.merging(["strength": -1.4, "vo2max": -0.6]) { a, _ in a }),
+        ])
+        XCTAssertEqual(history.paceWeeks.map(\.offset), [-1.3, -1.3])
+    }
+
+    // MARK: Answers
+
+    /// The change from last week is the body's, not the new factor's.
+    func testPreviousAgeIsHeldToTheSameFactors() {
+        let strap = ["rhr": -1.0, "hrv": -0.5, "sleep": 0.2]
+        let history = BodyAgeHistory(weeks: [
+            week("2026-12-05", bodyAge: 38.7, years: strap),
+            week("2026-12-12", bodyAge: 37.1, years: strap.merging(["strength": -1.4]) { a, _ in a }.merging(["rhr": -1.2]) { $1 }),
+        ])
+        XCTAssertEqual(history.latest!.bodyAge - history.previousAge!, -0.2, accuracy: 1e-9)
+    }
+
+    func testAWeekWithAnswersAddsUp() {
+        let data = days(from: "2026-12-13", count: 7) { self.daily($0) }
+        let answers = LifestyleAnswers(strengthMinutes: 45, drinksPerWeek: 18, smoking: .quit)
+        let rows = BodyAgeWeekly.rows(satKey: lastSat, days: data, age: 40, today: today,
+                                      extras: .init(answers: answers, fitness: (48, "male")))
+        let byKey = Dictionary(uniqueKeysWithValues: rows.map { ($0.key, $0.value) })
+        let sum = BodyAgeWeekly.factorKeys.compactMap { byKey[BodyAgeWeekly.yearsKey($0)] }
+        XCTAssertEqual(sum.count, 9)
+        XCTAssertEqual(byKey["body_age"]!, 40 + sum.reduce(0, +), accuracy: 1e-9)
+        XCTAssertEqual(byKey["body_age_in_alcohol"], 18)
+    }
+
+    /// Answering for a stored week gives what scoring it with the answers would have, and taking the
+    /// answers back restores it.
+    func testAdjustingAStoredWeekMatchesScoringIt() {
+        let data = days(from: "2026-12-13", count: 7) { self.daily($0) }
+        func scoredWeek(_ answers: LifestyleAnswers) -> BodyAgeHistory.Week {
+            let rows = BodyAgeWeekly.rows(satKey: lastSat, days: data, age: 40, today: today, extras: .init(answers: answers))
+            return applied(rows, to: BodyAgeHistory.Week(day: lastSat, date: BodyAgeSnapshot.date(lastSat)!, bodyAge: 0, years: [:], inputs: [:]), drop: [])
+        }
+        let bare = scoredWeek(.init())
+        for answers in [LifestyleAnswers(strengthMinutes: 20), .init(drinksPerWeek: 28, smoking: .light),
+                        .init(strengthMinutes: 90, drinksPerWeek: 0, smoking: .never)] {
+            let change = BodyAgeWeekly.adjusted(bare, answers: answers)
+            let answered = applied(change.rows, to: bare, drop: change.drop), direct = scoredWeek(answers)
+            XCTAssertEqual(answered.bodyAge, direct.bodyAge, accuracy: 1e-9)
+            XCTAssertEqual(answered.vitality!, direct.vitality!, accuracy: 1e-9)
+            XCTAssertEqual(answered.years, direct.years)
+            let back = BodyAgeWeekly.adjusted(answered, answers: .init())
+            XCTAssertEqual(applied(back.rows, to: answered, drop: back.drop).bodyAge, bare.bodyAge, accuracy: 1e-9)
+            XCTAssertTrue(BodyAgeWeekly.adjusted(answered, answers: answers).rows.isEmpty)
+        }
+    }
+
+    private func applied(_ rows: [MetricPoint], to week: BodyAgeHistory.Week, drop: [String]) -> BodyAgeHistory.Week {
+        let byKey = Dictionary(uniqueKeysWithValues: rows.map { ($0.key, $0.value) })
+        var years = week.years, inputs = week.inputs
+        for key in BodyAgeWeekly.factorKeys {
+            if drop.contains(BodyAgeWeekly.yearsKey(key)) { years[key] = nil; inputs[key] = nil }
+            if let v = byKey[BodyAgeWeekly.yearsKey(key)] { years[key] = v }
+            if let v = byKey[BodyAgeWeekly.inputKey(key)] { inputs[key] = v }
+        }
+        return BodyAgeHistory.Week(day: week.day, date: week.date, bodyAge: byKey["body_age"] ?? week.bodyAge,
+                                   years: years, inputs: inputs, vitality: byKey["vitality"] ?? week.vitality)
+    }
+
+    func testAFirstAnswerHoldsForAllWeeksAndAChangeFromThenOn() {
+        var log = LifestyleAnswers.Log()
+        log.set(.init(drinksPerWeek: 18), from: "2026-11-07")
+        XCTAssertEqual(log.on("2026-01-03").drinksPerWeek, 18)
+        log.set(.init(strengthMinutes: 45, drinksPerWeek: 4), from: "2026-12-05")
+        XCTAssertEqual(log.on("2026-11-28"), .init(strengthMinutes: 45, drinksPerWeek: 18))
+        XCTAssertEqual(log.on("2026-12-05"), .init(strengthMinutes: 45, drinksPerWeek: 4))
+        log.set(.init(strengthMinutes: 45), from: "2026-12-12")
+        XCTAssertNil(log.on("2026-11-28").drinksPerWeek)
+        XCTAssertNil(log.latest.drinksPerWeek)
+    }
+
+    // MARK: Plan weeks
+
+    func testPlanWeeksRunSundayToSaturday() {
+        let plan = BodyAgePlan.Plan(years: 1, weeks: 3, steps: [])
+        // Monday 21 December: this week still has room.
+        let monday = ActiveBodyAgePlan.start(plan, target: 37, today: "2026-12-21")
+        XCTAssertEqual(monday.firstSaturday, "2026-12-26")
+        XCTAssertEqual(["2026-12-21", "2026-12-26", "2026-12-27", "2027-01-09", "2027-01-10"].map { monday.week(on: $0) }, [1, 1, 2, 3, 4])
+        XCTAssertFalse(monday.isOver(on: "2027-01-09")); XCTAssertTrue(monday.isOver(on: "2027-01-10"))
+        // Friday: starts with the next week, and reads week 1 until then.
+        let friday = ActiveBodyAgePlan.start(plan, target: 37, today: "2026-12-25")
+        XCTAssertEqual(friday.firstSaturday, "2027-01-02")
+        XCTAssertEqual(friday.week(on: "2026-12-25"), 1)
+    }
+
     // MARK: What if
 
     private var scored: BodyAgeHistory.Week {
@@ -134,7 +229,7 @@ final class BodyAgeHistoryTests: XCTestCase {
     }
 
     func testEverySliderRangeCoversItsReference() {
-        for key in BodyAgeWeekly.factorKeys {
+        for key in BodyAgeWeekly.strapKeys + ["strength", "alcohol"] {
             let spec = BodyAgeWhatIf.range(key)
             XCTAssertNotNil(spec, key)
             XCTAssertGreaterThan(spec!.step, 0)

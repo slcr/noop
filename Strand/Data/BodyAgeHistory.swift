@@ -28,6 +28,12 @@ struct BodyAgeHistory: Equatable {
         return weeks.last { $0.day == day }
     }
 
+    /// The week before's Body Age on the latest week's factors: what a week-to-week change is measured from.
+    @MainActor var previousAge: Double? {
+        guard let latest, let previous else { return nil }
+        return BodyAgeWeekly.comparable(previous: previous.bodyAge, years: previous.years, with: latest.years)
+    }
+
     @MainActor
     static func load(_ repo: Repository) async -> BodyAgeHistory {
         let span = BodyAgeWeekly.historyWeeks * 7 + 14
@@ -55,12 +61,12 @@ struct BodyAgeHistory: Equatable {
         return BodyAgeHistory(weeks: weeks)
     }
 
-    /// The weekly offsets the pace of aging is fitted on. Only the factors the latest week was scored
-    /// on are summed, and only weeks that have all of them count: a week scored without steps sits lower
+    /// The weekly offsets the pace of aging is fitted on. Only the strap's factors the latest week was
+    /// scored on are summed (an answer changes in one step, which is no trend), and only weeks that have all of them count: a week scored without steps sits lower
     /// or higher for that reason alone, and would read as a trend that never happened.
-    var paceWeeks: [BodyAgeOutlook.WeekOffset] {
+    @MainActor var paceWeeks: [BodyAgeOutlook.WeekOffset] {
         guard let latest else { return [] }
-        let keys = Set(latest.years.keys)
+        let keys = Set(latest.years.keys).intersection(BodyAgeWeekly.strapKeys)
         guard keys.count >= VitalityEngine.minFactors else { return [] }
         return weeks.compactMap { week in
             guard keys.isSubset(of: week.years.keys) else { return nil }
@@ -82,23 +88,26 @@ enum BodyAgeWhatIf {
         case "sleep":       return (4...10, 0.25)
         case "consistency": return (0.3...1, 0.01)
         case "steps":       return (0...16_000, 500)
+        case "strength":    return (0...120, 10)
+        case "alcohol":     return (0...40, 1)
         default:            return nil
         }
     }
 
     /// The factors that can be changed: scored in `week`, with a stored input and a known range.
-    static func keys(_ week: BodyAgeHistory.Week) -> [String] {
+    @MainActor static func keys(_ week: BodyAgeHistory.Week) -> [String] {
         BodyAgeWeekly.factorKeys.filter { week.years[$0] != nil && week.inputs[$0] != nil && range($0) != nil }
     }
 
     static func inputs(_ values: [String: Double], age: Double) -> VitalityEngine.Inputs {
         VitalityEngine.Inputs(chronoAge: age, restingHR: values["rhr"], sleepHours: values["sleep"],
                               sleepConsistency: values["consistency"], rmssd: values["hrv"],
-                              rmssdNorm: VitalityEngine.rmssdNorm(forAge: age), steps: values["steps"])
+                              rmssdNorm: VitalityEngine.rmssdNorm(forAge: age), steps: values["steps"],
+                              strengthMinutes: values["strength"], drinksPerWeek: values["alcohol"])
     }
 
     /// Years each changed factor would add (positive) or take off against the stored week, by key.
-    static func changes(_ week: BodyAgeHistory.Week, age: Double, overrides: [String: Double]) -> [String: Double] {
+    @MainActor static func changes(_ week: BodyAgeHistory.Week, age: Double, overrides: [String: Double]) -> [String: Double] {
         let allowed = Set(keys(week))
         var out: [String: Double] = [:]
         for (key, value) in overrides where allowed.contains(key) {
@@ -112,7 +121,7 @@ enum BodyAgeWhatIf {
 
     /// Body Age with `overrides` applied: the stored value moved by the priced changes, inside the
     /// engine's clamp.
-    static func bodyAge(_ week: BodyAgeHistory.Week, age: Double, overrides: [String: Double]) -> Double {
+    @MainActor static func bodyAge(_ week: BodyAgeHistory.Week, age: Double, overrides: [String: Double]) -> Double {
         let delta = changes(week, age: age, overrides: overrides).values.reduce(0, +)
         return min(VitalityEngine.maxBodyAge, max(VitalityEngine.minBodyAge, week.bodyAge + delta))
     }

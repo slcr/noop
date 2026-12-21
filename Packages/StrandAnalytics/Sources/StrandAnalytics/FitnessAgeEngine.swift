@@ -64,6 +64,15 @@ public enum FitnessAgeEngine {
         return intercept - ageC*age + paiC*paIndex - wcC*waistCm - rhrC*restingHR
     }
 
+    /// The VO₂max a typical person of this age and sex would have at the SAME resting heart rate: the Nes
+    /// equation at the reference activity and a waist at the WHO limit (94 cm men, 80 cm women). Body Age
+    /// scores resting heart rate as its own factor, so holding it equal here leaves only what activity and
+    /// waist add and the same heartbeats are never counted twice.
+    public static func expectedVO2max(age: Double, sex: String, restingHR: Double) -> Double {
+        estimateVO2max(age: age, sex: sex, waistCm: isFemale(sex) ? 80 : 94, restingHR: restingHR,
+                       paIndex: paiReference)
+    }
+
     /// Self-consistent Fitness Age (years, clamped [20,80]). The waist term cancels, so this needs only
     /// age, sex, resting HR and the PA-index: `FA = age + (rhrC·(RHR−RHRref) − paiC·(PAI−PAIref)) / ageC`.
     public static func fitnessAge(age: Double, sex: String, restingHR: Double, paIndex: Double) -> Double {

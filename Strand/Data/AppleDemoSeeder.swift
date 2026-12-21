@@ -202,13 +202,14 @@ enum AppleDemoSeeder {
         //     Trends from ~42 → ~36 (younger) as the demo "fitness" drift climbs; vo2max ~44 → ~50.
         var fitnessAge = 42.0
         var vo2 = 44.0
+        var vo2Rows: [MetricPoint] = []
         for i in 0..<DAYS {
             let date = cal.date(byAdding: .day, value: i, to: startDay)!
             guard cal.component(.weekday, from: date) == 7 else { continue }  // 7 = Saturday
             let day = isoFmt.string(from: date)
             series.append(MetricPoint(day: day, key: "fitness_age",
                 value: round1((fitnessAge + gauss(&rng, 0.0, 0.3)).clamped(34.0, 44.0))))
-            series.append(MetricPoint(day: day, key: "vo2max_est",
+            vo2Rows.append(MetricPoint(day: day, key: "vo2max_est",
                 value: round1((vo2 + gauss(&rng, 0.0, 0.4)).clamped(42.0, 52.0))))
             fitnessAge -= 0.75  // ~6 yr younger across the 8 seeded Saturdays
             vo2 += 0.75
@@ -217,10 +218,18 @@ enum AppleDemoSeeder {
         // Weekly Body Age + Vitality come from the seeded days through the real weekly computation, so
         // every week carries its factors and the page's breakdown adds up.
         let demoDays = daily, today = isoFmt.string(from: Date())
-        series += await MainActor.run {
+        let vo2BySaturday = Dictionary(vo2Rows.map { ($0.day, $0.value) }, uniquingKeysWith: { _, new in new })
+        let bodyAge = await MainActor.run {
             let age = UserDefaults.standard.object(forKey: "profile.age") as? Int ?? 30
-            return BodyAgeWeekly.historyRows(days: demoDays, stored: [], today: today) { _ in age }
+            return BodyAgeWeekly.historyRows(days: demoDays, stored: [], today: today, extrasOn: { sat in
+                .init(fitness: vo2BySaturday[sat].map { ($0, "male") })
+            }) { _ in age }
         }
+        // Computed on the device, so stored as the engine stores them: an answer can then change the week.
+        _ = try await store.persistMetricSeriesWithProvenance(
+            points: vo2Rows + bodyAge,
+            provenance: vo2Rows.map { .init(day: $0.day, key: $0.key, sourceId: Vo2MaxEstimator.nes.rawValue) },
+            deviceId: whoop + "-noop")
 
         _ = try await store.upsertDailyMetrics(daily, deviceId: whoop)
         _ = try await store.upsertSleepSessions(sleeps, deviceId: whoop)

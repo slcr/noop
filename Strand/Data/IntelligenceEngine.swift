@@ -710,11 +710,58 @@ final class IntelligenceEngine: ObservableObject {
         let stored = Set(await repo.exploreSeries(key: BodyAgeWeekly.bodyAgeKey, source: "my-whoop", days: span)
             .map(\.day))
         let born = profile.dateOfBirth
-        let points = BodyAgeWeekly.historyRows(days: days, stored: stored, today: today) { day in
+        let extras = await bodyAgeExtras(days: span)
+        let points = BodyAgeWeekly.historyRows(days: days, stored: stored, today: today, extrasOn: extras) { day in
             BodyAgeSnapshot.date(day).map { ProfileStore.years(from: born, to: $0) } ?? 0
         }
         guard !points.isEmpty else { return 0 }
         return (try? await store.upsertMetricSeries(points, deviceId: deviceId + "-noop")) ?? 0
+    }
+
+    /// The answers and the cardio fitness estimate each Saturday is scored with.
+    private func bodyAgeExtras(days: Int) async -> (String) -> BodyAgeWeekly.Extras {
+        var fitness: [String: Double] = [:]
+        for row in await repo.exploreSeries(key: "vo2max_est", source: "my-whoop", days: days) {
+            let method = await repo.scoreProvenanceTag(resolvedSource: deviceId + "-noop", day: row.day, metricKey: "vo2max_est")
+            // Without a waist the estimate is resting heart rate again, which already is a factor.
+            if method == Vo2MaxEstimator.nes.rawValue { fitness[row.day] = row.value }
+        }
+        let sex = profile.sex, log = LifestyleAnswers.stored()
+        return { sat in .init(answers: log.on(sat), fitness: fitness[sat].map { ($0, sex) }) }
+    }
+
+    /// Brings the stored weeks in line with the saved answers: earlier weeks gain or lose the answered
+    /// factors, the latest one is scored again from the stored days. A factor that no longer applies loses
+    /// its rows, so the breakdown keeps adding up.
+    func applyLifestyleAnswers() async {
+        guard profile.age > 0, let store = await repo.storeHandle() else { return }
+        let log = LifestyleAnswers.stored()
+        for week in await BodyAgeHistory.load(repo).weeks {
+            let change = BodyAgeWeekly.adjusted(week, answers: log.on(week.day))
+            guard !change.rows.isEmpty else { continue }
+            _ = try? await store.upsertMetricSeries(change.rows, deviceId: deviceId + "-noop")
+            for key in change.drop {
+                _ = try? await store.deleteMetricSeriesPoint(deviceId: deviceId + "-noop", day: week.day, key: key)
+            }
+        }
+        let today = Repository.dayString(Date()), sat = Self.saturdayKey(onOrBefore: Repository.dayString(Date()))
+        guard let from = BodyAgeWeekly.shift(sat, by: -6) else { return }
+        let days = await repo.dailyMetrics(fromDay: from, toDay: today)
+        let extras = await bodyAgeExtras(days: 21)
+        let points = BodyAgeWeekly.rows(satKey: sat, days: days, age: profile.age, today: today, extras: extras(sat))
+        guard !points.isEmpty else { return }
+        _ = try? await store.upsertMetricSeries(points, deviceId: deviceId + "-noop")
+        await dropStaleBodyAgeFactors(points, satKey: sat, store: store)
+    }
+
+    private func dropStaleBodyAgeFactors(_ points: [MetricPoint], satKey: String, store: WhoopStore) async {
+        let kept = Set(points.filter { $0.day == satKey }.map(\.key))
+        guard !kept.isEmpty else { return }
+        for factor in BodyAgeWeekly.optionalKeys where !kept.contains(BodyAgeWeekly.yearsKey(factor)) {
+            for key in [BodyAgeWeekly.yearsKey(factor), BodyAgeWeekly.inputKey(factor)] {
+                _ = try? await store.deleteMetricSeriesPoint(deviceId: deviceId + "-noop", day: satKey, key: key)
+            }
+        }
     }
 
     /// Completion flag for the shared full-history Effort and sleep-wear repair pass.
@@ -2851,12 +2898,16 @@ final class IntelligenceEngine: ObservableObject {
         // Saturday itself and is fixed once that day has passed; the next row lands the next Saturday. Reads the same merged history as
         // the Fitness Age gate, and refreshes the past few Saturdays whose window fits in it so "from last
         // week" has a comparison right away. VitalityEngine gates on ≥3 inputs; a sparse week writes nothing.
-        // (VO₂max is omitted , fitness is already its own Fitness Age headline.)
+        // Each week also takes the answers given for it and its waist-based VO₂max, when there is one.
         let baDays = Array(faGateByDay.values)
-        let baPoints = BodyAgeWeekly.saturdays(oldestDay: oldestDay, newestDay: newestDay)
-            .flatMap { BodyAgeWeekly.rows(satKey: $0, days: baDays, age: profile.age, today: newestDay) }
+        let baExtras = await bodyAgeExtras(days: 7 * (BodyAgeWeekly.weeksBack + 1))
+        let baSaturdays = BodyAgeWeekly.saturdays(oldestDay: oldestDay, newestDay: newestDay)
+        let baPoints = baSaturdays.flatMap {
+            BodyAgeWeekly.rows(satKey: $0, days: baDays, age: profile.age, today: newestDay, extras: baExtras($0))
+        }
         if !baPoints.isEmpty {
             _ = await selectedReadState.read { try await store.upsertMetricSeries(baPoints, deviceId: computedId) }
+            if let latest = baSaturdays.first { await dropStaleBodyAgeFactors(baPoints, satKey: latest, store: store) }
         }
 
         markPostLoopPhase("weekly")

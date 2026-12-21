@@ -17,6 +17,10 @@ struct BodyAgeView: View {
     /// What-if input values by factor key. Empty means the stored week as it is.
     @State private var overrides: [String: Double] = [:]
     @State private var filledHistory = false
+    @State private var asking = false
+    @State private var planning = false
+    @State private var plan = ActiveBodyAgePlan.stored()
+    @State private var thisWeek: [String: Double] = [:]
 
     var body: some View {
         ScreenScaffold(title: showsPage ? nil : "Body Age", topBackground: AnyView(BodyAgeScene(tone: tone)),
@@ -27,7 +31,12 @@ struct BodyAgeView: View {
                 } else if let history, let latest = history.latest {
                     BodyAgePage(history: history, latest: latest, chronoAge: Double(profile.age),
                                 dateOfBirth: profile.dateOfBirth, overrides: $overrides,
-                                note: AnyView(CoachNoteCard(page: .bodyAge)))
+                                note: AnyView(CoachNoteCard(page: .bodyAge)),
+                                plan: AnyView(planSection(latest)), onAnswers: { asking = true })
+                    .sheet(isPresented: $planning) {
+                        BodyAgePlanSheet(bodyAge: latest.bodyAge, age: Double(profile.age), inputs: latest.inputs,
+                                         running: plan != nil) { plan = ActiveBodyAgePlan.stored() }
+                    }
                 } else if history != nil {
                     ComingSoon(what: "Body Age needs a week with at least three of resting heart rate, HRV, sleep and steps.",
                                symbol: "figure.stand")
@@ -37,6 +46,20 @@ struct BodyAgeView: View {
             }
         }
         .task(id: repo.refreshSeq) { await load() }
+        .sheet(isPresented: $asking) {
+            LifestyleSheet {
+                await intelligence.applyLifestyleAnswers()
+                show(await BodyAgeHistory.load(repo))
+            }
+        }
+    }
+
+    @ViewBuilder private func planSection(_ latest: BodyAgeHistory.Week) -> some View {
+        if let plan {
+            BodyAgePlanCard(active: plan, values: thisWeek, today: Repository.dayString(Date())) { planning = true }
+        } else if BodyAgePlanSheet.most(latest.inputs, age: Double(profile.age)) >= BodyAgePlanSheet.least {
+            BodyAgePlanInvite { planning = true }
+        }
     }
 
     private var tone: AgeTone {
@@ -49,6 +72,7 @@ struct BodyAgeView: View {
     private func load() async {
         let loaded = await BodyAgeHistory.load(repo)
         show(loaded)
+        thisWeek = await BodyAgeThisWeek.load(repo)
         // Weeks from before Body Age existed are filled in once per visit, then read back.
         guard !filledHistory else { return }
         filledHistory = true
@@ -74,6 +98,12 @@ struct BodyAgePage: View {
     @Binding var overrides: [String: Double]
     /// The coach's note, handed in so the page itself needs no coach.
     var note = AnyView(EmptyView())
+    /// The weekly plan or the way in to one, handed in for the same reason.
+    var plan = AnyView(EmptyView())
+    /// Opens the questions the strap cannot answer.
+    var onAnswers: (() -> Void)?
+
+    private var hasAnswers: Bool { !VitalityEngine.answeredKeys.isDisjoint(with: latest.years.keys) }
 
     private var tone: AgeTone { AgeTone(delta: latest.bodyAge - chronoAge) }
     private var changes: [String: Double] { BodyAgeWhatIf.changes(latest, age: chronoAge, overrides: overrides) }
@@ -89,6 +119,8 @@ struct BodyAgePage: View {
             hero
             note
             measuresCard
+            if !hasAnswers, let onAnswers { LifestyleInvite(action: onAnswers) }
+            plan
             if history.weeks.count >= 2 { historyCard }
             outlookCard
             if !BodyAgeWhatIf.keys(latest).isEmpty { whatIfCard }
@@ -120,8 +152,8 @@ struct BodyAgePage: View {
                 .frame(maxWidth: 170)
             }
             .frame(width: 300, height: 300)
-            if let previous = history.previous {
-                BodyAgeWeekChip(change: latest.bodyAge - previous.bodyAge)
+            if let previous = history.previousAge {
+                BodyAgeWeekChip(change: latest.bodyAge - previous)
             }
         }
         .frame(maxWidth: .infinity)
@@ -393,16 +425,6 @@ struct BodyAgePage: View {
         }
     }
 
-    /// Each input keeps the colour it has elsewhere in the app.
-    private static func ramp(_ key: String) -> ScoreRamp {
-        switch key {
-        case "rhr":   return .restingHeart
-        case "hrv":   return .hrv
-        case "steps": return ScoreRamp(tint: NoopVisualStyle.iconCyan)
-        default:      return .rest
-        }
-    }
-
     @ViewBuilder
     private func whatIfRow(_ key: String, change: Double?) -> some View {
         if let stored = latest.inputs[key], let spec = BodyAgeWhatIf.range(key) {
@@ -418,7 +440,7 @@ struct BodyAgePage: View {
                 HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
                     Image(icon: BodyAgeFormat.icon(key))
                         .font(StrandFont.glyph(13, weight: .medium))
-                        .foregroundStyle(LinearGradient(colors: Self.ramp(key).colors, startPoint: .top, endPoint: .bottom))
+                        .foregroundStyle(LinearGradient(colors: BodyAgeFormat.ramp(key).colors, startPoint: .top, endPoint: .bottom))
                         .frame(width: 18)
                         .accessibilityHidden(true)
                     Text(BodyAgeFormat.label(key))
@@ -429,7 +451,7 @@ struct BodyAgePage: View {
                     Text(BodyAgeFormat.value(key, value.wrappedValue))
                         .font(StrandFont.bodyNumber).foregroundStyle(StrandPalette.textPrimary)
                 }
-                PipSlider(value: value, in: bounds, step: spec.step, ramp: Self.ramp(key),
+                PipSlider(value: value, in: bounds, step: spec.step, ramp: BodyAgeFormat.ramp(key),
                           label: BodyAgeFormat.label(key), valueText: BodyAgeFormat.value(key, value.wrappedValue))
             }
         }
@@ -451,6 +473,11 @@ struct BodyAgePage: View {
                 Text("Each factor compares that week with a population reference. Together they add up to the difference from your age.")
                     .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
+                if hasAnswers, let onAnswers {
+                    Button("Edit answers", action: onAnswers)
+                        .buttonStyle(.plain).font(StrandFont.subhead.weight(.medium)).foregroundStyle(StrandPalette.accent)
+                        .frame(minHeight: 32)
+                }
             }
         }
     }

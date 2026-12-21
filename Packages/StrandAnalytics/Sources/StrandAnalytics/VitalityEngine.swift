@@ -25,7 +25,7 @@ public enum VitalityEngine {
     static let overlapShrink = 0.75
     /// Body Age is clamped to a sane band; Vitality maps Δage linearly around 50 (= "at your age").
     public static let minBodyAge = 20.0, maxBodyAge = 90.0
-    static let vitalityPerYear = 2.5   // each year younger than your age = +2.5 Vitality points
+    public static let vitalityPerYear = 2.5   // each year younger than your age = +2.5 Vitality points
 
     /// The wearable inputs Vitality reads. All optional — the score uses whatever is present (≥ minFactors).
     public struct Inputs: Equatable, Sendable {
@@ -38,16 +38,41 @@ public enum VitalityEngine {
         public var rmssd: Double?              // ms, nocturnal HRV
         public var rmssdNorm: Double?          // age/sex-normative RMSSD (the reference)
         public var steps: Double?              // mean daily steps
+        public var strengthMinutes: Double?    // strength training, minutes a week (the user's answer)
+        public var drinksPerWeek: Double?      // alcoholic drinks a week (the user's answer)
+        public var smoking: Smoking?           // the user's answer
         public init(chronoAge: Double, restingHR: Double? = nil, vo2max: Double? = nil,
                     expectedVO2max: Double? = nil, sleepHours: Double? = nil,
                     sleepConsistency: Double? = nil, rmssd: Double? = nil,
-                    rmssdNorm: Double? = nil, steps: Double? = nil) {
+                    rmssdNorm: Double? = nil, steps: Double? = nil,
+                    strengthMinutes: Double? = nil, drinksPerWeek: Double? = nil, smoking: Smoking? = nil) {
             self.chronoAge = chronoAge; self.restingHR = restingHR; self.vo2max = vo2max
             self.expectedVO2max = expectedVO2max; self.sleepHours = sleepHours
             self.sleepConsistency = sleepConsistency; self.rmssd = rmssd
             self.rmssdNorm = rmssdNorm; self.steps = steps
+            self.strengthMinutes = strengthMinutes; self.drinksPerWeek = drinksPerWeek; self.smoking = smoking
         }
     }
+
+    /// How the user smokes. The raw value is what the weekly row stores, so never renumber.
+    public enum Smoking: Int, CaseIterable, Codable, Sendable {
+        case never = 0
+        /// Stopped ten or more years ago.
+        case quitLongAgo = 1
+        /// Stopped less than ten years ago.
+        case quit = 2
+        /// Up to ten cigarettes a day.
+        case light = 3
+        /// More than ten a day.
+        case heavy = 4
+    }
+
+    /// The factors that come from the user's answers. They never count toward `minFactors`: a Body Age
+    /// always rests on measurements.
+    public static let answeredKeys: Set<String> = ["strength", "alcohol", "smoking"]
+
+    /// Grams of alcohol in one drink as the app counts them: a 0.3 l beer or a small glass of wine.
+    public static let gramsPerDrink = 12.0
 
     /// One factor's contribution: its label and signed log-hazard vs the population reference
     /// (positive = ages you, negative = protective).
@@ -124,6 +149,13 @@ public enum VitalityEngine {
     ///   • Sleep regularity: most-regular vs least ≈ HR 0.70 (UK Biobank SRI). ref 0.75 of the 0–1 range.
     ///   • HRV (RMSSD): ~16% per relative SD below the age norm (lower HRV = higher hazard).
     ///   • Steps: ~12% per 1,000 steps/day up to ~7k, diminishing to ~11k (pooled step-mortality meta).
+    ///   • Strength training: any vs none RR 0.85, lowest risk at 40 min/week (Momma 2022, BJSM). Credit
+    ///     grows to 40 min and then stays level: what more does is unclear in that meta-analysis.
+    ///   • Alcohol: RR 1.05 at 25–45 g/day, 1.19 at 45–65, 1.35 above, against lifetime abstainers (Zhao
+    ///     2023, JAMA Netw Open). Below 25 g/day no significant difference, so nothing is added or credited.
+    ///   • Smoking, against never: 1.87 for 1–10 a day (Inoue-Choi 2017, JAMA Intern Med), 2.7 for current
+    ///     smokers and 1.3 for former ones (Cho 2024, NEJM Evidence), which also found survival close to
+    ///     never-smokers' ten years after stopping.
     public static func contributions(_ inputs: Inputs) -> [Contribution] {
         var out: [Contribution] = []
         if let rhr = inputs.restingHR {
@@ -154,14 +186,46 @@ public enum VitalityEngine {
             out.append(Contribution(key: "steps", label: "Daily steps",
                                     lnHazard: clamp(deficit, -4, 4) * 0.064))
         }
+        if let m = inputs.strengthMinutes {
+            out.append(Contribution(key: "strength", label: "Strength training",
+                                    lnHazard: clamp(m / strengthPeakMinutes, 0, 1) * log(0.85)))
+        }
+        if let d = inputs.drinksPerWeek {
+            out.append(Contribution(key: "alcohol", label: "Alcohol",
+                                    lnHazard: alcoholLnHazard(gramsPerDay: max(0, d) * gramsPerDrink / 7)))
+        }
+        if let s = inputs.smoking {
+            let ratio: Double
+            switch s {
+            case .never, .quitLongAgo: ratio = 1
+            case .quit: ratio = 1.3
+            case .light: ratio = 1.87
+            case .heavy: ratio = 2.7
+            }
+            out.append(Contribution(key: "smoking", label: "Smoking", lnHazard: log(ratio)))
+        }
         return out
     }
 
-    /// Full Vitality + Body Age. Returns nil until at least `minFactors` inputs are present.
+    /// Weekly strength minutes at which the published benefit is largest.
+    public static let strengthPeakMinutes = 40.0
+
+    /// Straight lines through the published bands, each risk placed at the middle of its band.
+    private static func alcoholLnHazard(gramsPerDay g: Double) -> Double {
+        let anchors: [(Double, Double)] = [(25, 0), (35, log(1.05)), (55, log(1.19)), (75, log(1.35))]
+        if g <= anchors[0].0 { return 0 }
+        for i in 1..<anchors.count where g <= anchors[i].0 {
+            let (g0, v0) = anchors[i - 1], (g1, v1) = anchors[i]
+            return v0 + (v1 - v0) * (g - g0) / (g1 - g0)
+        }
+        return anchors[anchors.count - 1].1
+    }
+
+    /// Full Vitality + Body Age. Returns nil until at least `minFactors` measured inputs are present.
     public static func compute(_ inputs: Inputs) -> Result? {
         guard inputs.chronoAge > 0 else { return nil }
         let contribs = contributions(inputs)
-        guard contribs.count >= minFactors else { return nil }
+        guard contribs.filter({ !answeredKeys.contains($0.key) }).count >= minFactors else { return nil }
         let deltaAge = contribs.reduce(0) { $0 + $1.years }  // +ve = ages you
         let bodyAge = clamp(inputs.chronoAge + deltaAge, minBodyAge, maxBodyAge)
         let delta = inputs.chronoAge - bodyAge              // +ve = younger than your age

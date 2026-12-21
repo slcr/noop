@@ -19,7 +19,7 @@ struct BodyAgeSnapshot: Equatable {
     /// The Saturday this value is "as of" ("yyyy-MM-dd").
     let day: String
     let bodyAge: Double
-    /// The previous Saturday's value, when one exists.
+    /// The previous Saturday's value on this week's factors, when one exists (`BodyAgeWeekly.comparable`).
     let previous: Double?
     /// Ordered by impact, largest first. Empty for rows written before the breakdown was stored.
     let factors: [Factor]
@@ -29,13 +29,18 @@ struct BodyAgeSnapshot: Equatable {
         let series = await repo.exploreSeries(key: BodyAgeWeekly.bodyAgeKey, source: "my-whoop", days: 400)
         guard let latest = series.last else { return nil }
         let prevDay = BodyAgeWeekly.shift(latest.day, by: -7)
-        let previous = series.last { $0.day == prevDay }?.value
         var factors: [Factor] = []
+        var before: [String: Double] = [:]
         for key in BodyAgeWeekly.factorKeys {
             let years = await repo.exploreSeries(key: BodyAgeWeekly.yearsKey(key), source: "my-whoop", days: 400)
+            before[key] = years.last { $0.day == prevDay }?.value
             guard let y = years.last(where: { $0.day == latest.day })?.value else { continue }
             let inputs = await repo.exploreSeries(key: BodyAgeWeekly.inputKey(key), source: "my-whoop", days: 400)
             factors.append(Factor(key: key, years: y, input: inputs.last { $0.day == latest.day }?.value))
+        }
+        let latestYears = Dictionary(uniqueKeysWithValues: factors.map { ($0.key, $0.years) })
+        let previous = series.last { $0.day == prevDay }.map {
+            BodyAgeWeekly.comparable(previous: $0.value, years: before, with: latestYears)
         }
         factors.sort { abs($0.years) > abs($1.years) }
         return BodyAgeSnapshot(day: latest.day, bodyAge: latest.value, previous: previous, factors: factors)
@@ -85,6 +90,10 @@ enum BodyAgeFormat {
         case "sleep":       return String(localized: "Sleep duration")
         case "consistency": return String(localized: "Sleep regularity")
         case "steps":       return String(localized: "Daily steps")
+        case "vo2max":      return String(localized: "Cardio fitness")
+        case "strength":    return String(localized: "Strength training")
+        case "alcohol":     return String(localized: "Alcohol")
+        case "smoking":     return String(localized: "Smoking")
         default:            return key
         }
     }
@@ -96,6 +105,10 @@ enum BodyAgeFormat {
         case "sleep":       return "moon.stars"
         case "consistency": return "clock"
         case "steps":       return "figure.walk"
+        case "vo2max":      return "lungs"
+        case "strength":    return "dumbbell"
+        case "alcohol":     return "wineglass"
+        case "smoking":     return "smoke"
         default:            return "circle"
         }
     }
@@ -109,6 +122,9 @@ enum BodyAgeFormat {
         case "sleep":       ref = String(localized: "7–8 h")
         case "consistency": ref = 0.75.formatted(.percent.precision(.fractionLength(0)))
         case "steps":       ref = String(localized: "\(7000.formatted())+ steps")
+        // No published population value to hold these against, so the value stands alone.
+        case "vo2max", "strength", "alcohol", "smoking":
+            return input.map { value(key, $0) } ?? ""
         default:            ref = ""
         }
         guard let v = input else { return String(localized: "Reference \(ref)") }
@@ -124,6 +140,10 @@ enum BodyAgeFormat {
             return Duration.seconds(v * 3600).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
         case "consistency": return v.formatted(.percent.precision(.fractionLength(0)))
         case "steps":       return String(localized: "\(Int(v.rounded()).formatted()) steps")
+        case "vo2max":      return String(localized: "\(Int(v.rounded())) ml/kg/min")
+        case "strength":    return String(localized: "\(Int(v.rounded())) min a week")
+        case "alcohol":     return String(localized: "\(Int(v.rounded())) drinks a week")
+        case "smoking":     return (VitalityEngine.Smoking(rawValue: Int(v)) ?? .never).title
         default:            return v.formatted()
         }
     }
