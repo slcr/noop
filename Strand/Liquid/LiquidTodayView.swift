@@ -605,19 +605,15 @@ struct LiquidTodayView: View {
 
     private var heartRateSection: some View {
         HeartRateAvailability(hasHistory: !hrValues.isEmpty) {
-            // #979: the whole-day HR trend (Deep Timeline) still exists but was buried behind Metrics →
-            // Show all → Deep Timeline. The whole live HR card remains a one-tap route into it.
-            NavigationLink(value: TabRoute.fullDayChart) {
-                card {
-                    // Isolated leaf: it observes LiveState so the ~1 Hz HR notifies re-render ONLY
-                    // this card, never the whole Today. Shows the current bpm live with a rolling
-                    // beat-by-beat trace; falls back to today's banked 5-minute trace when idle.
-                    LiquidLiveHR(tint: liquidHeart, isToday: selectedDayOffset == 0, fallback: hrValues, fallbackSegments: hrSegments,
-                                 animated: dataLoaded)
-                }
+            card {
+                // Isolated leaf: it observes LiveState so the ~1 Hz HR notifies re-render ONLY
+                // this card, never the whole Today. Shows the current bpm live with a rolling
+                // beat-by-beat trace; falls back to today's banked 5-minute trace when idle.
+                // Only the "Heart Rate >" header inside links to Deep Timeline so tapping or
+                // scrubbing the graph stays on Today.
+                LiquidLiveHR(tint: liquidHeart, isToday: selectedDayOffset == 0, fallback: hrValues, fallbackSegments: hrSegments,
+                             animated: dataLoaded)
             }
-            .buttonStyle(LiquidPressStyle())
-            .accessibilityHint("Opens the full-day heart rate timeline")
             .background {
                 GeometryReader { geometry in
                     Color.clear.preference(key: LiquidHeartRateCardFrameKey.self,
@@ -2094,39 +2090,47 @@ private struct LiquidLiveHR: View {
     }
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .center, spacing: NoopMetrics.space2) {
-                HStack(spacing: NoopMetrics.space1) {
-                    Text("Heart Rate")
-                        .font(StrandFont.headline)
-                        .foregroundStyle(StrandPalette.textPrimary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.65)
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 11, weight: .bold))
-                        .foregroundStyle(tint)
-                        .fixedSize()
-                        .accessibilityHidden(true)
+            // #979: keep the Deep Timeline one tap away via the header only, leaving the graph
+            // below free for vertical scrolling and hold-to-scrub without navigating away.
+            NavigationLink(value: TabRoute.fullDayChart) {
+                HStack(alignment: .center, spacing: NoopMetrics.space2) {
+                    HStack(spacing: NoopMetrics.space1) {
+                        Text("Heart Rate")
+                            .font(StrandFont.headline)
+                            .foregroundStyle(StrandPalette.textPrimary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.65)
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundStyle(tint)
+                            .fixedSize()
+                            .accessibilityHidden(true)
+                    }
+                    .layoutPriority(1)
+                    Spacer(minLength: NoopMetrics.space2)
+                    if isLive {
+                        // Reuses the existing incoming-HR event pulse; no timer or continuous redraw loop.
+                        Image(icon: "heart.fill")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(tint)
+                            .scaleEffect(beat ? 1.18 : 0.88)
+                            .opacity(beat ? 1 : 0.62)
+                            .animation(.easeOut(duration: 0.28), value: beat)
+                            .accessibilityHidden(true)
+                    }
+                    if let hr = bigBpm {
+                        (Text("\(hr)").font(StrandFont.rounded(22)).monospacedDigit()
+                            + Text(" bpm").font(StrandFont.caption))
+                            .foregroundStyle(tint)
+                            .contentTransition(.numericText())
+                            .animation(.easeOut(duration: 0.25), value: hr)
+                    }
                 }
-                .layoutPriority(1)
-                Spacer(minLength: NoopMetrics.space2)
-                if isLive {
-                    // Reuses the existing incoming-HR event pulse; no timer or continuous redraw loop.
-                    Image(icon: "heart.fill")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(tint)
-                        .scaleEffect(beat ? 1.18 : 0.88)
-                        .opacity(beat ? 1 : 0.62)
-                        .animation(.easeOut(duration: 0.28), value: beat)
-                        .accessibilityHidden(true)
-                }
-                if let hr = bigBpm {
-                    (Text("\(hr)").font(StrandFont.rounded(22)).monospacedDigit()
-                        + Text(" bpm").font(StrandFont.caption))
-                        .foregroundStyle(tint)
-                        .contentTransition(.numericText())
-                        .animation(.easeOut(duration: 0.25), value: hr)
-                }
+                .frame(minHeight: 28)
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .accessibilityHint("Opens the full-day heart rate timeline")
             Text(subtitle)
                 .font(StrandFont.caption)
                 .foregroundStyle(StrandPalette.textTertiary)
