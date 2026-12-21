@@ -69,6 +69,21 @@ enum SleepLayoutPrefs {
     static let defaultHidden: [SleepSection] = [.sleepMarks]
     static let defaultHiddenRaw = encodeHidden(defaultHidden)
 
+    private static let marksRetiredKey = "sleep.marksHiddenOnce"
+
+    /// Once: hide Sleep marks in a layout saved while they led the default order, where keeping them on top
+    /// was never a choice. The other cards keep their order and visibility; showing marks again sticks.
+    static func hideSleepMarksOnce(_ defaults: UserDefaults = .standard) {
+        guard !defaults.bool(forKey: marksRetiredKey) else { return }
+        defaults.set(true, forKey: marksRetiredKey)
+        if let order = defaults.string(forKey: orderKey), !order.isEmpty {
+            defaults.set(encode(decodeOrder(order).filter { $0 != .sleepMarks } + [.sleepMarks]), forKey: orderKey)
+        }
+        if let hidden = defaults.string(forKey: hiddenKey) {
+            defaults.set(encodeHidden(decodeHidden(hidden).filter { $0 != .sleepMarks } + [.sleepMarks]), forKey: hiddenKey)
+        }
+    }
+
     /// Encode an ordered card list into the stored comma-joined string.
     static func encode(_ sections: [SleepSection]) -> String {
         sections.map(\.rawValue).joined(separator: ",")

@@ -151,6 +151,18 @@ struct SleepView: View {
     @AppStorage(SleepLayoutPrefs.hiddenKey) private var sleepHiddenSectionsRaw = SleepLayoutPrefs.defaultHiddenRaw
     @State private var showSleepCustomize = false
 
+    /// Where the hero ends inside the content column, and where that column starts on screen. The night
+    /// photo ends with the hero, so whatever card comes first sits on the plain canvas and stays readable.
+    @State private var heroBottom: CGFloat = 330
+    @State private var screenTop: CGFloat = 0
+    private var sceneHeight: CGFloat {
+        #if os(macOS)
+        screenTop + 28 + heroBottom
+        #else
+        screenTop + NoopMetrics.space2 + heroBottom
+        #endif
+    }
+
     /// The analytical cards to render, in saved order minus the hidden set.
     private var sleepVisibleSections: [SleepSection] {
         SleepLayoutPrefs.visibleOrder(orderRaw: sleepSectionOrderRaw, hiddenRaw: sleepHiddenSectionsRaw)
@@ -178,7 +190,7 @@ struct SleepView: View {
                        onRefresh: { await repo.refresh() },
                        lazy: true,
                        topBackground: resolved == nil ? nil : AnyView(sleepNightTopBackground),
-                       topBackgroundScrollHeight: resolved == nil ? nil : 440) {
+                       topBackgroundScrollHeight: resolved == nil ? nil : sceneHeight) {
             Group {
                 if let resolved {
                     // Each top-level section fades + rises in sequence on first appear (Reduce-Motion safe).
@@ -197,6 +209,12 @@ struct SleepView: View {
                             .padding(.horizontal, -16)
                             .padding(.top, -24)
                             .staggeredAppear(index: 0)
+                            .background(GeometryReader { proxy in
+                                let bottom = proxy.frame(in: .named("sleepContent")).maxY
+                                Color.clear
+                                    .onAppear { heroBottom = bottom }
+                                    .onChangeCompat(of: bottom) { heroBottom = $0 }
+                            })
                         // #sleep-layout: the analytical cards render in the user's saved order minus the
                         // hidden set, below the pinned Rest hero. Reordered via the Arrange sheet.
                         ForEach(Array(sleepVisibleSections.enumerated()), id: \.element) { idx, section in
@@ -205,6 +223,7 @@ struct SleepView: View {
                         NoopButton("Customize Sleep", systemImage: "slider.horizontal.3",
                                    kind: .secondary, fullWidth: true) { showSleepCustomize = true }
                     }
+                    .coordinateSpace(name: "sleepContent")
                 } else {
                     // Deleting the only night recorded lands here, so the undo strip and the deleted list
                     // are offered here too: otherwise nothing on screen could bring that night back.
@@ -346,6 +365,12 @@ struct SleepView: View {
                 }
             }
         }
+        .background(GeometryReader { proxy in
+            let top = proxy.frame(in: .global).minY
+            Color.clear
+                .onAppear { screenTop = top }
+                .onChangeCompat(of: top) { screenTop = $0 }
+        })
     }
 
     // MARK: - 0. REST HERO — scenic backdrop + sleep-performance gauge (Bevel)
@@ -676,7 +701,7 @@ struct SleepView: View {
             }
         }
         .padding(.top, 6)
-        .padding(.bottom, NoopMetrics.space4)
+        .padding(.bottom, 52)   // room for the photo's fade below the last line
         .frame(maxWidth: .infinity)
     }
 
@@ -2441,7 +2466,7 @@ private struct SleepPerformanceNightScene: View {
                     startPoint: .top,
                     endPoint: .bottom
                 )
-                .frame(height: max(48, h * 0.20))
+                .frame(height: 56)
                 .frame(maxHeight: .infinity, alignment: .bottom)
                 .allowsHitTesting(false)
             }

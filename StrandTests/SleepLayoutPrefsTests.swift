@@ -74,6 +74,26 @@ final class SleepLayoutPrefsTests: XCTestCase {
         XCTAssertTrue(SleepLayoutPrefs.visibleOrder(orderRaw: "", hiddenRaw: "").contains(.sleepMarks))
     }
 
+    func testSavedLayoutHidesSleepMarksExactlyOnce() throws {
+        let suite = "SleepLayoutPrefsTests.marks"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set("sleepMarks,nightDetail,stages,bodyClock,sleepDebt,stagesVsTypical,asleepDuration",
+                     forKey: SleepLayoutPrefs.orderKey)
+        defaults.set("bodyClock", forKey: SleepLayoutPrefs.hiddenKey)
+        func visible() -> [SleepSection] {
+            SleepLayoutPrefs.visibleOrder(orderRaw: defaults.string(forKey: SleepLayoutPrefs.orderKey) ?? "",
+                                          hiddenRaw: defaults.string(forKey: SleepLayoutPrefs.hiddenKey) ?? "")
+        }
+
+        SleepLayoutPrefs.hideSleepMarksOnce(defaults)
+        XCTAssertEqual(visible(), [.nightDetail, .stages, .sleepDebt, .stagesVsTypical, .asleepDuration])
+
+        defaults.set("", forKey: SleepLayoutPrefs.hiddenKey)
+        SleepLayoutPrefs.hideSleepMarksOnce(defaults)
+        XCTAssertTrue(visible().contains(.sleepMarks))
+    }
+
     /// defaultOrder must cover EVERY case: the never-hide merge sorts by default index, so a case missing
     /// from the default order could otherwise be dropped or mis-sorted.
     func testDefaultOrderCoversEveryCase() {
