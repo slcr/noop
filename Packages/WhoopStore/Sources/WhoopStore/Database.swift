@@ -1183,6 +1183,18 @@ extension WhoopStore {
                       IN ('cycling', 'cycle', 'bike', 'biking', 'ride', 'outdoor cycling', 'outdoorcycling', 'outdoor_cycling')
                 """)
         }
+        // v54: workout plans. A program can be planned on weekdays, and a line or a set can be a hold,
+        // whose count is seconds. Additive with defaults, so every existing row keeps its meaning.
+        migrator.registerMigration("v54-workout-plan") { db in
+            try db.alter(table: "liftProgram") { t in
+                t.add(column: "weekdayMask", .integer).notNull().defaults(to: 0)
+            }
+            for table in ["liftProgramItem", "liftSet"] {
+                try db.alter(table: table) { t in
+                    t.add(column: "isTimed", .integer).notNull().defaults(to: 0)
+                }
+            }
+        }
         return migrator
     }
 }

@@ -18,7 +18,7 @@ import GRDB
 
 // MARK: - Rows
 
-/// One exercise in the user's own vocabulary. NOOP ships no catalogue: an exercise is whatever the
+/// One exercise in the user's own vocabulary. The built-in library is only a source of suggestions: an exercise is whatever the
 /// user typed, remembered here the first time it is used so it can be offered back with the muscle
 /// group they gave it. Keeping the name→group mapping in one place is what makes a per-muscle-group
 /// rollup mean the same thing from one session to the next.
@@ -81,6 +81,9 @@ public struct LiftProgramRow: Equatable, Codable, Sendable {
     public var updatedAt: Int
     /// Hidden from the picker but kept, so old sessions still resolve their program.
     public var archived: Bool
+    /// Planned weekdays (v54): bit 0 is Sunday through bit 6 Saturday, `Calendar`'s weekday minus one.
+    /// Zero means the program is not scheduled.
+    public var weekdayMask: Int
 
     public init(
         id: String,
@@ -89,7 +92,8 @@ public struct LiftProgramRow: Equatable, Codable, Sendable {
         note: String?,
         createdAt: Int,
         updatedAt: Int,
-        archived: Bool
+        archived: Bool,
+        weekdayMask: Int = 0
     ) {
         self.id = id
         self.deviceId = deviceId
@@ -98,6 +102,12 @@ public struct LiftProgramRow: Equatable, Codable, Sendable {
         self.createdAt = createdAt
         self.updatedAt = updatedAt
         self.archived = archived
+        self.weekdayMask = weekdayMask
+    }
+
+    /// Whether the program is planned on a `Calendar` weekday (1 = Sunday … 7 = Saturday).
+    public func isPlanned(onWeekday weekday: Int) -> Bool {
+        (1...7).contains(weekday) && weekdayMask & (1 << (weekday - 1)) != 0
     }
 
     static func decode(_ row: Row) -> LiftProgramRow {
@@ -108,7 +118,8 @@ public struct LiftProgramRow: Equatable, Codable, Sendable {
             note: row["note"],
             createdAt: row["createdAt"],
             updatedAt: row["updatedAt"],
-            archived: row["archived"]
+            archived: row["archived"],
+            weekdayMask: row["weekdayMask"] ?? 0
         )
     }
 }
@@ -136,6 +147,8 @@ public struct LiftProgramItemRow: Equatable, Codable, Sendable {
     public var restSec: Int?
     /// The user's own technique cue, stored and shown back verbatim.
     public var note: String?
+    /// The line is a hold (v54): `targetRepsLow` counts SECONDS, not repetitions.
+    public var isTimed: Bool
 
     public init(
         id: String,
@@ -149,7 +162,8 @@ public struct LiftProgramItemRow: Equatable, Codable, Sendable {
         targetRpe: Double?,
         targetWeightKg: Double?,
         restSec: Int?,
-        note: String?
+        note: String?,
+        isTimed: Bool = false
     ) {
         self.id = id
         self.deviceId = deviceId
@@ -163,6 +177,7 @@ public struct LiftProgramItemRow: Equatable, Codable, Sendable {
         self.targetWeightKg = targetWeightKg
         self.restSec = restSec
         self.note = note
+        self.isTimed = isTimed
     }
 
     static func decode(_ row: Row) -> LiftProgramItemRow {
@@ -178,7 +193,8 @@ public struct LiftProgramItemRow: Equatable, Codable, Sendable {
             targetRpe: row["targetRpe"],
             targetWeightKg: row["targetWeightKg"],
             restSec: row["restSec"],
-            note: row["note"]
+            note: row["note"],
+            isTimed: row["isTimed"] ?? false
         )
     }
 }
@@ -266,6 +282,9 @@ public struct LiftSetRow: Equatable, Codable, Sendable {
     /// Rest ACTUALLY taken after this set, seconds — not the target from the program.
     public var restSec: Int?
     public var note: String?
+    /// The set was a hold (v54): `reps` counts SECONDS. Keeping one count column lets "performed",
+    /// "last time" and editing work on a hold unchanged; volume and 1RM exclude it.
+    public var isTimed: Bool
 
     public init(
         id: String,
@@ -283,7 +302,8 @@ public struct LiftSetRow: Equatable, Codable, Sendable {
         startTs: Int?,
         endTs: Int?,
         restSec: Int?,
-        note: String?
+        note: String?,
+        isTimed: Bool = false
     ) {
         self.id = id
         self.deviceId = deviceId
@@ -302,12 +322,13 @@ public struct LiftSetRow: Equatable, Codable, Sendable {
         self.endTs = endTs
         self.restSec = restSec
         self.note = note
+        self.isTimed = isTimed
     }
 
     /// Volume for this set: weight x reps, in kilograms. Nil unless BOTH are present, and zero for a
     /// warmup — a transparent arithmetic figure, never a physiological claim.
     public var volumeKg: Double? {
-        guard !isWarmup, let weightKg, let reps else { return nil }
+        guard !isWarmup, !isTimed, let weightKg, let reps else { return nil }
         return weightKg * Double(reps)
     }
 
@@ -328,7 +349,8 @@ public struct LiftSetRow: Equatable, Codable, Sendable {
             startTs: row["startTs"],
             endTs: row["endTs"],
             restSec: row["restSec"],
-            note: row["note"]
+            note: row["note"],
+            isTimed: row["isTimed"] ?? false
         )
     }
 }
@@ -450,15 +472,17 @@ extension WhoopStore {
             for r in rows {
                 try db.execute(sql: """
                     INSERT INTO liftProgram
-                        (id, deviceId, name, note, createdAt, updatedAt, archived)
-                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                        (id, deviceId, name, note, createdAt, updatedAt, archived, weekdayMask)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(id) DO UPDATE SET
                         name = excluded.name,
                         note = excluded.note,
                         updatedAt = excluded.updatedAt,
-                        archived = excluded.archived
+                        archived = excluded.archived,
+                        weekdayMask = excluded.weekdayMask
                     """, arguments: [
                         r.id, r.deviceId, r.name, r.note, r.createdAt, r.updatedAt, r.archived,
+                        r.weekdayMask,
                     ])
                 n += db.changesCount
             }
@@ -510,12 +534,12 @@ extension WhoopStore {
                 try db.execute(sql: """
                     INSERT INTO liftProgramItem
                         (id, deviceId, programId, ord, exercise, targetSets,
-                         targetRepsLow, targetRepsHigh, targetRpe, targetWeightKg, restSec, note)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                         targetRepsLow, targetRepsHigh, targetRpe, targetWeightKg, restSec, note, isTimed)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """, arguments: [
                         r.id, r.deviceId, r.programId, r.ord, r.exercise, r.targetSets,
                         r.targetRepsLow, r.targetRepsHigh, r.targetRpe, r.targetWeightKg,
-                        r.restSec, r.note,
+                        r.restSec, r.note, r.isTimed,
                     ])
                 n += db.changesCount
             }
@@ -615,8 +639,8 @@ extension WhoopStore {
                 try db.execute(sql: """
                     INSERT INTO liftSet
                         (id, deviceId, sessionId, ord, exercise, primaryMuscle, secondaryMuscles,
-                         setIndex, weightKg, reps, rpe, isWarmup, startTs, endTs, restSec, note)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                         setIndex, weightKg, reps, rpe, isWarmup, startTs, endTs, restSec, note, isTimed)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(id) DO UPDATE SET
                         ord = excluded.ord,
                         exercise = excluded.exercise,
@@ -630,13 +654,14 @@ extension WhoopStore {
                         startTs = excluded.startTs,
                         endTs = excluded.endTs,
                         restSec = excluded.restSec,
-                        note = excluded.note
+                        note = excluded.note,
+                        isTimed = excluded.isTimed
                     """, arguments: [
                         r.id, r.deviceId, r.sessionId, r.ord, r.exercise,
                         r.primaryMuscle?.rawValue,
                         LiftMuscle.encodeList(r.secondaryMuscles, excluding: r.primaryMuscle),
                         r.setIndex, r.weightKg, r.reps, r.rpe, r.isWarmup,
-                        r.startTs, r.endTs, r.restSec, r.note,
+                        r.startTs, r.endTs, r.restSec, r.note, r.isTimed,
                     ])
                 n += db.changesCount
             }
@@ -681,6 +706,20 @@ extension WhoopStore {
                 WHERE sessionId = ? AND exercise = ? AND (reps IS NULL OR reps <> 0)
                 ORDER BY ord ASC
                 """, arguments: [sessionId, exercise]).map(LiftSetRow.decode)
+        }
+    }
+
+    /// Every performed working set of `exercise` with the session it belongs to, oldest first, for the
+    /// exercise's progress view. Warm-ups and sets with zero reps are left out, as in every figure.
+    public nonisolated func liftHistory(deviceId: String, exercise: String) async throws -> [(sessionTs: Int, set: LiftSetRow)] {
+        try syncRead { db in
+            try Row.fetchAll(db, sql: """
+                SELECT s.*, sess.startTs AS sessionTs FROM liftSet s
+                JOIN liftSession sess ON sess.id = s.sessionId
+                WHERE s.deviceId = ? AND s.exercise = ? AND s.isWarmup = 0
+                  AND (s.reps IS NULL OR s.reps <> 0)
+                ORDER BY sess.startTs ASC, s.ord ASC
+                """, arguments: [deviceId, exercise]).map { ($0["sessionTs"], LiftSetRow.decode($0)) }
         }
     }
 

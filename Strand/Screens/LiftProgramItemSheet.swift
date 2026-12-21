@@ -1,15 +1,16 @@
 import SwiftUI
 import StrandDesign
+import StrandAnalytics
 import WhoopStore
 
 // Edit ONE exercise line of a program: which exercise, and the targets for it.
 //
-// NOOP SHIPS NO EXERCISE CATALOGUE — deliberately. The user types whatever they call the movement
-// and it is remembered in `liftExercise` with the muscle group they gave it, then offered back next
-// time. A shipped mapping of common exercises to muscles would be both a permanent maintenance
-// burden and a correctness claim NOOP has no business making about someone else's technique.
+// THE NAME IS FREE TEXT. The user types whatever they call the movement and it is remembered in
+// `liftExercise` with the muscle group they gave it, then offered back next time. The built-in library
+// (`ExerciseCatalog`) only fills this form in: picking from it sets the name, muscles and usual targets, all
+// of which stay editable, and nothing requires a name to be in it.
 //
-// Classification is therefore a one-time, few-second action per exercise: pick the primary muscle
+// Classification is a one-time, few-second action per exercise: pick the primary muscle
 // (a direct set) and any secondaries (indirect, counted at half). It is asked once, on first use,
 // and remembered thereafter. Leaving it unset is allowed — an unclassified exercise still counts
 // toward volume and session load, it simply claims no muscle it was never assigned.
@@ -33,6 +34,9 @@ struct LiftProgramItemSheet: View {
     @State private var restText: String = ""
     @State private var maxRpeText: String = ""
     @State private var note: String = ""
+    /// The line is a hold: the count is seconds.
+    @State private var isTimed = false
+    @State private var browsing = false
 
     /// The user's own exercise vocabulary, for suggestions and for adopting a known classification.
     @State private var vocabulary: [LiftExerciseRow] = []
@@ -72,7 +76,8 @@ struct LiftProgramItemSheet: View {
     var body: some View {
         ScreenScaffold(
             title: item == nil ? "Add exercise" : "Edit exercise",
-            subtitle: "Type any name you like. NOOP remembers it, with the muscles you give it."
+            subtitle: "Type any name you like. NOOP remembers it, with the muscles you give it.",
+            isSheet: true
         ) {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 exerciseSection
@@ -91,6 +96,7 @@ struct LiftProgramItemSheet: View {
         .keyboardDoneToolbar($focused)
         .dismissesKeyboardOnTap($focused)
         .task { await loadIfNeeded() }
+        .sheet(isPresented: $browsing) { ExerciseLibrarySheet { adopt($0) } }
         .confirmationDialog(
             forgetting.map { Text(String(localized: "Forget \($0.name)?")) } ?? Text(""),
             isPresented: Binding(get: { forgetting != nil },
@@ -133,6 +139,15 @@ struct LiftProgramItemSheet: View {
                         .foregroundStyle(StrandPalette.textPrimary)
                         .focused($focused, equals: .exercise)
 
+                    Button { browsing = true } label: {
+                        Label("Choose from the library", systemImage: "books.vertical")
+                            .font(StrandFont.caption.weight(.semibold))
+                            .foregroundStyle(StrandPalette.accent)
+                            .frame(minHeight: 32)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+
                     if !suggestions.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("Used before").strandOverline()
@@ -173,12 +188,16 @@ struct LiftProgramItemSheet: View {
             SectionHeader("Targets", overline: "What you're aiming for")
             NoopCard {
                 VStack(alignment: .leading, spacing: 14) {
+                    SegmentedPillControl([false, true], selection: $isTimed,
+                                         adaptsToAvailableWidth: true, fillsAvailableWidth: true) { timed in
+                        timed ? String(localized: "Hold for time") : String(localized: "Count reps")
+                    }
                     HStack(spacing: NoopMetrics.gap) {
                         field("Working sets") {
                             numberInput("4", text: $setsText, field: .sets)
                         }
-                        field("Reps") {
-                            numberInput("8", text: $repsText, field: .reps)
+                        field(isTimed ? "Seconds" : "Reps") {
+                            numberInput(isTimed ? "30" : "8", text: $repsText, field: .reps)
                         }
                     }
                     HStack(spacing: NoopMetrics.gap) {
@@ -251,7 +270,6 @@ struct LiftProgramItemSheet: View {
                 .buttonStyle(.noopPrimary)
                 .frame(maxWidth: 160)
                 .disabled(!canSave)
-                .opacity(canSave ? 1 : NoopButtonMetrics.disabledOpacity)
                 .accessibilityLabel("Save exercise")
         }
     }
@@ -289,6 +307,18 @@ struct LiftProgramItemSheet: View {
         focused = nil
     }
 
+    /// Fill the form from a library exercise. Sets and rest already typed are kept.
+    private func adopt(_ library: CatalogExercise) {
+        exercise = library.displayName
+        primary = library.primary
+        secondaries = Set(library.secondary)
+        isTimed = library.isTimed
+        repsText = String(library.count)
+        if setsText.isEmpty { setsText = "3" }
+        if restText.isEmpty { restText = "75" }
+        focused = nil
+    }
+
     private func loadIfNeeded() async {
         guard !loaded else { return }
         loaded = true
@@ -302,6 +332,7 @@ struct LiftProgramItemSheet: View {
             restText = item.restSec.map(String.init) ?? ""
             maxRpeText = item.targetRpe.map { LiftFormat.trim($0) } ?? ""
             note = item.note ?? ""
+            isTimed = item.isTimed
         }
         guard let store = await repo.storeHandle() else { return }
         vocabulary = (try? await store.liftExercises(deviceId: repo.deviceId)) ?? []
@@ -310,6 +341,9 @@ struct LiftProgramItemSheet: View {
         if let item, let known = vocabulary.first(where: { $0.name == item.exercise }) {
             primary = known.primaryMuscle
             secondaries = Set(known.secondaryMuscles)
+        } else if let item, let library = ExerciseCatalog.match(item.exercise) {
+            primary = library.primary
+            secondaries = Set(library.secondary)
         }
     }
 
@@ -353,7 +387,8 @@ struct LiftProgramItemSheet: View {
                 LiftFormat.kilograms(fromDisplay: $0, system: unitSystem)
             },
             restSec: Int(restText.trimmingCharacters(in: .whitespaces)),
-            note: trimmedNote.isEmpty ? nil : trimmedNote
+            note: trimmedNote.isEmpty ? nil : trimmedNote,
+            isTimed: isTimed
         ))
         dismiss()
     }

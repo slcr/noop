@@ -1,6 +1,36 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ per side": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ pro Seite"
+          }
+        }
+      }
+    },
+    "%@ per week over the last 4 weeks": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ pro Woche in den letzten 4 Wochen"
+          }
+        }
+      }
+    },
+    "%@ to go": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "noch %@"
+          }
+        }
+      }
+    },
     "%@ vs your normal": {
       "localizations": {
         "en": {
@@ -129,6 +159,256 @@
         }
       }
     },
+    "%@ · about %lld min": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · etwa %lld Min."
+          }
+        }
+      }
+    },
+    "%lld exercises · about %lld min": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Übungen · etwa %lld Min."
+          }
+        }
+      }
+    },
+    "%lld × %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld × %@"
+          }
+        }
+      }
+    },
+    "7-day average": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7-Tage-Schnitt"
+          }
+        }
+      }
+    },
+    "Also tells you when NOOP has had no new data from your strap for 6 hours.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meldet sich auch, wenn NOOP seit 6 Stunden keine neuen Daten von deinem Band hat."
+          }
+        }
+      }
+    },
+    "Also works": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trainiert auch"
+          }
+        }
+      }
+    },
+    "Animated drawing of the exercise": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Animierte Zeichnung der Übung"
+          }
+        }
+      }
+    },
+    "Arm muscles": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Armmuskulatur"
+          }
+        }
+      }
+    },
+    "Bench": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bank"
+          }
+        }
+      }
+    },
+    "Best %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestwert %@"
+          }
+        }
+      }
+    },
+    "Body weight": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigengewicht"
+          }
+        }
+      }
+    },
+    "Browse exercises": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übungen ansehen"
+          }
+        }
+      }
+    },
+    "Build muscle": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muskelaufbau"
+          }
+        }
+      }
+    },
+    "Choose at least one training day.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle mindestens einen Trainingstag."
+          }
+        }
+      }
+    },
+    "Choose from the library": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus der Übungsliste wählen"
+          }
+        }
+      }
+    },
+    "Count reps": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiederholungen"
+          }
+        }
+      }
+    },
+    "Create a workout plan": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trainingsplan erstellen"
+          }
+        }
+      }
+    },
+    "Difficulty": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schwierigkeit"
+          }
+        }
+      }
+    },
+    "Done today": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute erledigt"
+          }
+        }
+      }
+    },
+    "Dumbbells": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurzhanteln"
+          }
+        }
+      }
+    },
+    "Easy": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leicht"
+          }
+        }
+      }
+    },
+    "Easy to start": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leicht zu lernen"
+          }
+        }
+      }
+    },
+    "Equipment": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geräte"
+          }
+        }
+      }
+    },
+    "Estimated strength": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschätzte Kraft"
+          }
+        }
+      }
+    },
+    "Every week": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jede Woche"
+          }
+        }
+      }
+    },
     "From WHOOP": {
       "localizations": {
         "en": {
@@ -193,6 +473,216 @@
         }
       }
     },
+    "Full body": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ganzkörper"
+          }
+        }
+      }
+    },
+    "Get the heart going": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kreislauf in Schwung bringen"
+          }
+        }
+      }
+    },
+    "Goal": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziel"
+          }
+        }
+      }
+    },
+    "Goal weight": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zielgewicht"
+          }
+        }
+      }
+    },
+    "Goals": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziele"
+          }
+        }
+      }
+    },
+    "Hard": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schwer"
+          }
+        }
+      }
+    },
+    "Hips and hamstrings": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hüfte und Beinrückseite"
+          }
+        }
+      }
+    },
+    "Hold": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halten"
+          }
+        }
+      }
+    },
+    "Hold for time": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf Zeit halten"
+          }
+        }
+      }
+    },
+    "How it is done": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So geht die Übung"
+          }
+        }
+      }
+    },
+    "How to": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anleitung"
+          }
+        }
+      }
+    },
+    "Info": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Infos"
+          }
+        }
+      }
+    },
+    "Kettlebell": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kettlebell"
+          }
+        }
+      }
+    },
+    "Knee bends": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kniebeugen"
+          }
+        }
+      }
+    },
+    "Live heart rate alert": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinweis bei fehlendem Live-Puls"
+          }
+        }
+      }
+    },
+    "Longest hold": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Längste Haltezeit"
+          }
+        }
+      }
+    },
+    "Lower body": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unterkörper"
+          }
+        }
+      }
+    },
+    "Minutes, breaks included": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minuten, Pausen eingerechnet"
+          }
+        }
+      }
+    },
+    "Mobility": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beweglichkeit"
+          }
+        }
+      }
+    },
+    "Month": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monat"
+          }
+        }
+      }
+    },
+    "Most reps in a set": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meiste Wiederholungen in einem Satz"
+          }
+        }
+      }
+    },
     "Move, relative to tonight": {
       "localizations": {
         "en": {
@@ -253,6 +743,246 @@
           "stringUnit": {
             "state": "translated",
             "value": "活動，相對於今晚"
+          }
+        }
+      }
+    },
+    "Needs some strength": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Braucht etwas Kraft"
+          }
+        }
+      }
+    },
+    "Next month": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächster Monat"
+          }
+        }
+      }
+    },
+    "No exercises yet. Tap Edit to add some.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Übungen. Tippe auf „Bearbeiten“, um welche hinzuzufügen."
+          }
+        }
+      }
+    },
+    "No live heart rate": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Live-Puls"
+          }
+        }
+      }
+    },
+    "No new strap data": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine neuen Daten vom Band"
+          }
+        }
+      }
+    },
+    "No sound. It stays quiet while the strap is charging. Your strap keeps its own history, so the next sync usually fills the gap.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Ton. Bleibt still, solange das Band lädt. Dein Band speichert selbst mit, deshalb schließt der nächste Sync die Lücke meistens."
+          }
+        }
+      }
+    },
+    "No weight yet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch kein Gewicht"
+          }
+        }
+      }
+    },
+    "NOOP has had no heart rate from your strap for 30 minutes. Open NOOP and check that the strap is on and charged.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOOP hat seit 30 Minuten keinen Puls von deinem Band bekommen. Öffne NOOP und prüfe, ob das Band sitzt und geladen ist."
+          }
+        }
+      }
+    },
+    "NOOP reads your weight from Apple Health. Check that your scale's app writes there, and that NOOP may read it under Apple Health.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOOP liest dein Gewicht aus Apple Health. Prüfe, ob die App deiner Waage dort schreibt und ob NOOP es unter Apple Health lesen darf."
+          }
+        }
+      }
+    },
+    "NOOP's newest data from your strap is from %@. Open NOOP to catch up.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die neuesten Daten von deinem Band sind von %@. Öffne NOOP, um sie nachzuladen."
+          }
+        }
+      }
+    },
+    "Not done yet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch nicht gemacht"
+          }
+        }
+      }
+    },
+    "Not enough weigh-ins in this time.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu wenige Messungen in diesem Zeitraum."
+          }
+        }
+      }
+    },
+    "Nothing matches. You can always type your own exercise.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts gefunden. Du kannst jederzeit eine eigene Übung eintippen."
+          }
+        }
+      }
+    },
+    "Notify after 30 minutes without heart rate": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach 30 Minuten ohne Puls melden"
+          }
+        }
+      }
+    },
+    "Only what my equipment allows": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur Übungen für meine Geräte"
+          }
+        }
+      }
+    },
+    "Opens YouTube with clips under 4 minutes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet YouTube mit Clips unter 4 Minuten"
+          }
+        }
+      }
+    },
+    "Pick one, or tap the info button to see how it is done.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle eine aus oder tippe auf das Info-Symbol, um zu sehen, wie sie geht."
+          }
+        }
+      }
+    },
+    "Planned": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geplant"
+          }
+        }
+      }
+    },
+    "Planned on": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geplant am"
+          }
+        }
+      }
+    },
+    "Planned today": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute geplant"
+          }
+        }
+      }
+    },
+    "Previous month": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorheriger Monat"
+          }
+        }
+      }
+    },
+    "Progress": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fortschritt"
+          }
+        }
+      }
+    },
+    "Pull-up bar": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klimmzugstange"
+          }
+        }
+      }
+    },
+    "Resistance band": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widerstandsband"
           }
         }
       }
@@ -641,6 +1371,76 @@
         }
       }
     },
+    "Save plan": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan speichern"
+          }
+        }
+      }
+    },
+    "Say what you have and how much time, and NOOP puts the sessions together. You can change everything afterwards.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sag, welche Geräte und wie viel Zeit du hast, und NOOP stellt die Einheiten zusammen. Du kannst danach alles ändern."
+          }
+        }
+      }
+    },
+    "Search by name or muscle": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach Name oder Muskel suchen"
+          }
+        }
+      }
+    },
+    "Seconds": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sekunden"
+          }
+        }
+      }
+    },
+    "Set goals": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziele setzen"
+          }
+        }
+      }
+    },
+    "Shoulder muscles": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schultermuskulatur"
+          }
+        }
+      }
+    },
+    "Shows how the exercise is done": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt, wie die Übung geht"
+          }
+        }
+      }
+    },
     "Skips sessions that overlap a saved or imported workout, including workouts from Apple Health.": {
       "localizations": {
         "en": {
@@ -769,6 +1569,16 @@
         }
       }
     },
+    "Sleep a night": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlaf pro Nacht"
+          }
+        }
+      }
+    },
     "Sleep result updated": {
       "localizations": {
         "en": {
@@ -829,6 +1639,116 @@
           "stringUnit": {
             "state": "translated",
             "value": "睡眠結果已更新"
+          }
+        }
+      }
+    },
+    "Steps a day": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schritte pro Tag"
+          }
+        }
+      }
+    },
+    "Steps, sleep, workouts or weight: pick what matters to you and see it here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schritte, Schlaf, Workouts oder Gewicht: Such dir aus, was dir wichtig ist, und sieh es hier."
+          }
+        }
+      }
+    },
+    "Stop when something hurts. This is general guidance, not medical advice.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hör auf, wenn etwas wehtut. Das sind allgemeine Hinweise, kein medizinischer Rat."
+          }
+        }
+      }
+    },
+    "Strength": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kraft"
+          }
+        }
+      }
+    },
+    "Strength sessions a week": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Krafttraining pro Woche"
+          }
+        }
+      }
+    },
+    "Suggested": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empfohlen"
+          }
+        }
+      }
+    },
+    "Switch on what you want to keep an eye on.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schalte ein, was du im Blick behalten willst."
+          }
+        }
+      }
+    },
+    "Tap one to see how it is done.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe auf eine Übung, um zu sehen, wie sie geht."
+          }
+        }
+      }
+    },
+    "Tells you when heart rate stops arriving while it should be recorded: during a workout, or any time while Continuous HRV capture is on.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meldet sich, wenn kein Puls mehr ankommt, obwohl er aufgezeichnet werden soll: bei einem Workout oder jederzeit, solange die durchgehende HRV-Erfassung an ist."
+          }
+        }
+      }
+    },
+    "The strength line is an estimated one-rep maximum, worked out from your best set of each session.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Kraftlinie zeigt dein geschätztes Maximum für eine Wiederholung, berechnet aus dem besten Satz jeder Einheit."
+          }
+        }
+      }
+    },
+    "These days move to the new plan. Your other programs stay saved: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Tage übernimmt der neue Plan. Deine anderen Programme bleiben gespeichert: %@"
           }
         }
       }
@@ -1067,6 +1987,146 @@
           "stringUnit": {
             "state": "translated",
             "value": "Oura 戒指：全天心率與 HRV"
+          }
+        }
+      }
+    },
+    "Time per session": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeit pro Einheit"
+          }
+        }
+      }
+    },
+    "Training days": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trainingstage"
+          }
+        }
+      }
+    },
+    "Training minutes a week": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trainingszeit pro Woche"
+          }
+        }
+      }
+    },
+    "Trains": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trainiert"
+          }
+        }
+      }
+    },
+    "Upper body": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oberkörper"
+          }
+        }
+      }
+    },
+    "Wall bars": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprossenwand"
+          }
+        }
+      }
+    },
+    "Watch a short video": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurzes Video ansehen"
+          }
+        }
+      }
+    },
+    "Workout plan": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trainingsplan"
+          }
+        }
+      }
+    },
+    "Workout planned": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workout geplant"
+          }
+        }
+      }
+    },
+    "Workouts a week": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workouts pro Woche"
+          }
+        }
+      }
+    },
+    "Year": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jahr"
+          }
+        }
+      }
+    },
+    "You're there.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du hast es geschafft."
+          }
+        }
+      }
+    },
+    "Your equipment": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Geräte"
+          }
+        }
+      }
+    },
+    "Your goal weight is set on the Weight page.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Zielgewicht stellst du auf der Seite „Gewicht“ ein."
           }
         }
       }
@@ -8853,6 +9913,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Twoja seria, przerwa i tętno oraz podświetlenie ekranu blokady po podwójnym stuknięciu."
+          }
+        }
+      }
+    },
+    "Your sets and your best ones show up here after the first session.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach der ersten Einheit siehst du hier deine Sätze und Bestwerte."
           }
         }
       }
@@ -16949,6 +18019,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld 間接"
+          }
+        }
+      }
+    },
+    "Your week": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Woche"
           }
         }
       }

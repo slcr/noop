@@ -1,5 +1,6 @@
 import SwiftUI
 import StrandDesign
+import StrandAnalytics
 import WhoopStore
 
 // Add an exercise to the running session (Utku, 21 Sep 2026): one done before, picked from the user's own
@@ -23,6 +24,7 @@ struct LiftSessionExerciseSheet: View {
     /// Set when the vocabulary is full, so the refusal is explained rather than silent.
     @State private var vocabularyFullLimit: Int?
     @State private var adding = false
+    @State private var browsing = false
 
     @FocusState private var focused: Field?
     private enum Field: Hashable { case exercise }
@@ -34,7 +36,7 @@ struct LiftSessionExerciseSheet: View {
 
     var body: some View {
         ScreenScaffold(title: "Add exercise",
-                       subtitle: "Pick one you have done before, or type a new name.") {
+                       subtitle: "Pick one you have done before, or type a new name.", isSheet: true) {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 exerciseSection
                 LiftMusclePicker(primary: $primary, secondaries: $secondaries)
@@ -54,6 +56,14 @@ struct LiftSessionExerciseSheet: View {
         .keyboardDoneToolbar($focused)
         .dismissesKeyboardOnTap($focused)
         .task { await load() }
+        .sheet(isPresented: $browsing) {
+            ExerciseLibrarySheet { library in
+                exercise = library.displayName
+                primary = library.primary
+                secondaries = Set(library.secondary)
+                focused = nil
+            }
+        }
         // A name typed out in full that is already known brings its muscles with it, as picking it from
         // the list does — unless muscles were already chosen here.
         .onChange(of: exercise) { _ in
@@ -82,6 +92,14 @@ struct LiftSessionExerciseSheet: View {
                         .font(StrandFont.body)
                         .foregroundStyle(StrandPalette.textPrimary)
                         .focused($focused, equals: .exercise)
+                    Button { browsing = true } label: {
+                        Label("Choose from the library", systemImage: "books.vertical")
+                            .font(StrandFont.caption.weight(.semibold))
+                            .foregroundStyle(StrandPalette.accent)
+                            .frame(minHeight: 32)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                     if !suggestions.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("Used before").strandOverline()
@@ -107,7 +125,6 @@ struct LiftSessionExerciseSheet: View {
                 .buttonStyle(.noopPrimary)
                 .frame(maxWidth: 200)
                 .disabled(!canAdd)
-                .opacity(canAdd ? 1 : NoopButtonMetrics.disabledOpacity)
         }
     }
 

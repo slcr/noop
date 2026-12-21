@@ -48,6 +48,8 @@ struct LiftPlanItem: Equatable {
     /// Added while the session ran (`LiftSessionEngine.addExercise`), so the program has no line for it
     /// yet; finishing offers to add one.
     var addedInSession: Bool
+    /// The line is a hold: every count on it (target, grey, typed, saved) is seconds, not repetitions.
+    var isTimed: Bool
 
     /// Rest used when a program line does not specify one. Two minutes sits in the middle of the
     /// range the hypertrophy literature uses for compound work, and is only a starting value: what
@@ -65,7 +67,8 @@ struct LiftPlanItem: Equatable {
          targetWeightKg: Double? = nil,
          note: String? = nil,
          programItemId: String? = nil,
-         addedInSession: Bool = false) {
+         addedInSession: Bool = false,
+         isTimed: Bool = false) {
         self.exercise = exercise
         self.primaryMuscle = primaryMuscle
         self.secondaryMuscles = secondaryMuscles
@@ -78,6 +81,7 @@ struct LiftPlanItem: Equatable {
         self.note = note
         self.programItemId = programItemId
         self.addedInSession = addedInSession
+        self.isTimed = isTimed
     }
 }
 
@@ -261,6 +265,13 @@ struct LiftSessionEngine: Equatable {
     func restRemaining(now: Int) -> Int? {
         guard case .resting(_, let endsAt) = stage else { return nil }
         return max(0, endsAt - now)
+    }
+
+    /// Seconds left in the hold being worked, given how long it should last, floored at zero. Nil when
+    /// the current set is not a hold.
+    func holdRemaining(now: Int, target: Int) -> Int? {
+        guard case .working(let slot) = stage, planItem(for: slot)?.isTimed == true else { return nil }
+        return max(0, stageStartedAt + target - now)
     }
 
     /// The nearest earlier set of this exercise already performed in THIS session. Nil for the first

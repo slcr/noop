@@ -558,57 +558,9 @@ public extension View {
     }
 }
 
-// MARK: - Buttons (Titanium & Gold) — ADDED additively, no existing API touched.
-//
-// Three house button styles for primary actions, secondary chrome and ghost/gold
-// CTAs. Drop in via `.buttonStyle(.noopPrimary)` etc. on any `Button`. All read off
-// the new gold tokens. Pressed = subtle dim + scale.
+// MARK: - Button shorthands
 
-/// Primary call-to-action: gold-gradient fill, dark gold-deep ink (700), rounded 13.
-public struct NoopPrimaryButtonStyle: ButtonStyle {
-    public init() {}
-    public func makeBody(configuration: Configuration) -> some View {
-        let pressed = configuration.isPressed
-        return configuration.label
-            .font(StrandFont.body.weight(.bold))
-            .foregroundStyle(StrandPalette.onAccent)
-            .padding(.vertical, 11).padding(.horizontal, 18)
-            .frame(maxWidth: .infinity)
-            .background(
-                RoundedRectangle(cornerRadius: 13, style: .continuous)
-                    .fill(LinearGradient(gradient: StrandPalette.accentGradient, startPoint: .topLeading, endPoint: .bottomTrailing))
-            )
-            // A crisp, subtle NEUTRAL elevation — the gold cast-glow read as too much against the
-            // clean design, so it's a soft dark lift now, no bloom.
-            .shadow(color: .black.opacity(pressed ? 0.08 : 0.16), radius: 6, x: 0, y: 3)
-            .opacity(pressed ? 0.9 : 1)
-            .scaleEffect(pressed ? 0.98 : 1)
-            .animation(StrandMotion.interactive, value: pressed)
-            .contentShape(Rectangle())
-    }
-}
-
-/// Secondary: inset well + 1px white-12 border + primary text. Quieter than gold.
-public struct NoopSecondaryButtonStyle: ButtonStyle {
-    public init() {}
-    public func makeBody(configuration: Configuration) -> some View {
-        let pressed = configuration.isPressed
-        let shape = RoundedRectangle(cornerRadius: 13, style: .continuous)
-        return configuration.label
-            .font(StrandFont.body.weight(.semibold))
-            .foregroundStyle(StrandPalette.textPrimary)
-            .padding(.vertical, 11).padding(.horizontal, 18)
-            .frame(maxWidth: .infinity)
-            .background(shape.fill(StrandPalette.surfaceInset))
-            .overlay(shape.strokeBorder(StrandPalette.hairline, lineWidth: 1))
-            .opacity(pressed ? 0.82 : 1)
-            .scaleEffect(pressed ? 0.98 : 1)
-            .animation(StrandMotion.interactive, value: pressed)
-            .contentShape(Rectangle())
-    }
-}
-
-/// Ghost / gold: transparent + 1px gold@.3 hairline + gold text. Tertiary CTA.
+/// Ghost: transparent + 1px accent hairline + accent text. Tertiary CTA.
 public struct NoopGhostButtonStyle: ButtonStyle {
     public init() {}
     public func makeBody(configuration: Configuration) -> some View {
@@ -627,17 +579,16 @@ public struct NoopGhostButtonStyle: ButtonStyle {
     }
 }
 
-public extension ButtonStyle where Self == NoopPrimaryButtonStyle {
-    /// Gold-gradient primary CTA.
-    static var noopPrimary: NoopPrimaryButtonStyle { .init() }
-}
-public extension ButtonStyle where Self == NoopSecondaryButtonStyle {
-    /// Inset secondary button.
-    static var noopSecondary: NoopSecondaryButtonStyle { .init() }
-}
 public extension ButtonStyle where Self == NoopGhostButtonStyle {
-    /// Transparent gold-outline ghost button.
+    /// Transparent outline ghost button.
     static var noopGhost: NoopGhostButtonStyle { .init() }
+}
+
+public extension ButtonStyle where Self == NoopButtonStyle {
+    /// The full-width primary action. The same look as `NoopButton`.
+    static var noopPrimary: NoopButtonStyle { .init(.primary, fullWidth: true) }
+    /// The full-width secondary action.
+    static var noopSecondary: NoopButtonStyle { .init(.secondary, fullWidth: true) }
 }
 
 // MARK: - Score state pill (SOLID / BUILDING / CALIBRATING / LIVE)

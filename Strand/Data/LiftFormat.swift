@@ -70,6 +70,18 @@ enum LiftFormat {
         return Double(cleaned)
     }
 
+    // MARK: - Counts
+
+    /// What a set counts: "8 reps", or how long it was held ("38s", "1:15").
+    static func count(_ reps: Int, isTimed: Bool) -> String {
+        isTimed ? duration(reps) : String(localized: "\(reps) reps")
+    }
+
+    /// The count beside a weight, where "reps" goes without saying: "8", or "38s" for a hold.
+    static func bareCount(_ reps: Int, isTimed: Bool) -> String {
+        isTimed ? duration(reps) : String(reps)
+    }
+
     // MARK: - Durations
 
     /// A rest period as "2:00" / "45s" — minutes and seconds, which is how rest is spoken about: a program

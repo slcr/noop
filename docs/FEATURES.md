@@ -309,6 +309,31 @@ Windows are taken relative to your latest recorded day and auto-widen on sparse 
 
 ---
 
+## Workout plan
+
+**iPhone: More → Lift Log. No strap needed; with one, a double-tap starts and ends a set.**
+
+- **Create a workout plan** — pick your equipment (wall bars, dumbbells, bench, kettlebell, band,
+  pull-up bar), the time per session, the training days, a goal and a difficulty. NOOP builds one
+  session per day from its library and saves them as ordinary, editable programs.
+- **Exercise library** — 56 exercises with an animated drawing, the muscles they train, how-to
+  steps, your progress, and a link that searches YouTube for clips under 4 minutes. The library and
+  drawings are part of the app; only that link leaves it, and only when you tap it.
+- **Holds** — planks, hangs and stretches count seconds. The strap buzzes twice when time is up.
+
+## Calendar and goals
+
+**Body → Calendar.** A month with Charge, Effort and Rest rings per day, a dot for workouts and an
+open dot for planned ones (iPhone). Tap a day for its details. Goals (steps, sleep, workouts, strength
+sessions, training minutes) and your goal weight sit above the month.
+
+## Weight
+
+**Body → Weight.** Weight and body fat from Apple Health, for example from a smart scale: the
+latest reading, the 7-day average, the weekly change and an optional goal weight.
+
+---
+
 ## Health Monitor
 
 **Sidebar: Health · live HR needs a bonded strap; vitals come from imported WHOOP data.**

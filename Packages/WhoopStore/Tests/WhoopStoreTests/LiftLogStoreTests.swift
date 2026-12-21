@@ -626,4 +626,51 @@ final class LiftLogStoreTests: XCTestCase {
                    weightKg: weightKg, reps: reps, rpe: rpe, isWarmup: isWarmup,
                    startTs: nil, endTs: nil, restSec: nil, note: nil)
     }
+
+    // MARK: - v54 workout plans and holds
+
+    func testV54KeepsAPlanAndAHold() async throws {
+        let store = try await WhoopStore.inMemory()
+        let program = LiftProgramRow(id: "p", deviceId: "d", name: "A", note: nil, createdAt: 1, updatedAt: 1,
+                                     archived: false, weekdayMask: 0b0100010)
+        _ = try await store.upsertLiftPrograms([program])
+        let programs = try await store.liftPrograms(deviceId: "d")
+        XCTAssertEqual(programs, [program])
+        XCTAssertTrue(programs[0].isPlanned(onWeekday: 2))
+        XCTAssertFalse(programs[0].isPlanned(onWeekday: 1))
+        XCTAssertFalse(programs[0].isPlanned(onWeekday: 0))
+
+        let item = LiftProgramItemRow(id: "i", deviceId: "d", programId: "p", ord: 0, exercise: "Plank",
+                                      targetSets: 3, targetRepsLow: 40, targetRepsHigh: nil, targetRpe: nil,
+                                      targetWeightKg: nil, restSec: 45, note: nil, isTimed: true)
+        _ = try await store.replaceLiftProgramItems(programId: "p", items: [item])
+        let items = try await store.liftProgramItems(programId: "p")
+        XCTAssertEqual(items, [item])
+
+        // Written by every release before v54: no value for either column.
+        let legacy = LiftProgramRow(id: "q", deviceId: "d", name: "B", note: nil, createdAt: 1, updatedAt: 0,
+                                    archived: false)
+        XCTAssertEqual(legacy.weekdayMask, 0)
+    }
+
+    func testLiftHistoryIsOldestFirstWithoutWarmupsAndSkippedSets() async throws {
+        let store = try await WhoopStore.inMemory()
+        for (id, ts) in [("late", 200), ("early", 100)] {
+            _ = try await store.upsertLiftSessions([LiftSessionRow(
+                id: id, deviceId: "d", startTs: ts, endTs: ts + 10, sport: "Strength Training",
+                programId: nil, programName: nil, sessionRpe: nil, note: nil)])
+        }
+        func set(_ id: String, _ session: String, reps: Int?, warmup: Bool = false, ord: Int = 0) -> LiftSetRow {
+            LiftSetRow(id: id, deviceId: "d", sessionId: session, ord: ord, exercise: "Plank", primaryMuscle: nil,
+                       secondaryMuscles: [], setIndex: ord + 1, weightKg: nil, reps: reps, rpe: nil,
+                       isWarmup: warmup, startTs: nil, endTs: nil, restSec: nil, note: nil, isTimed: true)
+        }
+        _ = try await store.upsertLiftSets([set("1", "late", reps: 50), set("2", "early", reps: 30),
+                                            set("3", "early", reps: 0, ord: 1),
+                                            set("4", "early", reps: 20, warmup: true, ord: 2)])
+        let history = try await store.liftHistory(deviceId: "d", exercise: "Plank")
+        XCTAssertEqual(history.map(\.sessionTs), [100, 200])
+        XCTAssertEqual(history.map(\.set.reps), [30, 50])
+        XCTAssertTrue(history.allSatisfy(\.set.isTimed))
+    }
 }

@@ -602,7 +602,7 @@ struct RootTabView: View {
     private var moreContent: some View {
         let shortcuts: [MoreDestination] = [.live, .workouts, .alarms, .health]
         let groups: [(String, [MoreDestination])] = [
-            ("Body", [.health, .liftLog, .stress, .breathe, .intervals, .labBook, .rhythm]),
+            ("Body", [.calendar, .liftLog, .weight, .health, .stress, .breathe, .intervals, .labBook, .rhythm]),
             ("Insights", [.explore, .insights, .compare, .insightsHub, .intelligence]),
             ("App", [.settings, .devices, .automations, .powerSaving, .siriShortcuts, .testCentre]),
             ("Data", [.dataSources, .appleHealth, .fusedRecord, .miBand, .backupSync,
@@ -822,7 +822,7 @@ private struct MoreWakeStatus: View {
 /// registration in `moreTab`.
 private enum MoreDestination: Hashable, CaseIterable {
     case insightsHub, intelligence, coach, insights, explore, compare
-    case live, workouts, liftLog, health, labBook, stress, breathe, intervals, rhythm
+    case calendar, live, workouts, liftLog, weight, health, labBook, stress, breathe, intervals, rhythm
     case fusedRecord, appleHealth, miBand, dataSources, backupSync, shortcutsExport, homeAssistant, noopLimitations
     case alarms, automations, testCentre, siriShortcuts, powerSaving, settings, devices
 
@@ -834,7 +834,7 @@ private enum MoreDestination: Hashable, CaseIterable {
         case .alarms: NoopVisualStyle.iconViolet
         case .fusedRecord, .shortcutsExport, .powerSaving: NoopVisualStyle.iconGreen
         case .breathe, .homeAssistant, .devices, .dataSources: NoopVisualStyle.iconCyan
-        case .explore, .labBook, .backupSync, .settings: NoopVisualStyle.iconBlue
+        case .explore, .labBook, .backupSync, .settings, .weight, .calendar: NoopVisualStyle.iconBlue
         case .coach, .intelligence, .insightsHub, .rhythm, .testCentre: NoopVisualStyle.iconViolet
         case .stress, .insights, .compare, .siriShortcuts, .noopLimitations: NoopVisualStyle.iconPink
         }
@@ -851,6 +851,8 @@ private enum MoreDestination: Hashable, CaseIterable {
         case .workouts: (String(localized: "Workouts"), "figure.run")
         case .liftLog: (String(localized: "Lift Log"), "dumbbell.fill")
         case .health: (String(localized: "Health"), "heart.text.square.fill")
+        case .calendar: (String(localized: "Calendar"), "calendar")
+        case .weight: (String(localized: "Weight"), "scalemass.fill")
         case .labBook: (String(localized: "Lab Book"), "books.vertical.fill")
         case .stress: (String(localized: "Stress"), "bolt.heart.fill")
         case .breathe: (String(localized: "Breathe"), "wind")
@@ -887,6 +889,8 @@ private enum MoreDestination: Hashable, CaseIterable {
         case .live:            LiveView()
         case .workouts:        WorkoutsView()
         case .liftLog:         LiftLogView()
+        case .calendar:        CalendarView()
+        case .weight:          WeightView()
         case .health:          HealthView()
         case .labBook:         LabBookView()
         case .stress:          StressView()

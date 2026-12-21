@@ -2738,7 +2738,6 @@ private struct SleepTimeEditor: View {
                 }
                 .buttonStyle(.noopPrimary)
                 .disabled(saving || !canSave)
-                .opacity(canSave ? 1 : 0.55)
             }
         }
         .padding(NoopMetrics.screenPadding)

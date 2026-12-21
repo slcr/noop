@@ -45,7 +45,7 @@ struct LiftSessionDetailSheet: View {
     }
 
     var body: some View {
-        ScreenScaffold(title: "Session", subtitle: subtitle) {
+        ScreenScaffold(title: "Session", subtitle: subtitle, isSheet: true, onClose: { dismiss() }) {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 if !loaded {
                     ComingSoon(what: "Reading the session…", symbol: "dumbbell")
@@ -298,18 +298,20 @@ struct LiftSessionDetailSheet: View {
     }
 
     private func setValueText(_ row: LiftSetRow) -> String {
-        let reps = row.reps.map(String.init) ?? "—"
-        guard let kg = row.weightKg else {
+        let reps = row.reps.map { LiftFormat.bareCount($0, isTimed: row.isTimed) } ?? "—"
+        guard let kg = row.weightKg, !(row.isTimed && kg == 0) else {
             // Bodyweight work: reps alone, with no fabricated tonnage behind it.
-            return String(localized: "\(reps) reps")
+            return row.isTimed ? reps : String(localized: "\(reps) reps")
         }
         return "\(LiftFormat.weight(kg, system: unitSystem)) × \(reps)"
     }
 
     private func bestSetText(_ summary: LiftMetrics.ExerciseSummary) -> String {
         guard let reps = summary.bestReps else { return "—" }
-        guard let kg = summary.bestWeightKg else { return String(localized: "\(reps) reps") }
-        return "\(LiftFormat.weight(kg, system: unitSystem)) × \(reps)"
+        guard let kg = summary.bestWeightKg, !(summary.isTimed && kg == 0) else {
+            return LiftFormat.count(reps, isTimed: summary.isTimed)
+        }
+        return "\(LiftFormat.weight(kg, system: unitSystem)) × \(LiftFormat.bareCount(reps, isTimed: summary.isTimed))"
     }
 
     /// How this exercise's volume compares with the last session that included it. The single most

@@ -71,6 +71,7 @@ struct AutomationsView: View {
             batteryCard
             #if os(iOS)
             syncReminderCard
+            liveRecordingCard
             #endif
             strainTargetCard
         }
@@ -416,6 +417,12 @@ struct AutomationsView: View {
                     if on { BatteryNotifier.requestAuthorization() }
                 }
             if behavior.batteryAlerts {
+                Text("Also tells you when NOOP has had no new data from your strap for 6 hours.")
+                    .font(StrandFont.caption)
+                    .foregroundStyle(StrandPalette.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if behavior.batteryAlerts {
                 ToggleRow(label: String(localized: "Predictive runtime warning"),
                           help: String(localized: "An early \"recharge tonight\" heads-up when the strap has about a day of estimated runtime left, at most once per discharge cycle. Turn off to keep only the 15% warning."),
                           isOn: $behavior.batteryPredictiveAlerts)
@@ -438,6 +445,21 @@ struct AutomationsView: View {
                 .onChangeCompat(of: behavior.syncReminder) { on in
                     if on { SyncReminder.requestAuthorization() }
                     model.rearmSyncReminder()
+                }
+        }
+    }
+    #endif
+
+    #if os(iOS)
+    private var liveRecordingCard: some View {
+        Section2(icon: "waveform.path.ecg", title: String(localized: "Live heart rate alert"),
+                 blurb: String(localized: "Tells you when heart rate stops arriving while it should be recorded: during a workout, or any time while Continuous HRV capture is on."),
+                 active: behavior.liveRecordingAlert) {
+            ToggleRow(label: String(localized: "Notify after 30 minutes without heart rate"),
+                      help: String(localized: "No sound. It stays quiet while the strap is charging. Your strap keeps its own history, so the next sync usually fills the gap."),
+                      isOn: $behavior.liveRecordingAlert)
+                .onChangeCompat(of: behavior.liveRecordingAlert) { on in
+                    if on { LiveRecordingAlert.requestAuthorization() }
                 }
         }
     }

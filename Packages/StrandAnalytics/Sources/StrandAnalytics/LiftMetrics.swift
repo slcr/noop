@@ -52,7 +52,7 @@ public enum LiftMetrics {
     /// exercises — 100 kg of leg press is not 100 kg of squat — and not comparable between people.
     public static func volumeLoadKg(_ sets: [LiftSetRow]) -> Double? {
         let total = sets.reduce(into: 0.0) { sum, s in
-            guard !s.isWarmup, let w = s.weightKg, let r = s.reps, w > 0, r > 0 else { return }
+            guard !s.isWarmup, !s.isTimed, let w = s.weightKg, let r = s.reps, w > 0, r > 0 else { return }
             sum += w * Double(r)
         }
         return total > 0 ? total : nil
@@ -105,9 +105,11 @@ public enum LiftMetrics {
         public let bestWeightKg: Double?
         public let bestReps: Int?
         public let bestEstimatedOneRepMaxKg: Double?
+        /// The exercise was a hold: `bestReps` is the longest one, in seconds.
+        public let isTimed: Bool
 
         public init(exercise: String, workingSets: Int, warmupSets: Int, volumeKg: Double?,
-                    bestWeightKg: Double?, bestReps: Int?, bestEstimatedOneRepMaxKg: Double?) {
+                    bestWeightKg: Double?, bestReps: Int?, bestEstimatedOneRepMaxKg: Double?, isTimed: Bool = false) {
             self.exercise = exercise
             self.workingSets = workingSets
             self.warmupSets = warmupSets
@@ -115,6 +117,7 @@ public enum LiftMetrics {
             self.bestWeightKg = bestWeightKg
             self.bestReps = bestReps
             self.bestEstimatedOneRepMaxKg = bestEstimatedOneRepMaxKg
+            self.isTimed = isTimed
         }
     }
 
@@ -134,7 +137,10 @@ public enum LiftMetrics {
 
             // Rank by estimated 1RM where possible; otherwise by raw weight, so an exercise logged
             // only at high reps still reports a best set rather than nothing.
+            let timed = working.last?.isTimed ?? false
             let best = working.max { a, b in
+                // A hold has no 1RM: the longest one is the best one.
+                if timed { return (a.reps ?? 0) < (b.reps ?? 0) }
                 let ea = estimatedOneRepMaxKg(weightKg: a.weightKg, reps: a.reps)
                 let eb = estimatedOneRepMaxKg(weightKg: b.weightKg, reps: b.reps)
                 if let ea, let eb { return ea < eb }
@@ -149,8 +155,9 @@ public enum LiftMetrics {
                 volumeKg: volumeLoadKg(rows),
                 bestWeightKg: best?.weightKg,
                 bestReps: best?.reps,
-                bestEstimatedOneRepMaxKg: estimatedOneRepMaxKg(weightKg: best?.weightKg,
-                                                               reps: best?.reps))
+                bestEstimatedOneRepMaxKg: timed ? nil
+                    : estimatedOneRepMaxKg(weightKg: best?.weightKg, reps: best?.reps),
+                isTimed: timed)
         }
     }
 

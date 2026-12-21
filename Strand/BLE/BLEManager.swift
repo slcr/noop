@@ -1004,6 +1004,10 @@ public final class BLEManager: NSObject, ObservableObject {
     // MARK: CoreBluetooth
     private var central: CBCentralManager!
     private var peripheral: CBPeripheral?
+    /// The radio state as CoreBluetooth last reported it, `.unknown` until the central exists or has called
+    /// back. Read-only: the stale-sync notice needs it from a background wake, where it asks nothing of the
+    /// strap and changes no connection behaviour.
+    var radioState: CBManagerState { central?.state ?? .unknown }
     /// Multi-WHOOP: when non-nil, the scan/discover path connects ONLY to the peripheral whose
     /// `identifier == preferredPeripheralUUID` and ignores every other discovered WHOOP. When nil
     /// (the only state a single-WHOOP user is ever in) the discover path is byte-for-byte unchanged —
@@ -3636,6 +3640,13 @@ public final class BLEManager: NSObject, ObservableObject {
             endMin: d.object(forKey: ContinuousHrvSchedule.quietEndKey) as? Int ?? ContinuousHrvSchedule.defaultEndMinutes)
     }
 
+    /// Whether heart rate is meant to be recorded right now with no screen open. Read by the "live heart rate
+    /// stopped" notice, which must stay quiet when nothing asked for readings.
+    var recordingWanted: Bool { continuousCaptureWantsNow() }
+    /// Sent when `recordingWanted` changes, as seen by the reconciler.
+    let recordingWantChanged = PassthroughSubject<Void, Never>()
+    private var lastRecordingWanted = false
+
     /// Single reconciler for the realtime-HR TOGGLE. The stream should be armed while EITHER a screen
     /// wants it (`screenWantsRealtime`) OR the continuous-capture preference wants it
     /// (`keepRealtimeForData`, window-gated by #927 overnight-only via `continuousCaptureWantsNow()`).
@@ -3645,7 +3656,12 @@ public final class BLEManager: NSObject, ObservableObject {
     /// reaches the strap once it's a WHOOP4 (custom channels open immediately) or a bonded 5/MG (puffin
     /// framing); otherwise the want is remembered and the post-bond branch arms it.
     private func reconcileRealtime() {
-        let want = screenWantsRealtime || continuousCaptureWantsNow()
+        let recording = continuousCaptureWantsNow()
+        if recording != lastRecordingWanted {
+            lastRecordingWanted = recording
+            recordingWantChanged.send()
+        }
+        let want = screenWantsRealtime || recording
         wantsRealtime = want   // keep-alive + post-bond arm-on-connect read this derived value
         guard want != realtimeArmed else { return }                      // no edge — nothing to send
         guard selectedModel.deviceFamily == .whoop4 || state.bonded else { return }   // can't reach the strap yet

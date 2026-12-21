@@ -180,6 +180,13 @@ public enum StrandPalette {
 
     // Charts and rings share the exact ramp. Adaptive accents keep small labels legible.
     public static let chargeColor = NoopVisualStyle.mint
+    // Exercise figure
+    public static let figureNear = Color(light: "#C3C8D1", dark: "#A9B1BF")
+    public static let figureFar = Color(light: "#9DA4B0", dark: "#7C8595")
+    public static let figureMuscle = Color(light: "#F2682C", dark: "#FF7A3D")
+    public static let figureProp = Color(light: "#D8B48A", dark: "#8A7258")
+    public static let figureWeight = Color(light: "#2B3140", dark: "#2A303D")
+
     public static let effortColor = NoopVisualStyle.iconOrange
     public static let restColor = NoopVisualStyle.iconViolet
     public static let chargeDeep = ScoreRamp.recovery.tip

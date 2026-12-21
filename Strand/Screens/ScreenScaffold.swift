@@ -23,6 +23,11 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
     /// Set to let `topBackground` scroll away with the content at this height, stretching on a pull.
     /// Nil keeps it fixed behind the scroll view.
     var topBackgroundScrollHeight: CGFloat? = nil
+    /// Set on a page shown as a sheet. A sheet has no bar above the title, so the title needs its own room
+    /// below the grabber.
+    var isSheet: Bool = false
+    /// Adds the round close button beside the title. For sheets that only show something, or save as you go.
+    var onClose: (() -> Void)? = nil
     /// Optional element pinned to the header's trailing edge (e.g. the strap-battery badge on Today).
     /// Defaults to `EmptyView` via the convenience init below, so other screens are unaffected.
     @ViewBuilder var trailing: () -> Trailing
@@ -70,7 +75,7 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
             .padding(.horizontal, NoopMetrics.screenHPadding)
             // The status bar (root tabs) or the back-button bar (pushed screens) already clears the top,
             // so the title starts close under it instead of leaving an empty band (2026-12-19).
-            .padding(.top, isPresented ? 0 : NoopMetrics.space2)
+            .padding(.top, isSheet ? NoopMetrics.sectionGap : isPresented ? 0 : NoopMetrics.space2)
             // The tab bar floats over the scroll content, so the last card sat hidden behind it.
             // Reserve extra bottom scroll room so every screen's final card clears the floating bar.
             .padding(.bottom, NoopMetrics.tabBarClearance)
@@ -146,7 +151,7 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
     }
 
     private var header: some View {
-        HStack(alignment: .center, spacing: 12) {
+        HStack(alignment: onClose == nil ? .center : .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 if let title {
                     // Match the liquid home's title face (SF Rounded 28) so every page's header reads
@@ -159,6 +164,17 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
             }
             Spacer(minLength: 0)
             trailing()
+            if let onClose {
+                Button(action: onClose) {
+                    Image(systemName: "xmark")
+                        .font(StrandFont.glyph(15, weight: .semibold))
+                        .foregroundStyle(StrandPalette.textPrimary)
+                        .frame(width: NoopMetrics.compactControlSize, height: NoopMetrics.compactControlSize)
+                }
+                .nativeLiquidGlassHeaderButton()
+                .keyboardShortcut(.cancelAction)
+                .accessibilityLabel("Close")
+            }
         }
     }
 }
@@ -168,11 +184,11 @@ extension ScreenScaffold where Trailing == EmptyView {
     /// call site (which never passed `trailing`) source-compatible.
     init(title: LocalizedStringKey?, subtitle: LocalizedStringKey? = nil,
          onRefresh: (() async -> Void)? = nil, lazy: Bool = false, topBackground: AnyView? = nil,
-         topBackgroundScrollHeight: CGFloat? = nil,
+         topBackgroundScrollHeight: CGFloat? = nil, isSheet: Bool = false, onClose: (() -> Void)? = nil,
          @ViewBuilder content: @escaping () -> Content) {
         self.init(title: title, subtitle: subtitle, onRefresh: onRefresh, lazy: lazy,
                   topBackground: topBackground, topBackgroundScrollHeight: topBackgroundScrollHeight,
-                  trailing: { EmptyView() }, content: content)
+                  isSheet: isSheet, onClose: onClose, trailing: { EmptyView() }, content: content)
     }
 }
 

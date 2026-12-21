@@ -66,7 +66,7 @@ struct LiftSessionEditSheet: View {
 
     var body: some View {
         ScreenScaffold(title: "Edit sets",
-                       subtitle: "Fix numbers, or add and remove sets. Sets left at 0 reps stay out of the figures, and only this session changes — not the program.") {
+                       subtitle: "Fix numbers, or add and remove sets. Sets left at 0 reps stay out of the figures, and only this session changes — not the program.", isSheet: true) {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 sessionRpeCard
                 ForEach(exercises.indices, id: \.self) { exerciseCard($0) }
@@ -113,7 +113,7 @@ struct LiftSessionEditSheet: View {
                     Text("Set").strandOverline()
                         .frame(width: LiftSessionView.setColumnWidth, alignment: .center)
                     Text(weightHeading).strandOverline().frame(maxWidth: .infinity, alignment: .leading)
-                    Text("Reps").strandOverline().frame(maxWidth: .infinity, alignment: .leading)
+                    Text(sets.first { $0.exercise == group.name }?.isTimed == true ? "Seconds" : "Reps").strandOverline().frame(maxWidth: .infinity, alignment: .leading)
                     Text("RPE").strandOverline().frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .lineLimit(1)
@@ -162,7 +162,7 @@ struct LiftSessionEditSheet: View {
                         .font(StrandFont.glyph(17, weight: .semibold))
                     Text("Add set").font(StrandFont.caption)
                 }
-                .foregroundStyle(canAdd ? StrandPalette.effortColor : StrandPalette.textTertiary)
+                .foregroundStyle(canAdd ? StrandPalette.accent : StrandPalette.textTertiary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
             }
@@ -263,7 +263,6 @@ struct LiftSessionEditSheet: View {
                 .buttonStyle(.noopPrimary)
                 .frame(maxWidth: 180)
                 .disabled(saving || !hasChanges)
-                .opacity(saving || !hasChanges ? NoopButtonMetrics.disabledOpacity : 1)
         }
     }
 
@@ -347,7 +346,8 @@ struct LiftSessionEditSheet: View {
                         secondaryMuscles: template.secondaryMuscles, setIndex: position + 1,
                         weightKg: kilograms(entry.form.weight, system), reps: repCount(entry.form.reps),
                         rpe: LiftFormat.number(entry.form.rpe), isWarmup: entry.form.isWarmup,
-                        startTs: nil, endTs: nil, restSec: nil, note: nil))
+                        startTs: nil, endTs: nil, restSec: nil, note: nil,
+                        isTimed: template.isTimed))
                     nextOrd += 1
                 }
             }

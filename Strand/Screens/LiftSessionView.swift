@@ -1,5 +1,6 @@
 import SwiftUI
 import StrandDesign
+import StrandAnalytics
 import WhoopStore
 
 // The workout sheet: every exercise and every set of the session, on one scrollable page.
@@ -39,6 +40,8 @@ struct LiftSessionView: View {
     /// Program lines whose set count this session changed, read when the finish sheet opens.
     @State private var setCountChanges: [LiftSessionController.SetCountChange] = []
     @State private var addingExercise = false
+    /// The exercise whose instructions are open.
+    @State private var explaining: ExerciseDetailTarget?
     /// The card to bring into view once an exercise has been added — the new one, at the end.
     @State private var scrollTarget: Int?
 
@@ -99,6 +102,7 @@ struct LiftSessionView: View {
             draft = draft.filter { $0.key == now }
         }
         .sheet(isPresented: $showingFinish) { finishSheet }
+        .sheet(item: $explaining) { ExerciseDetailSheet(name: $0.name) }
     }
 
     // MARK: - The scrollable sheet
@@ -115,7 +119,7 @@ struct LiftSessionView: View {
                     Color.clear.frame(height: 8)
                 }
                 .padding(.horizontal, NoopMetrics.screenPadding)
-                .padding(.top, 18)
+                .padding(.top, NoopMetrics.sectionGap)
             }
             .onChange(of: engine.currentSlot) { slot in
                 // Follow the session down the sheet, but only when it moves on its own — scrolling
@@ -130,8 +134,11 @@ struct LiftSessionView: View {
             }
             .sheet(isPresented: $addingExercise) {
                 LiftSessionExerciseSheet { name, primary, secondaries in
+                    let known = ExerciseCatalog.match(name)
                     guard session.addExercise(name, primaryMuscle: primary,
-                                              secondaryMuscles: secondaries) else { return }
+                                              secondaryMuscles: secondaries,
+                                              isTimed: known?.isTimed ?? false,
+                                              count: known?.isTimed == true ? known?.count ?? 0 : 0) else { return }
                     scrollTarget = (session.engine?.plan.count ?? 1) - 1
                 }
             }
@@ -152,7 +159,7 @@ struct LiftSessionView: View {
                     .font(StrandFont.glyph(17, weight: .semibold))
                 Text("Add exercise").font(StrandFont.body)
             }
-            .foregroundStyle(canAdd ? StrandPalette.effortColor : StrandPalette.textTertiary)
+            .foregroundStyle(canAdd ? StrandPalette.accent : StrandPalette.textTertiary)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
             .background(
@@ -182,15 +189,30 @@ struct LiftSessionView: View {
     private func exerciseCard(_ engine: LiftSessionEngine, index: Int, item: LiftPlanItem) -> some View {
         NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(item.exercise)
-                        .font(StrandFont.headline)
-                        .foregroundStyle(StrandPalette.textPrimary)
-                    Text(LiftMuscleSummary.line(primary: item.primaryMuscle,
-                                                secondaries: item.secondaryMuscles))
-                        .font(StrandFont.caption)
-                        .foregroundStyle(StrandPalette.textTertiary)
+                Button { explaining = ExerciseDetailTarget(name: item.exercise) } label: {
+                    HStack(spacing: 12) {
+                        ExerciseThumbnail(name: item.exercise,
+                                          animated: engine.currentSlot?.exerciseIndex == index)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(item.exercise)
+                                .font(StrandFont.headline)
+                                .foregroundStyle(StrandPalette.textPrimary)
+                                .multilineTextAlignment(.leading)
+                            Text(LiftMuscleSummary.line(primary: item.primaryMuscle,
+                                                        secondaries: item.secondaryMuscles))
+                                .font(StrandFont.caption)
+                                .foregroundStyle(StrandPalette.textTertiary)
+                                .multilineTextAlignment(.leading)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "info.circle")
+                            .font(StrandFont.glyph(15, weight: .regular))
+                            .foregroundStyle(StrandPalette.textTertiary)
+                    }
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .accessibilityHint(Text("Shows how the exercise is done"))
                 if let note = item.note, !note.isEmpty {
                     Text(note)
                         .font(StrandFont.footnote)
@@ -205,7 +227,7 @@ struct LiftSessionView: View {
                                     in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 }
 
-                columnHeadings
+                columnHeadings(isTimed: item.isTimed)
 
                 ForEach(engine.slots(forExercise: index), id: \.self) { slot in
                     setRow(engine, slot: slot)
@@ -242,7 +264,7 @@ struct LiftSessionView: View {
                         .font(StrandFont.glyph(17, weight: .semibold))
                     Text("Add set").font(StrandFont.caption)
                 }
-                .foregroundStyle(canAdd ? StrandPalette.effortColor : StrandPalette.textTertiary)
+                .foregroundStyle(canAdd ? StrandPalette.accent : StrandPalette.textTertiary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
             }
@@ -283,12 +305,12 @@ struct LiftSessionView: View {
     /// labels sit over the four things they name.
     private static let tickColumnWidth: CGFloat = 30
 
-    private var columnHeadings: some View {
+    private func columnHeadings(isTimed: Bool) -> some View {
         HStack(spacing: 8) {
             Text("Set").strandOverline()
                 .frame(width: Self.setColumnWidth, alignment: .center)
             Text(weightHeading).strandOverline().frame(maxWidth: .infinity, alignment: .leading)
-            Text("Reps").strandOverline().frame(maxWidth: .infinity, alignment: .leading)
+            Text(isTimed ? "Seconds" : "Reps").strandOverline().frame(maxWidth: .infinity, alignment: .leading)
             Text("RPE").strandOverline().frame(maxWidth: .infinity, alignment: .leading)
             Color.clear.frame(width: Self.tickColumnWidth)
         }
@@ -606,8 +628,15 @@ struct LiftSessionView: View {
     private func stageClock(_ engine: LiftSessionEngine) -> some View {
         switch engine.stage {
         case .working:
-            clock(String(localized: "This set"), tint: StrandPalette.statusPositive) {
-                $0 - engine.stageStartedAt
+            if let target = session.holdTarget, target > 0 {
+                // Counts down to the planned hold, then waits at zero: the set ends when it is tapped.
+                clock(String(localized: "Hold"), tint: StrandPalette.statusPositive) {
+                    engine.holdRemaining(now: $0, target: target) ?? 0
+                }
+            } else {
+                clock(String(localized: "This set"), tint: StrandPalette.statusPositive) {
+                    $0 - engine.stageStartedAt
+                }
             }
         case .resting:
             // "Rest period", never "Rest": the catalog's "Rest" key is NOOP's SLEEP metric, so this
@@ -640,7 +669,7 @@ struct LiftSessionView: View {
         let answered = (unfinished == 0 || unfinishedChoice != nil)
             && (!asksAboutProgram || programChoice != nil)
         return ScreenScaffold(title: "Finish session",
-                              subtitle: "One number for the whole session, so a leg day can be compared with a run.") {
+                              subtitle: "One number for the whole session, so a leg day can be compared with a run.", isSheet: true) {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 NoopCard {
                     VStack(alignment: .leading, spacing: NoopMetrics.gap) {
@@ -665,7 +694,6 @@ struct LiftSessionView: View {
                 Button("Save session") { Task { await save() } }
                     .buttonStyle(.noopPrimary)
                     .disabled(saving || !answered)
-                    .opacity(saving || !answered ? NoopButtonMetrics.disabledOpacity : 1)
                 if !answered {
                     Text("Choose an option above to save.")
                         .font(StrandFont.footnote)
@@ -802,7 +830,9 @@ struct LiftSessionView: View {
                                                       exercise: exercise,
                                                       before: engine.startTs)) ?? []
             var bySet: [Int: LiftSetCarry] = [:]
-            for r in rows where !r.isWarmup {
+            // A count logged as repetitions says nothing about how long to hold, nor the reverse.
+            let timed = engine.plan.first { $0.exercise == exercise }?.isTimed ?? false
+            for r in rows where !r.isWarmup && r.isTimed == timed {
                 bySet[r.setIndex] = LiftSetCarry(weightKg: r.weightKg, reps: r.reps)
             }
             out[exercise] = bySet
@@ -857,7 +887,7 @@ struct LiftSessionView: View {
                 secondaryMuscles: item?.secondaryMuscles ?? [],
                 setIndex: s.slot.setIndex, weightKg: s.weightKg, reps: s.reps, rpe: s.rpe,
                 isWarmup: s.isWarmup, startTs: s.startTs, endTs: s.endTs,
-                restSec: s.restSec, note: nil)
+                restSec: s.restSec, note: nil, isTimed: item?.isTimed ?? false)
         }
         _ = try? await store.upsertLiftSets(rows)
         await writeProgram(store: store, plan: engine.plan, sets: finished)

@@ -54,7 +54,8 @@
     "v51-coach-conversations",
     "v52-ride-discipline",
     "v52.1-repair-ride-default",
-    "v53-existing-cycling-as-gravel"
+    "v53-existing-cycling-as-gravel",
+    "v54-workout-plan"
   ],
   "tables": {
     "appleDaily": {
@@ -257,7 +258,8 @@
         {"name": "note", "affinity": "TEXT", "notNull": false, "default": null},
         {"name": "createdAt", "affinity": "INTEGER", "notNull": true, "default": null},
         {"name": "updatedAt", "affinity": "INTEGER", "notNull": true, "default": null},
-        {"name": "archived", "affinity": "INTEGER", "notNull": true, "default": "0"}
+        {"name": "archived", "affinity": "INTEGER", "notNull": true, "default": "0"},
+        {"name": "weekdayMask", "affinity": "INTEGER", "notNull": true, "default": "0"}
       ],
       "primaryKey": ["id"],
       "indices": [
@@ -277,7 +279,8 @@
         {"name": "targetRpe", "affinity": "REAL", "notNull": false, "default": null},
         {"name": "targetWeightKg", "affinity": "REAL", "notNull": false, "default": null},
         {"name": "restSec", "affinity": "INTEGER", "notNull": false, "default": null},
-        {"name": "note", "affinity": "TEXT", "notNull": false, "default": null}
+        {"name": "note", "affinity": "TEXT", "notNull": false, "default": null},
+        {"name": "isTimed", "affinity": "INTEGER", "notNull": true, "default": "0"}
       ],
       "primaryKey": ["id"],
       "indices": [
@@ -319,7 +322,8 @@
         {"name": "startTs", "affinity": "INTEGER", "notNull": false, "default": null},
         {"name": "endTs", "affinity": "INTEGER", "notNull": false, "default": null},
         {"name": "restSec", "affinity": "INTEGER", "notNull": false, "default": null},
-        {"name": "note", "affinity": "TEXT", "notNull": false, "default": null}
+        {"name": "note", "affinity": "TEXT", "notNull": false, "default": null},
+        {"name": "isTimed", "affinity": "INTEGER", "notNull": true, "default": "0"}
       ],
       "primaryKey": ["id"],
       "indices": [

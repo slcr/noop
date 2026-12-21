@@ -24,7 +24,7 @@ final class LiftSessionController: ObservableObject {
 
     /// The running session, or nil when none is in flight. Every change re-arms the rest's timers
     /// (`scheduleRestTimers`), which only act when the rest itself changed.
-    @Published private(set) var engine: LiftSessionEngine? { didSet { scheduleRestTimers() } }
+    @Published private(set) var engine: LiftSessionEngine? { didSet { scheduleRestTimers(); scheduleHoldTimer() } }
     @Published private(set) var programId: String?
     @Published private(set) var programName: String?
     /// True while the full sheet is presented; false when minimised to the bottom bar.
@@ -92,6 +92,9 @@ final class LiftSessionController: ObservableObject {
     /// and hands it over; until it does (a session resumed straight into the bar after a relaunch, say)
     /// the grey numbers fall through to the program's target, which is the layer below.
     @Published private var lastSession: [String: [Int: LiftSetCarry]] = [:]
+    /// The running hold's end buzz, and the hold it was set for — see `scheduleHoldTimer`.
+    private var holdTimer: Task<Void, Never>?
+    private var scheduledHoldStart: Int?
     /// The running rest's warning and end, and the end they were set for — see `scheduleRestTimers`.
     private var restTimers: [Task<Void, Never>] = []
     private var scheduledRestEnd: Int?
@@ -112,6 +115,8 @@ final class LiftSessionController: ObservableObject {
     /// mistaken for each other on a wrist that has been knocked about all session.
     static let advanceConfirmBuzzes: UInt8 = 1
     static let restWarningBuzzes: UInt8 = 3
+    /// Two pulses: a hold has lasted its planned time.
+    static let holdDoneBuzzes: UInt8 = 2
     /// How long before the rest ends the warning fires.
     static let restWarningLeadSec = 5
     /// A strap double-tap this soon after the last one the session acted on is taken as a knock. See
@@ -350,9 +355,10 @@ final class LiftSessionController: ObservableObject {
             LiftFormat.trim(LiftFormat.display(fromKilograms: $0, system: system))
             + " " + LiftFormat.weightUnit(system)
         }
+        let timed = engine?.planItem(for: slot)?.isTimed == true
         switch (shown.reps, weight) {
-        case (let r?, let w?): return "\(r) x \(w)"
-        case (let r?, nil):    return String(localized: "\(r) reps")
+        case (let r?, let w?): return "\(LiftFormat.bareCount(r, isTimed: timed)) x \(w)"
+        case (let r?, nil):    return LiftFormat.count(r, isTimed: timed)
         case (nil, let w?):    return w
         case (nil, nil):       return nil
         }
@@ -441,11 +447,13 @@ final class LiftSessionController: ObservableObject {
     /// numbers are typed — or last session's numbers, when the exercise has been done before. It
     /// carries the id its program line will have if finishing adds it. Returns whether it was added.
     @discardableResult
-    func addExercise(_ name: String, primaryMuscle: LiftMuscle?, secondaryMuscles: [LiftMuscle]) -> Bool {
+    func addExercise(_ name: String, primaryMuscle: LiftMuscle?, secondaryMuscles: [LiftMuscle],
+                     isTimed: Bool = false, count: Int = 0) -> Bool {
         let line = LiftPlanItem(exercise: name, primaryMuscle: primaryMuscle,
                                 secondaryMuscles: secondaryMuscles.filter { $0 != primaryMuscle },
-                                targetSets: 1, targetRepsLow: 0, targetWeightKg: 0,
-                                programItemId: UUID().uuidString, addedInSession: true)
+                                targetSets: 1, targetRepsLow: count, targetWeightKg: 0,
+                                programItemId: UUID().uuidString, addedInSession: true,
+                                isTimed: isTimed)
         guard engine?.addExercise(line) == true else { return false }
         persist()
         return true
@@ -646,7 +654,7 @@ final class LiftSessionController: ObservableObject {
                     id: id, deviceId: deviceId, programId: programId, ord: next + offset,
                     exercise: line.exercise, targetSets: line.targetSets,
                     targetRepsLow: 0, targetRepsHigh: nil, targetRpe: nil, targetWeightKg: 0,
-                    restSec: nil, note: nil))
+                    restSec: nil, note: nil, isTimed: line.isTimed))
             }
         }
         return applyingHeaviestSets(sets, plan: plan, to: lines)
@@ -688,6 +696,30 @@ final class LiftSessionController: ObservableObject {
         if let end = times.end {
             restTimers.append(after(end) { $0.restDidEnd() })
         }
+    }
+
+    /// Buzz once when the hold being worked has lasted its time: nobody can read a phone in a plank. The set
+    /// itself stays open until it is tapped done, so holding on longer is never cut short.
+    private func scheduleHoldTimer() {
+        let started: Int? = {
+            guard let engine, case .working(let slot) = engine.stage,
+                  engine.planItem(for: slot)?.isTimed == true else { return nil }
+            return engine.stageStartedAt
+        }()
+        guard started != scheduledHoldStart else { return }
+        scheduledHoldStart = started
+        holdTimer?.cancel()
+        holdTimer = nil
+        guard let started, let target = holdTarget, target > 0,
+              started + target > Self.unixNow else { return }
+        holdTimer = after(started + target) { $0.buzz(LiftSessionController.holdDoneBuzzes) }
+    }
+
+    /// How long the hold being worked should last: what was typed for it, else its grey number.
+    var holdTarget: Int? {
+        guard let engine, case .working(let slot) = engine.stage,
+              engine.planItem(for: slot)?.isTimed == true else { return nil }
+        return pendingValues[slot]?.reps ?? values(of: slot).reps
     }
 
     /// When a rest's warning and end fire, in unix seconds. The warning comes `restWarningLeadSec` before the

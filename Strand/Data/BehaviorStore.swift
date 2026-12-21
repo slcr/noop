@@ -62,6 +62,12 @@ final class BehaviorStore: ObservableObject {
     /// OFF: permission granted for another alert does not opt the user into this new automation.
     @Published var syncReminder: Bool { didSet { d.set(syncReminder, forKey: K.syncReminder) } }
 
+    // MARK: Live heart rate stopped (iOS)
+    /// A notice when heart rate that should be recorded has not arrived for 30 minutes
+    /// (`LiveRecordingAlertPolicy`). Default ON: it only ever arms while Continuous HRV capture or a workout is
+    /// running, which the user switched on themselves, and iOS shows it only with notifications allowed.
+    @Published var liveRecordingAlert: Bool { didSet { d.set(liveRecordingAlert, forKey: K.liveRecordingAlert) } }
+
     private let d = UserDefaults.standard
     private enum K {
         static let dtAction = "behavior.doubleTapAction"
@@ -86,6 +92,7 @@ final class BehaviorStore: ObservableObject {
         static let batteryPredictiveAlerts = "behavior.batteryPredictiveAlerts"
         static let strainTargetNudge = "behavior.strainTargetNudge"
         static let syncReminder = "behavior.syncReminder"
+        static let liveRecordingAlert = "behavior.liveRecordingAlert"
     }
 
     init() {
@@ -109,6 +116,7 @@ final class BehaviorStore: ObservableObject {
         batteryPredictiveAlerts = d.object(forKey: K.batteryPredictiveAlerts) as? Bool ?? true
         strainTargetNudge = d.object(forKey: K.strainTargetNudge) as? Bool ?? false
         syncReminder = d.object(forKey: K.syncReminder) as? Bool ?? false
+        liveRecordingAlert = d.object(forKey: K.liveRecordingAlert) as? Bool ?? true
     }
 
     // MARK: Charge baseline recalibration

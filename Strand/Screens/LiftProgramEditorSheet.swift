@@ -21,6 +21,8 @@ struct LiftProgramEditorSheet: View {
 
     @State private var name: String = ""
     @State private var note: String = ""
+    /// Planned weekdays, as `LiftProgramRow.weekdayMask` stores them.
+    @State private var weekdayMask = 0
     /// The exercise lines, in display order. `ord` is assigned from the array index on save, so
     /// reordering is just moving an element.
     @State private var items: [LiftProgramItemRow] = []
@@ -45,7 +47,8 @@ struct LiftProgramEditorSheet: View {
     var body: some View {
         ScreenScaffold(
             title: isNew ? "New program" : "Edit program",
-            subtitle: "Your targets for each exercise. What you actually lift is recorded when you run it."
+            subtitle: "Your targets for each exercise. What you actually lift is recorded when you run it.",
+            isSheet: true
         ) {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 detailsSection
@@ -100,6 +103,7 @@ struct LiftProgramEditorSheet: View {
                             .foregroundStyle(StrandPalette.textPrimary)
                             .focused($focused, equals: .note)
                     }
+                    field("Planned on") { WeekdayPicker(mask: $weekdayMask) }
                 }
             }
         }
@@ -139,11 +143,13 @@ struct LiftProgramEditorSheet: View {
                 Button {
                     editingItem = ItemEditTarget(id: item.id, item: item)
                 } label: {
+                    HStack(alignment: .top, spacing: 12) {
+                    ExerciseThumbnail(name: item.exercise, size: 48)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(item.exercise)
                             .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
-                        Text(targetSummary(item))
+                        Text(LiftTargets.summary(item, system: unitSystem))
                             .font(StrandFont.caption)
                             .foregroundStyle(StrandPalette.textSecondary)
                         if let note = item.note, !note.isEmpty {
@@ -154,6 +160,7 @@ struct LiftProgramEditorSheet: View {
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -187,28 +194,6 @@ struct LiftProgramEditorSheet: View {
                 .foregroundStyle(StrandPalette.textSecondary)
             }
         }
-    }
-
-    /// "4 × 8 · 60 kg · 2:00 rest" — only the parts that were actually filled in.
-    private func targetSummary(_ item: LiftProgramItemRow) -> String {
-        var parts: [String] = []
-        if let sets = item.targetSets {
-            if let reps = item.targetRepsLow {
-                parts.append("\(sets) × \(reps)")
-            } else {
-                parts.append(String(localized: "\(sets) sets"))
-            }
-        }
-        if let kg = item.targetWeightKg {
-            parts.append(LiftFormat.weight(kg, system: unitSystem))
-        }
-        if let rpe = item.targetRpe {
-            parts.append(String(localized: "max RPE \(LiftFormat.trim(rpe))"))
-        }
-        if let rest = item.restSec {
-            parts.append(String(localized: "\(LiftFormat.duration(rest)) rest"))
-        }
-        return parts.isEmpty ? String(localized: "No targets set") : parts.joined(separator: " · ")
     }
 
     // MARK: - Delete
@@ -245,7 +230,6 @@ struct LiftProgramEditorSheet: View {
                 .buttonStyle(.noopPrimary)
                 .frame(maxWidth: 160)
                 .disabled(!canSave)
-                .opacity(canSave ? 1 : NoopButtonMetrics.disabledOpacity)
                 .accessibilityLabel("Save program")
         }
     }
@@ -284,6 +268,7 @@ struct LiftProgramEditorSheet: View {
         guard let program else { return }
         name = program.name
         note = program.note ?? ""
+        weekdayMask = program.weekdayMask
         guard let store = await repo.storeHandle() else { return }
         items = (try? await store.liftProgramItems(programId: program.id)) ?? []
     }
@@ -304,7 +289,8 @@ struct LiftProgramEditorSheet: View {
             note: trimmedNote.isEmpty ? nil : trimmedNote,
             createdAt: program?.createdAt ?? now,
             updatedAt: now,
-            archived: program?.archived ?? false
+            archived: program?.archived ?? false,
+            weekdayMask: weekdayMask
         )
         _ = try? await store.upsertLiftPrograms([row])
 
@@ -322,7 +308,8 @@ struct LiftProgramEditorSheet: View {
                 targetRpe: item.targetRpe,
                 targetWeightKg: item.targetWeightKg,
                 restSec: item.restSec,
-                note: item.note
+                note: item.note,
+                isTimed: item.isTimed
             )
         }
         _ = try? await store.replaceLiftProgramItems(programId: id, items: ordered)

@@ -26,6 +26,10 @@ struct LiftLogView: View {
     /// The program being created or edited (nil = the editor is closed).
     @State private var editing: ProgramEditTarget?
     @State private var importing = false
+    @State private var planning = false
+    @State private var browsing = false
+    /// Each planned program's exercises, for the "today" card.
+    @State private var plannedItems: [String: [LiftProgramItemRow]] = [:]
     /// The live session, owned at the app root so it survives this screen going away.
     @EnvironmentObject private var session: LiftSessionController
     /// Recent finished sessions, newest first.
@@ -45,6 +49,7 @@ struct LiftLogView: View {
             topBackground: liquidScaffoldSky()
         ) {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
+                todaySection
                 programsSection
                 weekSection
                 historySection
@@ -63,11 +68,78 @@ struct LiftLogView: View {
                 await load()
             }
         }
+        .sheet(isPresented: $planning) {
+            WorkoutPlanSheet { await load() }
+        }
+        .sheet(isPresented: $browsing) { ExerciseLibrarySheet() }
         .sheet(isPresented: $importing) {
             LiftProgramImportSheet { await load() }
         }
         .sheet(item: $viewing) { target in
             LiftSessionDetailSheet(session: target.session) { await load() }
+        }
+    }
+
+    // MARK: - Planned today
+
+    @ViewBuilder
+    private var todaySection: some View {
+        let today = programs.filter { $0.isPlanned(onWeekday: PlanWeekdays.today()) }
+        if !today.isEmpty {
+            VStack(alignment: .leading, spacing: NoopMetrics.gap) {
+                SectionHeader("Planned today", overline: "Workout plan")
+                ForEach(today, id: \.id) { todayCard($0) }
+            }
+        }
+    }
+
+    private func todayCard(_ program: LiftProgramRow) -> some View {
+        let items = plannedItems[program.id] ?? []
+        let done = history.contains {
+            $0.programId == program.id
+                && Calendar.current.isDateInToday(Date(timeIntervalSince1970: TimeInterval($0.startTs)))
+        }
+        return NoopCard {
+            VStack(alignment: .leading, spacing: 14) {
+                NavigationLink {
+                    LiftProgramDetailView(programId: program.id)
+                        .background(StrandPalette.surfaceBase.ignoresSafeArea())
+                } label: {
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(program.name)
+                                    .font(StrandFont.title2).foregroundStyle(StrandPalette.textPrimary)
+                                Text("\(items.count) exercises · about \(WorkoutPlanner.estimatedMinutes(items)) min")
+                                    .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                            }
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right")
+                                .font(StrandFont.glyph(12, weight: .semibold))
+                                .foregroundStyle(StrandPalette.textTertiary)
+                                .accessibilityHidden(true)
+                        }
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 8) {
+                                ForEach(items, id: \.id) { ExerciseThumbnail(name: $0.exercise, size: 64) }
+                            }
+                        }
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                if done {
+                    Label("Done today", systemImage: "checkmark.circle.fill")
+                        .font(StrandFont.headline)
+                        .foregroundStyle(StrandPalette.statusPositive)
+                } else {
+                    Button { Task { await session.start(program: program, repo: repo) } } label: {
+                        Label(session.isActive ? "Running" : "Start", systemImage: "play.fill")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.noopPrimary)
+                }
+            }
         }
     }
 
@@ -95,6 +167,11 @@ struct LiftLogView: View {
                 }
             }
 
+            Button { planning = true } label: {
+                Label("Create a workout plan", systemImage: "calendar.badge.plus")
+            }
+            .buttonStyle(NoopButtonStyle(programs.isEmpty ? .primary : .secondary, fullWidth: true))
+
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: NoopMetrics.rowSpacing) {
                     newProgramButton(fullWidth: true).fixedSize(horizontal: true, vertical: false)
@@ -106,6 +183,11 @@ struct LiftLogView: View {
                     importProgramButton(fullWidth: true)
                 }
             }
+
+            Button { browsing = true } label: {
+                Label("Browse exercises", systemImage: "figure.strengthtraining.traditional")
+            }
+            .buttonStyle(NoopButtonStyle(.secondary, fullWidth: true))
         }
     }
 
@@ -139,8 +221,10 @@ struct LiftLogView: View {
 
     private func programRow(_ program: LiftProgramRow) -> some View {
         HStack(spacing: NoopMetrics.gap) {
-            Button {
-                editing = ProgramEditTarget(id: program.id, program: program)
+            // A pushed page (see `LiftProgramDetailView`): it starts the session, which the root presents.
+            NavigationLink {
+                LiftProgramDetailView(programId: program.id)
+                    .background(StrandPalette.surfaceBase.ignoresSafeArea())
             } label: {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(program.name)
@@ -152,56 +236,24 @@ struct LiftLogView: View {
                             .foregroundStyle(StrandPalette.textSecondary)
                             .lineLimit(2)
                     }
+                    if let days = PlanWeekdays.summary(program.weekdayMask) {
+                        Label(days, systemImage: "calendar")
+                            .font(StrandFont.caption)
+                            .foregroundStyle(StrandPalette.effortColor)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
 
-            Button(session.isActive ? "Running" : "Start") { Task { await start(program) } }
+            Button(session.isActive ? "Running" : "Start") { Task { await session.start(program: program, repo: repo) } }
                 .buttonStyle(.noopPrimary)
                 .frame(maxWidth: 104)
                 .accessibilityLabel("Start this program")
         }
         .padding(.horizontal, NoopMetrics.cardPadding)
         .padding(.vertical, 14)
-    }
-
-    // MARK: - Start a session
-
-    /// Flatten a program into the plan the session runs. The plan is SNAPSHOT at start: editing or
-    /// deleting the program mid-session cannot change what is being tapped through.
-    private func start(_ program: LiftProgramRow) async {
-        guard let store = await repo.storeHandle() else { return }
-        let items = (try? await store.liftProgramItems(programId: program.id)) ?? []
-        guard !items.isEmpty else { return }
-        let vocabulary = (try? await store.liftExercises(deviceId: repo.deviceId)) ?? []
-
-        let plan = items.map { item -> LiftPlanItem in
-            // The classification comes from the exercise vocabulary, which is the one place that owns
-            // it — the program line deliberately stores no muscle of its own to drift from.
-            let known = vocabulary.first { $0.name == item.exercise }
-            return LiftPlanItem(exercise: item.exercise,
-                                primaryMuscle: known?.primaryMuscle,
-                                secondaryMuscles: known?.secondaryMuscles ?? [],
-                                targetSets: item.targetSets,
-                                restSec: item.restSec,
-                                targetRepsLow: item.targetRepsLow,
-                                targetRepsHigh: item.targetRepsHigh,
-                                targetRpe: item.targetRpe,
-                                targetWeightKg: item.targetWeightKg,
-                                note: item.note,
-                                // Carried so a set added or dropped mid-session can be written back
-                                // onto the line it came from, and be there next time.
-                                programItemId: item.id)
-        }
-        // Refuse to start a second session over a running one: two live sessions would both claim
-        // the strap gesture and both write the in-flight snapshot.
-        guard !session.isActive else {
-            session.isPresented = true
-            return
-        }
-        session.start(plan: plan, programId: program.id, programName: program.name)
     }
 
     // MARK: - This week, per muscle
@@ -372,6 +424,11 @@ struct LiftLogView: View {
         weekCounts = (try? await store.liftSetCounts(deviceId: repo.deviceId,
                                                       fromTs: now - 7 * 86_400,
                                                       toTs: now).fractional) ?? [:]
+        var planned: [String: [LiftProgramItemRow]] = [:]
+        for program in programs where program.isPlanned(onWeekday: PlanWeekdays.today()) {
+            planned[program.id] = (try? await store.liftProgramItems(programId: program.id)) ?? []
+        }
+        plannedItems = planned
         loaded = true
     }
 }

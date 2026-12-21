@@ -67,6 +67,8 @@ enum LiftSessionPersistence {
             /// True for a line added during the session. Absent from a snapshot written before lines
             /// could be added, which decodes to nil: a line from the program.
             var addedInSession: Bool?
+            /// True for a hold, whose counts are seconds. Absent (nil) means repetitions.
+            var isTimed: Bool?
         }
 
         /// The stage as a flat, forward-compatible record rather than an encoded enum: a persisted
@@ -156,7 +158,8 @@ enum LiftSessionPersistence {
                                   note: $0.note,
                                   programItemId: $0.programItemId,
                                   // Written only when true, so a session nobody added to encodes as before.
-                                  addedInSession: $0.addedInSession ? true : nil)
+                                  addedInSession: $0.addedInSession ? true : nil,
+                                  isTimed: $0.isTimed ? true : nil)
             },
             stage: box(engine.stage),
             sets: engine.sets.map {
@@ -210,7 +213,8 @@ enum LiftSessionPersistence {
                          targetWeightKg: $0.targetWeightKg,
                          note: $0.note,
                          programItemId: $0.programItemId,
-                         addedInSession: $0.addedInSession ?? false)
+                         addedInSession: $0.addedInSession ?? false,
+                         isTimed: $0.isTimed ?? false)
         }
         let sets = s.sets.map {
             LiftRecordedSet(exerciseIndex: $0.exerciseIndex, setIndex: $0.setIndex,

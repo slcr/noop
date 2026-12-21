@@ -610,7 +610,7 @@ private struct MarkerDetailView: View {
                        // row-per-reading history list). The LazyVStack path builds the off-screen history
                        // rows on demand — byte-identical layout — so a marker with many readings doesn't
                        // materialise its whole list before the trend chart is on screen.
-                       lazy: true) {
+                       lazy: true, isSheet: true) {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 trendSection
                 if !numericReadings.isEmpty { compareSection }
@@ -988,7 +988,7 @@ private struct LabBookDisclaimerView: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        ScreenScaffold(title: "About Lab Book", subtitle: "A private notebook, not a medical service.") {
+        ScreenScaffold(title: "About Lab Book", subtitle: "A private notebook, not a medical service.", isSheet: true) {
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                 bullet(String(localized: "NOOP stores and lines up the numbers you enter yourself. It does not test you, read your results, give medical advice, or diagnose anything."))
                 bullet(String(localized: "Anything you see here (including any side-by-side trend) is your own information shown back to you. It's an association, never a cause, and never a medical finding."))

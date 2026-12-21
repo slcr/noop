@@ -2630,7 +2630,7 @@ private struct LiquidBatteryButton: View {
     }
 }
 
-private extension View {
+extension View {
     /// Platform-owned Home-header button chrome. Older releases keep the same circular geometry with a native material.
     @ViewBuilder
     func nativeLiquidGlassHeaderButton() -> some View {

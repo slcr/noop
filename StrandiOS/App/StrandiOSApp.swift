@@ -123,6 +123,8 @@ struct StrandiOSApp: App {
                 model?.live.append(log: AppModel.stamped(line))
             })
         _liftSession = StateObject(wrappedValue: liftSession)
+        // Says so when heart rate that should be recorded stops arriving (Automations → Live heart rate alert).
+        LiveRecordingAlert.shared.attach(to: model, lift: liftSession)
         let liftActivity = LiftLiveActivityController(log: { [weak model] line in
             model?.live.append(log: AppModel.stamped(line))
         })
