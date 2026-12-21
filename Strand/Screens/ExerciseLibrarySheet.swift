@@ -9,7 +9,10 @@ import WhoopStore
 /// The equipment at home, remembered for the plan and the library.
 enum WorkoutEquipmentPrefs {
     static let key = "workoutPlan.equipment"
-    static let defaultValue = "bodyweight,wallBars,dumbbells"
+    static let defaultValue = "bodyweight,wallBars,dumbbells,band,rings,abWheel,pushUpBars,yogaMat,gravelBike"
+
+    /// What is set up right now, for code outside a view.
+    static var current: Set<ExerciseEquipment> { decode(UserDefaults.standard.string(forKey: key) ?? defaultValue) }
 
     static func decode(_ raw: String) -> Set<ExerciseEquipment> {
         Set(raw.split(separator: ",").compactMap { ExerciseEquipment(rawValue: String($0)) }).union([.bodyweight])
@@ -58,6 +61,7 @@ struct ExerciseLibrarySheet: View {
     @AppStorage(WorkoutEquipmentPrefs.key) private var equipmentRaw = WorkoutEquipmentPrefs.defaultValue
     @State private var query = ""
     @State private var onlyMine = true
+    @State private var choosingEquipment = false
     @State private var explaining: ExerciseDetailTarget?
 
     private var matches: [CatalogExercise] {
@@ -86,6 +90,7 @@ struct ExerciseLibrarySheet: View {
                 .tint(StrandPalette.accent)
                 .font(StrandFont.body)
                 .foregroundStyle(StrandPalette.textPrimary)
+            if onlyMine { equipmentCard }
             ForEach(ExercisePattern.allCases, id: \.self) { pattern in
                 let group = matches.filter { $0.pattern == pattern }
                 if !group.isEmpty {
@@ -115,6 +120,36 @@ struct ExerciseLibrarySheet: View {
         #endif
         .background(StrandPalette.surfaceBase)
         .sheet(item: $explaining) { ExerciseDetailSheet(name: $0.name) }
+    }
+
+    /// What "my equipment" means, right where the filter is, and the place to change it.
+    private var equipmentCard: some View {
+        let owned = WorkoutEquipmentPrefs.decode(equipmentRaw).subtracting([.bodyweight])
+        return NoopCard {
+            VStack(alignment: .leading, spacing: 14) {
+                Button { withAnimation(StrandMotion.interactive) { choosingEquipment.toggle() } } label: {
+                    HStack(spacing: 12) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Your equipment").font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
+                            Text(verbatim: owned.isEmpty ? ExerciseEquipment.bodyweight.displayName
+                                : ExerciseEquipment.allCases.filter { owned.contains($0) }.map(\.displayName).joined(separator: ", "))
+                                .font(StrandFont.caption)
+                                .foregroundStyle(StrandPalette.textSecondary)
+                                .multilineTextAlignment(.leading)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.down")
+                            .font(StrandFont.glyph(12, weight: .semibold))
+                            .foregroundStyle(StrandPalette.textTertiary)
+                            .rotationEffect(.degrees(choosingEquipment ? 180 : 0))
+                            .accessibilityHidden(true)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                if choosingEquipment { EquipmentPicker() }
+            }
+        }
     }
 
     private func row(_ exercise: CatalogExercise) -> some View {
@@ -173,6 +208,7 @@ extension ExercisePattern {
         case .calves: return String(localized: "Calves")
         case .cardio: return String(localized: "Get the heart going")
         case .mobility: return String(localized: "Mobility")
+        case .ride: return String(localized: "On the bike")
         }
     }
 }

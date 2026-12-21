@@ -171,16 +171,21 @@ struct WorkoutPlanSheet: View {
         return "\(base) \(["A", "B", "C"][min(session.variant, 2)])"
     }
 
+    /// The programs planned on any of `days`, without those days.
+    static func freeing(_ days: Int, in programs: [LiftProgramRow]) -> [LiftProgramRow] {
+        programs.filter { $0.weekdayMask & days != 0 }.map { row in
+            var freed = row
+            freed.weekdayMask &= ~days
+            return freed
+        }
+    }
+
     /// The rows a plan saves: its programs, their exercise lines, and the programs that give up a day to it.
     static func rows(_ sessions: [WorkoutPlanner.Session], replacing existing: [LiftProgramRow],
                      deviceId: String, now: Int, language: String)
         -> (programs: [LiftProgramRow], items: [String: [LiftProgramItemRow]]) {
         let taken = sessions.reduce(0) { $0 | $1.weekdayMask }
-        var programs = existing.filter { $0.weekdayMask & taken != 0 }.map { row -> LiftProgramRow in
-            var freed = row
-            freed.weekdayMask &= ~taken
-            return freed
-        }
+        var programs = freeing(taken, in: existing)
         var items: [String: [LiftProgramItemRow]] = [:]
         // Newest first is how the list sorts, so the first session gets the latest stamp.
         for (index, session) in sessions.enumerated() {

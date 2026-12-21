@@ -319,6 +319,16 @@
         }
       }
     },
+    "Create a workout for today with my equipment": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erstelle ein Workout für heute mit meinen Geräten"
+          }
+        }
+      }
+    },
     "Create a workout plan": {
       "localizations": {
         "de": {
@@ -2087,6 +2097,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Workouts pro Woche"
+          }
+        }
+      }
+    },
+    "Writing your workout…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Workout wird geschrieben …"
           }
         }
       }
@@ -10971,6 +10991,16 @@
         }
       }
     },
+    "Ab wheel": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rollscheibe"
+          }
+        }
+      }
+    },
     "Abductors": {
       "localizations": {
         "de": {
@@ -12187,6 +12217,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "加入本次訓練"
+          }
+        }
+      }
+    },
+    "Yoga mat": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yogamatte"
           }
         }
       }
@@ -50897,6 +50937,16 @@
         }
       }
     },
+    "about %lld min": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ca. %lld Min."
+          }
+        }
+      }
+    },
     "About %lld min earlier than your schedule": {
       "localizations": {
         "de": {
@@ -80112,6 +80162,16 @@
         }
       }
     },
+    "Could not save. Please try again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speichern hat nicht geklappt. Bitte versuche es noch einmal."
+          }
+        }
+      }
+    },
     "Could not take over": {
       "localizations": {
         "de": {
@@ -100811,6 +100871,16 @@
         }
       }
     },
+    "Gravel bike": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gravelbike"
+          }
+        }
+      }
+    },
     "Gravity coverage": {
       "localizations": {
         "de": {
@@ -103145,6 +103215,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "HRV ↔ Energia"
+          }
+        }
+      }
+    },
+    "Gymnastic rings": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turnringe"
           }
         }
       }
@@ -118367,6 +118447,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Na podstawie zmienności tętna w porównaniu z wartością bazową. Zegarek zamiast przesyłać strumieniowo próbki HRV, więc kalibracja zajmuje około tygodnia. Do tego czasu NOOP pokazuje „potrzebuje więcej danych”, nigdy nie jest to odgadnięta liczba."
+          }
+        }
+      }
+    },
+    "Left out, because it is not in the library or needs other equipment: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weggelassen, weil es nicht in der Bibliothek ist oder andere Geräte braucht: %@"
           }
         }
       }
@@ -142396,6 +142486,16 @@
         }
       }
     },
+    "On the bike": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf dem Rad"
+          }
+        }
+      }
+    },
     "On the days your phone also counted steps, NOOP learns how much your motion maps to steps, then applies that to the strap-only days. The more matching days it has, the more it trusts the estimate.": {
       "localizations": {
         "de": {
@@ -142805,6 +142905,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wł.: dodawane jest krótkie podsumowanie Twoich najsilniejszych wzorców i zarejestrowanych wskaźników stanu zdrowia. Tylko streszczenia, nigdy surowe odczyty."
+          }
+        }
+      }
+    },
+    "Your equipment, saved programs and recent sets go along too, so it can write workouts that fit.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auch deine Geräte, gespeicherten Programme und letzten Sätze gehen mit, damit die Workouts passen."
           }
         }
       }
@@ -151306,6 +151416,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Naciskać"
+          }
+        }
+      }
+    },
+    "Push-up bars": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Push-up-Bars"
           }
         }
       }
@@ -166625,6 +166745,16 @@
         }
       }
     },
+    "Save to Lift Log": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Trainingsbuch speichern"
+          }
+        }
+      }
+    },
     "Save workout": {
       "localizations": {
         "de": {
@@ -166911,6 +167041,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zapisano kopię zapasową w Twoim folderze."
+          }
+        }
+      }
+    },
+    "Saved in the Lift Log": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Trainingsbuch gespeichert"
           }
         }
       }
@@ -228715,6 +228855,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Twój pasek zawiera własne klucze konfiguracji urządzenia, a jeden z nich to Enable_raw_data_w_ecg. Na MG bez subskrypcji ECG odczytuje „0” — podczas gdy wszystkie trzy polecenia ECG odpowiadają SUKCESowi i nie wysyłają żadnych danych (#891). To jest główne przypuszczenie, co blokuje ECG. Nikt nie wie, czy przerzucenie go faktycznie generuje dane ECG: najważniejsze jest sprawdzenie, a „wciąż nic” to przydatna odpowiedź, którą warto zamieścić pod numerem 891."
+          }
+        }
+      }
+    },
+    "This workout did not arrive in one piece. Ask the coach to send it again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Workout ist nicht vollständig angekommen. Bitte den Coach, es noch einmal zu schicken."
           }
         }
       }

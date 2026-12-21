@@ -90,9 +90,10 @@ public enum WorkoutPlanner {
         }
 
         var used: [String: Int] = [:]
+        var tools: [ExerciseEquipment: Int] = [:]
         var sessions: [Session] = []
         for (kind, variant) in layout.prefix(days.count) {
-            let lines = build(kind, variant: variant, request: request, pool: pool, used: &used)
+            let lines = build(kind, variant: variant, request: request, pool: pool, used: &used, tools: &tools)
             guard !lines.isEmpty else { continue }
             sessions.append(Session(kind: kind, variant: variant, weekdays: [], lines: lines))
         }
@@ -115,7 +116,7 @@ public enum WorkoutPlanner {
     }
 
     private static func build(_ kind: Kind, variant: Int, request: Request, pool: [CatalogExercise],
-                              used: inout [String: Int]) -> [Line] {
+                              used: inout [String: Int], tools: inout [ExerciseEquipment: Int]) -> [Line] {
         let budget = max(5, request.minutes) * 60
         let short = request.minutes <= 20
         var lines: [Line] = []
@@ -124,14 +125,19 @@ public enum WorkoutPlanner {
         for slot in pattern(kind, variant) {
             let candidates = pool.filter { e in e.pattern == slot && !lines.contains { $0.id == e.id } }
             // Least used in this plan first, then exercises that use the user's tools, then the hardest the
-            // chosen level allows. `min` keeps the library's order on a tie.
-            guard let pick = candidates.min(by: { a, b in rank(a, used) < rank(b, used) }) else { continue }
+            // chosen level allows, then the tool that had the fewest turns, so everything at home gets used.
+            // `min` keeps the library's order on a tie.
+            func order(_ e: CatalogExercise) -> Int {
+                rank(e, used) * 100 + min(99, tool(e, request, tools).map { tools[$0] ?? 0 } ?? 0)
+            }
+            guard let pick = candidates.min(by: { order($0) < order($1) }) else { continue }
             let line = prescribe(pick, focus: request.focus, short: short)
             // Always at least three exercises, so a very short session is still a session.
             if total + line.seconds > budget, lines.count >= 3 { continue }
             lines.append(line)
             total += line.seconds
             used[pick.id, default: 0] += 1
+            if let tool = tool(pick, request, tools) { tools[tool, default: 0] += 1 }
         }
         // Time left over goes into more sets, spread evenly and never past five.
         var added = true
@@ -147,6 +153,13 @@ public enum WorkoutPlanner {
             }
         }
         return lines
+    }
+
+    /// Which of the user's tools an exercise would use: of several that fit, the one with the fewest turns.
+    private static func tool(_ e: CatalogExercise, _ request: Request, _ turns: [ExerciseEquipment: Int]) -> ExerciseEquipment? {
+        ExerciseEquipment.allCases
+            .filter { $0 != .bodyweight && e.equipment.contains($0) && request.equipment.contains($0) }
+            .min { (turns[$0] ?? 0) < (turns[$1] ?? 0) }
     }
 
     private static func rank(_ e: CatalogExercise, _ used: [String: Int]) -> Int {

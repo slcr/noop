@@ -1,6 +1,7 @@
 import SwiftUI
 import MarkdownUI
 import StrandDesign
+import StrandAnalytics
 
 /// Coach, the one feature in NOOP that talks to the network.
 ///
@@ -941,6 +942,11 @@ private struct CoachBubble: View, Equatable {
     let streaming: Bool
     let onSave: (String) -> Void
 
+    @AppStorage(WorkoutEquipmentPrefs.key) private var equipmentRaw = WorkoutEquipmentPrefs.defaultValue
+    private var parts: [CoachWorkout.Part] {
+        CoachWorkout.parts(of: message.text, equipment: WorkoutEquipmentPrefs.decode(equipmentRaw))
+    }
+
     static func == (lhs: CoachBubble, rhs: CoachBubble) -> Bool {
         lhs.message == rhs.message && lhs.streaming == rhs.streaming
     }
@@ -968,20 +974,34 @@ private struct CoachBubble: View, Equatable {
             // Replies arrive as Markdown and read as plain page text. User bubbles stay verbatim `Text`
             // so typed `*`/`#` never turn into surprise formatting.
             VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                Markdown(message.text)
-                    .markdownTheme(.strand)
-                    .textSelection(.enabled)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityElement(children: .combine)
-                    .accessibilityLabel("Coach said: \(message.text)")
+                ForEach(Array(parts.enumerated()), id: \.offset) { index, part in
+                    switch part {
+                    case .text(let text):
+                        Markdown(text)
+                            .markdownTheme(.strand)
+                            .textSelection(.enabled)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityElement(children: .combine)
+                            .accessibilityLabel("Coach said: \(text)")
+                    case .workout(let workout):
+                        CoachWorkoutCard(workout: workout, programId: "coach-\(message.id.uuidString)-\(index)")
+                            .padding(.vertical, NoopMetrics.space3)
+                    case .unfinished where streaming:
+                        Label("Writing your workout…", systemImage: "dumbbell")
+                            .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
+                    case .unfinished, .unreadable:
+                        Text("This workout did not arrive in one piece. Ask the coach to send it again.")
+                            .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
+                    }
+                }
                 // K8: Copy, Share and Save actions.
                 if !streaming {
                     HStack(spacing: 0) {
                         Button(action: copy) { Label("Copy", icon: "doc.on.doc").modifier(ReplyAction()) }
-                        ShareLink(item: message.text) {
+                        ShareLink(item: CoachWorkoutCard.plainText(parts)) {
                             Label("Share", icon: "square.and.arrow.up").modifier(ReplyAction())
                         }
-                        Button { onSave(message.text) } label: {
+                        Button { onSave(CoachWorkoutCard.plainText(parts)) } label: {
                             Label("Save to Journal", icon: "square.and.pencil").modifier(ReplyAction())
                         }
                     }
@@ -995,9 +1015,9 @@ private struct CoachBubble: View, Equatable {
     private func copy() {
         #if os(macOS)
         NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(message.text, forType: .string)
+        NSPasteboard.general.setString(CoachWorkoutCard.plainText(parts), forType: .string)
         #else
-        UIPasteboard.general.string = message.text
+        UIPasteboard.general.string = CoachWorkoutCard.plainText(parts)
         #endif
     }
 

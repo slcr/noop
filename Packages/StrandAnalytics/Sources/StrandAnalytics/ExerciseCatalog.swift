@@ -13,12 +13,15 @@ import WhoopStore
 
 /// Something an exercise needs. `bodyweight` is always available.
 public enum ExerciseEquipment: String, CaseIterable, Codable, Sendable {
-    case bodyweight, wallBars, dumbbells, bench, kettlebell, band, pullUpBar
+    case bodyweight, wallBars, dumbbells, band, rings, abWheel, pushUpBars, yogaMat, gravelBike
+    case bench, kettlebell, pullUpBar
 }
 
 /// What an exercise trains, coarse enough to balance a session with.
 public enum ExercisePattern: String, CaseIterable, Sendable {
     case squat, hinge, push, pull, core, arms, shoulders, calves, cardio, mobility
+    /// A ride outdoors. Never part of a generated plan: nobody leaves the house in the middle of a session.
+    case ride
 }
 
 /// A text the library ships in English and German; every other language reads the English one.

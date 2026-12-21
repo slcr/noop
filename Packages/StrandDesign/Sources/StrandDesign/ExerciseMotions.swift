@@ -149,6 +149,77 @@ public extension ExerciseMotion {
                              props: [.band(1.0, 1.2)])
         m["bandPress"] = .init([P(0, 0.90, hand: (0.14, 1.22), foot: (0.06, 0.05), foot2: (-0.18, 0.05)), P(0, 0.90, lean: 3, hand: (0.58, 1.30), foot: (0.06, 0.05), foot2: (-0.18, 0.05))],
                                props: [.band(-0.8, 1.25)])
+        m["bandPullApart"] = .init([P(0, 0.90, hand: (0.20, 1.22), foot: (0.12, 0.05), hand2: (-0.20, 1.22), foot2: (-0.12, 0.05)),
+                                    P(0, 0.90, hand: (0.70, 1.34), foot: (0.12, 0.05), hand2: (-0.70, 1.34), foot2: (-0.12, 0.05))],
+                                   props: [.bandBetweenHands], front: true)
+        m["bandShoulderPress"] = .init([P(0, 0.90, hand: (0.16, 1.40), foot: (0, 0.05)), P(0, 0.90, hand: (0.04, 1.90), foot: (0, 0.05))],
+                                       props: [.bandFromFloor])
+        m["bandCurl"] = .init([stand, curled], props: [.bandFromFloor])
+        m["bandPushdown"] = .init([P(-0.02, 0.89, lean: 8, hand: (0.27, 1.26), foot: (0, 0.05)), P(-0.02, 0.89, lean: 8, hand: (0.16, 0.80), foot: (0, 0.05))],
+                                  props: [.band(0.62, 2.0)])
+        m["bandDeadlift"] = .init([P(-0.28, 0.84, lean: 72, hand: (0.12, 0.42), foot: (0, 0.05)), P(0, 0.90, hand: (0.12, 0.81), foot: (0, 0.05))],
+                                  props: [.bandFromFloor])
+        m["bandSideWalk"] = .init([P(-0.06, 0.82, hand: (0.10, 1.12), foot: (0.06, 0.05), hand2: (-0.22, 1.12), foot2: (-0.20, 0.05)),
+                                   P(0.04, 0.80, hand: (0.20, 1.10), foot: (0.40, 0.05), hand2: (-0.12, 1.10), foot2: (-0.20, 0.05))],
+                                  props: [.bandAroundAnkles], beat: 0.8, front: true)
+
+        // Rings
+        m["ringRow"] = .init([P(0.054, 0.547, lean: -55, hand: (-0.22, 1.36), foot: (0.75, 0.06), toe: 70),
+                              P(0.181, 0.692, lean: -42, hand: (-0.16, 1.34), foot: (0.75, 0.06), toe: 70)], props: [.rings(-0.18)])
+        m["ringSquat"] = .init([P(0, 0.90, hand: (0.38, 1.05), foot: (0, 0.05)),
+                                P(-0.34, 0.44, lean: 22, hand: (0.34, 1.02), foot: (0, 0.05))], props: [.rings(0.40)])
+        m["ringPushUp"] = .init([board(ankle: (-0.86, 0.10), 28, hand: (0.31, 0.15)), board(ankle: (-0.86, 0.10), 6, hand: (0.34, 0.15))],
+                                props: [.rings(0.32)])
+        let support = P(0, 1.0, hand: (0.06, 0.89), foot: (-0.20, 0.20), toe: -90)
+        m["ringSupport"] = .init([support, P(0.01, 1.01, lean: -1, hand: (0.06, 0.89), foot: (-0.19, 0.21), toe: -90)], props: [.rings(0.06)], beat: 2)
+        m["ringDip"] = .init([support, P(-0.04, 0.72, lean: 16, hand: (0.06, 0.89), foot: (-0.46, 0.16), toe: -110)], props: [.rings(0.06)], beat: 1.5)
+        m["ringFallout"] = .init([board(ankle: (-0.80, 0.10), 40, hand: (0.34, 0.39)), board(ankle: (-0.80, 0.10), 22, hand: (0.95, 0.52))],
+                                 props: [.rings(0.60)], beat: 1.6)
+        m["ringCurl"] = .init([P(0.149, 0.661, lean: -45, hand: (0.22, 1.37), foot: (0.75, 0.06), toe: 70),
+                               P(0.325, 0.796, lean: -30, hand: (0.16, 1.40), foot: (0.75, 0.06), toe: 70)], props: [.rings(0.20)])
+        m["ringTriceps"] = .init([board(ankle: (-0.75, 0.10), 50, hand: (0.52, 0.74)), board(ankle: (-0.75, 0.10), 36, hand: (0.54, 0.80))],
+                                 props: [.rings(0.52)])
+
+        // Ab wheel and push-up bars
+        m["abWheelKnees"] = .init([P(-0.30, 0.50, lean: 70, hand: (0.22, 0.10), foot: (-0.72, 0.06), toe: 180),
+                                   P(0.05, 0.31, lean: 98, hand: (1.04, 0.10), foot: (-0.72, 0.06), toe: 180)], props: [.abWheel], beat: 1.7)
+        m["abWheelStanding"] = .init([P(-0.62, 0.90, lean: 135, hand: (-0.10, 0.10), foot: (-0.86, 0.10), toe: -30),
+                                      board(ankle: (-0.86, 0.10), 5, hand: (0.99, 0.10))], props: [.abWheel], beat: 1.9)
+        m["barPushUp"] = .init([board(ankle: (-0.86, 0.10), 28, hand: (0.32, 0.14)), board(ankle: (-0.86, 0.10), 4, hand: (0.34, 0.14))],
+                               props: [.pushUpBars])
+        m["barPikePushUp"] = .init([P(-0.20, 0.83, lean: 108, hand: (0.27, 0.14), foot: (-0.62, 0.10), toe: -50),
+                                    P(-0.17, 0.82, lean: 138, hand: (0.27, 0.14), foot: (-0.62, 0.10), toe: -50)], props: [.pushUpBars])
+        m["barLSit"] = .init([P(0, 0.255, hand: (0.06, 0.14), foot: (0.84, 0.30), toe: 60),
+                              P(0, 0.260, lean: -2, hand: (0.06, 0.14), foot: (0.84, 0.33), toe: 60)], props: [.pushUpBars], beat: 1.8)
+
+        // Yoga mat
+        m["downwardDog"] = .init([P(-0.10, 0.74, lean: 132, hand: (0.58, 0.05), foot: (-0.50, 0.10), toe: -40),
+                                  P(-0.12, 0.80, lean: 136, hand: (0.58, 0.05), foot: (-0.50, 0.06), toe: 0)], props: [.mat(-0.72, 0.78)], beat: 2.2)
+        m["childsPose"] = .init([P(-0.42, 0.24, lean: 62, hand: (0.32, 0.05), foot: (-0.46, 0.06), toe: 180),
+                                 P(-0.42, 0.24, lean: 100, hand: (0.58, 0.05), foot: (-0.46, 0.06), toe: 180)], props: [.mat(-0.72, 0.78)], beat: 2.2)
+        m["forwardFold"] = .init([P(-0.35, 0.12, lean: 5, hand: (0.10, 0.22), foot: (0.49, 0.08), toe: 85),
+                                  P(-0.35, 0.12, lean: 62, hand: (0.46, 0.20), foot: (0.49, 0.08), toe: 85)], props: [.mat(-0.62, 0.78)], beat: 2.2)
+        m["warriorTwo"] = .init([P(-0.08, 0.68, hand: (0.48, 1.13), foot: (0.46, 0.05), hand2: (-0.64, 1.13), foot2: (-0.66, 0.05)),
+                                 P(0, 0.58, hand: (0.56, 1.03), foot: (0.46, 0.05), hand2: (-0.56, 1.03), foot2: (-0.66, 0.05))],
+                                props: [.mat(-0.80, 0.80)], beat: 2.2)
+        m["boatPose"] = .init([P(0, 0.12, lean: -20, hand: (0.32, 0.38), foot: (0.52, 0.06), toe: 0),
+                               P(0, 0.12, lean: -35, hand: (0.28, 0.52), foot: (0.62, 0.67), toe: 75)], props: [.mat(-0.62, 0.78)], beat: 2)
+
+        // Gravel bike: eight positions around the crank, the far foot half a turn behind
+        func ride(_ hx: Double, _ hy: Double, lean: Double) -> [FigurePose] {
+            (0..<8).map { step in
+                let a = -Double(step) / 8 * 2 * .pi
+                func pedal(_ angle: Double) -> (Double, Double) {
+                    (BikeShape.bottom.x + BikeShape.crank * cos(angle),
+                     BikeShape.bottom.y + BikeShape.crank * sin(angle) + BikeShape.ankle)
+                }
+                return P(hx, hy, lean: lean, hand: (BikeShape.bar.x + 0.01, BikeShape.bar.y + 0.02), foot: pedal(a),
+                         foot2: pedal(a + .pi), toe: -8, toe2: -8)
+            }
+        }
+        m["easyRide"] = .init(ride(-0.25, 0.99, lean: 42), props: [.bike], beat: 0.11, cyclic: true)
+        m["hillRepeats"] = .init(ride(-0.02, 1.05, lean: 30), props: [.bike], beat: 0.14, cyclic: true)
+        m["bikeSprints"] = .init(ride(-0.22, 1.00, lean: 62), props: [.bike], beat: 0.07, cyclic: true)
         return m
     }()
 }

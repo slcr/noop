@@ -58,6 +58,15 @@ final class WorkoutPlannerTests: XCTestCase {
         XCTAssertTrue(used.contains { $0.contains(.dumbbells) })
     }
 
+    func testEveryIndoorToolGetsATurn() {
+        let home: Set<ExerciseEquipment> = [.wallBars, .dumbbells, .band, .rings, .abWheel, .pushUpBars, .yogaMat, .gravelBike]
+        let lines = WorkoutPlanner.plan(request(home, minutes: 30)).flatMap(\.lines)
+        for tool in home.subtracting([.gravelBike]) {
+            XCTAssertTrue(lines.contains { $0.exercise.equipment.contains(tool) }, "\(tool) is never used")
+        }
+        XCTAssertFalse(lines.contains { $0.exercise.pattern == .ride }, "a ride is not part of a session at home")
+    }
+
     func testWeekdayMaskMatchesTheStoredForm() {
         let plan = WorkoutPlanner.plan(request(weekdays: [1, 7]))
         let mask = plan.reduce(0) { $0 | $1.weekdayMask }

@@ -187,6 +187,11 @@ struct CoachSettingsView: View {
                      : "Off: the coach answers generally and sends none of your metrics.")
                     .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
+                if coach.dataConsent {
+                    Text("Your equipment, saved programs and recent sets go along too, so it can write workouts that fit.")
+                        .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             Spacer(minLength: 8)
             Toggle("", isOn: $coach.dataConsent)

@@ -362,6 +362,8 @@ final class AICoachEngine: ObservableObject {
     /// usable data for today.
     var suggestions: [String] {
         CoachSuggestions.suggestions(for: repo.days.last, recent: repo.days).map(CoachPrompts.localized)
+            // The coach only knows the equipment and the library when it may use the user's data.
+            + (dataConsent ? [CoachPrompts.workout] : [])
     }
 
     /// K7: Follow-up suggestion chips shown after each assistant reply. These are generic
@@ -385,8 +387,8 @@ final class AICoachEngine: ObservableObject {
         // size or a reasonable default.
         let systemPromptTokens = systemPrompt.count / 4
         // The data context is typically ~2000-4000 chars depending on the user's data.
-        // Use a conservative estimate of 3000 chars (750 tokens) when consent is on.
-        let contextTokens = dataConsent ? 750 : 50
+        // With consent, about 750 tokens of metrics plus the exercise library that fits the equipment.
+        let contextTokens = dataConsent ? 2000 : 50
         // History tokens: sum of all message texts in the windowed history.
         let historyTokens = windowedMessages().reduce(0) { $0 + $1.text.count / 4 }
         let draftTokens = draft.count / 4
@@ -856,7 +858,10 @@ final class AICoachEngine: ObservableObject {
         // full running history so follow-ups stay coherent; the context only needs to ride the
         // earliest user message.
         // Include the user's data ONLY with explicit consent; otherwise send a note instead of numbers.
-        let context = dataConsent ? await buildFullContext() : noConsentNote
+        // Only a chat gets the workout guide: a brief can end up in a notification, which shows no cards.
+        let context = dataConsent
+            ? await buildFullContext() + "\n\n" + CoachWorkout.guide(equipment: WorkoutEquipmentPrefs.current)
+            : noConsentNote
         // K13: if the conversation overflows the sliding window, summarize the dropped middle so
         // the model retains context continuity. Best-effort; failure degrades to the old gap.
         await summarizeDroppedMiddleIfNeeded(key: key)
@@ -1046,6 +1051,7 @@ final class AICoachEngine: ObservableObject {
     func buildFullContext() async -> String {
         var ctx = buildContext()
         ctx += "\n\n" + (await recentWorkoutsBlock())
+        ctx += "\n\n" + (await strengthBlock())
         // Derived stress: a single Baevsky Stress Index summary line over today's R-R, computed the same
         // way StressView does. Gated here under `dataConsent` (the caller only reaches buildFullContext()
         // with consent on), so it rides the SAME consent + text-only channel as the HRV/RHR summary, a
@@ -1345,6 +1351,42 @@ final class AICoachEngine: ObservableObject {
             lines.append(parts.joined(separator: ", "))
         }
         return lines.joined(separator: "\n")
+    }
+
+    /// Equipment, saved programs with their days, and the latest logged sets, so a new workout fits all three.
+    func strengthBlock(now: Date = Date()) async -> String {
+        let tools = ExerciseEquipment.allCases.filter { WorkoutEquipmentPrefs.current.contains($0) }
+        var lines = ["Equipment at home: " + tools.map(\.rawValue).joined(separator: ", "),
+                     "Today is \(Self.weekday(PlanWeekdays.today(now)))."]
+        guard let store = await repo.storeHandle() else { return lines.joined(separator: "\n") }
+        let programs = (try? await store.liftPrograms(deviceId: repo.deviceId)) ?? []
+        lines.append(programs.isEmpty ? "Saved strength programs: none." : "Saved strength programs:")
+        for program in programs.prefix(8) {
+            let days = (1...7).filter { program.isPlanned(onWeekday: $0) }.map(Self.weekday)
+            let items = (try? await store.liftProgramItems(programId: program.id)) ?? []
+            lines.append("  \(program.name) (\(days.isEmpty ? "no fixed day" : days.joined(separator: ", "))): "
+                         + items.map(\.exercise).joined(separator: ", "))
+        }
+        let end = Int(now.timeIntervalSince1970)
+        let sessions = ((try? await store.liftSessions(deviceId: repo.deviceId, fromTs: end - 30 * 86_400, toTs: end)) ?? [])
+            .sorted { $0.startTs > $1.startTs }
+        if !sessions.isEmpty { lines.append("Latest strength sessions, best set per exercise:") }
+        for session in sessions.prefix(4) {
+            let sets = ((try? await store.liftSets(sessionId: session.id)) ?? []).filter { !$0.isWarmup && ($0.reps ?? 0) > 0 }
+            var names: [String] = []
+            for set in sets where !names.contains(set.exercise) { names.append(set.exercise) }
+            let best = names.compactMap { name -> String? in
+                sets.filter { $0.exercise == name }
+                    .max { ($0.weightKg ?? 0, $0.reps ?? 0) < ($1.weightKg ?? 0, $1.reps ?? 0) }
+                    .map { "\(name) \($0.reps ?? 0)\($0.isTimed ? " s" : "")" + ($0.weightKg.map { " x \($0) kg" } ?? "") }
+            }
+            lines.append("  \(dateString(session.startTs)): " + best.joined(separator: ", "))
+        }
+        return lines.joined(separator: "\n")
+    }
+
+    private static func weekday(_ day: Int) -> String {
+        ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][day - 1]
     }
 
     // MARK: Formatting helpers

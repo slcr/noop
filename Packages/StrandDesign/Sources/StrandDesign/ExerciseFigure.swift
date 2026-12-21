@@ -68,6 +68,15 @@ public struct ExerciseMotion: Sendable {
         case dumbbellOnHips
         /// A band from the hands to an anchor.
         case band(Double, Double)
+        /// A band stood on, from the floor to both hands.
+        case bandFromFloor
+        /// A band held between the hands, or worn around the ankles.
+        case bandBetweenHands, bandAroundAnkles
+        /// Gymnastic rings in the hands, on straps from a ceiling hook at x.
+        case rings(Double)
+        case abWheel, pushUpBars
+        case mat(Double, Double)
+        case bike
     }
 
     let poses: [FigurePose]
@@ -79,12 +88,15 @@ public struct ExerciseMotion: Sendable {
     /// Seconds from one keyframe to the next.
     let beat: Double
     let front: Bool
+    /// Runs through the keyframes in a circle at an even pace (pedalling) instead of there and back.
+    let cyclic: Bool
 
-    init(_ poses: [FigurePose], props: [Prop] = [], beat: Double = 1.3, front: Bool = false) {
+    init(_ poses: [FigurePose], props: [Prop] = [], beat: Double = 1.3, front: Bool = false, cyclic: Bool = false) {
         self.poses = poses
         self.props = props
         self.beat = beat
         self.front = front
+        self.cyclic = cyclic
         var xs: [Double] = [], ys: [Double] = []
         for p in poses {
             let a = p.lean * .pi / 180
@@ -95,7 +107,10 @@ public struct ExerciseMotion: Sendable {
         for prop in props {
             switch prop {
             case .wallBars(let x), .wall(let x), .band(let x, _): xs.append(x)
-            case .bench(let a, let b, _): xs += [a, b]
+            case .bench(let a, let b, _), .mat(let a, let b): xs += [a, b]
+            // Room for the ring above the hand and a piece of its strap.
+            case .rings: ys.append((poses.map { max($0.handNear.y, $0.handFar.y) }.max() ?? 0) + 0.32)
+            case .bike: xs += [BikeShape.rear.x - BikeShape.wheel, BikeShape.front.x + BikeShape.wheel]
             default: break
             }
         }
@@ -107,6 +122,11 @@ public struct ExerciseMotion: Sendable {
     /// The pose at a moment: keyframes there and back, easing and resting briefly at each end.
     func pose(at time: Double) -> FigurePose {
         guard poses.count > 1 else { return poses[0] }
+        if cyclic {
+            let position = (time / beat).truncatingRemainder(dividingBy: Double(poses.count))
+            let from = min(poses.count - 1, max(0, Int(position)))
+            return .mix(poses[from], poses[(from + 1) % poses.count], position - Double(from))
+        }
         let legs = (poses.count - 1) * 2
         let position = (time / beat).truncatingRemainder(dividingBy: Double(legs))
         let leg = min(legs - 1, max(0, Int(position)))
@@ -117,6 +137,16 @@ public struct ExerciseMotion: Sendable {
         let to = leg < last ? leg + 1 : legs - leg - 1
         return .mix(poses[from], poses[to], eased)
     }
+}
+
+/// The gravel bike's fixed points in metres. The riding poses are laid out on them.
+enum BikeShape {
+    static let wheel = 0.35, crank = 0.17
+    static let rear = CGPoint(x: -0.55, y: wheel), front = CGPoint(x: 0.53, y: wheel)
+    static let bottom = CGPoint(x: -0.10, y: 0.29), saddle = CGPoint(x: -0.27, y: 0.90)
+    static let head = CGPoint(x: 0.36, y: 0.80), bar = CGPoint(x: 0.44, y: 0.92)
+    /// How far the ankle sits above the pedal.
+    static let ankle = 0.07
 }
 
 /// The looping figure for one library exercise. Draws nothing for an unknown id.
@@ -396,9 +426,49 @@ private struct FigurePainter {
                 g.stroke(line(CGPoint(x: x, y: y), pose.handNear), with: .color(StrandPalette.figureWeight),
                          style: StrokeStyle(lineWidth: 0.018 * scale, lineCap: .round))
                 g.stroke(line(CGPoint(x: x, y: 0), CGPoint(x: x, y: max(y + 0.2, 1.6))), with: .color(tone), lineWidth: 0.05 * scale)
-            case .dumbbells, .dumbbellsAlong, .oneDumbbell, .oneDumbbellAlong, .kettlebell, .dumbbellOnHips:
+            case .mat(let x0, let x1):
+                g.stroke(line(CGPoint(x: x0, y: 0.012), CGPoint(x: x1, y: 0.012)), with: .color(tone),
+                         style: StrokeStyle(lineWidth: 0.045 * scale, lineCap: .round))
+            case .bike: drawBike(&g)
+            case .bandAroundAnkles:
+                strap(&g, pose.footNear, pose.footFar, StrandPalette.figureWeight)
+            case .dumbbells, .dumbbellsAlong, .oneDumbbell, .oneDumbbellAlong, .kettlebell, .dumbbellOnHips,
+                 .bandFromFloor, .bandBetweenHands, .rings, .abWheel, .pushUpBars:
                 break
             }
+        }
+    }
+
+    private func strap(_ g: inout GraphicsContext, _ a: CGPoint, _ b: CGPoint, _ color: Color) {
+        g.stroke(line(a, b), with: .color(color), style: StrokeStyle(lineWidth: 0.018 * scale, lineCap: .round))
+    }
+
+    private func circle(_ p: CGPoint, _ radius: Double) -> Path {
+        let c = at(p), r = radius * scale
+        return Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2))
+    }
+
+    /// Behind the rider: wheels, frame, bar and the two cranks, which follow the feet.
+    private func drawBike(_ g: inout GraphicsContext) {
+        let tone = StrandPalette.figureProp, dark = StrandPalette.figureWeight
+        let tube = StrokeStyle(lineWidth: 0.034 * scale, lineCap: .round, lineJoin: .round)
+        for hub in [BikeShape.rear, BikeShape.front] {
+            g.stroke(circle(hub, BikeShape.wheel - 0.02), with: .color(dark), lineWidth: 0.04 * scale)
+            g.fill(circle(hub, 0.03), with: .color(dark))
+        }
+        let seat = along(BikeShape.bottom, BikeShape.saddle, 0.82)
+        for (a, b) in [(BikeShape.rear, BikeShape.bottom), (BikeShape.rear, seat), (BikeShape.bottom, seat),
+                       (seat, BikeShape.head), (BikeShape.bottom, BikeShape.head), (BikeShape.head, BikeShape.front)] {
+            g.stroke(line(a, b), with: .color(tone), style: tube)
+        }
+        g.stroke(line(seat, BikeShape.saddle), with: .color(dark), style: tube)
+        g.stroke(line(CGPoint(x: BikeShape.saddle.x - 0.11, y: BikeShape.saddle.y), CGPoint(x: BikeShape.saddle.x + 0.12, y: BikeShape.saddle.y)),
+                 with: .color(dark), style: tube)
+        g.stroke(line(BikeShape.head, BikeShape.bar), with: .color(dark), style: tube)
+        g.stroke(circle(BikeShape.bottom, 0.075), with: .color(dark), lineWidth: 0.022 * scale)
+        for foot in [pose.footFar, pose.footNear] {
+            g.stroke(line(BikeShape.bottom, CGPoint(x: foot.x, y: foot.y - BikeShape.ankle)), with: .color(dark),
+                     style: StrokeStyle(lineWidth: 0.026 * scale, lineCap: .round))
         }
     }
 
@@ -409,6 +479,27 @@ private struct FigurePainter {
             case .dumbbellsAlong: dumbbell(&g, at: hand, along: 0)
             case .oneDumbbell where near: dumbbell(&g, at: hand, along: nil)
             case .oneDumbbellAlong where near: dumbbell(&g, at: hand, along: 0)
+            case .bandFromFloor:
+                strap(&g, CGPoint(x: near ? pose.footNear.x + 0.05 : pose.footFar.x + 0.05, y: 0.02), hand, StrandPalette.figureWeight)
+            case .bandBetweenHands where near: strap(&g, pose.handFar, hand, StrandPalette.figureWeight)
+            case .rings(let x):
+                // The hand holds the lower edge of the ring; the strap runs on to the hook in the ceiling.
+                let hook = CGPoint(x: x, y: 2.7), f = frame(hand, hook), r = 0.085
+                strap(&g, CGPoint(x: hand.x + f.d.x * 2 * r, y: hand.y + f.d.y * 2 * r), hook,
+                      StrandPalette.figureWeight.opacity(near ? 1 : 0.55))
+                g.stroke(circle(CGPoint(x: hand.x + f.d.x * r, y: hand.y + f.d.y * r), r), with: .color(StrandPalette.figureProp),
+                         lineWidth: 0.03 * scale)
+            case .abWheel where near:
+                g.fill(circle(hand, 0.10), with: .color(StrandPalette.figureWeight))
+                g.fill(circle(hand, 0.03), with: .color(StrandPalette.figureProp))
+            case .pushUpBars:
+                let y = hand.y - 0.02
+                g.stroke(line(CGPoint(x: hand.x - 0.09, y: y), CGPoint(x: hand.x + 0.09, y: y)), with: .color(StrandPalette.figureWeight),
+                         style: StrokeStyle(lineWidth: 0.034 * scale, lineCap: .round))
+                for s in [-0.07, 0.07] {
+                    g.stroke(line(CGPoint(x: hand.x + s, y: y), CGPoint(x: hand.x + s * 1.3, y: 0.015)), with: .color(StrandPalette.figureWeight),
+                             style: StrokeStyle(lineWidth: 0.024 * scale, lineCap: .round))
+                }
             case .kettlebell where near:
                 let f = frame(elbowShoulder, hand)
                 let c = at(CGPoint(x: hand.x + f.d.x * 0.12, y: hand.y + f.d.y * 0.12)), r = 0.085 * scale

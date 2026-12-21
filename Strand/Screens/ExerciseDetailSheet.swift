@@ -27,6 +27,11 @@ extension ExerciseEquipment {
         case .kettlebell: return String(localized: "Kettlebell")
         case .band:       return String(localized: "Resistance band")
         case .pullUpBar:  return String(localized: "Pull-up bar")
+        case .rings:      return String(localized: "Gymnastic rings")
+        case .abWheel:    return String(localized: "Ab wheel")
+        case .pushUpBars: return String(localized: "Push-up bars")
+        case .yogaMat:    return String(localized: "Yoga mat")
+        case .gravelBike: return String(localized: "Gravel bike")
         }
     }
 
@@ -39,6 +44,11 @@ extension ExerciseEquipment {
         case .kettlebell: return "scalemass.fill"
         case .band:       return "lasso"
         case .pullUpBar:  return "figure.play"
+        case .rings:      return "circle.grid.2x1"
+        case .abWheel:    return "circle.circle"
+        case .pushUpBars: return "figure.strengthtraining.functional"
+        case .yogaMat:    return "figure.yoga"
+        case .gravelBike: return "bicycle"
         }
     }
 }

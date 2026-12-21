@@ -13,7 +13,10 @@ enum CoachPrompts {
         String(localized: "What should today's training look like?"),
         String(localized: "Analyse my sleep"),
         String(localized: "Why am I run down?"),
+        workout,
     ]
+
+    static let workout = String(localized: "Create a workout for today with my equipment")
 
     /// `CoachSuggestions` lives in a package without the app's String Catalog, so it returns English
     /// keys and the app translates them here. Each case is a literal so the catalog keeps the key.

@@ -313,12 +313,15 @@ Windows are taken relative to your latest recorded day and auto-widen on sparse 
 
 **iPhone: More → Lift Log. No strap needed; with one, a double-tap starts and ends a set.**
 
-- **Create a workout plan** — pick your equipment (wall bars, dumbbells, bench, kettlebell, band,
-  pull-up bar), the time per session, the training days, a goal and a difficulty. NOOP builds one
+- **Create a workout plan** — pick your equipment (wall bars, dumbbells, band, rings, ab wheel,
+  push-up bars, yoga mat, bench, kettlebell, pull-up bar), the time per session, the training days, a goal and a difficulty. NOOP builds one
   session per day from its library and saves them as ordinary, editable programs.
-- **Exercise library** — 56 exercises with an animated drawing, the muscles they train, how-to
+- **Exercise library** — 83 exercises with an animated drawing, the muscles they train, how-to
   steps, your progress, and a link that searches YouTube for clips under 4 minutes. The library and
   drawings are part of the app; only that link leaves it, and only when you tap it.
+- **From the Coach** — ask the AI Coach (optional, your own key) for a workout. With data access on, it
+  knows your equipment, the matching exercises, your saved programs and recent sets, and answers with a
+  card you can save to the Lift Log. Nothing is saved until you tap.
 - **Holds** — planks, hangs and stretches count seconds. The strap buzzes twice when time is up.
 
 ## Calendar and goals
