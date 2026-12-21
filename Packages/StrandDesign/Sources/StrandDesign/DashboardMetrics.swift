@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The dashboard and Orbit share a single OKLCH conversion. Each hue has a darker
 /// text colour and a brighter stroke colour so labels stay readable on white.
-private struct MetricInk {
+struct MetricInk {
     let primary, secondary, icon, paper, shadow: Color
     let green, blue, orange, teal, purple, rose, lime: Color
     let greenText, blueText, orangeText: Color
@@ -39,7 +39,7 @@ enum DashboardRange {
         self = value < range.lowerBound ? .below : value > range.upperBound ? .above : .within
     }
 
-    fileprivate func color(_ ink: MetricInk, text: Bool = false) -> Color {
+    func color(_ ink: MetricInk, text: Bool = false) -> Color {
         switch self {
         case .below: text ? ink.orangeText : ink.orange
         case .within: text ? ink.greenText : ink.green

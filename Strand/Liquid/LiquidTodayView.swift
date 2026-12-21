@@ -667,6 +667,7 @@ struct LiquidTodayView: View {
     private func hostedCard(for card: HostedCard) -> some View {
         switch card {
         case .sleepMarks: SleepMarkCard()
+        case .recoveryVitals: RecoveryVitalsCard()
         case .trendHRV, .trendRestingHR, .trendEffort:
             // The Trends charts, drawn by the tab's own ChartCard + TrendChart from the SAME resolved
             // points. `HostedTrendData` walks the `days` already in hand, so unlike the sleep model and
@@ -995,9 +996,15 @@ struct LiquidTodayView: View {
 
     // MARK: - Recovery vitals
 
+    /// Judges the four vitals this section shows.
+    private var vitalsVerdict: String? {
+        guard chartDays.last == selectedDayKey else { return nil }
+        return VitalRangeSummary.headline(["resp", "rhr", "spo2", "hrv"].compactMap { vitalReadings[$0]?.rangeItem })
+    }
+
     private var recoveryVitalsSection: some View {
         VStack(spacing: NoopMetrics.gap) {
-            sectionHead("Heart & Vitals")
+            sectionHead("Heart & Vitals", trailing: vitalsVerdict)
             metricGrid([.respiratory, .restingHr, .bloodOxygen, .hrv]) { metric in
                 vitalLink(metric, style: .monitor, showTrend: false)
             }

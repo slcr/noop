@@ -638,6 +638,7 @@ enum DemoScreens {
         case "devices":  return AnyView(DevicesView())
         case "devicescatalog": return AnyView(DeviceCardCatalog())
         case "bodyage": return AnyView(BodyAgeView())
+        case "recoveryvitals": return AnyView(ScrollView { RecoveryVitalsCard().padding() })
         case "fitnessage": return AnyView(FitnessAgeDemoScreen())
         case "vitality": return AnyView(VitalityDemoScreen())
         case "addwizard": return AnyView(AddWizardDemoHost())

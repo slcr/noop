@@ -1290,36 +1290,6 @@ private struct VitalsSection: View {
 private struct HealthMonitorReadingRow: View {
     let reading: BodyVitalReading
 
-    private var symbol: String {
-        switch reading.key {
-        case "resp": "lungs.fill"
-        case "spo2", "spo2raw": "drop.fill"
-        case "rhr": "heart.fill"
-        case "hrv": "waveform.path.ecg"
-        default: "thermometer.medium"
-        }
-    }
-
-    /// The middle half is the actual comparison interval. Leave the outer quarters for exceptions.
-    private func rangeTrack(value: Double, range: ClosedRange<Double>) -> some View {
-        let span = range.upperBound - range.lowerBound
-        let ratio = span > 0 ? (value - range.lowerBound) / span : 0.5
-        let fraction = min(1, max(0, 0.25 + 0.5 * ratio))
-        let color = reading.isRangeException ? NoopVisualStyle.iconOrange : reading.metricColor
-        return GeometryReader { geo in
-            let width = max(0, geo.size.width - 10)
-            ZStack {
-                Capsule().fill(NoopVisualStyle.inset).frame(height: 5)
-                Capsule().fill(reading.metricColor.opacity(0.42)).frame(width: width / 2, height: 5)
-                Circle().fill(color).frame(width: 10, height: 10)
-                    .overlay(Circle().stroke(NoopVisualStyle.surface, lineWidth: 1.5))
-                    .offset(x: width * (fraction - 0.5))
-            }
-        }
-        .frame(height: 10)
-        .accessibilityHidden(true)
-    }
-
     var body: some View {
         if reading.value == nil {
             VStack(alignment: .leading, spacing: 4) {
@@ -1366,7 +1336,7 @@ private struct HealthMonitorReadingRow: View {
                 .padding(.vertical, 8)
             } label: {
                 HStack(spacing: 10) {
-                    Image(icon: symbol)
+                    Image(icon: reading.symbol)
                         .font(StrandFont.glyph(17, weight: .semibold))
                         .foregroundStyle(reading.metricColor)
                         .frame(width: 35, height: 35)
@@ -1379,7 +1349,7 @@ private struct HealthMonitorReadingRow: View {
                                 .font(StrandFont.number(18)).fixedSize(horizontal: true, vertical: false)
                         }
                         if let range = reading.comparison, let value = reading.value {
-                            rangeTrack(value: value, range: range)
+                            VitalRangeTrack(value: value, range: range)
                         }
                         HStack(spacing: 4) {
                             if reading.isRangeException {

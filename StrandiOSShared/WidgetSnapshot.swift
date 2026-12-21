@@ -40,12 +40,18 @@ public struct WidgetSnapshot: Codable, Equatable {
     /// so the widget cannot show yesterday's afternoon under today's date while waiting for the first
     /// scorable hour after midnight.
     public var stressDay: Int?
+    /// Detail for the sleep, steps and vitals widgets. Built only by the full publish; the live fast path
+    /// carries it forward untouched. Optional so a snapshot written by an older build still decodes.
+    public var sleep: SleepGlance?
+    public var steps: StepsGlance?
+    public var vitals: VitalsGlance?
 
     public init(recovery: Int?, bpm: Int?, batteryPct: Int?, bonded: Bool, updated: Date,
                 effort: Int? = nil, rest: Int? = nil, hrv: Int? = nil, restingHr: Int? = nil,
                 effortDisplay: String? = nil, effortWhoop: Bool? = nil,
                 hrSeries: [HrPoint]? = nil, stressSeries: [StressPoint]? = nil,
-                stressDay: Int? = nil) {
+                stressDay: Int? = nil, sleep: SleepGlance? = nil, steps: StepsGlance? = nil,
+                vitals: VitalsGlance? = nil) {
         self.recovery = recovery
         self.bpm = bpm
         self.batteryPct = batteryPct
@@ -60,6 +66,9 @@ public struct WidgetSnapshot: Codable, Equatable {
         self.hrSeries = hrSeries
         self.stressSeries = stressSeries
         self.stressDay = stressDay
+        self.sleep = sleep
+        self.steps = steps
+        self.vitals = vitals
     }
 
     /// The curve to DRAW: what was published, unless it belongs to a day that is over.
@@ -145,7 +154,8 @@ public struct WidgetSnapshot: Codable, Equatable {
         // three-ring Home Screen layouts (and the large grid) preview with filled arcs, not dashes.
         WidgetSnapshot(recovery: 72, bpm: 58, batteryPct: 84, bonded: true, updated: Date(),
                        effort: 38, rest: 81, hrv: 64, restingHr: 52,
-                       effortDisplay: "38", effortWhoop: false)
+                       effortDisplay: "38", effortWhoop: false,
+                       sleep: sampleSleep(), steps: sampleSteps(), vitals: sampleVitals())
     }
 
     /// Honest runtime state when the app has not published a readable snapshot yet. Unlike
@@ -227,6 +237,9 @@ public struct WidgetSnapshot: Codable, Equatable {
             // midnight still reaches WidgetKit even when the new day has no scored hour yet.
             || previous.stressSeries != next.stressSeries
             || previous.stressDay != next.stressDay
+            || previous.sleep != next.sleep
+            || previous.steps != next.steps
+            || previous.vitals != next.vitals
     }
 
     /// A live-only update may reuse score fields only within the same local calendar day. At rollover,

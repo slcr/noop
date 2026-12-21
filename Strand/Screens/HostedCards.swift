@@ -63,6 +63,8 @@ enum HostedCard: String, CaseIterable, Identifiable {
     case trendRestingHR = "trends.restingHr"
     /// Trends tab · "Effort" — the trailing-month Effort trend, on the wearer's chosen scale (#268).
     case trendEffort = "trends.effort"
+    /// Health · "Recovery vitals": five one-line range rows under a verdict.
+    case recoveryVitals = "health.recoveryVitals"
 
     var id: String { rawValue }
 
@@ -81,6 +83,7 @@ enum HostedCard: String, CaseIterable, Identifiable {
         case .trendHRV: return String(localized: "Heart rate variability")
         case .trendRestingHR: return String(localized: "Resting heart rate")
         case .trendEffort: return String(localized: "Effort")
+        case .recoveryVitals: return String(localized: "Recovery vitals")
         }
     }
 
@@ -91,6 +94,7 @@ enum HostedCard: String, CaseIterable, Identifiable {
         case .sleepMarks, .asleepDuration, .stagesVsTypical, .nightDetail, .sleepDebt, .stages, .hoursVsNeeded, .consistency: return String(localized: "Sleep")
         case .stressToday: return String(localized: "Stress")
         case .trendHRV, .trendRestingHR, .trendEffort: return String(localized: "Trends")
+        case .recoveryVitals: return String(localized: "Health")
         }
     }
 
@@ -108,6 +112,8 @@ enum HostedCard: String, CaseIterable, Identifiable {
     var route: TabRoute? {
         switch self {
         case .sleepMarks: return nil
+        // Each row opens its own metric, so the card itself must not navigate.
+        case .recoveryVitals: return nil
         case .asleepDuration, .stagesVsTypical, .nightDetail, .sleepDebt, .stages,
              .hoursVsNeeded, .consistency: return .sleep
         case .stressToday: return .stress
@@ -134,6 +140,7 @@ enum HostedCard: String, CaseIterable, Identifiable {
         case .trendHRV: return "waveform.path.ecg"
         case .trendRestingHR: return "heart"
         case .trendEffort: return "bolt.fill"
+        case .recoveryVitals: return "heart.text.square"
         }
     }
 
@@ -145,6 +152,7 @@ enum HostedCard: String, CaseIterable, Identifiable {
         case .trendHRV: return StrandPalette.metricPurple
         case .trendRestingHR: return StrandPalette.metricRose
         case .trendEffort: return StrandPalette.effortColor
+        case .recoveryVitals: return StrandPalette.metricCyan
         }
     }
 
