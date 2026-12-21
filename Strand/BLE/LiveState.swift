@@ -72,7 +72,28 @@ public final class LiveState: ObservableObject {
     /// source sets it true in its streaming branch and false at every teardown (stop / needs-pairing /
     /// radio-off / connect-fail / disconnect).
     @Published public var streamingLiveHR: Bool = false
-    @Published public var heartRate: Int? = nil
+    @Published public var heartRate: Int? = nil {
+        didSet {
+            if let hr = heartRate, hr > 0 { recordLiveHrTrail(bpm: hr) }
+        }
+    }
+    /// One timestamped reading in the rolling live-HR trail shown on the Today Heart Rate card.
+    public struct LiveHRTrailPoint: Equatable, Sendable {
+        public let ts: TimeInterval
+        public let bpm: Double
+
+        public init(ts: TimeInterval, bpm: Double) {
+            self.ts = ts
+            self.bpm = bpm
+        }
+    }
+    /// Display window (seconds) for the rolling live Heart Rate card.
+    public static let liveHrWindowSeconds: TimeInterval = 60
+    /// Retained lookback (seconds) so the rolling high/low streamgraph band has context at the left edge.
+    public static let liveHrRetainSeconds: TimeInterval = 120
+    /// Non-`@Published` rolling live-HR buffer so 1 Hz updates never trigger app-wide SwiftUI re-renders
+    /// across every view observing `LiveState`. Survives `LazyVStack` scroll recycling and tab switches.
+    public private(set) var liveHrTrail: [LiveHRTrailPoint] = []
     /// Whether the heavy R10/R11 realtime burst is currently armed (the "live feed"). Tracks the
     /// realtime INTENT (startRealtime/stopRealtime), NOT `heartRate` — the lightweight 0x2A37 profile
     /// keeps setting heartRate while bonded, so a heartRate-driven toggle could never read "off". The
@@ -787,6 +808,59 @@ public final class LiveState: ObservableObject {
     public func clearLiveHeartRate() {
         if !rr.isEmpty { rr.removeAll() }
         if heartRate != nil { heartRate = nil }
+        if !liveHrTrail.isEmpty { liveHrTrail.removeAll() }
+    }
+
+    /// Record one readable live HR reading into `liveHrTrail` (~1 Hz throttled, pruned to
+    /// `liveHrRetainSeconds`). Safe to call on every readable BLE packet and from a 1 Hz UI tick.
+    public func recordLiveHrTrail(bpm: Int, at now: TimeInterval = Date().timeIntervalSince1970) {
+        guard (30...220).contains(bpm) else { return }
+        let value = Double(bpm)
+        if let last = liveHrTrail.last, now >= last.ts, now - last.ts < 0.8 {
+            // Keep `last.ts` anchored so rapid notifications (< 0.8 s apart) update the current
+            // second's reading without starving the next second's append.
+            liveHrTrail[liveHrTrail.count - 1] = LiveHRTrailPoint(ts: last.ts, bpm: value)
+        } else if liveHrTrail.last.map({ now >= $0.ts }) ?? true {
+            liveHrTrail.append(LiveHRTrailPoint(ts: now, bpm: value))
+        }
+        pruneLiveHrTrail(now: now)
+    }
+
+    /// Merge recent persisted `hrSample` rows into `liveHrTrail` so a cold launch or fresh scroll
+    /// starts with real recent history instead of a 2-point stub.
+    public func seedLiveHrTrail(samples: [HRSample], now: TimeInterval = Date().timeIntervalSince1970) {
+        let cutoff = now - Self.liveHrRetainSeconds
+        var bySecond: [Int: LiveHRTrailPoint] = [:]
+        for s in samples {
+            let ts = TimeInterval(s.ts)
+            guard ts >= cutoff, ts <= now + 1, (30...220).contains(s.bpm) else { continue }
+            bySecond[s.ts] = LiveHRTrailPoint(ts: ts, bpm: Double(s.bpm))
+        }
+        for p in liveHrTrail where p.ts >= cutoff {
+            bySecond[Int(p.ts.rounded())] = p
+        }
+        liveHrTrail = bySecond.values.sorted { $0.ts < $1.ts }
+    }
+
+    /// Current retained trail pruned to `liveHrRetainSeconds`, recording the current `heartRate`
+    /// if a full second has passed so a steady heart rate keeps scrolling across the window.
+    public func liveHrTrailSnapshot(now: TimeInterval = Date().timeIntervalSince1970) -> [LiveHRTrailPoint] {
+        if connected, let hr = heartRate, (30...220).contains(hr) {
+            if liveHrTrail.last.map({ now - $0.ts >= 0.8 }) ?? true {
+                recordLiveHrTrail(bpm: hr, at: now)
+            }
+        }
+        pruneLiveHrTrail(now: now)
+        return liveHrTrail
+    }
+
+    private func pruneLiveHrTrail(now: TimeInterval) {
+        let cutoff = now - Self.liveHrRetainSeconds
+        if let firstKeep = liveHrTrail.firstIndex(where: { $0.ts >= cutoff }) {
+            if firstKeep > 0 { liveHrTrail.removeFirst(firstKeep) }
+        } else if !liveHrTrail.isEmpty {
+            liveHrTrail.removeAll()
+        }
     }
 
     /// How long the live heart rate may stand with no readable sample before it is cleared. A WHOOP 5.0 taken off the
@@ -803,6 +877,7 @@ public final class LiveState: ObservableObject {
     /// silence deadline on. One timer, rescheduled at most every tenth of the wait (once a second in use), so it costs
     /// nothing while samples flow and fires once when they stop.
     public func noteReadableHeartRate() {
+        if let hr = heartRate, hr > 0 { recordLiveHrTrail(bpm: hr) }
         let now = DispatchTime.now()
         let rearmNanos = UInt64(heartRateSilence / 10 * 1_000_000_000)
         if let armed = heartRateSilenceArmedAt, now.uptimeNanoseconds &- armed.uptimeNanoseconds < rearmNanos { return }
@@ -830,6 +905,7 @@ public final class LiveState: ObservableObject {
     /// the `charging = nil` / `encryptedBond = false` clears on the same path.
     public func clearBiometrics() {
         heartRate = nil
+        liveHrTrail.removeAll()
         rr.removeAll()
         rrRecent.removeAll()
         clearBatterySamples()   // a stale runtime estimate must not outlive the link either (#713)

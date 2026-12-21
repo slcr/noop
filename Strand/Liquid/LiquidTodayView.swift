@@ -51,6 +51,8 @@ struct LiquidTodayView: View {
     @State private var importedActiveKcalDay: Double?  // #616: Apple Health active energy for the day (calorie fallback)
     @State private var weightKg: Double?           // #204: Apple Health weight ?: profile fallback
     @State private var hrValues: [Double] = []     // hrBuckets since midnight → 5-min means
+    @State private var hrBucketMins: [Double] = [] // hrBuckets since midnight → 5-min lows
+    @State private var hrBucketMaxs: [Double] = [] // hrBuckets since midnight → 5-min highs
     /// Line identity for [hrValues], from the bucket timestamps this used to discard (#2082).
     ///
     /// A bucket with no samples is simply absent from the aggregate, so mapping straight to `bpm` closed
@@ -611,8 +613,9 @@ struct LiquidTodayView: View {
                 // beat-by-beat trace; falls back to today's banked 5-minute trace when idle.
                 // Only the "Heart Rate >" header inside links to Deep Timeline so tapping or
                 // scrubbing the graph stays on Today.
-                LiquidLiveHR(tint: liquidHeart, isToday: selectedDayOffset == 0, fallback: hrValues, fallbackSegments: hrSegments,
-                             animated: dataLoaded)
+                LiquidLiveHR(tint: liquidHeart, isToday: selectedDayOffset == 0,
+                             fallback: hrValues, fallbackMins: hrBucketMins, fallbackMaxs: hrBucketMaxs,
+                             fallbackSegments: hrSegments, animated: dataLoaded)
             }
             .background {
                 GeometryReader { geometry in
@@ -1454,6 +1457,8 @@ struct LiquidTodayView: View {
         // would describe a different series than the one drawn.
         let hrBuckets = await hrA
         hrValues = hrBuckets.map { $0.bpm }
+        hrBucketMins = hrBuckets.map { $0.minBpm }
+        hrBucketMaxs = hrBuckets.map { $0.maxBpm }
         hrSegments = hrGapSegments(bucketTs: hrBuckets.map { $0.ts }, bucketSeconds: 300)
         workouts = (await wkA).filter { $0.startTs >= from && $0.startTs < to }
 
@@ -2058,6 +2063,8 @@ private struct LiquidLiveHR: View {
     var tint: Color
     let isToday: Bool
     var fallback: [Double]        // today's banked 5-minute buckets — shown when there's no live stream
+    var fallbackMins: [Double] = []
+    var fallbackMaxs: [Double] = []
     /// Line identity for [fallback] only (#2082). The live series is 1 Hz and contiguous by construction,
     /// so it passes nil and draws exactly as before; the banked buckets skip the hours nothing was
     /// recorded, and without this the sparkline joined across them as though the day were continuous.
@@ -2065,16 +2072,48 @@ private struct LiquidLiveHR: View {
     var animated: Bool
 
     @EnvironmentObject private var live: LiveState
-    @State private var samples: [Double] = []
+    @EnvironmentObject private var repo: Repository
+    @State private var liveHistory: [LiveState.LiveHRTrailPoint] = []
+    @State private var nowTs: TimeInterval = Date().timeIntervalSince1970
     @State private var beat = false
     @State private var scrubX: CGFloat?
     #if os(iOS)
     @State private var scrubEngaged = false
     #endif
-    private let maxSamples = 90   // ~1.5 min of 1 Hz live HR, enough to read the shape
+    private let liveTick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
-    private var isLive: Bool { isToday && live.connected && samples.count >= 2 }
-    private var series: [Double] { isLive ? samples : fallback }
+    /// True whenever Today has a live heart-rate reading from a connected strap. Using `bigBpm != nil`
+    /// (backed by `LiveState.liveHrTrail` + SQLite seed) prevents the card from flashing the full-day
+    /// fallback on scroll and jumping to a 2-point live trace a second later.
+    private var isLive: Bool { bigBpm != nil }
+
+    private var liveSplit: (window: [Double], lookback: [Double]) {
+        let cutoff = nowTs - LiveState.liveHrWindowSeconds
+        var lookback: [Double] = []
+        var window: [Double] = []
+        for p in liveHistory {
+            if p.ts < cutoff { lookback.append(p.bpm) } else { window.append(p.bpm) }
+        }
+        if window.count < 2, let hr = bigBpm {
+            let v = Double(hr)
+            window = window.isEmpty ? [v, v] : [window[0], v]
+        }
+        return (window, lookback)
+    }
+
+    private var series: [Double] { isLive ? liveSplit.window : fallback }
+
+    private var activeBand: LiquidRender.HRStreamBand? {
+        if isLive {
+            let split = liveSplit
+            return LiquidRender.HRStreamBand.rolling(values: split.window, lookback: split.lookback)
+        }
+        return LiquidRender.HRStreamBand.fromBuckets(
+            values: fallback, mins: fallbackMins, maxs: fallbackMaxs,
+            segments: fallbackSegments.count == fallback.count ? fallbackSegments : nil
+        )
+    }
+
     /// The big number is the LIVE heart rate only. It used to fall back to the last banked 5-minute average, drawn
     /// exactly like a live reading, so with the strap off the wrist the card went on showing one (a tester's 91). The
     /// day's trace and its labelled min / avg / max still show without a live strap.
@@ -2083,12 +2122,14 @@ private struct LiquidLiveHR: View {
         return hr
     }
     private var subtitle: String {
-        if isLive { return String(localized: "Live · beat by beat") }
+        if isLive { return String(localized: "Live · last minute") }
         if fallback.count >= 2 { return String(localized: "5-minute average · selected day") }
         if !isToday { return String(localized: "No data") }
         return live.connected ? String(localized: "Waiting for the strap") : String(localized: "Strap not connected")
     }
     var body: some View {
+        let plottedSeries = series
+        let plottedBand = activeBand
         VStack(alignment: .leading, spacing: 10) {
             // #979: keep the Deep Timeline one tap away via the header only, leaving the graph
             // below free for vertical scrolling and hold-to-scrub without navigating away.
@@ -2134,20 +2175,21 @@ private struct LiquidLiveHR: View {
             Text(subtitle)
                 .font(StrandFont.caption)
                 .foregroundStyle(StrandPalette.textTertiary)
-            if series.count >= 2 {
+            if plottedSeries.count >= 2 {
                 ZStack {
                     LiquidHeartRateGrid()
                     // Historical buckets cannot change between live ticks. Do not run the decorative
                     // trace clock for this fallback; genuine live HR keeps its existing animation.
-                    LiquidThread(bpm: series,
-                                 segments: isLive ? nil : (fallbackSegments.count == series.count
+                    LiquidThread(bpm: plottedSeries,
+                                 segments: isLive ? nil : (fallbackSegments.count == plottedSeries.count
                                                            ? fallbackSegments : nil),
+                                 band: plottedBand,
                                  tint: tint, height: 92, animated: animated && isLive)
                 }
                 .frame(height: 92)
                 .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.space2, style: .continuous))
                 .contentShape(Rectangle())
-                .overlay { scrubReadout }
+                .overlay { scrubReadout(series: plottedSeries, band: plottedBand) }
                 .onContinuousHover(coordinateSpace: .local) { phase in
                     var transaction = Transaction()
                     transaction.disablesAnimations = true
@@ -2162,23 +2204,50 @@ private struct LiquidLiveHR: View {
                 .touchScrub(x: $scrubX, engaged: $scrubEngaged)
                 #endif
                 HStack {
-                    stat(String(localized: "Min"), series.min())
+                    stat(String(localized: "Min"),
+                         isLive ? plottedSeries.min() : (fallbackMins.min() ?? plottedSeries.min()))
                     Spacer()
-                    stat(String(localized: "Avg"), series.reduce(0, +) / Double(series.count))
+                    stat(String(localized: "Avg"),
+                         plottedSeries.reduce(0, +) / Double(plottedSeries.count))
                     Spacer()
-                    stat(String(localized: "Max"), series.max())
+                    stat(String(localized: "Max"),
+                         isLive ? plottedSeries.max() : (fallbackMaxs.max() ?? plottedSeries.max()))
                 }
             }
         }
-        .onAppear { if samples.isEmpty, let hr = live.heartRate, hr > 0 { samples = [Double(hr)] } }
+        .onAppear { syncLiveHistory() }
+        .task(id: "\(isToday)|\(live.connected)|\(repo.refreshSeq)") {
+            guard isToday, live.connected else { return }
+            let now = Date().timeIntervalSince1970
+            let from = Int(floor(now - LiveState.liveHrRetainSeconds))
+            let to = Int(ceil(now))
+            let recent = await repo.hrSamples(from: from, to: to, limit: 600)
+            guard !Task.isCancelled else { return }
+            let refreshedNow = Date().timeIntervalSince1970
+            live.seedLiveHrTrail(samples: recent, now: refreshedNow)
+            nowTs = refreshedNow
+            liveHistory = live.liveHrTrailSnapshot(now: refreshedNow)
+        }
+        .onReceive(liveTick) { date in
+            guard isToday, live.connected, live.heartRate != nil else { return }
+            syncLiveHistory(now: date.timeIntervalSince1970)
+        }
         .onChangeCompat(of: live.heartRate) { hr in
-            // No live heart rate (the strap off the wrist, or gone): drop the trace, so the card stops calling an
-            // old one "Live" and shows today's average under its own label.
-            guard let hr, hr > 0 else { samples.removeAll(); return }
-            samples.append(Double(hr))
-            if samples.count > maxSamples { samples.removeFirst(samples.count - maxSamples) }
+            guard let hr, hr > 0 else {
+                liveHistory.removeAll()
+                return
+            }
+            let now = Date().timeIntervalSince1970
+            live.recordLiveHrTrail(bpm: hr, at: now)
+            nowTs = now
+            liveHistory = live.liveHrTrailSnapshot(now: now)
             beat.toggle()
         }
+    }
+
+    private func syncLiveHistory(now: TimeInterval = Date().timeIntervalSince1970) {
+        nowTs = now
+        liveHistory = live.liveHrTrailSnapshot(now: now)
     }
 
     private func stat(_ label: String, _ v: Double?) -> some View {
@@ -2191,12 +2260,12 @@ private struct LiquidLiveHR: View {
 
     /// Uses the thread renderer's ten-point inset and equal-distance sample positions, so the
     /// readout points to the value actually drawn under the finger even for a sparse banked trace.
-    private var scrubReadout: some View {
+    private func scrubReadout(series: [Double], band: LiquidRender.HRStreamBand?) -> some View {
         GeometryReader { geometry in
             if let scrubX, series.count >= 2 {
                 // The renderer's own mapping, not a copy of it: a private inset or span floor here would
                 // agree by inspection and then drift the crosshair off the curve the moment either moved.
-                let plot = LiquidRender.ThreadPlot(size: geometry.size, values: series)
+                let plot = LiquidRender.ThreadPlot(size: geometry.size, values: series, band: band)
                 let index = plot.nearestIndex(toX: Double(scrubX))
                 let width = geometry.size.width
                 let x = CGFloat(plot.x(index))

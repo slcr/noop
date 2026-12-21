@@ -183,6 +183,128 @@ enum LiquidRender {
     /// the crosshair drifts off the line it claims to mark, silently, with no test able to see it and only
     /// an eye on a device to catch it. A crosshair whose whole job is to point at what was drawn cannot
     /// derive where that is from a private copy.
+    /// Normalized low/high envelope + median drawn as a subtle translucent streamgraph behind
+    /// `LiquidRender.thread`, sharing the exact same `ThreadPlot` Y-axis as the foreground curve.
+    struct HRStreamBand: Equatable {
+        /// Smoothed lower envelope value per displayed sample (same count as `values`).
+        let low: [Double]
+        /// Smoothed upper envelope value per displayed sample (same count as `values`).
+        let high: [Double]
+        /// Median of the displayed values, drawn as a subtle dotted reference line.
+        let median: Double
+
+        /// Compute a broad, calm rolling high/low envelope (20th–80th percentile over a wide local
+        /// window, heavily smoothed and gently anchored toward the series' baseline range) plus the
+        /// window median. Optional `lookback` samples immediately preceding `values` keep the left
+        /// edge smooth without edge shrinkage.
+        static func rolling(values: [Double], lookback: [Double] = [],
+                            windowRadius: Int? = nil, smoothRadius: Int? = nil) -> HRStreamBand? {
+            guard values.count >= 2 else { return nil }
+            let combined = lookback + values
+            let offset = lookback.count
+            let n = values.count
+            let wRadius = windowRadius ?? max(12, n / 3)
+            let sRadius = smoothRadius ?? max(6, n / 5)
+            let sortedAll = values.sorted()
+            let globalLow = percentile(sortedAll, 0.20)
+            let globalHigh = percentile(sortedAll, 0.80)
+            var rawLow = [Double](repeating: 0, count: n)
+            var rawHigh = [Double](repeating: 0, count: n)
+            for i in 0..<n {
+                let c = offset + i
+                let lo = max(0, c - wRadius)
+                let hi = min(combined.count - 1, c + wRadius)
+                let slice = combined[lo...hi].sorted()
+                rawLow[i] = 0.65 * percentile(slice, 0.20) + 0.35 * globalLow
+                rawHigh[i] = 0.65 * percentile(slice, 0.80) + 0.35 * globalHigh
+            }
+            let sLow = smoothPasses(rawLow, radius: sRadius, passes: 3)
+            let sHigh = smoothPasses(rawHigh, radius: sRadius, passes: 3)
+            var low = [Double](repeating: 0, count: n)
+            var high = [Double](repeating: 0, count: n)
+            for i in 0..<n {
+                low[i] = min(sLow[i], sHigh[i])
+                high[i] = max(sLow[i], sHigh[i])
+            }
+            return HRStreamBand(low: low, high: high, median: percentile(sortedAll, 0.5))
+        }
+
+        /// Build a broad, heavily smoothed streamgraph band from per-bucket real `minBpm` / `maxBpm`
+        /// (e.g. 5-minute day buckets) so the foreground curve weaves cleanly across a calm normalized
+        /// baseline envelope. Smoothing stays strictly inside each contiguous gap-free run.
+        static func fromBuckets(values: [Double], mins: [Double], maxs: [Double],
+                                segments: [String]? = nil, smoothRadius: Int? = nil) -> HRStreamBand? {
+            let n = values.count
+            guard n >= 2, mins.count == n, maxs.count == n else { return nil }
+            var runs: [ClosedRange<Int>] = [0...(n - 1)]
+            if let segs = segments, segs.count == n { runs = hrGapRuns(segments: segs) }
+            var low = mins
+            var high = maxs
+            for r in runs where r.upperBound > r.lowerBound {
+                let runLen = r.count
+                let runMins = Array(mins[r])
+                let runMaxs = Array(maxs[r])
+                let wRadius = max(3, runLen / 4)
+                let sRadius = smoothRadius ?? max(4, runLen / 5)
+                let globalLow = percentile(runMins.sorted(), 0.25)
+                let globalHigh = percentile(runMaxs.sorted(), 0.75)
+                var rawLow = [Double](repeating: 0, count: runLen)
+                var rawHigh = [Double](repeating: 0, count: runLen)
+                for i in 0..<runLen {
+                    let lo = max(0, i - wRadius)
+                    let hi = min(runLen - 1, i + wRadius)
+                    let minSlice = runMins[lo...hi].sorted()
+                    let maxSlice = runMaxs[lo...hi].sorted()
+                    rawLow[i] = 0.60 * percentile(minSlice, 0.25) + 0.40 * globalLow
+                    rawHigh[i] = 0.60 * percentile(maxSlice, 0.75) + 0.40 * globalHigh
+                }
+                let sLow = smoothPasses(rawLow, radius: sRadius, passes: 3)
+                let sHigh = smoothPasses(rawHigh, radius: sRadius, passes: 3)
+                for (k, idx) in r.enumerated() {
+                    low[idx] = min(sLow[k], sHigh[k])
+                    high[idx] = max(sLow[k], sHigh[k])
+                }
+            }
+            return HRStreamBand(low: low, high: high, median: percentile(values.sorted(), 0.5))
+        }
+
+        /// Linearly interpolated percentile on a non-empty sorted slice (`p` in `0...1`).
+        static func percentile(_ sorted: [Double], _ p: Double) -> Double {
+            guard !sorted.isEmpty else { return 0 }
+            let clamped = min(1, max(0, p))
+            let idx = clamped * Double(sorted.count - 1)
+            let lo = Int(floor(idx))
+            let hi = min(sorted.count - 1, lo + 1)
+            let frac = idx - Double(lo)
+            return sorted[lo] * (1 - frac) + sorted[hi] * frac
+        }
+
+        private static func smoothPasses(_ xs: [Double], radius: Int, passes: Int) -> [Double] {
+            var cur = xs
+            for _ in 0..<max(1, passes) { cur = smooth(cur, radius: radius) }
+            return cur
+        }
+
+        /// Zero-phase triangular smoothing filter (`radius == 0` returns input unchanged).
+        private static func smooth(_ xs: [Double], radius: Int) -> [Double] {
+            guard radius > 0, xs.count >= 2 else { return xs }
+            let n = xs.count
+            var out = [Double](repeating: 0, count: n)
+            for i in 0..<n {
+                let lo = max(0, i - radius)
+                let hi = min(n - 1, i + radius)
+                var num = 0.0, den = 0.0
+                for j in lo...hi {
+                    let w = Double(radius + 1 - abs(i - j))
+                    num += xs[j] * w
+                    den += w
+                }
+                out[i] = num / den
+            }
+            return out
+        }
+    }
+
     struct ThreadPlot {
         /// Inset on every side, in points.
         static let pad: Double = 10
@@ -194,13 +316,26 @@ enum LiquidRender {
         let minValue: Double
         let span: Double
 
-        init(size: CGSize, values: [Double]) {
+        init(size: CGSize, values: [Double], band: HRStreamBand? = nil) {
             var mn = Double.greatestFiniteMagnitude, mx = -Double.greatestFiniteMagnitude
             for v in values { mn = min(mn, v); mx = max(mx, v) }
+            if let band, band.low.count == values.count, band.high.count == values.count {
+                for v in band.low { mn = min(mn, v) }
+                for v in band.high { mx = max(mx, v) }
+                mn = min(mn, band.median)
+                mx = max(mx, band.median)
+            }
             self.size = size
             self.count = values.count
-            self.minValue = mn
-            self.span = max(Self.minSpan, mx - mn)
+            let rawSpan = mx - mn
+            if rawSpan < Self.minSpan {
+                let center = (mn + mx) / 2
+                self.minValue = center - Self.minSpan / 2
+                self.span = Self.minSpan
+            } else {
+                self.minValue = mn
+                self.span = rawSpan
+            }
         }
 
         /// Sample `i`'s x, equal-distance across the inset plot. Gap-aware by construction: positions come
@@ -229,9 +364,10 @@ enum LiquidRender {
     ///   recorded reads as a break instead of a straight climb across it (#2082). Nil produces byte-for-byte
     ///   the path this drew before, which is what keeps the live 1 Hz stream untouched.
     static func thread(_ base: GraphicsContext, _ size: CGSize, values: [Double], now: Double, tint: Color,
-                       segments: [String]? = nil) {
+                       segments: [String]? = nil, band: HRStreamBand? = nil) {
         guard values.count >= 2 else { return }
-        let plot = ThreadPlot(size: size, values: values)
+        let activeBand = (band != nil && band!.low.count == values.count && band!.high.count == values.count) ? band : nil
+        let plot = ThreadPlot(size: size, values: values, band: activeBand)
         let n = values.count
         func px(_ i: Int) -> Double { plot.x(i) }
         func py(_ v: Double) -> Double { plot.y(v) }
@@ -260,12 +396,75 @@ enum LiquidRender {
         // One run when nothing says otherwise, and that run is the exact path this drew before.
         var runs: [ClosedRange<Int>] = [0...(n - 1)]
         if let segs = segments, segs.count == n { runs = hrGapRuns(segments: segs) }
+        var ctx = base
+        // Subtle normalized streamgraph band + dotted median line behind the main curve.
+        if let activeBand {
+            let minY = ThreadPlot.pad
+            let maxY = max(minY, size.height - ThreadPlot.pad)
+            let minHalfRibbon: Double = 2.0
+            func bandYs(_ i: Int) -> (top: Double, bottom: Double) {
+                let rawTop = py(activeBand.high[i])
+                let rawBot = py(activeBand.low[i])
+                let top = min(rawTop, rawBot), bot = max(rawTop, rawBot)
+                if bot - top >= minHalfRibbon * 2 { return (top, bot) }
+                let mid = (top + bot) / 2
+                return (max(minY, mid - minHalfRibbon), min(maxY, mid + minHalfRibbon))
+            }
+            var ribbon = Path()
+            var contours = Path()
+            for r in runs where r.upperBound > r.lowerBound {
+                let lo = r.lowerBound, hi = r.upperBound
+                let startTop = bandYs(lo).top
+                ribbon.move(to: CGPoint(x: px(lo), y: startTop))
+                contours.move(to: CGPoint(x: px(lo), y: startTop))
+                for i in (lo + 1)..<hi {
+                    let xc = (px(i) + px(i + 1)) / 2
+                    let yi = bandYs(i).top
+                    let yc = (yi + bandYs(i + 1).top) / 2
+                    ribbon.addQuadCurve(to: CGPoint(x: xc, y: yc), control: CGPoint(x: px(i), y: yi))
+                    contours.addQuadCurve(to: CGPoint(x: xc, y: yc), control: CGPoint(x: px(i), y: yi))
+                }
+                let endTop = bandYs(hi).top
+                ribbon.addLine(to: CGPoint(x: px(hi), y: endTop))
+                contours.addLine(to: CGPoint(x: px(hi), y: endTop))
+
+                let endBot = bandYs(hi).bottom
+                ribbon.addLine(to: CGPoint(x: px(hi), y: endBot))
+                contours.move(to: CGPoint(x: px(hi), y: endBot))
+                if hi - lo >= 2 {
+                    for i in stride(from: hi - 1, through: lo + 1, by: -1) {
+                        let xc = (px(i) + px(i - 1)) / 2
+                        let yi = bandYs(i).bottom
+                        let yc = (yi + bandYs(i - 1).bottom) / 2
+                        ribbon.addQuadCurve(to: CGPoint(x: xc, y: yc), control: CGPoint(x: px(i), y: yi))
+                        contours.addQuadCurve(to: CGPoint(x: xc, y: yc), control: CGPoint(x: px(i), y: yi))
+                    }
+                }
+                let startBot = bandYs(lo).bottom
+                ribbon.addLine(to: CGPoint(x: px(lo), y: startBot))
+                contours.addLine(to: CGPoint(x: px(lo), y: startBot))
+                ribbon.closeSubpath()
+            }
+            ctx.fill(ribbon, with: .linearGradient(
+                Gradient(colors: [tint.opacity(0.13), tint.opacity(0.06), tint.opacity(0.10)]),
+                startPoint: CGPoint(x: 0, y: minY),
+                endPoint: CGPoint(x: 0, y: maxY)
+            ))
+            ctx.stroke(contours, with: .color(tint.opacity(0.15)),
+                       style: StrokeStyle(lineWidth: 0.6, lineCap: .round, lineJoin: .round))
+
+            let medianY = py(activeBand.median)
+            var medianLine = Path()
+            medianLine.move(to: CGPoint(x: ThreadPlot.pad, y: medianY))
+            medianLine.addLine(to: CGPoint(x: size.width - ThreadPlot.pad, y: medianY))
+            ctx.stroke(medianLine, with: .color(tint.opacity(0.35)),
+                       style: StrokeStyle(lineWidth: 1.0, lineCap: .round, dash: [2, 4]))
+        }
         func curve() -> Path {
             var p = Path()
             for r in runs { appendRun(&p, r.lowerBound, r.upperBound) }
             return p
         }
-        var ctx = base
         // Built ONCE. The glint strokes the same geometry as the line under it, and this runs inside a
         // 60fps TimelineView, so building it per stroke walked the whole series twice a frame for two
         // identical paths.
@@ -456,6 +655,8 @@ struct LiquidThread: View {
     /// The live 1 Hz stream passes nil and is drawn exactly as before; the banked 5-minute fallback passes
     /// ids so the hours a strap recorded nothing read as breaks rather than a climb across them.
     var segments: [String]? = nil
+    /// Optional normalized low/high streamgraph band + median drawn behind the curve.
+    var band: LiquidRender.HRStreamBand? = nil
     var tint: Color = Color(.sRGB, red: 1, green: 107/255, blue: 129/255, opacity: 1)
     var height: CGFloat = 96
     var animated: Bool = true
@@ -471,7 +672,7 @@ struct LiquidThread: View {
         TimelineView(.animation(minimumInterval: 1.0 / 60.0)) { tl in   // 60fps to flow smoothly on ProMotion
             let now = liquidSeconds(tl.date)
             Canvas { context, size in
-                LiquidRender.thread(context, size, values: bpm, now: now, tint: tint, segments: segments)
+                LiquidRender.thread(context, size, values: bpm, now: now, tint: tint, segments: segments, band: band)
             }
         }
         .frame(height: height)
@@ -480,7 +681,7 @@ struct LiquidThread: View {
     /// One-shot render (no travelling glint / pulse) — used until first data load settles.
     private var staticThread: some View {
         Canvas { context, size in
-            LiquidRender.thread(context, size, values: bpm, now: 0, tint: tint, segments: segments)
+            LiquidRender.thread(context, size, values: bpm, now: 0, tint: tint, segments: segments, band: band)
         }
         .frame(height: height)
     }
