@@ -62,7 +62,7 @@ extension VitalityEngine.Smoking {
         switch self {
         case .never: String(localized: "Never")
         case .quitLongAgo: String(localized: "Quit 10+ years ago")
-        case .quit: String(localized: "Quit recently")
+        case .quit: String(localized: "Quit under 10 years ago")
         case .light: String(localized: "Up to 10 a day")
         case .heavy: String(localized: "More than 10 a day")
         }

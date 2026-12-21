@@ -357,7 +357,8 @@ struct BodyAgePlanSheet: View {
                                 .font(StrandFont.number(56, weight: .bold))
                                 .foregroundStyle(StrandPalette.textPrimary)
                                 .contentTransition(.numericText())
-                            Text("\(BodyAgeFormat.years(years)) years younger in about \(plan.weeks) weeks")
+                            Text(plan.weeks == 1 ? "\(BodyAgeFormat.years(years)) years younger in about a week"
+                                                 : "\(BodyAgeFormat.years(years)) years younger in about \(plan.weeks) weeks")
                                 .font(StrandFont.subhead.weight(.medium)).foregroundStyle(AgeTone.younger.text)
                             if most > Self.least {
                                 PipSlider(value: $years, in: Self.least...most, step: 0.1, ramp: ramp,

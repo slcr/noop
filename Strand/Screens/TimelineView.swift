@@ -131,7 +131,7 @@ struct DayTimeline: View {
         NoopCard {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 10) {
-                    TextField(text: $typed, prompt: Text("Coffee at 8, sauna 19:00–19:30")
+                    TextField(text: $typed, prompt: Text("Coffee at 8 or sauna 19:00–19:30")
                         .foregroundColor(StrandPalette.textTertiary)) { Text("Add to timeline") }
                         .textFieldStyle(.plain)
                         .font(StrandFont.body)
