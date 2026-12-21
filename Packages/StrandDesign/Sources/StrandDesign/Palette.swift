@@ -230,9 +230,9 @@ public enum StrandPalette {
 
     // MARK: Sleep stages — peach awake, sky REM, blue core and violet deep sleep.
     public static let sleepAwake = Color(light: "#E86B2D", dark: "#FFAD79")
-    public static let sleepLight = Color(light: "#3962EC", dark: "#5F9BFF")
-    public static let sleepDeep = Color(light: "#793BCE", dark: "#A28BFF")
-    public static let sleepREM = Color(light: "#4297DC", dark: "#ACD9FF")
+    public static let sleepLight = Color(light: "#355CFB", dark: "#5F9BFF")
+    public static let sleepDeep = Color(light: "#8010E8", dark: "#A28BFF")
+    public static let sleepREM = Color(light: "#1597ED", dark: "#ACD9FF")
 
     /// The sky over 24 hours, from midnight to midnight.
     // OKLCH: night .52 .17 283 • dawn .86 .10 62 • noon .87 .08 225 • dusk .77 .14 42
@@ -256,13 +256,13 @@ public enum StrandPalette {
     public static let hrZones = [zone1, zone1, zone2, zone3, zone4, zone5]
 
     // MARK: Status
-    public static let statusPositive = Color(light: "#1F8A5B", dark: "#03E095")
+    public static let statusPositive = Color(light: "#0F8C48", dark: "#03E095")
     public static let statusWarning = Color(light: "#CC7200", dark: "#FFAB2E")
     public static let statusCritical = Color(light: "#E5262F", dark: "#FF5C5C")
 
     // MARK: Per-metric accents — HRV / SpO₂ / energy / risk.
     public static let metricCyan = Color(light: "#0390C0", dark: "#34BEF2")
-    public static let metricPurple = Color(light: "#7854E4", dark: "#A798FF")
+    public static let metricPurple = Color(light: "#7C43FA", dark: "#A798FF")
     public static let metricAmber = Color(light: "#EB641D", dark: "#FF983F")
     public static let metricRose = Color(light: "#EB0359", dark: "#FF5C80")
 

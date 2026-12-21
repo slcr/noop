@@ -88,6 +88,7 @@ struct CoachRememberedRow: View {
 /// Three dots while the next bubble is on its way.
 struct CoachTypingBubble: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ObservedObject private var motion = NoopMotionState.shared
     @State private var up = false
 
     var body: some View {
@@ -96,7 +97,7 @@ struct CoachTypingBubble: View {
                 Circle().fill(StrandPalette.textTertiary)
                     .frame(width: 7, height: 7)
                     .offset(y: up ? -3 : 2)
-                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.45).repeatForever().delay(Double(index) * 0.15), value: up)
+                    .animation(motion.poseStill(reduceMotion) ? nil : .easeInOut(duration: 0.45).repeatForever().delay(Double(index) * 0.15), value: up)
             }
         }
         .padding(.horizontal, NoopMetrics.space4)
