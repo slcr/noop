@@ -97,6 +97,15 @@ public struct ScoreRamp {
 
     public var gradient: Gradient { Gradient(colors: colors) }
 
+    /// Body Age: mint when younger than your age, the Effort ramp when older.
+    public static func age(_ tone: AgeTone) -> ScoreRamp {
+        switch tone {
+        case .younger: return ScoreRamp("#A8FCE1", "#49E9B8", "#2AB88B")
+        case .older:   return .effort
+        case .neutral: return ScoreRamp(tint: StrandPalette.textSecondary)
+        }
+    }
+
     /// The same colour identities as the Today rings, including pinned and expanded charts.
     public static let hrv = rest
     public static let restingHeart = effort

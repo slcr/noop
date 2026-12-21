@@ -90,24 +90,6 @@ final class BodyAgeHistoryTests: XCTestCase {
         XCTAssertEqual(run.previous?.day, "2026-12-05")
     }
 
-    /// The spread is measured from the latest week, over the recent weeks, and needs four of them.
-    func testRecentSpreadIsRelativeToTheLatestWeek() {
-        func weeks(_ rhr: [Double]) -> BodyAgeHistory {
-            BodyAgeHistory(weeks: rhr.enumerated().map { i, y in
-                week(BodyAgeWeekly.shift("2026-09-05", by: i * 7)!, years: ["rhr": y, "hrv": 0, "sleep": 0])
-            })
-        }
-        XCTAssertNil(weeks([-1, -2, -1.5]).recentSpread())
-        let spread = weeks([-3, -1, -2, -0.5, -1.5]).recentSpread()!
-        XCTAssertEqual(spread.weeks, 5)
-        XCTAssertEqual(spread.range.lowerBound, -1.5, accuracy: 1e-9)   // −3 against −1.5
-        XCTAssertEqual(spread.range.upperBound, 1, accuracy: 1e-9)      // −0.5 against −1.5
-        // Only the most recent weeks count.
-        let recent = weeks([-9, -1, -2, -0.5, -1.5]).recentSpread(weeks: 4)!
-        XCTAssertEqual(recent.weeks, 4)
-        XCTAssertEqual(recent.range.lowerBound, -0.5, accuracy: 1e-9)
-    }
-
     // MARK: What if
 
     private var scored: BodyAgeHistory.Week {

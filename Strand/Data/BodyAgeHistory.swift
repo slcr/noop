@@ -13,6 +13,8 @@ struct BodyAgeHistory: Equatable {
         let years: [String: Double]
         /// Each factor's 7-day input value, by factor key.
         let inputs: [String: Double]
+        /// The week's stored Vitality (0–100, 50 = typical for your age), which fills the page's ring.
+        var vitality: Double? = nil
         var id: String { day }
     }
 
@@ -39,6 +41,7 @@ struct BodyAgeHistory: Equatable {
             years[key] = await series(BodyAgeWeekly.yearsKey(key))
             inputs[key] = await series(BodyAgeWeekly.inputKey(key))
         }
+        let vitality = await series(BodyAgeWeekly.vitalityKey)
         let weeks: [Week] = ages.sorted { $0.day < $1.day }.compactMap { row in
             guard let date = BodyAgeSnapshot.date(row.day) else { return nil }
             var y: [String: Double] = [:], i: [String: Double] = [:]
@@ -46,7 +49,8 @@ struct BodyAgeHistory: Equatable {
                 if let v = years[key]?[row.day] { y[key] = v }
                 if let v = inputs[key]?[row.day] { i[key] = v }
             }
-            return Week(day: row.day, date: date, bodyAge: row.value, years: y, inputs: i)
+            return Week(day: row.day, date: date, bodyAge: row.value, years: y, inputs: i,
+                        vitality: vitality[row.day])
         }
         return BodyAgeHistory(weeks: weeks)
     }
@@ -64,14 +68,6 @@ struct BodyAgeHistory: Equatable {
             return BodyAgeOutlook.WeekOffset(day: Int((week.date.timeIntervalSince1970 / 86_400).rounded()),
                                              offset: offset)
         }
-    }
-
-    /// How far the offset ranged below and above the latest week's over the last `count` scored weeks,
-    /// and how many weeks that covers. Nil with fewer than four: too few to call a range.
-    func recentSpread(weeks count: Int = 12) -> (range: ClosedRange<Double>, weeks: Int)? {
-        let offsets = paceWeeks.suffix(count).map(\.offset)
-        guard offsets.count >= 4, let last = offsets.last, let lo = offsets.min(), let hi = offsets.max() else { return nil }
-        return ((lo - last)...(hi - last), offsets.count)
     }
 }
 

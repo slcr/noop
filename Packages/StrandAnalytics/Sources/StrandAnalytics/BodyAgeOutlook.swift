@@ -115,24 +115,16 @@ public enum BodyAgeOutlook {
         public let year: Int
         public let age: Double
         public let bodyAge: Double
-        /// Body age at the low and high end of the spread. Equal to `bodyAge` without one.
-        public let low: Double
-        public let high: Double
         public var id: Int { year }
     }
 
     /// Body age for each year from now to `horizon` with the offset held: `chronoAge + year + offset`,
-    /// inside the engine's body-age clamp. `spread` is how far the offset has ranged below and above
-    /// its current value (a lower bound ≤ 0 and an upper bound ≥ 0, in years) and draws the band.
-    public static func outlook(chronoAge: Double, offset: Double, spread: ClosedRange<Double>? = nil,
-                               horizon: Int = 20) -> [Point] {
-        let ages = VitalityEngine.minBodyAge...VitalityEngine.maxBodyAge
-        return (0...max(0, horizon)).map { year in
+    /// inside the engine's body-age clamp.
+    public static func outlook(chronoAge: Double, offset: Double, horizon: Int = 20) -> [Point] {
+        (0...max(0, horizon)).map { year in
             let age = chronoAge + Double(year)
-            let mid = clamp(age + offset, ages)
-            return Point(year: year, age: age, bodyAge: mid,
-                         low: min(mid, clamp(age + offset + (spread?.lowerBound ?? 0), ages)),
-                         high: max(mid, clamp(age + offset + (spread?.upperBound ?? 0), ages)))
+            return Point(year: year, age: age,
+                         bodyAge: clamp(age + offset, VitalityEngine.minBodyAge...VitalityEngine.maxBodyAge))
         }
     }
 }

@@ -186,10 +186,12 @@ public struct HighlightDot: View {
 /// The crisp "now" marker pinned to a trend line's latest point: a soft tinted outer ring, a brighter
 /// mid-ring, and a white core — flat, no bloom (WHOOP). Positioned by `TrendChart` inside its own plot
 /// coordinate space so it sits exactly on the curve (#458).
-struct NowCapDot: View {
+public struct NowCapDot: View {
     var color: Color
 
-    var body: some View {
+    public init(color: Color) { self.color = color }
+
+    public var body: some View {
         ZStack {
             Circle().fill(color.opacity(0.30)).frame(width: 18, height: 18)
             Circle().fill(color.opacity(0.65)).frame(width: 11, height: 11)

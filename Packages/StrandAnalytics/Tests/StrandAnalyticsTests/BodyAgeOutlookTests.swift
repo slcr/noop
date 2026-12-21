@@ -103,16 +103,6 @@ final class BodyAgeOutlookTests: XCTestCase {
             XCTAssertEqual(pts[0].bodyAge, 34 + offset, accuracy: 1e-9)
             XCTAssertEqual(pts[20].age, 54, accuracy: 1e-9)
             XCTAssertEqual(pts[20].bodyAge, 54 + offset, accuracy: 1e-9)
-            XCTAssertEqual(pts[20].low, pts[20].high, accuracy: 1e-9)
-        }
-    }
-
-    /// The spread draws a band round the line, the same width every year.
-    func testOutlookSpreadBracketsTheLine() {
-        let pts = BodyAgeOutlook.outlook(chronoAge: 40, offset: 1, spread: -0.8...1.5)
-        for p in pts {
-            XCTAssertEqual(p.low, p.bodyAge - 0.8, accuracy: 1e-9)
-            XCTAssertEqual(p.high, p.bodyAge + 1.5, accuracy: 1e-9)
         }
     }
 
@@ -123,14 +113,12 @@ final class BodyAgeOutlookTests: XCTestCase {
         for (a, b) in zip(before, after) { XCTAssertEqual(a.bodyAge - b.bodyAge, 1.7, accuracy: 1e-9) }
     }
 
-    /// Body age stays inside the engine's own clamp, band included.
+    /// Body age stays inside the engine's own clamp.
     func testOutlookRespectsTheBodyAgeClamp() {
-        let old = BodyAgeOutlook.outlook(chronoAge: 80, offset: 8, spread: -1...3)
+        let old = BodyAgeOutlook.outlook(chronoAge: 80, offset: 8)
         XCTAssertEqual(old[20].bodyAge, VitalityEngine.maxBodyAge)
-        XCTAssertEqual(old[20].high, VitalityEngine.maxBodyAge)
-        let young = BodyAgeOutlook.outlook(chronoAge: 21, offset: -4, spread: -2...0, horizon: 2)
+        let young = BodyAgeOutlook.outlook(chronoAge: 21, offset: -4, horizon: 2)
         XCTAssertEqual(young[0].bodyAge, VitalityEngine.minBodyAge)
-        XCTAssertEqual(young[0].low, VitalityEngine.minBodyAge)
         XCTAssertEqual(young.count, 3)
     }
 

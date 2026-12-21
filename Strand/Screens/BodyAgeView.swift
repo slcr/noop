@@ -5,7 +5,7 @@ import StrandAnalytics
 
 // MARK: - Screen
 
-/// The Body Age page: the orb with this week's value, the pace of aging, body age against your age over
+/// The Body Age page: the score ring with this week's value, the pace of aging, body age against your age over
 /// the stored weeks, the 20-year outlook, a what-if on each input, and what is driving the number.
 /// Everything is read from the stored weekly rows (`BodyAgeHistory`); only the what-if prices a change,
 /// with the engine that scored the week.
@@ -19,8 +19,8 @@ struct BodyAgeView: View {
     @State private var filledHistory = false
 
     var body: some View {
-        ScreenScaffold(title: "Body Age", topBackground: liquidScaffoldSky(height: 380),
-                       topBackgroundScrollHeight: 380) {
+        ScreenScaffold(title: showsPage ? nil : "Body Age", topBackground: AnyView(BodyAgeScene()),
+                       topBackgroundScrollHeight: BodyAgeScene.height) {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 if profile.age <= 0 {
                     ComingSoon(what: "Add your date of birth in Settings to see your Body Age.", symbol: "figure.stand")
@@ -37,6 +37,9 @@ struct BodyAgeView: View {
         }
         .task(id: repo.refreshSeq) { await load() }
     }
+
+    /// The page's hero carries the title over the scene, like the score pages.
+    private var showsPage: Bool { profile.age > 0 && history?.latest != nil }
 
     private func load() async {
         let loaded = await BodyAgeHistory.load(repo)
@@ -69,16 +72,15 @@ struct BodyAgePage: View {
     private var changes: [String: Double] { BodyAgeWhatIf.changes(latest, age: chronoAge, overrides: overrides) }
     private var whatIfAge: Double { BodyAgeWhatIf.bodyAge(latest, age: chronoAge, overrides: overrides) }
 
-    /// Today's gap carried forward, with the band of the recent weeks round it.
+    /// Today's gap carried forward.
     private func outlook(from bodyAge: Double) -> [BodyAgeOutlook.Point] {
-        BodyAgeOutlook.outlook(chronoAge: chronoAge, offset: bodyAge - chronoAge,
-                               spread: history.recentSpread()?.range)
+        BodyAgeOutlook.outlook(chronoAge: chronoAge, offset: bodyAge - chronoAge)
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
             hero
-            paceCard
+            measuresCard
             if history.weeks.count >= 2 { historyCard }
             outlookCard
             if !BodyAgeWhatIf.keys(latest).isEmpty { whatIfCard }
@@ -93,71 +95,97 @@ struct BodyAgePage: View {
     // MARK: Hero
 
     private var hero: some View {
-        VStack(spacing: NoopMetrics.space3) {
+        VStack(spacing: NoopMetrics.space1) {
+            Text("Body Age")
+                .font(StrandFont.title2).foregroundStyle(StrandPalette.textPrimary)
+                .accessibilityAddTraits(.isHeader)
             Text("As of \(latest.date.formatted(.dateTime.month(.wide).day()))")
-                .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
-            AgeOrb(tone: tone) {
-                VStack(spacing: NoopMetrics.space1) {
-                    Text(BodyAgeFormat.years(latest.bodyAge))
-                        .font(StrandFont.number(68, weight: .bold))
-                        .foregroundStyle(StrandPalette.onDarkPrimary)
-                        .lineLimit(1).minimumScaleFactor(0.6)
-                        .contentTransition(.numericText())
-                    Text("Body Age")
-                        .font(StrandFont.overline).tracking(StrandFont.overlineTracking).textCase(.uppercase)
-                        .foregroundStyle(StrandPalette.onDarkSecondary)
-                    Text(BodyAgeFormat.deltaLine(bodyAge: latest.bodyAge, chronoAge: chronoAge))
-                        .font(StrandFont.headline)
-                        .foregroundStyle(tone == .neutral ? StrandPalette.onDarkSecondary : tone.ramp[1])
-                        .lineLimit(1).minimumScaleFactor(0.7)
-                }
-            }
-            .frame(maxWidth: 300)
+                .font(StrandFont.subhead.weight(.medium)).foregroundStyle(StrandPalette.textSecondary)
+            ScoreRing(value: BodyAgeFormat.years(latest.bodyAge), fraction: latest.vitality.map { $0 / 100 },
+                      ramp: .age(tone), showsPercent: false, prominent: true, floating: true,
+                      caption: BodyAgeFormat.deltaLine(bodyAge: latest.bodyAge, chronoAge: chronoAge))
+                .padding(.vertical, NoopMetrics.space4)
             if let previous = history.previous {
                 BodyAgeWeekChip(change: latest.bodyAge - previous.bodyAge)
             }
         }
         .frame(maxWidth: .infinity)
+        .padding(.bottom, NoopMetrics.space4)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Body Age \(BodyAgeFormat.years(latest.bodyAge)), \(BodyAgeFormat.deltaLine(bodyAge: latest.bodyAge, chronoAge: chronoAge))"))
     }
 
-    // MARK: Pace
+    // MARK: Vitality and pace
 
     private static func plain(_ v: Double) -> String { v.formatted(.number.precision(.fractionLength(1))) }
     private static func times(_ v: Double) -> String { plain(v) + "×" }
 
-    private var paceCard: some View {
-        let estimate = BodyAgeOutlook.pace(history.paceWeeks)
-        return NoopCard {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                Text("Pace of aging").strandOverline()
-                if let p = estimate, p.established {
-                    let paceTone = AgeTone(delta: p.pace - 1)
-                    HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
-                        Text(Self.times(p.pace))
-                            .font(StrandFont.number(40, weight: .bold))
-                            .foregroundStyle(paceTone == .neutral ? StrandPalette.textPrimary : paceTone.text)
-                        Text("real time").font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
+    /// Two pip rows in the style of the Trends averages: Vitality, which also fills the ring, and pace.
+    private var measuresCard: some View {
+        NoopCard {
+            VStack(alignment: .leading, spacing: NoopMetrics.space5) {
+                if let vitality = latest.vitality {
+                    measureRow("Vitality", symbol: "leaf", text: String(Int(vitality.rounded())), ramp: .age(tone),
+                               note: String(localized: "50 is typical for your age. Higher means a younger Body Age.")) {
+                        PipBar(value: vitality, segments: 44, tint: ScoreRamp.age(tone).tip, height: 12,
+                               gradient: ScoreRamp.age(tone).gradient)
                     }
-                    BodyAgePaceRuler(pace: p.pace, low: p.low, high: p.high, tone: paceTone)
-                    Text("Over the last \(p.weeks) weeks your Body Age moved \(Self.plain(p.pace)) years for each calendar year, likely between \(Self.plain(p.low)) and \(Self.plain(p.high)).")
-                        .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                } else {
-                    Text("Not settled yet").font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
-                    let weeks = estimate?.weeks ?? 0, needed = estimate?.weeksNeeded ?? BodyAgeOutlook.minWeeks
-                    ProgressView(value: Double(weeks), total: Double(max(1, weeks + needed)))
-                        .tint(StrandPalette.accent)
-                    Text("Pace compares your weekly Body Age with the calendar. Weeks so far: \(weeks). About \(needed) more are needed to tell a trend from week-to-week noise.")
-                        .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
+                paceRow
             }
         }
     }
 
-    // MARK: History
+    @ViewBuilder private var paceRow: some View {
+        let estimate = BodyAgeOutlook.pace(history.paceWeeks)
+        if let p = estimate, p.established {
+            let ramp = ScoreRamp.age(AgeTone(delta: p.pace - 1))
+            measureRow("Pace of aging", symbol: "gauge.medium", text: Self.times(p.pace), ramp: ramp,
+                       note: String(localized: "Over the last \(p.weeks) weeks your Body Age moved \(Self.plain(p.pace)) years for each calendar year, likely between \(Self.plain(p.low)) and \(Self.plain(p.high)).")) {
+                VStack(spacing: NoopMetrics.space1) {
+                    PipBar(value: p.pace, range: BodyAgeOutlook.displayRange, segments: 44, tint: ramp.tip,
+                           height: 12, gradient: ramp.gradient)
+                    HStack {
+                        Text("Slower")
+                        Spacer()
+                        Text(Self.times(1))
+                        Spacer()
+                        Text("Faster")
+                    }
+                    .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
+                }
+            }
+        } else {
+            let weeks = estimate?.weeks ?? 0, needed = estimate?.weeksNeeded ?? BodyAgeOutlook.minWeeks
+            let ramp = ScoreRamp(tint: StrandPalette.textTertiary)
+            measureRow("Pace of aging", symbol: "gauge.medium", text: String(localized: "Not settled yet"), ramp: ramp,
+                       note: String(localized: "Pace compares your weekly Body Age with the calendar. Weeks so far: \(weeks). About \(needed) more are needed to tell a trend from week-to-week noise.")) {
+                PipBar(value: Double(weeks), range: 0...Double(max(1, weeks + needed)), segments: 44,
+                       tint: ramp.tip, height: 12)
+            }
+        }
+    }
+
+    private func measureRow<Bar: View>(_ label: LocalizedStringKey, symbol: String, text: String, ramp: ScoreRamp,
+                                       note: String, @ViewBuilder bar: () -> Bar) -> some View {
+        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+            HStack(spacing: NoopMetrics.space2) {
+                Image(icon: symbol)
+                    .foregroundStyle(LinearGradient(colors: ramp.colors, startPoint: .top, endPoint: .bottom))
+                    .frame(width: NoopMetrics.space5)
+                    .accessibilityHidden(true)
+                Text(label).font(StrandFont.subhead.weight(.medium)).foregroundStyle(StrandPalette.textSecondary)
+                Spacer()
+                Text(text).font(StrandFont.number(21, weight: .semibold)).foregroundStyle(StrandPalette.textPrimary)
+            }
+            bar().accessibilityHidden(true)
+            Text(note).font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Charts
 
     private struct HistoryPoint: Identifiable {
         let date: Date
@@ -166,54 +194,79 @@ struct BodyAgePage: View {
         var id: Date { date }
     }
 
-    private var lineColor: Color { tone == .neutral ? StrandPalette.textPrimary : tone.text }
+    private func area(_ ramp: ScoreRamp) -> LinearGradient {
+        LinearGradient(colors: [ramp.tip.opacity(0.28), ramp.tip.opacity(0.02)], startPoint: .top, endPoint: .bottom)
+    }
+    private func line(_ ramp: ScoreRamp) -> LinearGradient {
+        LinearGradient(gradient: ramp.gradient, startPoint: .leading, endPoint: .trailing)
+    }
+    private static let lineStroke = StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round)
+    private static let ageStroke = StrokeStyle(lineWidth: 1.5, dash: [4, 4])
+
+    private var yearAxis: some AxisContent {
+        AxisMarks(position: .leading, values: .automatic(desiredCount: 4)) { _ in
+            AxisGridLine().foregroundStyle(StrandPalette.hairline.opacity(0.4))
+            AxisValueLabel().foregroundStyle(StrandPalette.textTertiary).font(StrandFont.footnote)
+        }
+    }
 
     private var historyCard: some View {
         let points = history.weeks.map {
             HistoryPoint(date: $0.date, bodyAge: $0.bodyAge,
                          age: Double(ProfileStore.years(from: dateOfBirth, to: $0.date)))
         }
-        let values = points.flatMap { [$0.bodyAge, $0.age] }
-        let lo = (values.min() ?? 0) - 1, hi = (values.max() ?? 1) + 1
-        return NoopCard {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                Text("Body Age and your age").strandOverline()
-                Chart {
-                    ForEach(points) { p in
-                        LineMark(x: .value("Week", p.date), y: .value("Years", p.age),
-                                 series: .value("Series", "age"))
-                            .foregroundStyle(StrandPalette.textTertiary)
-                            .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
-                    }
-                    ForEach(points) { p in
-                        LineMark(x: .value("Week", p.date), y: .value("Years", p.bodyAge),
-                                 series: .value("Series", "body"))
-                            .foregroundStyle(lineColor)
-                            .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-                            .interpolationMethod(.monotone)
-                    }
-                    if let last = points.last {
-                        PointMark(x: .value("Week", last.date), y: .value("Years", last.bodyAge))
-                            .foregroundStyle(lineColor)
+        let ages = points.map(\.bodyAge)
+        let all = ages + points.map(\.age)
+        let lo = (all.min() ?? 0) - 1, hi = (all.max() ?? 1) + 1
+        let ramp = ScoreRamp.age(tone)
+        return ChartCard(title: "Body Age and your age") {
+            Chart {
+                ForEach(points) { p in
+                    AreaMark(x: .value("Week", p.date), yStart: .value("Years", lo), yEnd: .value("Years", p.bodyAge))
+                        .foregroundStyle(area(ramp)).interpolationMethod(.monotone)
+                }
+                ForEach(points) { p in
+                    LineMark(x: .value("Week", p.date), y: .value("Years", p.age), series: .value("Series", "age"))
+                        .foregroundStyle(StrandPalette.textSecondary).lineStyle(Self.ageStroke)
+                }
+                ForEach(points) { p in
+                    LineMark(x: .value("Week", p.date), y: .value("Years", p.bodyAge), series: .value("Series", "body"))
+                        .foregroundStyle(line(ramp)).lineStyle(Self.lineStroke).interpolationMethod(.monotone)
+                }
+            }
+            .chartYScale(domain: lo...hi)
+            .chartYAxis { yearAxis }
+            .chartXAxis {
+                AxisMarks(values: .automatic(desiredCount: 4)) { _ in
+                    AxisValueLabel().foregroundStyle(StrandPalette.textTertiary).font(StrandFont.footnote)
+                }
+            }
+            .chartOverlay { proxy in
+                GeometryReader { geo in
+                    let plot = proxy.plotRectCompat(in: geo)
+                    if let last = points.last, let x = proxy.position(forX: last.date), let y = proxy.position(forY: last.bodyAge) {
+                        NowCapDot(color: ramp.tip).position(x: plot.minX + x, y: plot.minY + y)
                     }
                 }
-                .chartYScale(domain: lo...hi)
-                .chartYAxis { AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) }
-                .frame(height: 180)
-                .accessibilityLabel(Text("Body Age and your age"))
-                legend
+                .allowsHitTesting(false)
+            }
+            .accessibilityLabel(Text("Body Age and your age"))
+        } footer: {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                ChartFooter([("Low", BodyAgeFormat.years(ages.min() ?? 0)),
+                             ("Average", BodyAgeFormat.years(ages.reduce(0, +) / Double(max(1, ages.count)))),
+                             ("Peak", BodyAgeFormat.years(ages.max() ?? 0))])
+                legend(ramp, showsStored: false)
             }
         }
     }
 
-    private var legend: some View { legend(line: lineColor, showsStored: false) }
-
     /// The key under a chart: the body-age line, the dashed age line and, during a what-if, the grey
     /// line of the stored week.
-    private func legend(line: Color, showsStored: Bool) -> some View {
+    private func legend(_ ramp: ScoreRamp, showsStored: Bool) -> some View {
         HStack(spacing: NoopMetrics.space4) {
             HStack(spacing: NoopMetrics.space1 + 2) {
-                Capsule().fill(line).frame(width: 16, height: 3)
+                Capsule().fill(line(ramp)).frame(width: 16, height: 3)
                 Text(showsStored ? String(localized: "What if") : String(localized: "Body Age"))
             }
             if showsStored {
@@ -223,7 +276,7 @@ struct BodyAgePage: View {
                 }
             }
             HStack(spacing: NoopMetrics.space1 + 2) {
-                Line().stroke(StrandPalette.textTertiary, style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
+                Line().stroke(StrandPalette.textSecondary, style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
                     .frame(width: 16, height: 3)
                 Text("Your age")
             }
@@ -238,66 +291,42 @@ struct BodyAgePage: View {
         let points = outlook(from: active ? whatIfAge : latest.bodyAge)
         let stored = active ? outlook(from: latest.bodyAge) : []
         let end = points[points.count - 1]
-        let values = (points + stored).flatMap { [$0.age, $0.low, $0.high] }
+        let values = (points + stored).flatMap { [$0.age, $0.bodyAge] }
         let lo = ((values.min() ?? 0) - 2).rounded(.down), hi = ((values.max() ?? 1) + 2).rounded(.up)
-        let color = AgeTone(delta: end.bodyAge - end.age)
-        let stroke = color == .neutral ? StrandPalette.textPrimary : color.text
-        return NoopCard {
+        let ramp = ScoreRamp.age(AgeTone(delta: end.bodyAge - end.age))
+        return ChartCard(title: "In 20 years", subtitle: outlookLine(end, whatIf: active),
+                         trailing: BodyAgeFormat.years(end.bodyAge), height: 190) {
+            Chart {
+                ForEach(points) { p in
+                    AreaMark(x: .value("Year", p.year), yStart: .value("Years", lo), yEnd: .value("Years", p.bodyAge))
+                        .foregroundStyle(area(ramp))
+                }
+                ForEach(points) { p in
+                    LineMark(x: .value("Year", p.year), y: .value("Years", p.age), series: .value("Series", "age"))
+                        .foregroundStyle(StrandPalette.textSecondary).lineStyle(Self.ageStroke)
+                }
+                ForEach(stored) { p in
+                    LineMark(x: .value("Year", p.year), y: .value("Years", p.bodyAge), series: .value("Series", "stored"))
+                        .foregroundStyle(StrandPalette.textTertiary).lineStyle(StrokeStyle(lineWidth: 1.5))
+                }
+                ForEach(points) { p in
+                    LineMark(x: .value("Year", p.year), y: .value("Years", p.bodyAge), series: .value("Series", "body"))
+                        .foregroundStyle(line(ramp)).lineStyle(Self.lineStroke)
+                }
+            }
+            .chartXScale(domain: 0...20)
+            .chartYScale(domain: lo...hi)
+            // The footer names the years, so the plot needs no labels of its own along the bottom.
+            .chartXAxis(.hidden)
+            .chartYAxis { yearAxis }
+            .accessibilityLabel(Text(outlookLine(end, whatIf: active)))
+        } footer: {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                Text("In 20 years").strandOverline()
-                HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
-                    Text(BodyAgeFormat.years(end.bodyAge))
-                        .font(StrandFont.number(40, weight: .bold)).foregroundStyle(stroke)
-                        .contentTransition(.numericText())
-                    Text("Body Age at \(Int(end.age.rounded()))")
-                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
-                }
-                Text(outlookLine(end, whatIf: active))
-                    .font(StrandFont.subhead.weight(.medium)).foregroundStyle(StrandPalette.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Chart {
-                    ForEach(points) { p in
-                        AreaMark(x: .value("Year", p.year), yStart: .value("Low", p.low), yEnd: .value("High", p.high))
-                            .foregroundStyle(stroke.opacity(0.16))
-                    }
-                    ForEach(points) { p in
-                        LineMark(x: .value("Year", p.year), y: .value("Years", p.age), series: .value("Series", "age"))
-                            .foregroundStyle(StrandPalette.textTertiary)
-                            .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
-                    }
-                    ForEach(stored) { p in
-                        LineMark(x: .value("Year", p.year), y: .value("Years", p.bodyAge), series: .value("Series", "stored"))
-                            .foregroundStyle(StrandPalette.textTertiary)
-                            .lineStyle(StrokeStyle(lineWidth: 1.5))
-                    }
-                    ForEach(points) { p in
-                        LineMark(x: .value("Year", p.year), y: .value("Years", p.bodyAge), series: .value("Series", "body"))
-                            .foregroundStyle(stroke)
-                            .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-                    }
-                }
-                .chartXScale(domain: 0...20)
-                .chartYScale(domain: lo...hi)
-                .chartXAxis {
-                    AxisMarks(values: [0, 10, 20]) { value in
-                        AxisGridLine()
-                        AxisValueLabel(anchor: value.index == 0 ? .topLeading : (value.index == 2 ? .topTrailing : .top)) {
-                            switch value.as(Int.self) {
-                            case 0: Text("Now")
-                            case 10: Text("+10 yr")
-                            default: Text("+20 yr")
-                            }
-                        }
-                    }
-                }
-                .chartYAxis { AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) }
-                .frame(height: 190)
-                .animation(.easeOut(duration: 0.2), value: whatIfAge)
-                .accessibilityLabel(Text(outlookLine(end, whatIf: active)))
-                legend(line: stroke, showsStored: active)
-                Text(history.recentSpread().map {
-                    String(localized: "This week's gap carried forward. The shading is the range of your last \($0.weeks) weeks. An illustration, not a forecast.")
-                } ?? String(localized: "This week's gap carried forward. An illustration, not a forecast."))
+                ChartFooter([("Now", BodyAgeFormat.years(points[0].bodyAge)),
+                             ("+10 yr", BodyAgeFormat.years(points[10].bodyAge)),
+                             ("+20 yr", BodyAgeFormat.years(end.bodyAge))])
+                legend(ramp, showsStored: active)
+                Text("This week's gap carried forward. An illustration, not a forecast.")
                     .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -330,7 +359,7 @@ struct BodyAgePage: View {
                 }
                 HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space3) {
                     Text(BodyAgeFormat.years(whatIfAge))
-                        .font(StrandFont.number(34, weight: .bold)).foregroundStyle(StrandPalette.textPrimary)
+                        .font(StrandFont.number(26)).foregroundStyle(StrandPalette.textPrimary)
                         .contentTransition(.numericText())
                     Text(changes.isEmpty ? String(localized: "Move a slider to see what a change is worth.")
                                          : String(localized: "\(BodyAgeFormat.signedYears(total)) against this week"))
@@ -345,6 +374,16 @@ struct BodyAgePage: View {
                     .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
+        }
+    }
+
+    /// Each input keeps the colour it has elsewhere in the app.
+    private static func ramp(_ key: String) -> ScoreRamp {
+        switch key {
+        case "rhr":   return .restingHeart
+        case "hrv":   return .hrv
+        case "steps": return ScoreRamp(tint: NoopVisualStyle.iconCyan)
+        default:      return .rest
         }
     }
 
@@ -363,24 +402,20 @@ struct BodyAgePage: View {
                 HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
                     Image(icon: BodyAgeFormat.icon(key))
                         .font(StrandFont.glyph(13, weight: .medium))
-                        .foregroundStyle(StrandPalette.textSecondary)
+                        .foregroundStyle(LinearGradient(colors: Self.ramp(key).colors, startPoint: .top, endPoint: .bottom))
                         .frame(width: 18)
                         .accessibilityHidden(true)
                     Text(BodyAgeFormat.label(key))
                         .font(StrandFont.subhead.weight(.medium)).foregroundStyle(StrandPalette.textPrimary)
                     Spacer(minLength: NoopMetrics.space2)
                     if let change {
-                        Text(BodyAgeFormat.signedYears(change))
-                            .font(StrandFont.captionNumber).foregroundStyle(AgeTone(delta: change).text)
+                        TrendChip(text: BodyAgeFormat.signedYears(change), color: AgeTone(delta: change).text)
                     }
                     Text(BodyAgeFormat.value(key, value.wrappedValue))
                         .font(StrandFont.bodyNumber).foregroundStyle(StrandPalette.textPrimary)
                 }
-                // No `step:` here: macOS draws a tick per step, hundreds of them. The binding snaps instead.
-                Slider(value: value, in: bounds)
-                    .tint(StrandPalette.accent)
-                    .accessibilityLabel(Text(BodyAgeFormat.label(key)))
-                    .accessibilityValue(Text(BodyAgeFormat.value(key, value.wrappedValue)))
+                PipSlider(value: value, in: bounds, step: spec.step, ramp: Self.ramp(key),
+                          label: BodyAgeFormat.label(key), valueText: BodyAgeFormat.value(key, value.wrappedValue))
             }
         }
     }
@@ -438,55 +473,20 @@ private struct Line: Shape {
     }
 }
 
-/// The pace scale from −1× to 3×: a tick every tenth, the likely range as a band and the pace as a marker.
-struct BodyAgePaceRuler: View {
-    let pace: Double
-    let low: Double
-    let high: Double
-    let tone: AgeTone
-
-    private static let range = BodyAgeOutlook.displayRange
-    private static func times(_ v: Double) -> String { v.formatted(.number.precision(.fractionLength(1))) + "×" }
+/// The lake photograph behind the hero, fading into the canvas above the cards. A fixed morning in light
+/// mode and dusk in dark mode, so the title always reads. A custom background, or the day-cycle setting
+/// switched off, takes over as on every other screen.
+struct BodyAgeScene: View {
+    static let height: CGFloat = 480
+    @Environment(\.colorScheme) private var scheme
+    @AppStorage(SceneBackgroundPrefs.enabledKey) private var showDayCycleBackground = true
+    @ObservedObject private var backgroundStore = BackgroundImageStore.shared
 
     var body: some View {
-        VStack(spacing: NoopMetrics.space1 + 2) {
-            HStack {
-                Text("Slower")
-                Spacer()
-                Text("Faster")
-            }
-            .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
-            Canvas { ctx, size in
-                let span = Self.range.upperBound - Self.range.lowerBound
-                func x(_ v: Double) -> CGFloat { CGFloat((v - Self.range.lowerBound) / span) * (size.width - 2) + 1 }
-                let band = CGRect(x: x(low), y: size.height * 0.2, width: max(3, x(high) - x(low)), height: size.height * 0.6)
-                ctx.fill(Path(roundedRect: band, cornerRadius: 4),
-                         with: .color((tone == .neutral ? StrandPalette.textTertiary : tone.tip).opacity(0.22)))
-                for i in 0...40 {
-                    let major = i % 10 == 0
-                    let tx = x(Self.range.lowerBound + Double(i) * span / 40)
-                    let half = size.height * (major ? 0.36 : 0.22)
-                    var tick = Path()
-                    tick.move(to: CGPoint(x: tx, y: size.height / 2 - half))
-                    tick.addLine(to: CGPoint(x: tx, y: size.height / 2 + half))
-                    ctx.stroke(tick, with: .color(StrandPalette.textTertiary.opacity(major ? 0.7 : 0.35)), lineWidth: 1)
-                }
-                var marker = Path()
-                marker.move(to: CGPoint(x: x(pace), y: 1.5))
-                marker.addLine(to: CGPoint(x: x(pace), y: size.height - 1.5))
-                ctx.stroke(marker, with: .color(tone == .neutral ? StrandPalette.textPrimary : tone.tip),
-                           style: StrokeStyle(lineWidth: 3, lineCap: .round))
-            }
-            .frame(height: 34)
-            .accessibilityHidden(true)
-            HStack {
-                Text(Self.times(Self.range.lowerBound))
-                Spacer()
-                Text(Self.times(1))
-                Spacer()
-                Text(Self.times(Self.range.upperBound))
-            }
-            .font(StrandFont.captionNumber).foregroundStyle(StrandPalette.textTertiary)
+        if backgroundStore.isActive || !showDayCycleBackground {
+            LiquidScaffoldSky(height: Self.height)
+        } else {
+            SceneScreenBackground(hour: scheme == .dark ? 19 : 8, height: Self.height)
         }
     }
 }

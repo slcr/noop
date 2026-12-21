@@ -264159,70 +264159,6 @@
         }
       }
     },
-    "real time": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "real time"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Echtzeit"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tiempo real"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "temps réel"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tempo reale"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "czasu rzeczywistego"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tempo real"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "реального времени"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "实际时间"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "實際時間"
-          }
-        }
-      }
-    },
     "Over the last %lld weeks your Body Age moved %@ years for each calendar year, likely between %@ and %@.": {
       "localizations": {
         "en": {
@@ -264607,70 +264543,6 @@
         }
       }
     },
-    "Body Age at %lld": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Body Age at %lld"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Körperalter mit %lld"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Edad corporal a los %lld"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Âge corporel à %lld ans"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Età corporea a %lld anni"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wiek ciała w wieku %lld lat"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Idade corporal aos %lld"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Возраст тела в %lld"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld 岁时的身体年龄"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld 歲時的身體年齡"
-          }
-        }
-      }
-    },
     "+10 yr": {
       "localizations": {
         "en": {
@@ -264795,70 +264667,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "+20 年"
-          }
-        }
-      }
-    },
-    "This week's gap carried forward. The shading is the range of your last %lld weeks. An illustration, not a forecast.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This week's gap carried forward. The shading is the range of your last %lld weeks. An illustration, not a forecast."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Abstand dieser Woche, fortgeschrieben. Die Schattierung zeigt die Spanne deiner letzten %lld Wochen. Eine Veranschaulichung, keine Prognose."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La diferencia de esta semana, proyectada hacia adelante. El sombreado es el rango de tus últimas %lld semanas. Una ilustración, no un pronóstico."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L’écart de cette semaine, prolongé dans le temps. La zone ombrée est la plage de tes %lld dernières semaines. Une illustration, pas une prévision."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il divario di questa settimana, proiettato in avanti. L’area ombreggiata è l’intervallo delle tue ultime %lld settimane. Un’illustrazione, non una previsione."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Różnica z tego tygodnia przeniesiona w przyszłość. Cieniowanie to zakres z ostatnich %lld tygodni. Ilustracja, nie prognoza."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A diferença desta semana, projetada para a frente. O sombreado é o intervalo das tuas últimas %lld semanas. Uma ilustração, não uma previsão."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Разница этой недели, продлённая в будущее. Затенение показывает диапазон за последние %lld нед. Это иллюстрация, а не прогноз."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "将本周的差距向后延续。阴影为你最近 %lld 周的范围。仅为示意，并非预测。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "將本週的差距向後延續。陰影為你最近 %lld 週的範圍。僅為示意，並非預測。"
           }
         }
       }
@@ -265563,6 +265371,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "身體年齡 %@，%@"
+          }
+        }
+      }
+    },
+    "50 is typical for your age. Higher means a younger Body Age.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "50 is typical for your age. Higher means a younger Body Age."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "50 ist typisch für dein Alter. Höher bedeutet ein jüngeres Körperalter."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "50 es lo típico para tu edad. Más alto significa una edad corporal más joven."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "50 est typique pour ton âge. Plus haut signifie un âge corporel plus jeune."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "50 è tipico per la tua età. Più alto significa un’età corporea più giovane."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "50 to wartość typowa dla twojego wieku. Wyższa oznacza młodszy wiek ciała."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "50 é típico para a tua idade. Mais alto significa uma idade corporal mais jovem."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "50 — типично для вашего возраста. Чем выше, тем моложе возраст тела."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "50 为你这个年龄的典型值。越高表示身体年龄越年轻。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "50 為你這個年齡的典型值。越高表示身體年齡越年輕。"
           }
         }
       }
