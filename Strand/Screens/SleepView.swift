@@ -151,18 +151,6 @@ struct SleepView: View {
     @AppStorage(SleepLayoutPrefs.hiddenKey) private var sleepHiddenSectionsRaw = SleepLayoutPrefs.defaultHiddenRaw
     @State private var showSleepCustomize = false
 
-    /// Where the hero ends inside the content column, and where that column starts on screen. The night
-    /// photo ends with the hero, so whatever card comes first sits on the plain canvas and stays readable.
-    @State private var heroBottom: CGFloat = 330
-    @State private var screenTop: CGFloat = 0
-    private var sceneHeight: CGFloat {
-        #if os(macOS)
-        screenTop + 28 + heroBottom
-        #else
-        screenTop + NoopMetrics.space2 + heroBottom
-        #endif
-    }
-
     /// The analytical cards to render, in saved order minus the hidden set.
     private var sleepVisibleSections: [SleepSection] {
         SleepLayoutPrefs.visibleOrder(orderRaw: sleepSectionOrderRaw, hiddenRaw: sleepHiddenSectionsRaw)
@@ -179,7 +167,7 @@ struct SleepView: View {
         // Title lives inside the immersive night hero (Bevel-style composition). Omit the scaffold
         // header + generic sky so the Rest world owns the upper band and everything below returns to
         // the normal Sleep canvas. Empty state still gets a plain scaffold title for orientation.
-        // The night scene scrolls with the hero, so cards and headings never pass over the photo. It
+        // The scene scrolls with the hero, so cards and headings never pass over it. It
         // stretches on overscroll — pulling to the top reveals the scene, not surfaceBase.
         ScreenScaffold(title: resolved == nil ? "Sleep" : nil,
                        // PERF (scroll): lazy column — byte-identical layout (LazyVStack == eager VStack
@@ -190,7 +178,7 @@ struct SleepView: View {
                        onRefresh: { await repo.refresh() },
                        lazy: true,
                        topBackground: resolved == nil ? nil : AnyView(sleepNightTopBackground),
-                       topBackgroundScrollHeight: resolved == nil ? nil : sceneHeight) {
+                       topBackgroundScrollHeight: resolved == nil ? nil : 560) {
             Group {
                 if let resolved {
                     // Each top-level section fades + rises in sequence on first appear (Reduce-Motion safe).
@@ -204,17 +192,15 @@ struct SleepView: View {
                                             symbol: "checkmark.circle")
                         }
                         // Bleed past ScreenScaffold's 16/24 gutters so the hero column is edge-to-edge
-                        // in the upper band; the night scene itself is the topBackground.
+                        // in the upper band; the scene itself is the topBackground.
                         restHero(resolved)
                             .padding(.horizontal, -16)
                             .padding(.top, -24)
                             .staggeredAppear(index: 0)
-                            .background(GeometryReader { proxy in
-                                let bottom = proxy.frame(in: .named("sleepContent")).maxY
-                                Color.clear
-                                    .onAppear { heroBottom = bottom }
-                                    .onChangeCompat(of: bottom) { heroBottom = $0 }
-                            })
+                        // Pinned to the hero, not to the Stages card: it overlaps the scene whatever the
+                        // saved card order is, and stays when Stages is hidden.
+                        sleepWindowRow(heroNight(resolved))
+                            .staggeredAppear(index: 0)
                         // #sleep-layout: the analytical cards render in the user's saved order minus the
                         // hidden set, below the pinned Rest hero. Reordered via the Arrange sheet.
                         ForEach(Array(sleepVisibleSections.enumerated()), id: \.element) { idx, section in
@@ -223,7 +209,6 @@ struct SleepView: View {
                         NoopButton("Customize Sleep", systemImage: "slider.horizontal.3",
                                    kind: .secondary, fullWidth: true) { showSleepCustomize = true }
                     }
-                    .coordinateSpace(name: "sleepContent")
                 } else {
                     // Deleting the only night recorded lands here, so the undo strip and the deleted list
                     // are offered here too: otherwise nothing on screen could bring that night back.
@@ -365,12 +350,6 @@ struct SleepView: View {
                 }
             }
         }
-        .background(GeometryReader { proxy in
-            let top = proxy.frame(in: .global).minY
-            Color.clear
-                .onAppear { screenTop = top }
-                .onChangeCompat(of: top) { screenTop = $0 }
-        })
     }
 
     // MARK: - 0. REST HERO — scenic backdrop + sleep-performance gauge (Bevel)
@@ -462,7 +441,7 @@ struct SleepView: View {
     @ViewBuilder
     private var deletedSleepSection: some View {
         if let deletedSleepNote {
-            // On the card surface, not a bare tint: this sits over the night scene, where a faint wash left the
+            // On the card surface, not a bare tint: this sits over the scene, where a faint wash left the
             // line unreadable.
             NoopCard(padding: NoopMetrics.space3, tint: StrandPalette.restColor) {
                 Text(deletedSleepNote.message)
@@ -598,7 +577,7 @@ struct SleepView: View {
     /// hero's score, vessel fill, state word, provenance badge and overline on the SAME night the
     /// hypnogram shows — the fix for the score freezing on last night's value during navigation.
     private func heroNight(_ model: SleepModel) -> Night {
-        if nightOffset == 0 { return model.night }
+        if nightOffset == 0, !model.isStubNight { return model.night }
         // The hero names the night it scores, so a stage-less night must not borrow the latest one.
         return navNight ?? stubNight(at: nightOffset) ?? model.night
     }
@@ -662,7 +641,7 @@ struct SleepView: View {
 
     /// Immersive Rest-world hero: which night, how well, how long. The night picker leads because it
     /// drives everything below it. Provenance, times and editing live on the window card right under
-    /// the hero. Night scene lives on ScreenScaffold.topBackground (scrolling with it). Presentation-only.
+    /// the hero. The scene lives on ScreenScaffold.topBackground (scrolling with it). Presentation-only.
     @ViewBuilder
     private func restHero(_ model: SleepModel) -> some View {
         let night = heroNight(model)
@@ -675,14 +654,13 @@ struct SleepView: View {
             if let score {
                 VStack(spacing: NoopMetrics.space2) {
                     ScoreRing(value: String(Int(score.rounded())), fraction: score / 100,
-                              ramp: .rest, prominent: true, ink: sleepHeroInk)
+                              ramp: .rest, prominent: true, ink: StrandPalette.textPrimary)
                     Text(asleep)
                         .font(StrandFont.title2)
-                        .foregroundStyle(sleepHeroInk)
+                        .foregroundStyle(StrandPalette.textPrimary)
                     Text(sleepScoreWord(score))
                         .font(StrandFont.subhead.weight(.semibold))
-                        .foregroundStyle(sleepHeroInk.opacity(0.90))
-                        .shadow(color: .black.opacity(0.30), radius: 2, y: 1)
+                        .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(String(localized: "Sleep performance \(Int(score.rounded())) of 100, \(sleepScoreWord(score))"))
@@ -691,26 +669,22 @@ struct SleepView: View {
                 VStack(spacing: NoopMetrics.space1) {
                     Text(asleep)
                         .font(StrandFont.number(42))
-                        .foregroundStyle(sleepHeroInk.opacity(0.96))
+                        .foregroundStyle(StrandPalette.textPrimary)
                     Text("Asleep")
                         .font(StrandFont.subhead)
-                        .foregroundStyle(sleepHeroInk.opacity(0.72))
+                        .foregroundStyle(StrandPalette.textPrimary.opacity(0.72))
                 }
                 .padding(.vertical, NoopMetrics.space3)
                 .accessibilityElement(children: .combine)
             }
         }
         .padding(.top, 6)
-        .padding(.bottom, 52)   // room for the photo's fade below the last line
         .frame(maxWidth: .infinity)
     }
 
-    /// The hero text sits on the night photo in light and dark mode alike.
-    private var sleepHeroInk: Color { StrandPalette.onDarkPrimary }
-
-    /// Night-scene band behind the Sleep hero, sized by the scaffold. Tall enough for safe-area + hero; fades to surfaceBase before the first card.
+    /// Lake band behind the Sleep hero, sized by the scaffold.
     private var sleepNightTopBackground: some View {
-        SleepPerformanceNightScene()
+        SleepScene()
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }
@@ -766,16 +740,13 @@ struct SleepView: View {
             // to the same honest stage-less stub path the navigated browse uses, instead of drawing
             // a zeroed stage card. History stays browsable and the edit pencil stays reachable.
             if nightOffset == 0, !model.isStubNight {
-                sleepWindowRow(model.night)
                 stageCard(model.night, intervals: model.intervals)
                 napSection(model.night)
             } else if let night = navNight {
-                sleepWindowRow(night)
                 stageCard(night, intervals: night.intervals)
                 napSection(night)
             } else if let stub = stubNight(at: nightOffset) {
                 let session = stub.session
-                sleepWindowRow(stub)
                 ChartCard(
                     title: "Stage breakdown",
                     subtitle: String(localized: "\(durationText(Double(session.endTs - session.startTs) / 60.0)) in bed"),
@@ -2104,14 +2075,13 @@ struct SleepView: View {
                 VStack(spacing: 2) {
                     Text(nightRelativeLabel)
                         .font(StrandFont.rounded(24, weight: .semibold))
-                        .foregroundStyle(sleepHeroInk.opacity(0.96))
+                        .foregroundStyle(StrandPalette.textPrimary)
                     Text(trailing)
                         .font(StrandFont.subhead)
-                        .foregroundStyle(sleepHeroInk.opacity(0.80))
+                        .foregroundStyle(StrandPalette.textPrimary.opacity(0.80))
                 }
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-                .shadow(color: .black.opacity(0.35), radius: 5, y: 1)
                 .frame(maxWidth: 260)
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isHeader)
@@ -2123,7 +2093,7 @@ struct SleepView: View {
             if nightOffset >= lastIndex {
                 Text("No earlier night stored yet. Earlier nights sync in the morning.")
                     .font(StrandFont.footnote)
-                    .foregroundStyle(sleepHeroInk.opacity(0.72))
+                    .foregroundStyle(StrandPalette.textPrimary.opacity(0.72))
                     .multilineTextAlignment(.center)
             }
         }
@@ -2135,7 +2105,7 @@ struct SleepView: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(StrandFont.headline)
-                .foregroundStyle(sleepHeroInk.opacity(disabled ? 0.35 : 1))
+                .foregroundStyle(StrandPalette.textPrimary.opacity(disabled ? 0.35 : 1))
                 .frame(width: NoopButtonMetrics.minHitTarget, height: NoopButtonMetrics.minHitTarget)
                 .contentShape(Rectangle())
         }
@@ -2338,279 +2308,22 @@ struct SleepView: View {
 
 }
 
-/// Original atmospheric night hero — photographic moonlit lake plus lightweight static depth layers.
-/// Drawn as ScreenScaffold.topBackground (scrolls with the hero); bottom fades into
-/// `surfaceBase` before the first card. No TimelineView, no animation loops.
-/// Cheap: one Image + static Canvas/shapes.
-private struct SleepPerformanceNightScene: View {
-    private struct Star {
-        let x: CGFloat
-        let y: CGFloat
-        let size: CGFloat
-        let opacity: Double
-    }
-
-    /// Dense-enough star field for a readable night sky without particles.
-    private let stars: [Star] = [
-        .init(x: 0.04, y: 0.06, size: 1.1, opacity: 0.50),
-        .init(x: 0.09, y: 0.14, size: 0.8, opacity: 0.36),
-        .init(x: 0.15, y: 0.05, size: 1.2, opacity: 0.55),
-        .init(x: 0.21, y: 0.18, size: 0.9, opacity: 0.40),
-        .init(x: 0.28, y: 0.08, size: 1.0, opacity: 0.46),
-        .init(x: 0.34, y: 0.16, size: 0.7, opacity: 0.32),
-        .init(x: 0.41, y: 0.04, size: 1.1, opacity: 0.48),
-        .init(x: 0.47, y: 0.13, size: 0.8, opacity: 0.38),
-        .init(x: 0.54, y: 0.07, size: 1.0, opacity: 0.44),
-        .init(x: 0.60, y: 0.19, size: 0.9, opacity: 0.36),
-        .init(x: 0.67, y: 0.05, size: 1.2, opacity: 0.52),
-        .init(x: 0.73, y: 0.15, size: 0.8, opacity: 0.34),
-        .init(x: 0.80, y: 0.09, size: 1.0, opacity: 0.46),
-        .init(x: 0.86, y: 0.17, size: 0.7, opacity: 0.30),
-        .init(x: 0.92, y: 0.06, size: 1.1, opacity: 0.48),
-        .init(x: 0.96, y: 0.14, size: 0.8, opacity: 0.34),
-        .init(x: 0.12, y: 0.26, size: 0.7, opacity: 0.26),
-        .init(x: 0.38, y: 0.24, size: 0.8, opacity: 0.28),
-        .init(x: 0.58, y: 0.28, size: 0.7, opacity: 0.24),
-        .init(x: 0.82, y: 0.25, size: 0.8, opacity: 0.28),
-        .init(x: 0.25, y: 0.32, size: 0.6, opacity: 0.20),
-        .init(x: 0.70, y: 0.31, size: 0.6, opacity: 0.18)
-    ]
-
-    // Not gated on the "Day-cycle background" setting: that one is about the sky behind Today.
+/// The misty lake behind the Sleep hero, the same scene the Rest score detail uses, in its own light and
+/// dark variant. It dissolves over the lower half, so the first card below sits on near-plain canvas.
+private struct SleepScene: View {
     var body: some View {
-        GeometryReader { geo in
-            let w = geo.size.width
-            let h = geo.size.height
-            ZStack(alignment: .bottom) {
-                // Guaranteed atmospheric base (lake / hills / sky) if the photo asset is missing.
-                proceduralNightBase(width: w, height: h)
-
-                // Photographic original (moonlit lake). Ships in StrandiOS Assets.xcassets.
-                Group {
-                    if let img = resolvedNightHeroImage {
-                        img
-                            .resizable()
-                            .scaledToFill()
-                    } else {
-                        pineSilhouette(width: w, height: h)
-                            .fill(StrandPalette.scrimDark.opacity(0.34))
-                    }
-                }
-                .frame(width: w, height: h, alignment: .center)
-                .overlay(AtmosphericGrainOverlay(fadesBottom: false))
-                .clipped()
-                .allowsHitTesting(false)
-
-                // Light readability wash — keep the photo visible, don't flatten to a blue gradient.
-                LinearGradient(
-                    colors: [
-                        StrandPalette.scrimDark.opacity(0.18),
-                        StrandPalette.scrimDark.opacity(0.04),
-                        StrandPalette.scrimDark.opacity(0.10)
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .allowsHitTesting(false)
-
-                // Soft moonlight bloom (upper-right) — restrained periwinkle, not purple.
-                RadialGradient(
-                    colors: [
-                        StrandPalette.restGlow.opacity(0.12),
-                        StrandPalette.restColor.opacity(0.04),
-                        .clear
-                    ],
-                    center: UnitPoint(x: 0.78, y: 0.12),
-                    startRadius: 2,
-                    endRadius: max(w, h) * 0.42
-                )
-                .allowsHitTesting(false)
-
-                // Extra star sparkle over the photo sky.
-                Canvas { context, size in
-                    for star in stars {
-                        let rect = CGRect(
-                            x: size.width * star.x,
-                            y: size.height * star.y,
-                            width: star.size,
-                            height: star.size
-                        )
-                        context.fill(Path(ellipseIn: rect),
-                                     with: .color(StrandPalette.onDark.opacity(star.opacity)))
-                    }
-                }
-                .allowsHitTesting(false)
-
-                // Soft haze near the waterline / mid-band.
-                LinearGradient(
-                    colors: [
-                        .clear,
-                        StrandPalette.restDeep.opacity(0.06),
-                        StrandPalette.scrimDark.opacity(0.10)
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .frame(height: h * 0.30)
-                .frame(maxHeight: .infinity, alignment: .bottom)
-                .allowsHitTesting(false)
-
-                // Fade into the Sleep tab canvas BEFORE the first card.
-                LinearGradient(
-                    colors: [
-                        .clear,
-                        StrandPalette.surfaceBase.opacity(0.25),
-                        StrandPalette.surfaceBase.opacity(0.78),
-                        StrandPalette.surfaceBase
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .frame(height: 56)
-                .frame(maxHeight: .infinity, alignment: .bottom)
-                .allowsHitTesting(false)
-            }
-        }
-    }
-
-    /// Prefer the catalog image; fall back to the bundled HEIC resource if needed.
-    private var resolvedNightHeroImage: Image? {
-        #if canImport(UIKit)
-        if let ui = UIImage(named: "sleepNightHero") {
-            return Image(uiImage: ui)
-        }
-        if let url = Bundle.main.url(forResource: "SleepNightHero", withExtension: "heic"),
-           let ui = UIImage(contentsOfFile: url.path) {
-            return Image(uiImage: ui)
-        }
-        return nil
-        #else
-        return Image("sleepNightHero")
-        #endif
-    }
-
-    /// Static procedural night environment — calm lake, low hills, pines, moon glow.
-    /// Visible when the photo fails to load; also peeks through translucent photo edges.
-    @ViewBuilder
-    private func proceduralNightBase(width w: CGFloat, height h: CGFloat) -> some View {
-        ZStack {
-            LinearGradient(
-                colors: [
-                    StrandPalette.nightSkyTop,
-                    StrandPalette.nightSkyMid,
-                    StrandPalette.nightSkyLow
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-
-            // Moon + soft halo (upper right).
-            Circle()
-                .fill(StrandPalette.onDark.opacity(0.78))
-                .frame(width: 18, height: 18)
-                .blur(radius: 0.4)
-                .overlay(
-                    Circle()
-                        .fill(StrandPalette.restGlow.opacity(0.18))
-                        .frame(width: 90, height: 90)
-                        .blur(radius: 22)
-                )
-                .position(x: w * 0.78, y: h * 0.14)
-
-            // Distant low hills.
-            Path { p in
-                let y0 = h * 0.48
-                p.move(to: CGPoint(x: 0, y: h))
-                p.addLine(to: CGPoint(x: 0, y: y0 + 18))
-                p.addCurve(to: CGPoint(x: w * 0.28, y: y0 - 6),
-                           control1: CGPoint(x: w * 0.10, y: y0 + 6),
-                           control2: CGPoint(x: w * 0.18, y: y0 - 14))
-                p.addCurve(to: CGPoint(x: w * 0.55, y: y0 + 10),
-                           control1: CGPoint(x: w * 0.38, y: y0 + 8),
-                           control2: CGPoint(x: w * 0.46, y: y0 + 16))
-                p.addCurve(to: CGPoint(x: w * 0.82, y: y0 - 2),
-                           control1: CGPoint(x: w * 0.66, y: y0 + 2),
-                           control2: CGPoint(x: w * 0.74, y: y0 - 12))
-                p.addCurve(to: CGPoint(x: w, y: y0 + 14),
-                           control1: CGPoint(x: w * 0.90, y: y0 + 6),
-                           control2: CGPoint(x: w * 0.96, y: y0 + 12))
-                p.addLine(to: CGPoint(x: w, y: h))
-                p.closeSubpath()
-            }
-            .fill(StrandPalette.scrimDark.opacity(0.42))
-
-            // Lake band with faint moonlight reflection.
-            LinearGradient(
-                colors: [
-                    StrandPalette.nightVeilTop.opacity(0.90),
-                    StrandPalette.nightVeilMid.opacity(0.75),
-                    StrandPalette.nightSkyLow
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .frame(height: h * 0.38)
-            .frame(maxHeight: .infinity, alignment: .bottom)
-            .overlay(alignment: .top) {
-                LinearGradient(
-                    colors: [
-                        StrandPalette.restGlow.opacity(0.10),
-                        StrandPalette.restGlow.opacity(0.03),
-                        .clear
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .frame(width: w * 0.14, height: h * 0.28)
-                .offset(x: w * 0.18)
-                .blur(radius: 8)
-            }
-
-            // Soft cloud / haze wisps.
-            Ellipse()
-                .fill(StrandPalette.onDark.opacity(0.04))
-                .frame(width: w * 0.55, height: 28)
-                .blur(radius: 16)
-                .position(x: w * 0.35, y: h * 0.22)
-            Ellipse()
-                .fill(StrandPalette.restColor.opacity(0.05))
-                .frame(width: w * 0.45, height: 22)
-                .blur(radius: 14)
-                .position(x: w * 0.70, y: h * 0.18)
-        }
-        .allowsHitTesting(false)
-    }
-
-    private func pineSilhouette(width w: CGFloat, height h: CGFloat) -> Path {
-        Path { p in
-            let base = h * 0.72
-            // Left shoreline pines.
-            p.move(to: CGPoint(x: 0, y: h))
-            p.addLine(to: CGPoint(x: 0, y: base - 8))
-            for i in 0..<7 {
-                let x = w * (0.02 + CGFloat(i) * 0.045)
-                let tip = base - (18 + CGFloat(i % 3) * 10)
-                p.addLine(to: CGPoint(x: x - 6, y: base + 4))
-                p.addLine(to: CGPoint(x: x, y: tip))
-                p.addLine(to: CGPoint(x: x + 6, y: base + 4))
-            }
-            p.addLine(to: CGPoint(x: w * 0.38, y: base + 10))
-            // Low mid shoreline.
-            p.addCurve(to: CGPoint(x: w * 0.72, y: base + 6),
-                       control1: CGPoint(x: w * 0.50, y: base + 16),
-                       control2: CGPoint(x: w * 0.62, y: base))
-            // Right pines.
-            for i in 0..<5 {
-                let x = w * (0.78 + CGFloat(i) * 0.045)
-                let tip = base - (14 + CGFloat((i + 1) % 3) * 9)
-                p.addLine(to: CGPoint(x: x - 5, y: base + 4))
-                p.addLine(to: CGPoint(x: x, y: tip))
-                p.addLine(to: CGPoint(x: x + 5, y: base + 4))
-            }
-            p.addLine(to: CGPoint(x: w, y: base + 8))
-            p.addLine(to: CGPoint(x: w, y: h))
-            p.closeSubpath()
-        }
+        Color.clear
+            .overlay { Image("scoreRest").resizable().scaledToFill() }
+            .overlay(AtmosphericGrainOverlay(fadesBottom: false))
+            .clipped()
+            // Eased stops: a two-stop fade shows a visible edge where it starts.
+            .mask(LinearGradient(stops: [
+                .init(color: .black, location: 0.45),
+                .init(color: .black.opacity(0.85), location: 0.58),
+                .init(color: .black.opacity(0.45), location: 0.74),
+                .init(color: .black.opacity(0.12), location: 0.90),
+                .init(color: .clear, location: 1)
+            ], startPoint: .top, endPoint: .bottom))
     }
 }
 
