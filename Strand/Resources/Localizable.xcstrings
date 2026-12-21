@@ -268535,55 +268535,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Body-Age-Plan, Woche %lld von %lld"
+            "value": "Körperalter-Plan, Woche %lld von %lld"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Plan de Body Age, semana %lld de %lld"
+            "value": "Plan de edad corporal, semana %lld de %lld"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Plan Body Age, semaine %lld sur %lld"
+            "value": "Plan d'âge corporel, semaine %lld sur %lld"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Piano Body Age, settimana %lld di %lld"
+            "value": "Piano età corporea, settimana %lld di %lld"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Plano Body Age, semana %lld de %lld"
+            "value": "Plano de idade corporal, semana %lld de %lld"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "План Body Age, неделя %lld из %lld"
+            "value": "План возраста тела, неделя %lld из %lld"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Body Age 计划，第 %lld 周，共 %lld 周"
+            "value": "身体年龄计划，第 %lld 周，共 %lld 周"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Body Age 計畫，第 %lld 週，共 %lld 週"
+            "value": "身體年齡計畫，第 %lld 週，共 %lld 週"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Plan Body Age, tydzień %lld z %lld"
+            "value": "Plan wieku ciała, tydzień %lld z %lld"
           }
         }
       }
@@ -269527,7 +269527,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La frecuencia en reposo y la HRV pueden mejorar con estos hábitos. El plan no cuenta con ello."
+            "value": "La frecuencia en reposo y la VFC pueden mejorar con estos hábitos. El plan no cuenta con ello."
           }
         },
         "fr": {
@@ -269563,7 +269563,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "這些習慣可能改善靜止心率和 HRV，但計畫不會把它算進去。"
+            "value": "這些習慣可能改善靜息心率和 HRV，但計畫不會把它算進去。"
           }
         },
         "pl": {
@@ -269869,55 +269869,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ziel-Body-Age"
+            "value": "Ziel-Körperalter"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Body Age objetivo"
+            "value": "Edad corporal objetivo"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Body Age visé"
+            "value": "Âge corporel visé"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Body Age obiettivo"
+            "value": "Età corporea obiettivo"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Body Age pretendido"
+            "value": "Idade corporal pretendida"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Целевой Body Age"
+            "value": "Целевой возраст тела"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "目标 Body Age"
+            "value": "目标身体年龄"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "目標 Body Age"
+            "value": "目標身體年齡"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Docelowy Body Age"
+            "value": "Docelowy wiek ciała"
           }
         }
       }
@@ -270687,7 +270687,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nada todavía. Pide al coach que recuerde algo."
+            "value": "Nada todavía. Pide al entrenador que recuerde algo."
           }
         },
         "fr": {
@@ -270705,7 +270705,7 @@
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ainda nada. Pede ao coach para se lembrar de algo."
+            "value": "Ainda nada. Pede ao treinador para se lembrar de algo."
           }
         },
         "ru": {
@@ -270977,7 +270977,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dile al coach «recuerda que entreno antes de trabajar» y aparecerá aquí."
+            "value": "Dile al entrenador «recuerda que entreno antes de trabajar» y aparecerá aquí."
           }
         },
         "fr": {
@@ -270995,7 +270995,7 @@
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diz ao coach «lembra-te de que treino antes do trabalho» e aparece aqui."
+            "value": "Diz ao treinador «lembra-te de que treino antes do trabalho» e aparece aqui."
           }
         },
         "ru": {
@@ -271209,7 +271209,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "También se enviaron tu pregunta, este chat, las instrucciones del coach y la lista de ejercicios para tu equipo."
+            "value": "También se enviaron tu pregunta, este chat, las instrucciones del entrenador y la lista de ejercicios para tu equipo."
           }
         },
         "fr": {
@@ -271227,7 +271227,7 @@
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Também seguiram a tua pergunta, esta conversa, as instruções do coach e os exercícios adequados ao teu equipamento."
+            "value": "Também seguiram a tua pergunta, esta conversa, as instruções do treinador e os exercícios adequados ao teu equipamento."
           }
         },
         "ru": {
@@ -271377,55 +271377,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Frag den Coach zu deinem Body Age"
+            "value": "Frag den Coach zu deinem Körperalter"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pregunta al coach por tu Body Age"
+            "value": "Pregunta al entrenador por tu edad corporal"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Interrogez le coach sur votre Body Age"
+            "value": "Interrogez le coach sur votre âge corporel"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chiedi al coach del tuo Body Age"
+            "value": "Chiedi al coach della tua età corporea"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pergunta ao coach sobre o teu Body Age"
+            "value": "Pergunta ao treinador sobre a tua idade corporal"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Спросите тренера о вашем Body Age"
+            "value": "Спросите тренера о возрасте вашего тела"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "向教练询问你的 Body Age"
+            "value": "向教练询问你的身体年龄"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "向教練詢問你的 Body Age"
+            "value": "向教練詢問你的身體年齡"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zapytaj trenera o swój Body Age"
+            "value": "Zapytaj trenera o swój wiek ciała"
           }
         }
       }
@@ -271441,7 +271441,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pregunta al coach por tu forma física"
+            "value": "Pregunta al entrenador por tu forma física"
           }
         },
         "fr": {
@@ -271459,7 +271459,7 @@
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pergunta ao coach sobre a tua forma"
+            "value": "Pergunta ao treinador sobre a tua forma"
           }
         },
         "ru": {
@@ -271499,7 +271499,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pregunta al coach por tu recuperación"
+            "value": "Pregunta al entrenador por tu recuperación"
           }
         },
         "fr": {
@@ -271517,7 +271517,7 @@
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pergunta ao coach sobre a tua recuperação"
+            "value": "Pergunta ao treinador sobre a tua recuperação"
           }
         },
         "ru": {
@@ -271557,7 +271557,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pregunta al coach por tu sueño"
+            "value": "Pregunta al entrenador por tu sueño"
           }
         },
         "fr": {
@@ -271575,7 +271575,7 @@
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pergunta ao coach sobre o teu sono"
+            "value": "Pergunta ao treinador sobre o teu sono"
           }
         },
         "ru": {
@@ -271615,7 +271615,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pregunta al coach por tu estrés"
+            "value": "Pregunta al entrenador por tu estrés"
           }
         },
         "fr": {
@@ -271633,7 +271633,7 @@
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pergunta ao coach sobre o teu stress"
+            "value": "Pergunta ao treinador sobre o teu stress"
           }
         },
         "ru": {
@@ -271667,55 +271667,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aus: Eine Seite fragt den Coach erst, wenn du tippst. Fitness und Body Age senden dann auch diese Werte."
+            "value": "Aus: Eine Seite fragt den Coach erst, wenn du tippst. Fitness und Körperalter senden dann auch diese Werte."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desactivado: una página solo pregunta al coach cuando tocas. Forma física y Body Age también envían esos valores."
+            "value": "Desactivado: una página solo pregunta al entrenador cuando tocas. Forma física y Edad corporal también envían esos valores."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Désactivé : une page n'interroge le coach que si vous touchez. Forme et Body Age envoient aussi ces valeurs."
+            "value": "Désactivé : une page n'interroge le coach que si vous touchez. Forme et Âge corporel envoient aussi ces valeurs."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Disattivato: una pagina chiede al coach solo quando tocchi. Forma e Body Age inviano anche quei valori."
+            "value": "Disattivato: una pagina chiede al coach solo quando tocchi. Forma e Età corporea inviano anche quei valori."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desligado: uma página só pergunta ao coach quando tocas. Forma e Body Age enviam também esses valores."
+            "value": "Desligado: uma página só pergunta ao treinador quando tocas. Forma e Idade corporal enviam também esses valores."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Выкл.: страница обращается к тренеру только по нажатию. «Форма» и Body Age отправляют и эти значения."
+            "value": "Выкл.: страница обращается к тренеру только по нажатию. «Форма» и Возраст тела отправляют и эти значения."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "关闭：只有你点按时页面才会询问教练。体能和 Body Age 也会发送相应数值。"
+            "value": "关闭：只有你点按时页面才会询问教练。体能和身体年龄也会发送相应数值。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "關閉：只有你點按時頁面才會詢問教練。體能和 Body Age 也會傳送相應數值。"
+            "value": "關閉：只有你點按時頁面才會詢問教練。體能和身體年齡也會傳送相應數值。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wył.: strona pyta trenera dopiero po dotknięciu. Forma i Body Age wysyłają też te wartości."
+            "value": "Wył.: strona pyta trenera dopiero po dotknięciu. Forma i Wiek ciała wysyłają też te wartości."
           }
         }
       }
@@ -271725,55 +271725,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein: Schlaf, Erholung, Stress, Fitness und Body Age senden deine Übersicht einmal am Tag, wenn du sie öffnest."
+            "value": "Ein: Schlaf, Erholung, Stress, Fitness und Körperalter senden deine Übersicht einmal am Tag, wenn du sie öffnest."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Activado: Sueño, Recuperación, Estrés, Forma física y Body Age envían tu resumen una vez al día cuando los abres."
+            "value": "Activado: Sueño, Recuperación, Estrés, Forma física y Edad corporal envían tu resumen una vez al día cuando los abres."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Activé : Sommeil, Récupération, Stress, Forme et Body Age envoient votre résumé une fois par jour à l'ouverture."
+            "value": "Activé : Sommeil, Récupération, Stress, Forme et Âge corporel envoient votre résumé une fois par jour à l'ouverture."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Attivato: Sonno, Recupero, Stress, Forma e Body Age inviano il tuo riepilogo una volta al giorno quando li apri."
+            "value": "Attivato: Sonno, Recupero, Stress, Forma e Età corporea inviano il tuo riepilogo una volta al giorno quando li apri."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ligado: Sono, Recuperação, Stress, Forma e Body Age enviam o teu resumo uma vez por dia quando os abres."
+            "value": "Ligado: Sono, Recuperação, Stress, Forma e Idade corporal enviam o teu resumo uma vez por dia quando os abres."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вкл.: Сон, Восстановление, Стресс, Форма и Body Age раз в день при открытии отправляют вашу сводку."
+            "value": "Вкл.: Сон, Восстановление, Стресс, Форма и Возраст тела раз в день при открытии отправляют вашу сводку."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "开启：打开睡眠、恢复、压力、体能和 Body Age 页面时，每天发送一次你的摘要。"
+            "value": "开启：打开睡眠、恢复、压力、体能和身体年龄页面时，每天发送一次你的摘要。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "開啟：打開睡眠、恢復、壓力、體能和 Body Age 頁面時，每天傳送一次你的摘要。"
+            "value": "開啟：打開睡眠、恢復、壓力、體能和身體年齡頁面時，每天傳送一次你的摘要。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wł.: Sen, Regeneracja, Stres, Forma i Body Age wysyłają podsumowanie raz dziennie po otwarciu."
+            "value": "Wł.: Sen, Regeneracja, Stres, Forma i Wiek ciała wysyłają podsumowanie raz dziennie po otwarciu."
           }
         }
       }
@@ -273059,13 +273059,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Tag nach einem Workout und Tage mit roter Charge kosten dich nie die Serie."
+            "value": "Der Tag nach einem Workout und Tage mit roter Energie kosten dich nie die Serie."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El día después de entrenar y los días con Charge en rojo nunca rompen la racha."
+            "value": "El día después de entrenar y los días con Carga en rojo nunca rompen la racha."
           }
         },
         "fr": {
@@ -273077,37 +273077,37 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il giorno dopo un allenamento e i giorni con Charge rossa non interrompono mai la serie."
+            "value": "Il giorno dopo un allenamento e i giorni con Carica rossa non interrompono mai la serie."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "O dia a seguir a um treino e os dias com Charge a vermelho nunca quebram a série."
+            "value": "O dia a seguir a um treino e os dias com Carga a vermelho nunca quebram a série."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "День после тренировки и дни с красным Charge никогда не прерывают серию."
+            "value": "День после тренировки и дни с красным зарядом никогда не прерывают серию."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "锻炼后的第二天以及 Charge 为红色的日子不会中断连续记录。"
+            "value": "锻炼后的第二天以及能量为红色的日子不会中断连续记录。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "鍛鍊後的第二天以及 Charge 為紅色的日子不會中斷連續記錄。"
+            "value": "鍛鍊後的第二天以及能量為紅色的日子不會中斷連續記錄。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dzień po treningu i dni z czerwonym Charge nigdy nie przerywają serii."
+            "value": "Dzień po treningu i dni z czerwoną energią nigdy nie przerywają serii."
           }
         }
       }
