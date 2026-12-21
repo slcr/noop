@@ -1761,7 +1761,11 @@ private extension KeyMetric {
 /// Measures the heart-rate card in the same coordinate space as the day-swipe gesture.
 private struct LiquidHeartRateCardFrameKey: PreferenceKey {
     static var defaultValue: CGRect = .null
-    static func reduce(value: inout CGRect, nextValue: () -> CGRect) { value = nextValue() }
+    /// Sections after the card report the null default, which must not erase its frame.
+    static func reduce(value: inout CGRect, nextValue: () -> CGRect) {
+        let next = nextValue()
+        if !next.isNull { value = next }
+    }
 }
 
 /// Carries the Today scroll's top overscroll offset up to the view for the custom liquid pull-to-refresh.
@@ -2151,7 +2155,7 @@ private struct LiquidLiveHR: View {
                     }
                 }
                 #if os(iOS)
-                .gesture(touchScrubGesture)
+                .touchScrub(x: $scrubX, engaged: $scrubEngaged)
                 #endif
                 HStack {
                     stat(String(localized: "Min"), series.min())
@@ -2211,31 +2215,6 @@ private struct LiquidLiveHR: View {
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
-
-    #if os(iOS)
-    private var touchScrubGesture: some Gesture {
-        LongPressGesture(minimumDuration: 0.25, maximumDistance: 8)
-            .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .local))
-            .onChanged { value in
-                guard case .second(true, let drag) = value else { return }
-                if !scrubEngaged {
-                    scrubEngaged = true
-                    StrandHaptic.selection.play()
-                }
-                if let drag {
-                    var transaction = Transaction()
-                    transaction.disablesAnimations = true
-                    withTransaction(transaction) { scrubX = drag.location.x }
-                }
-            }
-            .onEnded { _ in
-                scrubEngaged = false
-                var transaction = Transaction()
-                transaction.disablesAnimations = true
-                withTransaction(transaction) { scrubX = nil }
-            }
-    }
-    #endif
 }
 
 /// Static technical grid behind the live trace. Canvas draws only when layout/style changes, so the

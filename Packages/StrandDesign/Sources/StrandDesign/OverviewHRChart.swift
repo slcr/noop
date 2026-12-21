@@ -412,38 +412,6 @@ public struct OverviewHRChart: View {
         }
     }
 
-    #if os(iOS)
-    /// Touch-and-hold-then-drag scrub (#979 spin-off). The stationary hold (0.25 s within 8 pt) is the
-    /// gate that separates scrubbing from the pan drag (min 6 pt) and pinch that own immediate movement.
-    /// LongPressGesture reports no location, so the crosshair appears from the drag phase's coordinates —
-    /// in practice the first micro-movement of a held finger, which is immediate; the engage haptic marks
-    /// the mode switch the instant the hold lands. Drives the SAME `hoverX` the Mac pointer hover drives,
-    /// so the readout (crosshair + dot + tooltip) is byte-identical across input methods.
-    private var touchScrubGesture: some Gesture {
-        LongPressGesture(minimumDuration: 0.25, maximumDistance: 8)
-            .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .local))
-            .onChanged { value in
-                guard case .second(true, let drag) = value else { return }
-                if !scrubEngaged {
-                    scrubEngaged = true
-                    StrandHaptic.selection.play()
-                }
-                if let drag {
-                    // Non-animating transaction, same reason as hover (TrendChart #104 flicker).
-                    var tx = Transaction()
-                    tx.disablesAnimations = true
-                    withTransaction(tx) { hoverX = drag.location.x }
-                }
-            }
-            .onEnded { _ in
-                scrubEngaged = false
-                var tx = Transaction()
-                tx.disablesAnimations = true
-                withTransaction(tx) { hoverX = nil }
-            }
-    }
-    #endif
-
     // MARK: Body
 
     /// Round wall-clock x-axis ticks for the visible domain, chosen by span.
@@ -510,7 +478,7 @@ public struct OverviewHRChart: View {
                 // what keeps zoom/pan untouched: an immediate drag exceeds the hold's max distance and
                 // still pans (ZoomPanModifier), pinch still zooms, double-tap still resets. `.subviews`
                 // masks the gesture entirely on the call sites that don't opt in.
-                .gesture(touchScrubGesture, including: (touchScrub && showsHover) ? .all : .subviews)
+                .touchScrub(x: $hoverX, engaged: $scrubEngaged, isEnabled: touchScrub && showsHover)
                 #endif
             }
         }
@@ -778,6 +746,17 @@ private struct ZoomPanModifier: ViewModifier {
         // host's scroll modifier (it owns the NSEvent monitor); here we wire pan + the double-tap reset.
         return AnyView(measured.gesture(drag).simultaneousGesture(doubleTapReset))
         #else
+        if #available(iOS 18, *) {
+            return AnyView(measured.gesture(magnify)
+                .gesture(HorizontalPanRecognizer(
+                    onChanged: { dx in
+                        let base = anchor ?? current()
+                        if anchor == nil { anchor = base }
+                        apply(pan(base, dx, plotWidth, bounds))
+                    },
+                    onEnded: { anchor = nil }))
+                .simultaneousGesture(doubleTapReset))
+        }
         // #1342: mask the pan off while a scrub is engaged so a horizontal scrub no longer ALSO slides
         // the window (the pan is `.simultaneous`, so it otherwise co-recognises alongside the scrub).
         return AnyView(measured.gesture(magnify)
