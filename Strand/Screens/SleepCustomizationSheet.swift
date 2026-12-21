@@ -47,8 +47,8 @@ struct SleepCustomizationSheet: View {
                 onConfigure: { _ in },
                 onReset: {
                     draft = EditableLayoutDraft(
-                        visible: SleepSection.defaultOrder,
-                        allItems: SleepSection.defaultOrder
+                        visible: SleepSection.defaultOrder.filter { !SleepLayoutPrefs.defaultHidden.contains($0) },
+                        hidden: SleepLayoutPrefs.defaultHidden
                     )
                 }
             ) {

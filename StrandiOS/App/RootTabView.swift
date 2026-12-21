@@ -236,7 +236,7 @@ struct RootTabView: View {
             case .devices:
                 showDevices = true
                 router.requestedDestination = nil
-            case .insightsHub, .labBook, .fusedRecord, .rhythm, .alarms:
+            case .insightsHub, .labBook, .fusedRecord, .rhythm:
                 routedPillar = dest
                 router.requestedDestination = nil
             case .coach:
@@ -375,7 +375,6 @@ struct RootTabView: View {
                 // switch exhaustive and falls back to the focused journal screen if it ever reaches here.
                 case .journal: JournalScreen()
                 case .coach: CoachView()
-                case .alarms: SmartAlarmView()
                 }
             }
             // The Trends/Today fallbacks above emit TabRoute value pushes (#198), which need a

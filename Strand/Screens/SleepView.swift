@@ -28,7 +28,6 @@ import UIKit
 
 struct SleepView: View {
     @EnvironmentObject var repo: Repository
-    @EnvironmentObject private var router: NavRouter
     // NOTE: SleepView itself deliberately does NOT observe `LiveState` OR `AppModel`. A connected strap
     // publishes at ~1 Hz, and `AppModel` itself publishes `bpm` at that same ~1 Hz (AppModel.swift:202) —
     // `@EnvironmentObject` subscribes to the WHOLE object's `objectWillChange` regardless of which
@@ -149,7 +148,7 @@ struct SleepView: View {
     // #sleep-layout: the arrangeable analytical-card order + explicit hidden set. Reordered via the
     // Arrange sheet; display-only, no metric changes.
     @AppStorage(SleepLayoutPrefs.orderKey) private var sleepSectionOrderRaw = ""
-    @AppStorage(SleepLayoutPrefs.hiddenKey) private var sleepHiddenSectionsRaw = ""
+    @AppStorage(SleepLayoutPrefs.hiddenKey) private var sleepHiddenSectionsRaw = SleepLayoutPrefs.defaultHiddenRaw
     @State private var showSleepCustomize = false
 
     /// The analytical cards to render, in saved order minus the hidden set.
@@ -194,17 +193,17 @@ struct SleepView: View {
                         }
                         // Bleed past ScreenScaffold's 16/24 gutters so the hero column is edge-to-edge
                         // in the upper band; the night scene itself is the topBackground.
-                        // Customize sits at the end of the hero (not floating in a blank band).
                         restHero(resolved)
                             .padding(.horizontal, -16)
                             .padding(.top, -24)
                             .staggeredAppear(index: 0)
-                        alarmsEntry
                         // #sleep-layout: the analytical cards render in the user's saved order minus the
                         // hidden set, below the pinned Rest hero. Reordered via the Arrange sheet.
                         ForEach(Array(sleepVisibleSections.enumerated()), id: \.element) { idx, section in
                             sleepSectionView(section, resolved).staggeredAppear(index: idx + 1)
                         }
+                        NoopButton("Customize Sleep", systemImage: "slider.horizontal.3",
+                                   kind: .secondary, fullWidth: true) { showSleepCustomize = true }
                     }
                 } else {
                     // Deleting the only night recorded lands here, so the undo strip and the deleted list
@@ -212,7 +211,6 @@ struct SleepView: View {
                     if let sleepUndo { sleepUndoBanner(sleepUndo) }
                     deletedSleepSection
                     emptyState
-                    alarmsEntry
                 }
                 selectedNightRecalculationCard
             }
@@ -348,31 +346,6 @@ struct SleepView: View {
                 }
             }
         }
-    }
-
-    /// A direct route to the one alarm screen, available even before a night is recorded.
-    private var alarmsEntry: some View {
-        // Button OUTSIDE the card.
-        Button { router.openAlarms() } label: {
-            NoopCard(tint: StrandPalette.restColor) {
-                HStack(spacing: NoopMetrics.gap) {
-                    Image(icon: "alarm.fill")
-                        .foregroundStyle(StrandPalette.restColor)
-                        .accessibilityHidden(true)
-                    Text("Alarms")
-                        .font(StrandFont.headline)
-                        .foregroundStyle(StrandPalette.textPrimary)
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .foregroundStyle(StrandPalette.textTertiary)
-                        .accessibilityHidden(true)
-                }
-            }
-            .contentShape(Rectangle())
-        }
-        // The settle-inward every tappable liquid card gets (`InsightsView.whatMovesYouLink`,
-        // `LabBookView`, `TodayView`). `.plain` would leave an edge tap with no feedback at all.
-        .buttonStyle(LiquidPressStyle())
     }
 
     // MARK: - 0. REST HERO — scenic backdrop + sleep-performance gauge (Bevel)
@@ -600,7 +573,18 @@ struct SleepView: View {
     /// hero's score, vessel fill, state word, provenance badge and overline on the SAME night the
     /// hypnogram shows — the fix for the score freezing on last night's value during navigation.
     private func heroNight(_ model: SleepModel) -> Night {
-        (nightOffset == 0 ? model.night : navNight) ?? model.night
+        if nightOffset == 0 { return model.night }
+        // The hero names the night it scores, so a stage-less night must not borrow the latest one.
+        return navNight ?? stubNight(at: nightOffset) ?? model.night
+    }
+
+    /// Stage-less stand-in for a night that decoded to no usable stages, purely to reuse Night's
+    /// date/time formatting.
+    private func stubNight(at offset: Int) -> Night? {
+        sessionRow(at: offset).map {
+            Night(session: $0, stages: Stages(awake: 0, light: 0, deep: 0, rem: 0),
+                  sourceBlocks: dayBlocks(at: offset), habitualMidsleepSec: habitualMidsleepSec)
+        }
     }
 
     /// The sleep-performance score (0–100) for a SPECIFIC night: the imported WHOOP figure for that
@@ -651,44 +635,23 @@ struct SleepView: View {
         return Double(c.hour ?? 0) + Double(c.minute ?? 0) / 60.0
     }
 
-    /// The compact "Customize" affordance above the arrangeable cards — opens the Arrange sheet.
-    private var sleepArrangeAffordance: some View {
-        HStack(spacing: 0) {
-            Spacer()
-            Button {
-                showSleepCustomize = true
-            } label: {
-                Label("Customize", icon: "slider.horizontal.3")
-                    .font(StrandFont.footnote)
-                    .padding(.horizontal, NoopMetrics.space3)
-                    .frame(minHeight: 38)
-                    .dashboardGlass(in: Capsule())
-                    .environment(\.colorScheme, .dark)
-            }
-            .buttonStyle(.plain)
-        }
-    }
-
-    /// Immersive Rest-world hero: compact Bevel-like hierarchy — centered "Sleep", circular
-    /// performance ring, state word, source badge. Night scene lives on ScreenScaffold.topBackground
-    /// (scrolling with it); this column only owns the readable content. Presentation-only.
+    /// Immersive Rest-world hero: which night, how well, how long. The night picker leads because it
+    /// drives everything below it. Provenance, times and editing live on the window card right under
+    /// the hero. Night scene lives on ScreenScaffold.topBackground (scrolling with it). Presentation-only.
     @ViewBuilder
     private func restHero(_ model: SleepModel) -> some View {
         let night = heroNight(model)
         let score = performanceScore(for: night)
-        VStack(spacing: 0) {
-            Text("Sleep")
-                .font(StrandFont.rounded(24, weight: .semibold))
-                .foregroundStyle(sleepHeroInk.opacity(0.96))
-                .shadow(color: .black.opacity(0.35), radius: 5, y: 1)
-                .padding(.top, 6)
-                .accessibilityAddTraits(.isHeader)
+        // A night without stages has no asleep total; "0m" would claim one.
+        let asleep = night.stages.asleep > 0 ? durationText(night.stages.asleep) : "—"
+        VStack(spacing: NoopMetrics.space3) {
+            nightNavHeader(trailing: night.spanLabel)
 
             if let score {
                 VStack(spacing: NoopMetrics.space2) {
                     ScoreRing(value: String(Int(score.rounded())), fraction: score / 100,
                               ramp: .rest, prominent: true, ink: sleepHeroInk)
-                    Text(durationText(night.stages.asleep))
+                    Text(asleep)
                         .font(StrandFont.title2)
                         .foregroundStyle(sleepHeroInk)
                     Text(sleepScoreWord(score))
@@ -696,39 +659,24 @@ struct SleepView: View {
                         .foregroundStyle(sleepHeroInk.opacity(0.90))
                         .shadow(color: .black.opacity(0.30), radius: 2, y: 1)
                 }
-                .padding(.top, 8)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(String(localized: "Sleep performance \(Int(score.rounded())) of 100, \(sleepScoreWord(score))"))
-                .accessibilityValue(durationText(night.stages.asleep))
+                .accessibilityValue(asleep)
             } else {
                 VStack(spacing: NoopMetrics.space1) {
-                    CountUpText(
-                        value: night.stages.asleep,
-                        format: { durationText($0) },
-                        font: StrandFont.number(42),
-                        color: sleepHeroInk.opacity(0.96)
-                    )
-                    Text("asleep last night")
+                    Text(asleep)
+                        .font(StrandFont.number(42))
+                        .foregroundStyle(sleepHeroInk.opacity(0.96))
+                    Text("Asleep")
                         .font(StrandFont.subhead)
                         .foregroundStyle(sleepHeroInk.opacity(0.72))
                 }
-                .padding(.top, 14)
-                .padding(.bottom, 4)
+                .padding(.vertical, NoopMetrics.space3)
                 .accessibilityElement(children: .combine)
             }
-
-            SourceBadge(
-                score != nil ? heroSource(for: night) : (repo.activeDeviceIsOura ? "Oura" : "On-device"),
-                tint: sleepHeroInk
-            )
-            .padding(.top, 8)
-
-            // Subtle Customize at the hero foot — functional, not competing with the gauge.
-            sleepArrangeAffordance
-                .padding(.horizontal, 16)
-                .padding(.top, 6)
-                .padding(.bottom, 6)
         }
+        .padding(.top, 6)
+        .padding(.bottom, NoopMetrics.space4)
         .frame(maxWidth: .infinity)
     }
 
@@ -750,16 +698,6 @@ struct SleepView: View {
         case ..<85:  return String(localized: "Good")
         default:     return String(localized: "Optimal")
         }
-    }
-
-    /// Whether a SPECIFIC night's sleep-performance score is WHOOP's own imported figure, an Oura
-    /// ring-provided figure, or NOOP's on-device approximation — so the hero is honest about provenance,
-    /// like Today's badges. Keyed by the night's wake-day (matching `performanceScore(for:)`) so a
-    /// navigated night's badge tracks ITS OWN score's provenance, not last night's.
-    private func heroSource(for night: Night) -> LocalizedStringKey {
-        let wakeDay = Repository.localDayKey(Date(timeIntervalSince1970: TimeInterval(night.session.endTs)))
-        if repo.importedSleep[wakeDay]?.performancePct != nil { return "Whoop" }
-        return repo.activeDeviceIsOura ? "Oura" : "On-device"
     }
 
     // MARK: - Provenance for the displayed night (COMPONENT 4, spec 2026-06-20)
@@ -803,21 +741,15 @@ struct SleepView: View {
             // to the same honest stage-less stub path the navigated browse uses, instead of drawing
             // a zeroed stage card. History stays browsable and the edit pencil stays reachable.
             if nightOffset == 0, !model.isStubNight {
-                nightNavHeader(trailing: model.night.spanLabel)
                 sleepWindowRow(model.night)
                 stageCard(model.night, intervals: model.intervals)
                 napSection(model.night)
             } else if let night = navNight {
-                nightNavHeader(trailing: night.spanLabel)
                 sleepWindowRow(night)
                 stageCard(night, intervals: night.intervals)
                 napSection(night)
-            } else if let session = sessionRow(at: nightOffset) {
-                // Stage-less stub purely to reuse Night's date/time formatting.
-                let stub = Night(session: session, stages: Stages(awake: 0, light: 0, deep: 0, rem: 0),
-                                 sourceBlocks: dayBlocks(at: nightOffset),
-                                 habitualMidsleepSec: habitualMidsleepSec)
-                nightNavHeader(trailing: stub.spanLabel)
+            } else if let stub = stubNight(at: nightOffset) {
+                let session = stub.session
                 sleepWindowRow(stub)
                 ChartCard(
                     title: "Stage breakdown",
@@ -2135,70 +2067,56 @@ struct SleepView: View {
                                   efficiency: nil, restingHr: nil, avgHrv: nil, stagesJSON: nil)
     }
 
-    /// Header above the hypnogram with ◀/▶ to browse past nights. ◀ goes older (increasing offset),
-    /// ▶ goes newer; each is disabled at its bound. The canonical SectionHeader carries the
-    /// hierarchy so the hero reads like every other section. (#160)
+    /// The night picker at the top of the hero: ◀ goes older (increasing offset), ▶ goes newer, each
+    /// disabled at its bound. (#160)
     @ViewBuilder
     private func nightNavHeader(trailing: String) -> some View {
         let lastIndex = max(navDays.count - 1, 0)
-        let title = nightRelativeLabel
-        VStack(alignment: .leading, spacing: NoopMetrics.cardInnerSpacing) {
-            HStack(spacing: NoopMetrics.cardInnerSpacing) {
-                Button { if nightOffset < lastIndex { nightOffset += 1 } } label: {
-                    Image(systemName: "chevron.left")
-                        .font(StrandFont.headline)
-                        .foregroundStyle(nightOffset >= lastIndex ? StrandPalette.textTertiary : StrandPalette.accent)
-                }
-                .buttonStyle(LiquidPressStyle())
-                .disabled(nightOffset >= lastIndex)
-                .accessibilityLabel("Previous night")
-
-                HStack(alignment: .bottom, spacing: NoopMetrics.space3) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Sleep").strandOverline()
-                        Text(title)
-                            .font(StrandFont.title2)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                    }
-                    Spacer(minLength: NoopMetrics.space2)
+        VStack(spacing: NoopMetrics.space1) {
+            HStack(spacing: NoopMetrics.space2) {
+                nightNavButton("chevron.left", label: "Previous night",
+                               disabled: nightOffset >= lastIndex) { nightOffset += 1 }
+                VStack(spacing: 2) {
+                    Text(nightRelativeLabel)
+                        .font(StrandFont.rounded(24, weight: .semibold))
+                        .foregroundStyle(sleepHeroInk.opacity(0.96))
                     Text(trailing)
-                        .font(StrandFont.caption.weight(.semibold))
-                        .foregroundStyle(StrandPalette.textSecondary)
-                        .lineLimit(1)
-                        .fixedSize(horizontal: true, vertical: false)
-                        .padding(.horizontal, NoopMetrics.space3)
-                        .padding(.vertical, NoopMetrics.space2)
-                        .background(
-                            Capsule(style: .continuous)
-                                .fill(StrandPalette.surfaceInset)
-                                .overlay {
-                                    Capsule(style: .continuous)
-                                        .stroke(StrandPalette.hairline, lineWidth: 1)
-                                }
-                        )
-                        .padding(.bottom, 1)
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(sleepHeroInk.opacity(0.80))
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                Button { if nightOffset > 0 { nightOffset -= 1 } } label: {
-                    Image(systemName: "chevron.right")
-                        .font(StrandFont.headline)
-                        .foregroundStyle(nightOffset == 0 ? StrandPalette.textTertiary : StrandPalette.accent)
-                }
-                .buttonStyle(LiquidPressStyle())
-                .disabled(nightOffset == 0)
-                .accessibilityLabel("Next night")
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .shadow(color: .black.opacity(0.35), radius: 5, y: 1)
+                .frame(maxWidth: 260)
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isHeader)
+                nightNavButton("chevron.right", label: "Next night",
+                               disabled: nightOffset == 0) { nightOffset -= 1 }
             }
-            // When the older-night arrow is disabled because no earlier night is banked yet, the
-            // chevron just greying out reads as broken. Show a short, honest hint instead — earlier
-            // nights only appear once the strap has offloaded them (next-morning sync). (#614 follow-up)
+            // A chevron that just greys out reads as broken, so say why there is nothing older:
+            // earlier nights only appear once the strap has offloaded them. (#614 follow-up)
             if nightOffset >= lastIndex {
                 Text("No earlier night stored yet. Earlier nights sync in the morning.")
                     .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textTertiary)
-                    .frame(maxWidth: .infinity, alignment: .center)
+                    .foregroundStyle(sleepHeroInk.opacity(0.72))
+                    .multilineTextAlignment(.center)
             }
         }
+        .padding(.horizontal, 16)
+    }
+
+    private func nightNavButton(_ symbol: String, label: LocalizedStringKey, disabled: Bool,
+                                action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(StrandFont.headline)
+                .foregroundStyle(sleepHeroInk.opacity(disabled ? 0.35 : 1))
+                .frame(width: NoopButtonMetrics.minHitTarget, height: NoopButtonMetrics.minHitTarget)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(LiquidPressStyle())
+        .disabled(disabled)
+        .accessibilityLabel(label)
     }
 
     // The typical/need values, the per-tile `Metric` series (performance / efficiency / consistency /

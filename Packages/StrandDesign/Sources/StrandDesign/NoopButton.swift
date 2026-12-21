@@ -19,7 +19,7 @@ import SwiftUI
 public enum NoopButtonKind: Sendable {
     /// Filled accent (blue), white label — the one primary action on a screen.
     case primary
-    /// Raised-surface fill, primary-text label, hairline edge — secondary actions.
+    /// Inset fill, primary-text label, hairline edge — secondary actions.
     case secondary
     /// No fill, accent label — low-emphasis / inline actions.
     case tertiary
@@ -58,7 +58,6 @@ struct NoopButtonAppearance {
     let fill: Color?          // nil = no fill (tertiary)
     let label: Color
     let border: Color?        // nil = no hairline edge
-    let usesPanelSurface: Bool
 
     init(_ kind: NoopButtonKind) {
         switch kind {
@@ -66,22 +65,19 @@ struct NoopButtonAppearance {
             fill = StrandPalette.accent
             label = StrandPalette.onAccent   // designated crisp white for text on accent fills
             border = nil
-            usesPanelSurface = false
         case .secondary:
-            fill = nil
+            // Not the card surface: on a card that left white on white, with no visible button.
+            fill = StrandPalette.surfaceInset
             label = StrandPalette.textPrimary
-            border = nil
-            usesPanelSurface = true
+            border = StrandPalette.hairline
         case .tertiary:
             fill = nil
             label = StrandPalette.accent
             border = nil
-            usesPanelSurface = false
         case .destructive:
             fill = StrandPalette.statusCritical
             label = StrandPalette.onAccent   // crisp white on the critical fill
             border = nil
-            usesPanelSurface = false
         }
     }
 }
@@ -96,9 +92,6 @@ private struct NoopButtonBackground: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: NoopButtonMetrics.cornerRadius, style: .continuous)
         ZStack {
-            if appearance.usesPanelSurface {
-                NoopPanelSurface(cornerRadius: NoopButtonMetrics.cornerRadius)
-            }
             if let fill = appearance.fill {
                 shape.fill(fill)
             }

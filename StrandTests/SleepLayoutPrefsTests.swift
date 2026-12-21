@@ -68,6 +68,12 @@ final class SleepLayoutPrefsTests: XCTestCase {
         XCTAssertTrue(visible.contains(.asleepDuration))
     }
 
+    func testSleepMarksAreHiddenOnlyUntilALayoutIsSaved() {
+        XCTAssertFalse(SleepLayoutPrefs.visibleOrder(
+            orderRaw: "", hiddenRaw: SleepLayoutPrefs.defaultHiddenRaw).contains(.sleepMarks))
+        XCTAssertTrue(SleepLayoutPrefs.visibleOrder(orderRaw: "", hiddenRaw: "").contains(.sleepMarks))
+    }
+
     /// defaultOrder must cover EVERY case: the never-hide merge sorts by default index, so a case missing
     /// from the default order could otherwise be dropped or mis-sorted.
     func testDefaultOrderCoversEveryCase() {

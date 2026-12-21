@@ -6,8 +6,8 @@ import SwiftUI
 // The Sleep tab's analytical cards — Sleep marks, the Stages hypnogram, Naps, Night detail, the Sleep-debt
 // ledger, Stages-vs-typical, and the Asleep-duration trend — render in one fixed order below the pinned
 // Sleep-performance hero + date navigator. This lets the user REORDER or HIDE those cards, mirroring the
-// Today tab's Arrange sheet (see `TodayLayoutPrefs`), with the default being the original order so nothing
-// changes for anyone who never customises Sleep. Display-only — no metric is computed or stored
+// Today tab's Arrange sheet (see `TodayLayoutPrefs`), with a default order for anyone who never
+// customises Sleep. Display-only — no metric is computed or stored
 // differently; this only decides which already-built cards render and in what sequence.
 //
 // Stored as a single comma-joined string of section keys in @AppStorage("sleep.sectionOrder"), the same
@@ -48,12 +48,12 @@ enum SleepSection: String, CaseIterable, Identifiable {
         }
     }
 
-    /// The original, hard-coded card order — the default when the layout isn't customised. Matches the
-    /// pre-customisation render order in `SleepView` below the pinned Sleep-performance hero. (Naps rides
+    /// The default card order when the layout isn't customised: the night itself first, the log-only
+    /// Sleep marks last (and hidden, see `SleepLayoutPrefs.defaultHidden`). (Naps rides
     /// with Stages for now — it's drawn inside the stages hero; making it an independently arrangeable
     /// card is a follow-up that requires hoisting the hero's edit/delete callbacks.)
     static let defaultOrder: [SleepSection] = [
-        .sleepMarks, .stages, .bodyClock, .nightDetail, .sleepDebt, .stagesVsTypical, .asleepDuration,
+        .stages, .bodyClock, .nightDetail, .sleepDebt, .stagesVsTypical, .asleepDuration, .sleepMarks,
     ]
 }
 
@@ -64,6 +64,10 @@ enum SleepLayoutPrefs {
     static let orderKey = "sleep.sectionOrder"
     /// UserDefaults key — a comma-joined list of explicitly hidden `SleepSection` rawValues.
     static let hiddenKey = "sleep.hiddenSections"
+    /// Hidden until the user shows them in the Arrange sheet. Sleep marks only log a time and change no
+    /// result. A saved layout always wins, including one that hides nothing (a stored empty string).
+    static let defaultHidden: [SleepSection] = [.sleepMarks]
+    static let defaultHiddenRaw = encodeHidden(defaultHidden)
 
     /// Encode an ordered card list into the stored comma-joined string.
     static func encode(_ sections: [SleepSection]) -> String {
