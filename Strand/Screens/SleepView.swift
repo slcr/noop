@@ -201,6 +201,8 @@ struct SleepView: View {
                         // saved card order is, and stays when Stages is hidden.
                         sleepWindowRow(heroNight(resolved))
                             .staggeredAppear(index: 0)
+                        // The note is about last night, so it goes when another night is on screen.
+                        if nightOffset == 0 { CoachNoteCard(page: .sleep) }
                         // #sleep-layout: the analytical cards render in the user's saved order minus the
                         // hidden set, below the pinned Rest hero. Reordered via the Arrange sheet.
                         ForEach(Array(sleepVisibleSections.enumerated()), id: \.element) { idx, section in

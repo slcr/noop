@@ -1197,6 +1197,10 @@ extension WhoopStore {
         }
         // v55: the timeline's timed entries and plans. New tables only.
         migrator.registerMigration("v55-timeline") { db in try migrateTimeline(db) }
+        // v56: the data summary sent with a coach question, shown on request. Null for older replies.
+        migrator.registerMigration("v56-coach-context") { db in
+            try db.alter(table: "coachMessage") { $0.add(column: "context", .text) }
+        }
         return migrator
     }
 }

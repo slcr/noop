@@ -54,6 +54,7 @@ struct CoachSettingsView: View {
                        }) {
             modelBar
             dataSharingCard
+            CoachMemoryCard()
             systemPromptBar
             morningBriefBar
         }
@@ -159,6 +160,11 @@ struct CoachSettingsView: View {
                     onDeviceSignalsRow
                         .padding(NoopMetrics.cardPadding)
                 }
+                if coach.dataConsent {
+                    Divider().overlay(StrandPalette.hairline).padding(.leading, NoopMetrics.cardPadding)
+                    automaticNotesRow
+                        .padding(NoopMetrics.cardPadding)
+                }
                 if coach.dataConsent && coach.provider == .gemini {
                     Divider().overlay(StrandPalette.hairline).padding(.leading, NoopMetrics.cardPadding)
                     multimodalChartRow
@@ -223,6 +229,31 @@ struct CoachSettingsView: View {
             Toggle("", isOn: $coach.includeOnDeviceSignals)
                 .labelsHidden().toggleStyle(.switch).tint(StrandPalette.accent)
                 .accessibilityLabel("Also share my patterns and Lab Book with the coach")
+        }
+    }
+
+    /// Notes on Sleep, Recovery, Stress, Fitness and Body Age: written on a tap, or by themselves with this on.
+    private var automaticNotesRow: some View {
+        HStack(spacing: 12) {
+            Image(icon: "text.bubble")
+                .font(StrandFont.glyph(15, weight: .semibold))
+                .foregroundStyle(coach.automaticNotes ? StrandPalette.accent : StrandPalette.textTertiary)
+                .frame(width: 30, height: 30)
+                .background((coach.automaticNotes ? StrandPalette.accent : StrandPalette.textTertiary).opacity(0.12), in: Circle())
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Write page notes by itself")
+                    .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                Text(coach.automaticNotes
+                     ? "On: Sleep, Recovery, Stress, Fitness and Body Age send your summary once a day when you open them."
+                     : "Off: a page asks the coach only when you tap. Fitness and Body Age also send those values.")
+                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 8)
+            Toggle("", isOn: $coach.automaticNotes)
+                .labelsHidden().toggleStyle(.switch).tint(StrandPalette.accent)
+                .accessibilityLabel("Write page notes by itself")
         }
     }
 

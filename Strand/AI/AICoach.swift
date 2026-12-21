@@ -24,12 +24,15 @@ struct ChatMessage: Identifiable, Equatable {
     enum Role: String { case user, assistant }
     let id: UUID
     let role: Role
-    let text: String
+    var text: String
+    /// For a reply: the summary of the user's data that went out with the question, word for word.
+    var reviewed: String?
 
-    init(id: UUID = UUID(), role: Role, text: String) {
+    init(id: UUID = UUID(), role: Role, text: String, reviewed: String? = nil) {
         self.id = id
         self.role = role
         self.text = text
+        self.reviewed = reviewed
     }
 }
 
@@ -256,6 +259,17 @@ final class AICoachEngine: ObservableObject {
     /// shows an "Attach chart" toggle; the rendered chart is sent as inline_data to Gemini.
     @Published var multimodalChartEnabled: Bool {
         didSet { UserDefaults.standard.set(multimodalChartEnabled, forKey: Self.multimodalChartKey) }
+    }
+
+    // MARK: Page notes
+
+    /// The latest note of each page, from this device's storage. Read through `note(for:)`.
+    @Published private var notes = CoachNoteStore.load()
+    @Published private(set) var writingNote: CoachPage?
+    @Published private(set) var noteErrors: [CoachPage: String] = [:]
+    /// Lets a page write its note when it opens. OFF by default: otherwise a note is written on a tap.
+    @Published var automaticNotes: Bool = UserDefaults.standard.bool(forKey: "ai.automaticNotes") {
+        didSet { UserDefaults.standard.set(automaticNotes, forKey: "ai.automaticNotes") }
     }
 
     private let repo: Repository
@@ -715,7 +729,7 @@ final class AICoachEngine: ObservableObject {
         rows.sorted { $0.orderIndex < $1.orderIndex }
             .map { ChatMessage(id: UUID(uuidString: $0.id) ?? UUID(),
                                role: ChatMessage.Role(rawValue: $0.role) ?? .user,
-                               text: $0.text) }
+                               text: $0.text, reviewed: $0.context) }
     }
 
     /// Re-read the history list from the store.
@@ -737,7 +751,8 @@ final class AICoachEngine: ObservableObject {
             let now = Int(Date().timeIntervalSince1970)
             let rows = snapshot.enumerated().map { index, m in
                 CoachMessageRow(id: m.id.uuidString, role: m.role.rawValue, text: m.text,
-                                provider: providerId, createdAt: now, orderIndex: index, conversationId: id)
+                                provider: providerId, createdAt: now, orderIndex: index, conversationId: id,
+                                context: m.reviewed)
             }
             try? await store.replaceCoachMessages(rows, conversationId: id)
             await refreshConversations()
@@ -859,9 +874,11 @@ final class AICoachEngine: ObservableObject {
         // earliest user message.
         // Include the user's data ONLY with explicit consent; otherwise send a note instead of numbers.
         // Only a chat gets the workout guide: a brief can end up in a notification, which shows no cards.
-        let context = dataConsent
-            ? await buildFullContext() + "\n\n" + CoachWorkout.guide(equipment: WorkoutEquipmentPrefs.current)
-            : noConsentNote
+        // `reviewed` is the user's own data in it, which the reply shows on request.
+        let data = dataConsent ? await buildFullContext() : nil
+        let reviewed = [data, CoachMemoryStore.shared.context].compactMap { $0 }.joined(separator: "\n\n")
+        let context = ([reviewed, dataConsent ? CoachWorkout.guide(equipment: WorkoutEquipmentPrefs.current) : noConsentNote,
+                        CoachReply.memoryGuide]).filter { !$0.isEmpty }.joined(separator: "\n\n")
         // K13: if the conversation overflows the sliding window, summarize the dropped middle so
         // the model retains context continuity. Best-effort; failure degrades to the old gap.
         await summarizeDroppedMiddleIfNeeded(key: key)
@@ -877,7 +894,7 @@ final class AICoachEngine: ObservableObject {
         // chunks arrive by replacing the last element in `messages`. The transcript re-renders on
         // each update (SwiftUI binds to `messages`). On error mid-stream, keep the partial text and
         // append a "(stream interrupted)" marker — never a crash.
-        let placeholder = ChatMessage(role: .assistant, text: "")
+        let placeholder = ChatMessage(role: .assistant, text: "", reviewed: data == nil ? nil : reviewed)
         appendMessage(placeholder)
         var accumulated = ""
 
@@ -888,27 +905,20 @@ final class AICoachEngine: ObservableObject {
                 // Replace the last message's text with the accumulated stream so far.
                 if let lastIdx = self.messages.indices.last,
                    self.messages[lastIdx].role == .assistant {
-                    self.messages[lastIdx] = ChatMessage(
-                        id: placeholder.id, role: .assistant, text: accumulated
-                    )
+                    self.messages[lastIdx].text = accumulated
                 }
             }
             // Finalize: trim whitespace. If the stream produced nothing, show "(no reply)".
-            let clean = accumulated.trimmingCharacters(in: .whitespacesAndNewlines)
+            let (clean, facts) = CoachReply.memories(in: accumulated.trimmingCharacters(in: .whitespacesAndNewlines))
+            for fact in facts { CoachMemoryStore.shared.add(fact, messageId: placeholder.id) }
             if let lastIdx = messages.indices.last, messages[lastIdx].role == .assistant {
-                messages[lastIdx] = ChatMessage(
-                    id: placeholder.id, role: .assistant,
-                    text: clean.isEmpty ? "(no reply)" : clean
-                )
+                messages[lastIdx].text = !clean.isEmpty ? clean : facts.isEmpty ? "(no reply)" : String(localized: "Noted.")
             }
         } catch let e as AICoachError {
             // Mid-stream error: keep the partial text + an interrupted marker (PRD K1 acceptance).
             let partial = accumulated.trimmingCharacters(in: .whitespacesAndNewlines)
             if !partial.isEmpty, let lastIdx = messages.indices.last, messages[lastIdx].role == .assistant {
-                messages[lastIdx] = ChatMessage(
-                    id: placeholder.id, role: .assistant,
-                    text: partial + "\n\n*(stream interrupted)*"
-                )
+                messages[lastIdx].text = partial + "\n\n*(stream interrupted)*"
             } else if let lastIdx = messages.indices.last, messages[lastIdx].role == .assistant {
                 // No text received at all — remove the empty placeholder.
                 messages.remove(at: lastIdx)
@@ -919,10 +929,7 @@ final class AICoachEngine: ObservableObject {
         } catch {
             let partial = accumulated.trimmingCharacters(in: .whitespacesAndNewlines)
             if !partial.isEmpty, let lastIdx = messages.indices.last, messages[lastIdx].role == .assistant {
-                messages[lastIdx] = ChatMessage(
-                    id: placeholder.id, role: .assistant,
-                    text: partial + "\n\n*(stream interrupted)*"
-                )
+                messages[lastIdx].text = partial + "\n\n*(stream interrupted)*"
             } else if let lastIdx = messages.indices.last, messages[lastIdx].role == .assistant {
                 messages.remove(at: lastIdx)
             }
@@ -958,7 +965,7 @@ final class AICoachEngine: ObservableObject {
             [(.user, context + "\n\n---\n\n" + Self.briefInstruction)]
 
         let prefix = Self.briefPrefix
-        let placeholder = ChatMessage(role: .assistant, text: prefix)
+        let placeholder = ChatMessage(role: .assistant, text: prefix, reviewed: context)
         appendMessage(placeholder)
         var accumulated = ""
 
@@ -967,9 +974,7 @@ final class AICoachEngine: ObservableObject {
                 accumulated += delta
                 if let lastIdx = self.messages.indices.last,
                    self.messages[lastIdx].role == .assistant {
-                    self.messages[lastIdx] = ChatMessage(
-                        id: placeholder.id, role: .assistant, text: prefix + accumulated
-                    )
+                    self.messages[lastIdx].text = prefix + accumulated
                 }
             }
             let clean = accumulated.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -978,7 +983,7 @@ final class AICoachEngine: ObservableObject {
                     messages.remove(at: lastIdx)
                 }
             } else if let lastIdx = messages.indices.last, messages[lastIdx].role == .assistant {
-                messages[lastIdx] = ChatMessage(id: placeholder.id, role: .assistant, text: prefix + clean)
+                messages[lastIdx].text = prefix + clean
             }
         } catch let e as AICoachError {
             let partial = accumulated.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -987,10 +992,7 @@ final class AICoachEngine: ObservableObject {
                     messages.remove(at: lastIdx)
                 }
             } else if let lastIdx = messages.indices.last, messages[lastIdx].role == .assistant {
-                messages[lastIdx] = ChatMessage(
-                    id: placeholder.id, role: .assistant,
-                    text: prefix + partial + "\n\n*(stream interrupted)*"
-                )
+                messages[lastIdx].text = prefix + partial + "\n\n*(stream interrupted)*"
             }
             errorText = e.errorDescription
             // Typed, never text-matched: the message is localized and the case is not.
@@ -1002,10 +1004,7 @@ final class AICoachEngine: ObservableObject {
                     messages.remove(at: lastIdx)
                 }
             } else if let lastIdx = messages.indices.last, messages[lastIdx].role == .assistant {
-                messages[lastIdx] = ChatMessage(
-                    id: placeholder.id, role: .assistant,
-                    text: prefix + partial + "\n\n*(stream interrupted)*"
-                )
+                messages[lastIdx].text = prefix + partial + "\n\n*(stream interrupted)*"
             }
             errorText = AICoachError.network(error.localizedDescription).errorDescription
             keyRejected = false
@@ -1044,6 +1043,66 @@ final class AICoachEngine: ObservableObject {
         guard let reply = try? await callProvider(key: key, messages: wire) else { return nil }
         let clean = reply.trimmingCharacters(in: .whitespacesAndNewlines)
         return clean.isEmpty ? nil : clean
+    }
+
+    // MARK: - Page notes
+
+    /// A note needs the numbers, so it needs the same consent as the chat.
+    var canWriteNotes: Bool { isConfigured && dataConsent }
+
+    /// Today's note, if there is one.
+    func note(for page: CoachPage) -> CoachNote? {
+        notes[page].flatMap { $0.day == Repository.localDayKey(Date()) ? $0 : nil }
+    }
+
+    /// Asks for one page's note and stores it. One at a time; a failure shows on the page's own row.
+    func writeNote(for page: CoachPage) async {
+        guard CoachBriefScheduler.coachMasterEnabled, canWriteNotes, writingNote == nil, let key = resolvedKey else { return }
+        writingNote = page
+        noteErrors[page] = nil
+        defer { writingNote = nil }
+        let parts = [await buildFullContext(), await pageLines(page), CoachMemoryStore.shared.context]
+        let reviewed = parts.compactMap { $0 }.joined(separator: "\n\n")
+        do {
+            let reply = try await callProvider(key: key, messages: [(.user, reviewed + "\n\n---\n\n" + page.instruction)])
+            let text = CoachReply.memories(in: reply.trimmingCharacters(in: .whitespacesAndNewlines)).text
+            guard !text.isEmpty else { throw AICoachError.decode }
+            notes[page] = CoachNote(page: page, day: Repository.localDayKey(Date()), text: text, reviewed: reviewed)
+            CoachNoteStore.save(notes)
+        } catch {
+            noteErrors[page] = (error as? AICoachError)?.errorDescription
+                ?? AICoachError.network(error.localizedDescription).errorDescription
+        }
+    }
+
+    /// The weekly values the general summary leaves out, for the two pages that are about them.
+    private func pageLines(_ page: CoachPage) async -> String? {
+        let keys: [(label: String, key: String)]
+        switch page {
+        case .fitness: keys = [("Fitness Age", "fitness_age"), ("VO2max estimate", "vo2max_est")]
+        case .bodyAge: keys = [("Body Age", BodyAgeWeekly.bodyAgeKey), ("Fitness Age", "fitness_age")]
+        default: return nil
+        }
+        var lines: [String] = []
+        for (label, key) in keys {
+            let values = await repo.series(key: key, source: "my-whoop").suffix(6)
+            guard !values.isEmpty else { continue }
+            lines.append("\(label), last weeks: " + values.map { "\($0.day) \(String(format: "%.1f", $0.value))" }.joined(separator: ", "))
+        }
+        let age = UserDefaults.standard.object(forKey: "profile.age") as? Int
+        if !lines.isEmpty, let age { lines.append("Calendar age: \(age)") }
+        return lines.isEmpty ? nil : lines.joined(separator: "\n")
+    }
+
+    /// Opens a fresh chat that starts with the note, so the next question is about it. The chat before
+    /// stays in the history.
+    func discuss(_ note: CoachNote) {
+        guard !sending else { return }
+        errorText = nil
+        startFreshConversation()
+        appendMessage(ChatMessage(role: .assistant, text: note.text, reviewed: note.reviewed))
+        conversationDay = Self.localEpochDay()
+        persistMessages()
     }
 
     /// Full data context = the metrics summary + recent workouts (+ an OPT-IN on-device-signals summary

@@ -219,6 +219,7 @@ struct StressView: View {
 
             heroCard(model)
                 .staggeredAppear(index: 0)
+            CoachNoteCard(page: .stress)
 
             // 2. Today's numbers — uniform tiles in one grid.
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {

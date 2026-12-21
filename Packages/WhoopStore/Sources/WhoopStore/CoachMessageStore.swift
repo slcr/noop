@@ -7,9 +7,9 @@ import GRDB
 // Coach's chat survives relaunch. Mirrors the established `LabMarkerStore` idiom: a plain Codable
 // row struct, raw `Row` fetch + manual decode, all GRDB work via the actor's `syncWrite`/`syncRead`.
 //
-// Stores only the coach's text replies + the user's questions — no raw biometric readings were ever
-// in the chat (only the derived summary text sent with the request), so this carries the same
-// no-raw-egress posture as the network call itself. NOT part of the `.noopbak` backup whitelist.
+// Stores the coach's text replies, the user's questions and, since v56, the summary text that went out
+// with a question. No raw biometric readings are in any of them, so this carries the same no-raw-egress
+// posture as the network call itself. NOT part of the `.noopbak` backup whitelist.
 
 /// One persisted turn in a Coach conversation.
 public struct CoachMessageRow: Equatable, Codable, Sendable {
@@ -20,9 +20,11 @@ public struct CoachMessageRow: Equatable, Codable, Sendable {
     public var createdAt: Int        // epoch seconds
     public var orderIndex: Int       // monotonic replay order (two streamed turns can share createdAt)
     public var conversationId: String
+    /// For a reply: the data summary sent with its question, word for word (v56).
+    public var context: String?
 
     public init(id: String, role: String, text: String, provider: String, createdAt: Int, orderIndex: Int,
-                conversationId: String = "legacy") {
+                conversationId: String = "legacy", context: String? = nil) {
         self.id = id
         self.role = role
         self.text = text
@@ -30,12 +32,14 @@ public struct CoachMessageRow: Equatable, Codable, Sendable {
         self.createdAt = createdAt
         self.orderIndex = orderIndex
         self.conversationId = conversationId
+        self.context = context
     }
 
     static func decode(_ row: Row) -> CoachMessageRow {
         CoachMessageRow(
             id: row["id"], role: row["role"], text: row["text"], provider: row["provider"],
-            createdAt: row["createdAt"], orderIndex: row["orderIndex"], conversationId: row["conversationId"]
+            createdAt: row["createdAt"], orderIndex: row["orderIndex"], conversationId: row["conversationId"],
+            context: row["context"]
         )
     }
 }
@@ -114,10 +118,10 @@ extension WhoopStore {
             for row in rows {
                 try db.execute(sql: """
                     INSERT OR REPLACE INTO coachMessage
-                      (id, role, text, provider, createdAt, orderIndex, conversationId)
-                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                      (id, role, text, provider, createdAt, orderIndex, conversationId, context)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                     """, arguments: [row.id, row.role, row.text, row.provider, row.createdAt,
-                                     row.orderIndex, conversationId])
+                                     row.orderIndex, conversationId, row.context])
             }
             try db.execute(sql: """
                 DELETE FROM coachMessage WHERE conversationId IN (

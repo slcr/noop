@@ -56,7 +56,8 @@
     "v52.1-repair-ride-default",
     "v53-existing-cycling-as-gravel",
     "v54-workout-plan",
-    "v55-timeline"
+    "v55-timeline",
+    "v56-coach-context"
   ],
   "tables": {
     "appleDaily": {
@@ -104,7 +105,8 @@
         {"name": "provider", "affinity": "TEXT", "notNull": true, "default": null},
         {"name": "createdAt", "affinity": "INTEGER", "notNull": true, "default": null},
         {"name": "orderIndex", "affinity": "INTEGER", "notNull": true, "default": null},
-        {"name": "conversationId", "affinity": "TEXT", "notNull": true, "default": "'legacy'"}
+        {"name": "conversationId", "affinity": "TEXT", "notNull": true, "default": "'legacy'"},
+        {"name": "context", "affinity": "TEXT", "notNull": false, "default": null}
       ],
       "primaryKey": ["id"],
       "indices": [

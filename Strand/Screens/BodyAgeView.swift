@@ -26,7 +26,8 @@ struct BodyAgeView: View {
                     ComingSoon(what: "Add your date of birth in Settings to see your Body Age.", symbol: "figure.stand")
                 } else if let history, let latest = history.latest {
                     BodyAgePage(history: history, latest: latest, chronoAge: Double(profile.age),
-                                dateOfBirth: profile.dateOfBirth, overrides: $overrides)
+                                dateOfBirth: profile.dateOfBirth, overrides: $overrides,
+                                note: AnyView(CoachNoteCard(page: .bodyAge)))
                 } else if history != nil {
                     ComingSoon(what: "Body Age needs a week with at least three of resting heart rate, HRV, sleep and steps.",
                                symbol: "figure.stand")
@@ -71,6 +72,8 @@ struct BodyAgePage: View {
     let chronoAge: Double
     let dateOfBirth: Date
     @Binding var overrides: [String: Double]
+    /// The coach's note, handed in so the page itself needs no coach.
+    var note = AnyView(EmptyView())
 
     private var tone: AgeTone { AgeTone(delta: latest.bodyAge - chronoAge) }
     private var changes: [String: Double] { BodyAgeWhatIf.changes(latest, age: chronoAge, overrides: overrides) }
@@ -84,6 +87,7 @@ struct BodyAgePage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
             hero
+            note
             measuresCard
             if history.weeks.count >= 2 { historyCard }
             outlookCard

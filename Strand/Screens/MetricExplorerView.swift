@@ -1023,6 +1023,7 @@ struct MetricDetailView: View {
                 } else {
                     // Keep the latest value and its date together above the selected window.
                     heroHeader(effectiveRange: effRange, windowed: win)
+                    if let page = CoachPage(metric: metric.key) { CoachNoteCard(page: page) }
                     heroChart(effectiveRange: effRange, windowed: win, windowFellBack: fellBack)
                     if metric.key == BodyAgeWeekly.bodyAgeKey { BodyAgeFactorsSection() }
                     // #1848: the skin-temp explorer's explanatory note (nil for every other metric and

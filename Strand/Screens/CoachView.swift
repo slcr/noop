@@ -205,7 +205,9 @@ struct CoachView: View {
                                     onSave: saveAdvice)
                             .equatable().id(message.id)
                     }
-                    if coach.sending { Color.clear.frame(height: 1).accessibilityHidden(true).id("typing") }
+                    if coach.sending {
+                        CoachTypingBubble().padding(.top, -NoopMetrics.space3).id("typing")
+                    }
                     if let error = coach.errorText, !error.isEmpty { errorBanner(error) }
                     if coach.keyRejected || showKeyEditor { keyRepairPanel }
                     // K7: follow-ups after a reply, otherwise the contextual starters.
@@ -226,6 +228,10 @@ struct CoachView: View {
             #endif
             .onChangeCompat(of: coach.messages.count) { _ in scrollToEnd(proxy) }
             .onChangeCompat(of: coach.sending) { _ in scrollToEnd(proxy) }
+            // Each finished bubble moves the page along with the reply.
+            .onChangeCompat(of: coach.sending ? CoachReply.bubbles(coach.messages.last?.text ?? "").count : 0) { count in
+                if count > 1 { scrollToEnd(proxy) }
+            }
         }
         .safeAreaInset(edge: .top, spacing: 0) { chatHeader }
         .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -810,12 +816,6 @@ struct CoachView: View {
         .help(voiceInput.statusMessage ?? "Ask out loud")
         .accessibilityLabel(voiceInput.isRecording ? "Stop voice input" : "Voice input")
         .accessibilityHint(voiceInput.statusMessage ?? "Transcribes your question on-device")
-        .task {
-            // Pre-check on appear so the button reflects the right state without a tap.
-            if voiceInput.authorization == .notDetermined {
-                voiceInput.requestAuthorization { _ in }
-            }
-        }
     }
 
     /// Whether the mic button is tappable: not while sending, and only if voice is either
@@ -944,7 +944,22 @@ private struct CoachBubble: View, Equatable {
 
     @AppStorage(WorkoutEquipmentPrefs.key) private var equipmentRaw = WorkoutEquipmentPrefs.defaultValue
     private var parts: [CoachWorkout.Part] {
-        CoachWorkout.parts(of: message.text, equipment: WorkoutEquipmentPrefs.decode(equipmentRaw))
+        CoachWorkout.parts(of: CoachReply.memories(in: message.text).text, equipment: WorkoutEquipmentPrefs.decode(equipmentRaw))
+    }
+    /// The parts with prose cut into bubbles. While the reply streams, the bubble still being written stays
+    /// back and the typing dots stand in for it.
+    private var shownParts: [CoachWorkout.Part] {
+        let parts = parts
+        return parts.enumerated().flatMap { index, part -> [CoachWorkout.Part] in
+            guard case .text(let text) = part else { return [part] }
+            let bubbles = CoachReply.bubbles(text)
+            return (streaming && index == parts.count - 1 ? bubbles.dropLast() : bubbles[...]).map { .text($0) }
+        }
+    }
+    /// A saved program is found again by its place among the reply's unsplit parts.
+    private func workoutIndex(_ shown: Int) -> Int {
+        let nth = shownParts.prefix(shown).filter { if case .workout = $0 { true } else { false } }.count
+        return parts.indices.filter { if case .workout = parts[$0] { true } else { false } }[nth]
     }
 
     static func == (lhs: CoachBubble, rhs: CoachBubble) -> Bool {
@@ -952,6 +967,14 @@ private struct CoachBubble: View, Equatable {
     }
 
     var body: some View {
+        content
+            .animation(StrandMotion.interactive, value: shownParts.count)
+            .onChangeCompat(of: shownParts.count) { _ in
+                if streaming, message.role == .assistant { StrandHaptic.light.play() }
+            }
+    }
+
+    @ViewBuilder private var content: some View {
         switch message.role {
         case .user:
             HStack {
@@ -971,21 +994,28 @@ private struct CoachBubble: View, Equatable {
             .accessibilityElement(children: .combine)
             .accessibilityLabel("You said: \(message.text)")
         case .assistant:
-            // Replies arrive as Markdown and read as plain page text. User bubbles stay verbatim `Text`
+            // Replies arrive as Markdown, one bubble a paragraph. User bubbles stay verbatim `Text`
             // so typed `*`/`#` never turn into surprise formatting.
-            VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                ForEach(Array(parts.enumerated()), id: \.offset) { index, part in
+            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+                if let reviewed = message.reviewed { CoachReviewedRow(payload: reviewed) }
+                ForEach(Array(shownParts.enumerated()), id: \.offset) { index, part in
                     switch part {
                     case .text(let text):
                         Markdown(text)
                             .markdownTheme(.strand)
                             .textSelection(.enabled)
                             .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, NoopMetrics.space4)
+                            .padding(.vertical, NoopMetrics.space3)
+                            .background(StrandPalette.surfaceRaised,
+                                        in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                            .shadow(color: NoopVisualStyle.shadow.opacity(0.06), radius: 6, y: 2)
                             .accessibilityElement(children: .combine)
                             .accessibilityLabel("Coach said: \(text)")
+                            .transition(.scale(scale: 0.92, anchor: .topLeading).combined(with: .opacity))
                     case .workout(let workout):
-                        CoachWorkoutCard(workout: workout, programId: "coach-\(message.id.uuidString)-\(index)")
-                            .padding(.vertical, NoopMetrics.space3)
+                        CoachWorkoutCard(workout: workout, programId: "coach-\(message.id.uuidString)-\(workoutIndex(index))")
+                            .padding(.vertical, NoopMetrics.space1)
                     case .unfinished where streaming:
                         Label("Writing your workout…", systemImage: "dumbbell")
                             .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
@@ -994,6 +1024,7 @@ private struct CoachBubble: View, Equatable {
                             .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                     }
                 }
+                CoachRememberedRow(messageId: message.id)
                 // K8: Copy, Share and Save actions.
                 if !streaming {
                     HStack(spacing: 0) {
