@@ -240,7 +240,32 @@ enum AppleDemoSeeder {
         _ = try await store.upsertMetricSeries(scaleRows + stepRows, deviceId: apple)
         if !workouts.isEmpty { _ = try await store.upsertWorkouts(workouts, deviceId: whoop) }
         if !journal.isEmpty { _ = try await store.upsertJournal(journal, deviceId: whoop) }
+        try await seedTimeline(into: store, calendar: cal)
         NSLog("AppleDemoSeeder: seeded \(daily.count) days, \(workouts.count) workouts.")
+    }
+
+    /// A day's worth of timeline entries and one plan for tonight.
+    private static func seedTimeline(into store: WhoopStore, calendar: Calendar) async throws {
+        let today = calendar.startOfDay(for: Date())
+        func ts(_ back: Int, _ hour: Int, _ minute: Int = 0) -> Int {
+            let day = calendar.date(byAdding: .day, value: -back, to: today)!
+            return Int(calendar.date(bySettingHour: hour, minute: minute, second: 0, of: day)!.timeIntervalSince1970)
+        }
+        for back in 0..<4 {
+            for entry in [
+                TimelineEntryRow(id: "demo-\(back)-m", kind: "supplement", name: "Magnesium", milligrams: 400, startTs: ts(back, 7, 50)),
+                TimelineEntryRow(id: "demo-\(back)-l", kind: "meal", name: "Lunch", startTs: ts(back, 12, 40)),
+                TimelineEntryRow(id: "demo-\(back)-s", kind: "sauna", startTs: ts(back, 19), endTs: ts(back, 19, 30)),
+            ] where entry.startTs < Int(Date().timeIntervalSince1970) { try await store.upsertTimelineEntry(entry) }
+        }
+        try await store.upsertTimelinePlan(TimelinePlanRow(
+            id: "demo-plan", kind: "reading", minute: 23 * 60 + 30, durationMin: 20, weekdayMask: 0b1111111,
+            day: Repository.localDayKey(today)))
+        await MainActor.run {
+            guard CaffeineLogStore.shared.intakes.isEmpty else { return }
+            CaffeineLogStore.shared.log(.coffee, at: Date(timeIntervalSince1970: Double(ts(0, 8, 10))))
+            CaffeineLogStore.shared.log(.cappuccino, at: Date(timeIntervalSince1970: Double(ts(0, 14, 5))))
+        }
     }
 
     // MARK: - helpers

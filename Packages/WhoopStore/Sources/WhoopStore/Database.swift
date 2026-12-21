@@ -1195,6 +1195,8 @@ extension WhoopStore {
                 }
             }
         }
+        // v55: the timeline's timed entries and plans. New tables only.
+        migrator.registerMigration("v55-timeline") { db in try migrateTimeline(db) }
         return migrator
     }
 }

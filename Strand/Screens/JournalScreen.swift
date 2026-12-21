@@ -2,7 +2,7 @@ import SwiftUI
 import StrandDesign
 
 /// The focused "log today" screen behind the journal quick action, the Today journal widget and the
-/// home-screen shortcut: journal answers, mood check-in and caffeine, without the rest of Insights
+/// home-screen shortcut: the day's timeline, or journal answers, mood check-in and caffeine, without the rest of Insights
 /// (experiments, rankings, relationships) underneath. Reads only what the journal card needs, so it
 /// opens instantly instead of running Insights' full-history load.
 struct JournalScreen: View {
@@ -15,28 +15,46 @@ struct JournalScreen: View {
     /// -1 = tomorrow, 0 = today, 1… = days back (same convention as the Insights journal card).
     @State private var dayOffset = 0
 
+    private enum Page: String, CaseIterable { case timeline, journal }
+    @AppStorage("journal.page") private var page = Page.timeline
+
     var body: some View {
         ScreenScaffold(title: "Journal", subtitle: "How the day went, in a few taps.",
                        topBackground: liquidScaffoldSky()) {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
-                JournalLogCard(importedQuestions: importedQuestions,
-                               answers: answers,
-                               numericAnswers: numeric,
-                               dayOffset: $dayOffset,
-                               showsHeader: false,
-                               onChanged: { Task { await reloadAfterChange() } })
-                MindSection()
-                CaffeineLogCard()
+                SegmentedPillControl(Page.allCases, selection: $page, fillsAvailableWidth: true) {
+                    $0 == .timeline ? String(localized: "Timeline") : String(localized: "Journal")
+                }
+                switch page {
+                case .timeline:
+                    DayTimeline(dayOffset: $dayOffset) { page = .journal }
+                case .journal:
+                    JournalLogCard(importedQuestions: importedQuestions,
+                                   answers: answers,
+                                   numericAnswers: numeric,
+                                   dayOffset: $dayOffset,
+                                   showsHeader: false,
+                                   onChanged: { Task { await reloadAfterChange() } })
+                    MindSection()
+                    CaffeineLogCard()
+                }
             }
         }
         .task {
             // #656: honour a day the Today journal widget deep-linked to, consumed once on arrival.
             if let day = router.pendingJournalDayOffset {
                 dayOffset = day
+                page = .journal
                 router.pendingJournalDayOffset = nil
             }
             importedQuestions = await Self.importedQuestions(repo)
             await loadDay()
+        }
+        // The timeline can go to any day, and its entries can answer a question.
+        .onChangeCompat(of: page) { page in
+            guard page == .journal else { return }
+            dayOffset = min(6, max(-1, dayOffset))
+            Task { await loadDay() }
         }
     }
 

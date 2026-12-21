@@ -55,7 +55,8 @@
     "v52-ride-discipline",
     "v52.1-repair-ride-default",
     "v53-existing-cycling-as-gravel",
-    "v54-workout-plan"
+    "v54-workout-plan",
+    "v55-timeline"
   ],
   "tables": {
     "appleDaily": {
@@ -304,6 +305,45 @@
       "indices": [
         {"name": "idx_liftSession_natural", "unique": true, "columns": ["deviceId", "startTs", "sport"]}
       ]
+    },
+    "timelineEntry": {
+      "columns": [
+        {"name": "id", "affinity": "TEXT", "notNull": false, "default": null},
+        {"name": "kind", "affinity": "TEXT", "notNull": true, "default": null},
+        {"name": "name", "affinity": "TEXT", "notNull": false, "default": null},
+        {"name": "count", "affinity": "INTEGER", "notNull": true, "default": "1"},
+        {"name": "milligrams", "affinity": "REAL", "notNull": false, "default": null},
+        {"name": "startTs", "affinity": "INTEGER", "notNull": true, "default": null},
+        {"name": "endTs", "affinity": "INTEGER", "notNull": false, "default": null}
+      ],
+      "primaryKey": ["id"],
+      "indices": [{"name": "idx_timelineEntry_startTs", "unique": false, "columns": ["startTs"]}]
+    },
+    "timelinePlan": {
+      "columns": [
+        {"name": "id", "affinity": "TEXT", "notNull": false, "default": null},
+        {"name": "kind", "affinity": "TEXT", "notNull": true, "default": null},
+        {"name": "name", "affinity": "TEXT", "notNull": false, "default": null},
+        {"name": "count", "affinity": "INTEGER", "notNull": true, "default": "1"},
+        {"name": "milligrams", "affinity": "REAL", "notNull": false, "default": null},
+        {"name": "millilitres", "affinity": "REAL", "notNull": false, "default": null},
+        {"name": "minute", "affinity": "INTEGER", "notNull": true, "default": null},
+        {"name": "durationMin", "affinity": "INTEGER", "notNull": false, "default": null},
+        {"name": "weekdayMask", "affinity": "INTEGER", "notNull": true, "default": "0"},
+        {"name": "day", "affinity": "TEXT", "notNull": true, "default": null},
+        {"name": "remind", "affinity": "NUMERIC", "notNull": true, "default": "0"}
+      ],
+      "primaryKey": ["id"],
+      "indices": []
+    },
+    "timelinePlanDone": {
+      "columns": [
+        {"name": "planId", "affinity": "TEXT", "notNull": true, "default": null},
+        {"name": "day", "affinity": "TEXT", "notNull": true, "default": null},
+        {"name": "ref", "affinity": "TEXT", "notNull": true, "default": null}
+      ],
+      "primaryKey": ["planId", "day"],
+      "indices": []
     },
     "liftSet": {
       "columns": [

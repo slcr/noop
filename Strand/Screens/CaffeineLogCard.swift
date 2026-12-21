@@ -228,6 +228,8 @@ struct CaffeineLogCard: View {
     /// compared against the cutoff derived from the user's bedtime.
     private var latePastCutoffCount: Int {
         store.intakes.filter { intake in
+            // Last night's cup still counts in the morning; older ones are kept for the timeline only.
+            tick.timeIntervalSince(intake.at) < CaffeineLogStore.retentionHours * 3600 &&
             CaffeineDecay.isPastCutoff(intakeMinutes: minutesSinceMidnight(intake.at),
                                        bedtimeMinutes: bedtimeMinutes)
         }.count

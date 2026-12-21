@@ -168,11 +168,12 @@ final class CaffeineDecayTests: XCTestCase {
         let now = Date(timeIntervalSince1970: 1_000_000)
         let suite = UserDefaults(suiteName: "caffeine.test.\(UUID().uuidString)")!
         let writer = CaffeineLogStore(defaults: suite, now: { now })
-        writer.log(at: now.addingTimeInterval(-100 * 3600), mg: 100)   // older than retention
+        writer.log(at: now.addingTimeInterval(-(CaffeineLogStore.manualRetentionHours + 1) * 3600), mg: 100)
+        writer.log(at: now.addingTimeInterval(-100 * 3600), mg: 100)   // days ago: kept for the timeline
         writer.log(at: now, mg: 100)
         // A fresh store over the same suite prunes the stale one on load.
         let reader = CaffeineLogStore(defaults: suite, now: { now })
-        XCTAssertEqual(reader.intakes.count, 1)
+        XCTAssertEqual(reader.intakes.count, 2)
     }
 
     @MainActor

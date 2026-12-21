@@ -234,6 +234,17 @@ public enum StrandPalette {
     public static let sleepDeep = Color(light: "#793BCE", dark: "#A28BFF")
     public static let sleepREM = Color(light: "#4297DC", dark: "#ACD9FF")
 
+    /// The sky over 24 hours, from midnight to midnight.
+    // OKLCH: night .52 .17 283 • dawn .86 .10 62 • noon .87 .08 225 • dusk .77 .14 42
+    public static let daySky: [Gradient.Stop] = {
+        let night = Color(hex: "#5F55C6"), noon = Color(hex: "#9AE0FC")
+        return [.init(color: night, location: 0), .init(color: night, location: 0.18),
+                .init(color: Color(hex: "#FFC28C"), location: 0.29),
+                .init(color: noon, location: 0.42), .init(color: noon, location: 0.62),
+                .init(color: Color(hex: "#FE946A"), location: 0.78),
+                .init(color: night, location: 0.92), .init(color: night, location: 1)]
+    }()
+
     // MARK: HR zones — Bevel Z1–Z5. Keep zone identity independent of status colours.
     public static let zone1 = Color(hex: "#2885F5")
     public static let zone2 = Color(hex: "#FFCC00")

@@ -236,8 +236,8 @@ public struct CaffeineActiveEstimate: Equatable, Sendable {
 
 /// UserDefaults-backed store of the user's logged caffeine intakes. Single user, on-device only, default
 /// empty. Mirrors the `JournalCatalogStore` persistence style (a `@Published` array with a `didSet` save).
-/// Old intakes are pruned on load so the blob stays small — anything past the "fully cleared" horizon is
-/// irrelevant to the estimate and to any same-day review.
+/// Old intakes are pruned on load so the blob stays small. They are irrelevant to the estimate, but the
+/// timeline still shows them on past days.
 @MainActor
 public final class CaffeineLogStore: ObservableObject {
 
@@ -255,18 +255,20 @@ public final class CaffeineLogStore: ObservableObject {
     private let d: UserDefaults
     private let now: () -> Date
     private static let key = "caffeine.intakes"
-    /// Drop intakes older than this many hours on load — well past the decay horizon, so the estimate is
-    /// unchanged but the stored array can't grow without bound.
+    /// How far back the Apple Health import reads, and how long an imported intake is kept: well past the
+    /// decay horizon, so the estimate is unchanged.
     static let retentionHours = 48.0
+    /// Hand-logged intakes stay for the timeline's past days, bounded so the stored array cannot grow forever.
+    static let manualRetentionHours = 400 * 24.0
 
     public init(defaults: UserDefaults = .standard, now: @escaping () -> Date = { Date() }) {
         self.d = defaults
         self.now = now
         let loaded = (try? JSONDecoder().decode([CaffeineIntake].self,
                                                 from: d.data(forKey: Self.key) ?? Data())) ?? []
-        let cutoff = now().addingTimeInterval(-Self.retentionHours * 3600)
+        let time = now()
         self.intakes = loaded
-            .filter { $0.at >= cutoff }
+            .filter { $0.at >= time.addingTimeInterval(-($0.isImported ? Self.retentionHours : Self.manualRetentionHours) * 3600) }
             .sorted { $0.at > $1.at }
     }
 
@@ -282,9 +284,11 @@ public final class CaffeineLogStore: ObservableObject {
     }
 
     /// Log one serving of `drink`; the estimate uses the drink's typical caffeine amount.
-    public func log(_ drink: CaffeineDrink, at date: Date) {
-        intakes = ([CaffeineIntake(at: date, mg: drink.typicalMg, drink: drink)] + intakes)
-            .sorted { $0.at > $1.at }
+    @discardableResult
+    public func log(_ drink: CaffeineDrink, at date: Date) -> UUID {
+        let intake = CaffeineIntake(at: date, mg: drink.typicalMg, drink: drink)
+        intakes = ([intake] + intakes).sorted { $0.at > $1.at }
+        return intake.id
     }
 
     /// Replace every IMPORTED intake with `imported`, leaving hand-logged ones untouched (#949).
