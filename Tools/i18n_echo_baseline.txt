@@ -9,7 +9,7 @@ Packages/StrandDesign/Sources/StrandDesign/Resources/Localizable.xcstrings es 4
 Packages/StrandDesign/Sources/StrandDesign/Resources/Localizable.xcstrings fr 1
 Packages/StrandDesign/Sources/StrandDesign/Resources/Localizable.xcstrings pt-PT 1
 Strand/Resources/Localizable.xcstrings de 16
-Strand/Resources/Localizable.xcstrings es 19
+Strand/Resources/Localizable.xcstrings es 20
 Strand/Resources/Localizable.xcstrings fr 16
 Strand/Resources/Localizable.xcstrings it 15
 Strand/Resources/Localizable.xcstrings pl 17

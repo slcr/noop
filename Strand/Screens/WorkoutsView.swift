@@ -170,6 +170,19 @@ struct WorkoutsView: View {
 
     @State private var showFullLog = false
 
+    /// Start of the day tapped in the week card; nil shows the whole screen.
+    @State private var selectedDay: Date?
+
+    /// The tapped day while it still has workouts in the running week, with those workouts. A day that was
+    /// emptied or left behind by a new week falls back to the whole screen.
+    private var daySelection: (day: Date, rows: [WorkoutRow])? {
+        guard let selectedDay,
+              TrainingWeek.week(containing: Date()).contains(selectedDay),
+              let day = Calendar.current.dateInterval(of: .day, for: selectedDay) else { return nil }
+        let rows = TrainingWeek.rows(allRows, in: day)
+        return rows.isEmpty ? nil : (selectedDay, rows)
+    }
+
     var body: some View {
         // Compute the windowed (unscoped) rows ONCE per body evaluation and thread them into both the
         // session list below AND the HR-recovery trend `.task(id:)` further down this modifier chain.
@@ -198,6 +211,14 @@ struct WorkoutsView: View {
                         workoutActionRow
                     }
                 }
+            } else if let selection = daySelection {
+                WorkoutWeekCard(rows: allRows, selectedDay: $selectedDay)
+                sessionsSection(rows: selection.rows, day: selection.day)
+                Button("Show all sessions") {
+                    withAnimation(.easeOut(duration: 0.2)) { selectedDay = nil }
+                }
+                .font(StrandFont.headline)
+                .frame(maxWidth: .infinity, minHeight: 44)
             } else {
                 // Compute the per-sport groups ONCE per body evaluation, then thread them into every
                 // section — same idea as `unscopedRows` above, applied to the rest of the fan-out
@@ -209,7 +230,9 @@ struct WorkoutsView: View {
                 let groups = sportGroups(from: windowRows)
                 let zonesSummary = WorkoutZones.summary(from: windowRows)
 
+                WorkoutWeekCard(rows: allRows, selectedDay: $selectedDay)
                 workoutActionRow
+                WorkoutWeekReview(rows: allRows)
                 scopeBar
                 rangeBar(rows: windowRows, effectiveRange: resolved)
                 if let postLogNote { postLogBanner(postLogNote) }
@@ -232,6 +255,7 @@ struct WorkoutsView: View {
             // #797: read only the currently-loaded window (bounded on first paint), not the whole history.
             let r = await repo.workoutRows(days: loadedWindowDays ?? 4000)
             allRows = r
+            await loadWholeStreak()
             let wasLoaded = loaded
             loaded = true
             if !wasLoaded {
@@ -263,6 +287,11 @@ struct WorkoutsView: View {
         }
         .task(id: recoveryTrendInputKey(rows: trendRows)) {
             await loadRecoveryTrend(rows: trendRows)
+        }
+        // Merge mode works on the rows on screen, so it ends when those change.
+        .onChange(of: selectedDay) { _ in
+            selectionMode = false
+            selected.removeAll()
         }
         .sheet(item: $sheet) { target in
             ManualWorkoutSheet(editing: target.editing) { row, replacing in
@@ -405,6 +434,15 @@ struct WorkoutsView: View {
         if let pickedDays = picked.days, pickedDays <= (loadedWindowDays ?? 0) { return }
         loadedWindowDays = nil
         allRows = await repo.workoutRows(days: 4000)
+    }
+
+    /// A streak that fills the loaded window started before it: read the rest, so it is not cut short.
+    private func loadWholeStreak() async {
+        guard let loadedWindowDays,
+              let streak = StreakCalculator.weekly(counts: TrainingWeek.counts(allRows, now: Date()),
+                                                   goal: Int(GoalStore.target(.workouts))),
+              streak.weeks >= loadedWindowDays / 7 - 1 else { return }
+        await expandWindowIfNeeded(for: .all)
     }
 
     // MARK: - Post-log activity-cost note (#439)
@@ -1207,12 +1245,15 @@ struct WorkoutsView: View {
         #endif
     }
 
-    private func sessionsSection(rows: [WorkoutRow]) -> some View {
-        let expanded = showFullLog || selectionMode || rows.count <= 3
+    /// `day` names the one day the rows belong to, which is always shown in full.
+    private func sessionsSection(rows: [WorkoutRow], day: Date? = nil) -> some View {
+        let expanded = showFullLog || selectionMode || rows.count <= 3 || day != nil
         let visible = expanded ? rows : Array(rows.prefix(3))
         return VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             HStack(alignment: .firstTextBaseline) {
-                SectionHeader(expanded ? "All Sessions" : "Recent sessions",
+                SectionHeader(day.map {
+                                  "\($0.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguage.activeLocale)))"
+                              } ?? (expanded ? "All Sessions" : "Recent sessions"),
                               overline: "Log",
                               trailing: String(localized: "\(rows.count) total"))
                 selectPill(rows: rows)
@@ -1231,7 +1272,7 @@ struct WorkoutsView: View {
                     sessionsTable(rows: visible)
                 }
             }
-            if rows.count > 3 && !selectionMode {
+            if rows.count > 3 && !selectionMode && day == nil {
                 Button(showFullLog ? "Show fewer" : "Show all sessions") { showFullLog.toggle() }
                     .font(StrandFont.headline)
                     .frame(maxWidth: .infinity, minHeight: 44)

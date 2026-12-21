@@ -40,13 +40,18 @@ public enum PersonalGoals {
         rows.filter { $0.startTs >= from && $0.startTs < to }.reduce(into: Week()) { week, row in
             week.workouts += 1
             if isStrength(row.sport) { week.strength += 1 }
-            week.activeMinutes += (row.durationS ?? Double(max(0, row.endTs - row.startTs))) / 60
+            week.activeMinutes += minutes(row)
         }
+    }
+
+    /// A workout's length in minutes: its recorded duration, else its span.
+    public static func minutes(_ row: WorkoutRow) -> Double {
+        (row.durationS ?? Double(max(0, row.endTs - row.startTs))) / 60
     }
 
     /// Whether a workout's sport is strength work, under the names WHOOP, Apple Health, Hevy and NOOP use.
     public static func isStrength(_ sport: String) -> Bool {
         let name = sport.lowercased()
-        return ["strength", "weightlift", "powerlift", "functional fitness", "calisthenics"].contains { name.contains($0) }
+        return ["strength", "weightlift", "powerlift", "bodybuild", "functional fitness", "calisthenics"].contains { name.contains($0) }
     }
 }

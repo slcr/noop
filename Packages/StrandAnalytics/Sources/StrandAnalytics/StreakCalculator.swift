@@ -57,4 +57,27 @@ public enum StreakCalculator {
         }
         return Streaks(current: current, longest: longest)
     }
+
+    /// Consecutive weeks that met a workouts-per-week goal.
+    public struct WeeklyStreak: Equatable, Sendable {
+        /// The unbroken run of met weeks. The running week counts as soon as it meets the goal, and never
+        /// ends the run while it is still short, because it is not over.
+        public let weeks: Int
+        /// Workouts still needed this week; 0 once the goal is met.
+        public let remaining: Int
+        public var isKept: Bool { remaining == 0 }
+        public init(weeks: Int, remaining: Int) {
+            self.weeks = weeks
+            self.remaining = remaining
+        }
+    }
+
+    /// The weekly streak from workouts per week, newest first, where `counts[0]` is the running week.
+    /// nil without a goal: there is nothing to keep.
+    public static func weekly(counts: [Int], goal: Int) -> WeeklyStreak? {
+        guard goal > 0 else { return nil }
+        let current = counts.first ?? 0
+        let past = counts.dropFirst().prefix { $0 >= goal }.count
+        return WeeklyStreak(weeks: past + (current >= goal ? 1 : 0), remaining: max(0, goal - current))
+    }
 }

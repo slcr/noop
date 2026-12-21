@@ -71,11 +71,17 @@ struct WorkoutDetailView: View {
     private struct StepReadout { let count: Int; let fromStrap: Bool }
     @State private var steps: StepReadout?
 
+    /// This session against the last few of its sport; nil until loaded, or with too few of them.
+    @State private var comparison: SessionComparison.Result?
+
     var body: some View {
         ScreenScaffold(title: nil, lazy: true, topBackground: AnyView(workoutScene),
                        topBackgroundScrollHeight: 340) {
             headerCard
             statStrip
+            if let comparison {
+                SessionComparisonCard(result: comparison, distanceSystem: distanceUnitSystem, effortScale: effortScale)
+            }
             routeCard
             hrCurveCard
             zonesCard
@@ -88,6 +94,7 @@ struct WorkoutDetailView: View {
             }
         }
         .task { await load() }
+        .task { await loadComparison() }
     }
 
     // MARK: - Load
@@ -154,6 +161,15 @@ struct WorkoutDetailView: View {
             self.steps = stepReadout
             self.loaded = true
         }
+    }
+
+    /// The year before this session is far enough back for "your last 5".
+    private func loadComparison() async {
+        let days = max(0, Int(Date().timeIntervalSince1970) - row.startTs) / 86_400 + 365
+        let sport = WorkoutSource.displaySport(row.classifiedSport)
+        let sameSport = await repo.workoutRows(days: days)
+            .filter { WorkoutSource.displaySport($0.classifiedSport) == sport }
+        comparison = SessionComparison.compare(row, with: sameSport)
     }
 
     // MARK: - Heart-rate recovery (#516)
