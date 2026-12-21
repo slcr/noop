@@ -49,7 +49,10 @@ extension View {
                 // Every caller passes a catalog key, so the fallback is theoretical; Health is the
                 // catch-all vitals surface. (Pre-#198 Trends fell back to the Explorer instead —
                 // unified here rather than carrying two never-taken branches.)
-                if let m = MetricCatalog.all.first(where: { $0.key == key }) {
+                // Body Age has its own page; its generic detail is one tap further in ("All weekly values").
+                if key == BodyAgeWeekly.bodyAgeKey {
+                    BodyAgeView()
+                } else if let m = MetricCatalog.all.first(where: { $0.key == key }) {
                     MetricDetailView(metric: m)
                 } else {
                     HealthView()
@@ -57,7 +60,9 @@ extension View {
             case .metricSourced(let key, let source):
                 // Exact (key, source) resolution, order-independent. Fall back to the bare-key entry,
                 // then Health, so a stale route can never dead-end.
-                if let m = MetricCatalog.metric(key: key, source: source)
+                if key == BodyAgeWeekly.bodyAgeKey {
+                    BodyAgeView()
+                } else if let m = MetricCatalog.metric(key: key, source: source)
                     ?? MetricCatalog.all.first(where: { $0.key == key }) {
                     MetricDetailView(metric: m)
                 } else {

@@ -76,6 +76,27 @@ enum BodyAgeWeekly {
         return points
     }
 
+    /// How many past Saturdays the history fill reaches: the pace of aging reads a year of weeks.
+    static let historyWeeks = 57
+
+    /// Rows for the past Saturdays that have no stored Body Age yet, from the daily history in `days`.
+    /// The recompute pass only reaches a few weeks back, so weeks from before Body Age existed are
+    /// filled here once; a stored week is never recomputed, and a week too sparse to score stays empty.
+    /// `ageOn` is the whole-year age on a given day, so an old week is scored at the age it was lived at.
+    static func historyRows(days: [DailyMetric], stored: Set<String>, today: String,
+                            ageOn: (String) -> Int) -> [MetricPoint] {
+        var out: [MetricPoint] = []
+        var sat = IntelligenceEngine.saturdayKey(onOrBefore: today)
+        for _ in 0..<historyWeeks {
+            if !stored.contains(sat) {
+                out += rows(satKey: sat, days: days, age: ageOn(sat), today: today)
+            }
+            guard let prev = shift(sat, by: -7) else { break }
+            sat = prev
+        }
+        return out
+    }
+
     /// `day` ("yyyy-MM-dd") moved by `n` calendar days, in the current time zone.
     nonisolated static func shift(_ day: String, by n: Int) -> String? {
         var cal = Calendar(identifier: .gregorian); cal.timeZone = .current

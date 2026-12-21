@@ -697,6 +697,26 @@ final class IntelligenceEngine: ObservableObject {
         return !rows.isEmpty
     }
 
+    /// Fills in the weekly Body Age rows for past weeks that have none, from the persisted merged daily
+    /// history (`BodyAgeWeekly.historyRows`). Stored weeks are left as they are, so this only ever adds.
+    /// Light and offline: one daily read, no raw-HR rescoring. Returns how many rows were written.
+    @discardableResult
+    func fillBodyAgeHistory() async -> Int {
+        guard profile.age > 0, let store = await repo.storeHandle() else { return 0 }
+        let span = BodyAgeWeekly.historyWeeks * 7 + 14
+        let today = Repository.dayString(Date())
+        guard let oldest = BodyAgeWeekly.shift(today, by: -span) else { return 0 }
+        let days = await repo.dailyMetrics(fromDay: oldest, toDay: today)
+        let stored = Set(await repo.exploreSeries(key: BodyAgeWeekly.bodyAgeKey, source: "my-whoop", days: span)
+            .map(\.day))
+        let born = profile.dateOfBirth
+        let points = BodyAgeWeekly.historyRows(days: days, stored: stored, today: today) { day in
+            BodyAgeSnapshot.date(day).map { ProfileStore.years(from: born, to: $0) } ?? 0
+        }
+        guard !points.isEmpty else { return 0 }
+        return (try? await store.upsertMetricSeries(points, deviceId: deviceId + "-noop")) ?? 0
+    }
+
     /// Completion flag for the shared full-history Effort and sleep-wear repair pass.
     static let effortRescoreFlagKey = "intelligence.effortRescore.v313.done"
 

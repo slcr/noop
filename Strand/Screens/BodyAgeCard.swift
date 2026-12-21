@@ -112,17 +112,20 @@ enum BodyAgeFormat {
         default:            ref = ""
         }
         guard let v = input else { return String(localized: "Reference \(ref)") }
-        let value: String
+        return String(localized: "\(value(key, v)) · reference \(ref)")
+    }
+
+    /// A factor's input in its own unit: "58 bpm", "7h 20m", "82%".
+    static func value(_ key: String, _ v: Double) -> String {
         switch key {
-        case "rhr":         value = String(localized: "\(Int(v.rounded())) bpm")
-        case "hrv":         value = String(localized: "\(Int(v.rounded())) ms")
+        case "rhr":         return String(localized: "\(Int(v.rounded())) bpm")
+        case "hrv":         return String(localized: "\(Int(v.rounded())) ms")
         case "sleep":
-            value = Duration.seconds(v * 3600).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
-        case "consistency": value = v.formatted(.percent.precision(.fractionLength(0)))
-        case "steps":       value = String(localized: "\(Int(v.rounded()).formatted()) steps")
-        default:            value = v.formatted()
+            return Duration.seconds(v * 3600).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
+        case "consistency": return v.formatted(.percent.precision(.fractionLength(0)))
+        case "steps":       return String(localized: "\(Int(v.rounded()).formatted()) steps")
+        default:            return v.formatted()
         }
-        return String(localized: "\(value) · reference \(ref)")
     }
 
 }
@@ -343,6 +346,8 @@ private struct DialLabel: ViewModifier {
 struct BodyAgeFactorList: View {
     let factors: [BodyAgeSnapshot.Factor]
     let age: Int
+    /// Each factor's change in years from the week before, by key. Rows without one show none.
+    var changes: [String: Double] = [:]
 
     var body: some View {
         let maxAbs = max(1, factors.map { abs($0.years) }.max() ?? 1)
@@ -371,8 +376,14 @@ struct BodyAgeFactorList: View {
                         .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                 }
                 Spacer(minLength: NoopMetrics.space2)
-                Text(BodyAgeFormat.signedYears(f.years))
-                    .font(StrandFont.bodyNumber).foregroundStyle(tone.text)
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text(BodyAgeFormat.signedYears(f.years))
+                        .font(StrandFont.bodyNumber).foregroundStyle(tone.text)
+                    if let change = changes[f.key], abs(change) >= 0.05 {
+                        Text("\(BodyAgeFormat.signedYears(change)) from last week")
+                            .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
+                    }
+                }
             }
             DivergingBar(value: f.years / maxAbs, tone: tone)
                 .frame(height: 6)
