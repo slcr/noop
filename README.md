@@ -14,8 +14,8 @@ No account, no subscription, no cloud.</p>
 </p>
 
 <p align="center">
-  <img src="docs/assets/screenshots/today.webp" alt="Today screen with Effort, Charge and Rest rings, key metrics and workouts" width="30%">
-  <img src="docs/assets/screenshots/sleep.webp" alt="Sleep screen with a 91% score over a moonlit lake" width="30%">
+  <img src="docs/assets/screenshots/today.webp" alt="Today screen with Effort, Charge and Rest rings, key metrics and vitals" width="30%">
+  <img src="docs/assets/screenshots/sleep.webp" alt="Sleep screen with a 93% score over a misty mountain lake" width="30%">
   <img src="docs/assets/screenshots/charge.webp" alt="Charge detail with its score and a one-month trend" width="30%">
 </p>
 
@@ -55,7 +55,7 @@ you slept. Each runs from 0 to 100 and opens into its own history.
 ### Sleep and trends
 
 <p align="center">
-  <img src="docs/assets/screenshots/sleep.webp" alt="Sleep score, sleep marks and last night's times" width="24%">
+  <img src="docs/assets/screenshots/sleep.webp" alt="Sleep score over a misty lake with last night's times" width="24%">
   <img src="docs/assets/screenshots/sleep-stages.webp" alt="Time spent awake and in REM, light and deep sleep" width="24%">
   <img src="docs/assets/screenshots/trends.webp" alt="Three-month averages and Charge trend" width="24%">
   <img src="docs/assets/screenshots/compare.webp" alt="Charge and Rest overlaid on one chart" width="24%">
