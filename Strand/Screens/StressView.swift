@@ -809,6 +809,7 @@ private struct StressInputs: Equatable {
 // MARK: - Stress model (transparent: stored value OR z-score derivation)
 
 struct StressModel {
+    let scoreDay: String         // May precede today while waiting for overnight data.
     let score: Double            // 0–3 (today)
     let band: StressBand
     let explanation: String
@@ -881,6 +882,7 @@ struct StressModel {
 
         let s = storedToday ?? derivedToday ?? 1.5
         self.usingStored = storedToday != nil
+        self.scoreDay = today.day
         self.score = s
         self.band = StressBand(score: s)
         self.rhrToday = today.restingHr

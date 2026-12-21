@@ -283,6 +283,49 @@ final class VitalSourceResolutionTests: XCTestCase {
         XCTAssertEqual(resp?.day, "2026-08-12")
     }
 
+    func testDashboardDoesNotBorrowOtherNightsForHistoricalDates() throws {
+        let rows = [
+            SourcedDailyMetric(metric: daily(day: "2026-06-11", respRateBpm: 14), source: .noopComputed),
+            SourcedDailyMetric(metric: daily(day: "2026-06-13", respRateBpm: 18), source: .noopComputed)
+        ]
+        let past = BodyVitalSigns.readings(sourceRows: rows, temperatureUnit: .celsius,
+                                           selectedDay: "2026-06-12", allowCarry: false)
+        let resp = try XCTUnwrap(past.first { $0.key == "resp" })
+        XCTAssertNil(resp.value)
+        XCTAssertNil(resp.comparison)
+        XCTAssertEqual(resp.trail.map(\.day), ["2026-06-11"])
+
+        let current = BodyVitalSigns.readings(sourceRows: rows, temperatureUnit: .celsius,
+                                              selectedDay: "2026-06-12")
+        let carried = try XCTUnwrap(current.first { $0.key == "resp" })
+        XCTAssertEqual(carried.day, "2026-06-11")
+        XCTAssertEqual(carried.value, 14)
+        XCTAssertEqual(carried.banding.basis, .population)
+        XCTAssertEqual(carried.trail.last?.value, carried.value)
+    }
+
+    func testDashboardBaselineAndTrailUseOnlyResolvedNightsThroughSelection() throws {
+        let rows = (1...22).map { day in
+            SourcedDailyMetric(metric: daily(day: String(format: "2026-06-%02d", day),
+                                             respRateBpm: day == 20 ? 19 : 14), source: .noopComputed)
+        }
+        let readings = BodyVitalSigns.readings(sourceRows: rows, temperatureUnit: .celsius,
+                                               selectedDay: "2026-06-20", allowCarry: false)
+        let reading = try XCTUnwrap(readings.first { $0.key == "resp" })
+        XCTAssertEqual(reading.banding.basis, .personal)
+        XCTAssertEqual(reading.trail.count, 20)
+        XCTAssertEqual(reading.trail.last?.day, "2026-06-20")
+        XCTAssertEqual(reading.sparkline?.count, 14)
+        XCTAssertTrue(reading.isRangeException)
+        XCTAssertGreaterThan(try XCTUnwrap(reading.value), try XCTUnwrap(reading.comparison).upperBound)
+    }
+
+    func testDashboardCalendarSpansLeapDayAndPreservesEmptySlots() {
+        let days = BodyVitalSigns.chartDays(endingOn: "2024-03-01")
+        XCTAssertEqual(days.count, 30)
+        XCTAssertEqual(days.suffix(3), ["2024-02-28", "2024-02-29", "2024-03-01"])
+    }
+
     // MARK: - Fixtures
 
     private func daily(

@@ -18,11 +18,9 @@ struct BodyVitalReading: Identifiable {
     let day: String?
     let source: DailyMetricSource?
     let missingCaption: String
-    /// Trailing values for this vital (oldest → newest), so the tile can draw a metric-tinted
-    /// sparkline with a glowing "now" end-cap like Today's Key-Metrics tiles. Presentation-only:
-    /// the resolved value, banding and source are unchanged — this is just the trend for the trail.
-    /// Defaulted so existing call sites (previews/tests) keep compiling unchanged.
-    var sparkline: [Double]? = nil
+    /// Keep day keys so Today's calendar charts can leave gaps for unworn nights.
+    var trail: [(day: String, value: Double)] = []
+    var sparkline: [Double]? { trail.suffix(14).map(\.value) }
     /// #1118: an "unverified" caveat appended to the caption when the resolved value is present but the
     /// strap's own capture is known-unreliable for it (e.g. a WHOOP 4.0 R-R over-count contaminating HRV).
     /// nil = no caveat. Defaulted so existing call sites keep compiling unchanged.
@@ -48,6 +46,15 @@ struct BodyVitalReading: Identifiable {
         if value < comparison.lowerBound { return String(localized: "Below range") }
         if value > comparison.upperBound { return String(localized: "Above range") }
         return nil
+    }
+
+    /// Only shorten the visual label. VoiceOver retains the full basis and provenance.
+    func dashboardStatus(compact: Bool) -> String {
+        if let caveat { return caveat }
+        guard compact, let value, let comparison else { return direction ?? stateText }
+        if value < comparison.lowerBound { return String(localized: "Lower") }
+        if value > comparison.upperBound { return String(localized: "Higher") }
+        return banding.basis == .personal ? String(localized: "In range") : String(localized: "typical").localizedCapitalized
     }
 
     var formattedValue: String? {
@@ -159,8 +166,14 @@ enum BodyVitalSigns {
                          hrvOverCountByDay: [String: Double] = [:],
                          // #1846: the Settings lead-with choice, so this tile agrees with Today and the
                          // detail screen. A setting that reaches two of three surfaces is worse than none.
-                         skinTempPreferred: SkinTempDisplay.Kind = .absolute) -> [BodyVitalReading] {
-        let logicalDay = logicalDayKey(now)
+                         skinTempPreferred: SkinTempDisplay.Kind = .absolute,
+                         selectedDay: String? = nil,
+                         allowCarry: Bool = true) -> [BodyVitalReading] {
+        let logicalDay = selectedDay ?? logicalDayKey(now)
+        // Historical navigation must not pull future readings into the verdict or its trend.
+        let sourceRows = sourceRows.filter { $0.metric.day <= logicalDay }
+        let hrvOverCountByDay = hrvOverCountByDay.filter { $0.key <= logicalDay }
+        let spo2CandidateByDay = spo2CandidateByDay.filter { $0.key <= logicalDay }
 
         // Resolve one metric to a per-day series, taking the FIRST source (by precedence) that carries
         // a value for each day — imported wins over computed wins over Apple, per `vitalPrecedence`.
@@ -184,6 +197,7 @@ enum BodyVitalSigns {
         // "· 30 Jul ·" in `stateCaption` was not enough: the eye takes the headline number for today's.
         func latest(_ pts: [VitalPoint]) -> VitalPoint? {
             if let today = pts.last(where: { $0.day == logicalDay }) { return today }
+            guard allowCarry else { return nil }
             return Baselines.freshestCarried(pts.map { (day: $0.day, value: $0) },
                                              todayKey: logicalDay)?.value
         }
@@ -256,8 +270,8 @@ enum BodyVitalSigns {
         // Trailing values (oldest → newest) feeding each tile's sparkline trail. A 2+ point series
         // draws; the tile hides the trail otherwise. Presentation-only — built from the same resolved
         // points already used for the value, just kept as a series rather than collapsed to `latest`.
-        func trail(_ pts: [VitalPoint], window: Int = 14) -> [Double] {
-            pts.suffix(window).map(\.value)
+        func trail(_ pts: [VitalPoint]) -> [(day: String, value: Double)] {
+            pts.suffix(30).map { ($0.day, $0.value) }
         }
 
         // Skin temp is bimodal: CSV imports store ABSOLUTE °C, the on-device pipeline a ±°C DEVIATION —
@@ -337,7 +351,7 @@ enum BodyVitalSigns {
                 day: respRow?.day,
                 source: respRow?.source,
                 missingCaption: String(localized: "No respiratory-rate value"),
-                sparkline: trail(respPoints)
+                trail: trail(respPoints)
             ),
             BodyVitalReading(
                 key: "spo2",
@@ -385,7 +399,7 @@ enum BodyVitalSigns {
                        : (spo2rawRow != nil
                           ? String(localized: "Raw counts only — needs an import")
                           : String(localized: "No SpO₂ import or Health value"))),
-                sparkline: spo2IsCandidate ? trail(spo2CandidatePoints) : trail(spo2Points),
+                trail: spo2IsCandidate ? trail(spo2CandidatePoints) : trail(spo2Points),
                 caveat: spo2IsCandidate ? String(localized: "strap estimate (unverified)") : nil
             ),
             BodyVitalReading(
@@ -408,7 +422,7 @@ enum BodyVitalSigns {
                 day: spo2rawRow?.day,
                 source: spo2rawRow?.source,
                 missingCaption: String(localized: "No raw SpO₂ decode for the night"),
-                sparkline: trail(spo2rawPoints)
+                trail: trail(spo2rawPoints)
             ),
             BodyVitalReading(
                 key: "rhr",
@@ -426,7 +440,7 @@ enum BodyVitalSigns {
                 day: rhrRow?.day,
                 source: rhrRow?.source,
                 missingCaption: String(localized: "No resting HR value"),
-                sparkline: trail(rhrPoints)
+                trail: trail(rhrPoints)
             ),
             BodyVitalReading(
                 key: "hrv",
@@ -444,7 +458,7 @@ enum BodyVitalSigns {
                 day: hrvRow?.day,
                 source: hrvRow?.source,
                 missingCaption: hrvMissingCaption,   // #2335
-                sparkline: trail(hrvPoints),
+                trail: trail(hrvPoints),
                 caveat: hrvCaveat   // #1118
             ),
             BodyVitalReading(
@@ -462,7 +476,7 @@ enum BodyVitalSigns {
                 missingCaption: String(localized: "No nightly skin-temp yet — needs ~4 worn nights (or import a WHOOP CSV)"),
                 // Keep the trail on the displayed value's kind — absolute °C and ±deviation must not
                 // mix on one sparkline (matches the banding partition above).
-                sparkline: trail(skinSeries.filter { VitalBands.isAbsoluteSkinTemp($0.value) == skinIsAbsolute }),
+                trail: trail(skinSeries.filter { VitalBands.isAbsoluteSkinTemp($0.value) == skinIsAbsolute }),
                 // #1636: the deviation this absolute was derived from, shown beneath it. Only when the
                 // headline IS the absolute — on a deviation-led tile it would just repeat the value.
                 secondary: skinSecondary
@@ -497,6 +511,16 @@ enum BodyVitalSigns {
         guard let newest = hrvOverCountByDay.keys.max() else { return false }
         guard newest >= Baselines.cutoffKey(todayKey: todayKey) else { return false }
         return (hrvOverCountByDay[newest] ?? 0) >= 0.5
+    }
+
+    /// Use the same day key as the reading, even while the local day is rolling over.
+    static func chartDays(endingOn day: String) -> [String] {
+        guard let anchor = dayParser.date(from: day) else { return [] }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = dayParser.timeZone
+        return (0..<30).reversed().compactMap { back in
+            calendar.date(byAdding: .day, value: -back, to: anchor).map(dayParser.string(from:))
+        }
     }
 
     static func latestDayLabel(_ readings: [BodyVitalReading]) -> String? {

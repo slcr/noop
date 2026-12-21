@@ -29,6 +29,22 @@ final class LiquidChargeCarryTests: XCTestCase {
 
     // MARK: - Today's own score always wins
 
+    func testEnergyEchoRequiresAnActualScoreInAnOuterBand() {
+        XCTAssertFalse(Display.scored(pct: -1).showsEnergyEcho)
+        XCTAssertTrue(Display.scored(pct: 0).showsEnergyEcho)
+        XCTAssertTrue(Display.scored(pct: 24.99).showsEnergyEcho)
+        XCTAssertFalse(Display.scored(pct: 25).showsEnergyEcho)
+        XCTAssertFalse(Display.scored(pct: 28).showsEnergyEcho)
+        XCTAssertFalse(Display.scored(pct: 69.99).showsEnergyEcho)
+        XCTAssertTrue(Display.scored(pct: 70).showsEnergyEcho)
+        XCTAssertTrue(Display.scored(pct: 100).showsEnergyEcho)
+        XCTAssertFalse(Display.scored(pct: 101).showsEnergyEcho)
+        XCTAssertFalse(Display.scored(pct: .nan).showsEnergyEcho)
+        XCTAssertFalse(Display.carried(pct: 91, caption: "Yesterday").showsEnergyEcho)
+        XCTAssertFalse(Display.calibrating(nights: 3).showsEnergyEcho)
+        XCTAssertFalse(Display.noData.showsEnergyEcho)
+    }
+
     func testTodaysOwnScoreWinsOverAnyCarry() {
         let d = Display.resolve(todayRecovery: 61, priorScored: day("2026-07-14", recovery: 82.3),
                                 calibrationNights: nil, todayKey: "2026-07-15")

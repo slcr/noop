@@ -103,16 +103,31 @@ public struct ScoreRamp {
     public static let fitness = rest.tip
     public static let fatigue = effort.tip
 
+    /// The two outer Charge bands also control the Today header's Echo pulse.
+    public static let lowChargeThreshold = 25.0
+    public static let highChargeThreshold = 70.0
+
     /// A calendar encodes the score itself, so its legend uses the same bands as the Charge ring.
-    public static let chargeBands = [0.0, 25, 50, 70].map { charge($0).tip }
+    public static let chargeBands = [0.0, lowChargeThreshold, 50, highChargeThreshold].map { charge($0).tip }
+
+    enum ChargeBand { case low, moderate, good, high }
+
+    static func chargeBand(_ score: Double?) -> ChargeBand {
+        guard let score else { return .high }
+        switch score {
+        case ..<lowChargeThreshold: return .low
+        case ..<50: return .moderate
+        case ..<highChargeThreshold: return .good
+        default: return .high
+        }
+    }
 
     public static func charge(_ score: Double?) -> ScoreRamp {
-        guard let score else { return recovery }
-        switch score {
-        case ..<25: return ScoreRamp("#FFBA8C", "#FF7357", "#FF3765")
-        case ..<50: return effort
-        case ..<70: return ScoreRamp("#FFF400", "#C6F600", "#36C600")
-        default: return recovery
+        switch chargeBand(score) {
+        case .low: return ScoreRamp("#FFBA8C", "#FF7357", "#FF3765")
+        case .moderate: return effort
+        case .good: return ScoreRamp("#FFF400", "#C6F600", "#36C600")
+        case .high: return recovery
         }
     }
 }

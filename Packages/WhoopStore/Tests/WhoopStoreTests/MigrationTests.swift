@@ -4,6 +4,57 @@ import WhoopProtocol
 @testable import WhoopStore
 
 final class MigrationTests: XCTestCase {
+    func testEarlyV52AddsMissingRideDefaultBeforeV53() throws {
+        let queue = try DatabaseQueue()
+        let migrator = WhoopStore.makeMigrator()
+        try migrator.migrate(queue, upTo: "v51-coach-conversations")
+
+        // The first build of v52 recorded the same identifier with only two columns.
+        var early = DatabaseMigrator()
+        early.registerMigration("v52-ride-discipline") { db in
+            try db.alter(table: "workout") { t in
+                t.add(column: "rideImport", .text)
+                t.add(column: "rideOverride", .text)
+            }
+        }
+        try early.migrate(queue)
+        try queue.write { db in
+            try db.execute(sql: """
+                INSERT INTO workout (deviceId, startTs, endTs, sport, source, rideImport, rideOverride)
+                VALUES ('a', 1, 60, 'Cycling', 'whoop', NULL, NULL),
+                       ('a', 2, 60, 'Cycling', 'manual', 'Indoor cycle', 'Road cycling')
+                """)
+        }
+        try migrator.migrate(queue)
+        try migrator.migrate(queue)
+        try queue.read { db in
+            XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT count(*) FROM workout WHERE rideDefault IS NULL"), 2)
+            XCTAssertEqual(try String.fetchAll(db, sql: "SELECT rideOverride FROM workout ORDER BY startTs"),
+                           ["Gravel", "Road cycling"])
+            XCTAssertEqual(try String.fetchOne(db, sql: "SELECT rideImport FROM workout WHERE startTs = 2"), "Indoor cycle")
+        }
+    }
+
+    func testAlreadyAppliedV53DoesNotReplayCyclingCorrection() throws {
+        let queue = try DatabaseQueue()
+        let migrator = WhoopStore.makeMigrator()
+        try migrator.migrate(queue, upTo: "v52-ride-discipline")
+        var previous = DatabaseMigrator()
+        previous.registerMigration("v53-existing-cycling-as-gravel") { _ in }
+        try previous.migrate(queue)
+        try queue.write { db in
+            try db.execute(sql: """
+                INSERT INTO workout (deviceId, startTs, endTs, sport, source, rideDefault, rideOverride)
+                VALUES ('a', 1, 60, 'Cycling', 'manual', 'Road cycling', 'Cycling')
+                """)
+        }
+        try migrator.migrate(queue)
+        try queue.read { db in
+            XCTAssertEqual(try String.fetchOne(db, sql: "SELECT rideDefault FROM workout"), "Road cycling")
+            XCTAssertEqual(try String.fetchOne(db, sql: "SELECT rideOverride FROM workout"), "Cycling")
+        }
+    }
+
     func testV53ReclassifiesOnlyExistingGenericRides() throws {
         let queue = try DatabaseQueue()
         let migrator = WhoopStore.makeMigrator()

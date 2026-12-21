@@ -1167,6 +1167,14 @@ extension WhoopStore {
                 t.add(column: "rideOverride", .text)
             }
         }
+        // Early v52 builds recorded the same identifier without rideDefault.
+        // Repair before v53 reads it. Stores already past v53 keep their overrides.
+        migrator.registerMigration("v52.1-repair-ride-default") { db in
+            guard try !db.columns(in: "workout").contains(where: { $0.name == "rideDefault" }) else { return }
+            try db.alter(table: "workout") { t in
+                t.add(column: "rideDefault", .text)
+            }
+        }
         // Personal history correction. Keep the source sport intact for route lookups and reimports.
         migrator.registerMigration("v53-existing-cycling-as-gravel") { db in
             try db.execute(sql: """

@@ -1,5 +1,22 @@
 import SwiftUI
 
+extension Color {
+    /// OKLCH → OKLab → linear sRGB. Bound out-of-gamut channels before compositing.
+    static func oklch(_ lightness: Double, _ chroma: Double, _ hue: Double) -> Color {
+        let angle = hue * .pi / 180
+        let a = chroma * cos(angle), b = chroma * sin(angle)
+        func cube(_ x: Double) -> Double { x * x * x }
+        let l = cube(lightness + 0.3963377774 * a + 0.2158037573 * b)
+        let m = cube(lightness - 0.1055613458 * a - 0.0638541728 * b)
+        let s = cube(lightness - 0.0894841775 * a - 1.2914855480 * b)
+        func channel(_ x: Double) -> Double { min(1, max(0, x)) }
+        return Color(.sRGBLinear,
+                     red: channel(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
+                     green: channel(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
+                     blue: channel(-0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s))
+    }
+}
+
 // MARK: - Hex Color Helper
 
 public extension Color {

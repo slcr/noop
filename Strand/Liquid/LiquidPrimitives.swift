@@ -277,11 +277,8 @@ enum LiquidRender {
         let phase = -(now * 55).truncatingRemainder(dividingBy: 414)
         ctx.stroke(line, with: .color(.white.opacity(0.55)),
                    style: StrokeStyle(lineWidth: 1.1, lineCap: .round, dash: [14, 400], dashPhase: phase))
-        // endpoint pulse
-        let ex = px(n - 1), ey = py(values[n - 1])
-        let pr = 3 + sin(now * 6) * 1.1
-        ctx.fill(Path(ellipseIn: CGRect(x: ex - pr - 4, y: ey - pr - 4, width: (pr + 4) * 2, height: (pr + 4) * 2)), with: .color(tint.opacity(0.15)))
-        ctx.fill(Path(ellipseIn: CGRect(x: ex - pr, y: ey - pr, width: pr * 2, height: pr * 2)), with: .color(tint))
+        // Same still endpoint as every other dashboard chart. ThreadPlot.pad (10) matches the marker's reach.
+        DashboardMarker.draw(&ctx, at: CGPoint(x: px(n - 1), y: py(values[n - 1])), tint: tint)
     }
 }
 

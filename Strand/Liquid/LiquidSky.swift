@@ -107,19 +107,24 @@ func liquidStarPeakLift(hour: Double, light: Bool) -> Double {
 let liquidStarMinLift = 2.0
 
 struct LiquidSky: View {
-    /// Hour of day 0...24. Defaults to live time when nil.
-    var hour: Double?
     /// How fully the sky dissolves into the canvas at the bottom (1 = the default seamless fade; <1 holds
     /// the atmosphere so the sky still reads under a full-height "sky behind cards" backdrop).
     var settleStrength: Double = 1
+    var ready: Bool
     @Environment(\.colorScheme) private var scheme
-    /// The call site already swaps in `LiquidSkyStatic` when motion is unwanted, but this view carried
-    /// no gate of its own — a second call site would have been silently ungated. `pausesFrames` makes the
-    /// frame loop stand down from inside, so the gate travels with the view.
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ObservedObject private var motion = NoopMotionState.shared
 
     var body: some View {
+        // Keep both layers on the same local clock even if no readings arrive.
+        TimelineView(.everyMinute) { tick in
+            let time = Calendar.current.dateComponents([.hour, .minute], from: tick.date)
+            sky(hour: Double(time.hour ?? 0) + Double(time.minute ?? 0) / 60)
+        }
+    }
+
+    private func sky(hour h: Double) -> some View {
         // The sky must dissolve into the SAME canvas colour the body uses (theme-aware surfaceBase),
         // so there is no hard seam where the sky meets the page — light mode made this glaring.
         let dark = scheme == .dark
@@ -128,9 +133,8 @@ struct LiquidSky: View {
                            green: dark ? 26.0 / 255.0 : 248.0 / 255.0,
                            blue: dark ? 43.0 / 255.0 : 252.0 / 255.0,
                            opacity: 1)
-        let poseStill = motion.poseStill(reduceMotion)
-        let h = hour ?? liveHour()
-        ZStack {
+        let poseStill = !ready || scenePhase != .active || motion.poseStill(reduceMotion)
+        return ZStack {
             if Self.pausesFrames(hour: h, light: !dark, poseStill: poseStill) {
                 // One frame, with no timeline behind it: the breath sits at mid-cycle (`now` 0). A timeline built
                 // with `paused: true` is not the same thing. Measured on Today with the stars gone, it made the
@@ -142,19 +146,14 @@ struct LiquidSky: View {
             } else {
                 TimelineView(.animation(minimumInterval: 1.0 / 20.0)) { tl in
                     let now = liquidSeconds(tl.date)
-                    let liveH = hour ?? liveHour()
                     Canvas { ctx, size in
-                        render(ctx, size, hour: liveH, now: now, settle: settle, light: !dark)
+                        render(ctx, size, hour: h, now: now, settle: settle, light: !dark)
                     }
                 }
             }
+            OrbitSky(hour: h, ready: ready)
             AtmosphericGrainOverlay()
         }
-    }
-
-    private func liveHour() -> Double {
-        let c = Calendar.current.dateComponents([.hour, .minute], from: Date())
-        return Double(c.hour ?? 0) + Double(c.minute ?? 0) / 60
     }
 
     /// Whether the sky is drawn as one still frame instead of by the 20 fps loop: motion is unwanted, or
@@ -179,7 +178,7 @@ struct LiquidSky: View {
                         settle: Color, light: Bool) {
         let S = liquidSkyAt(hour, light: light)
         let w = size.width, h = size.height
-        var ctx = base
+        let ctx = base
         // the gradient IS the scene
         ctx.fill(Path(CGRect(x: 0, y: 0, width: w, height: h)),
                  with: .linearGradient(Gradient(stops: [

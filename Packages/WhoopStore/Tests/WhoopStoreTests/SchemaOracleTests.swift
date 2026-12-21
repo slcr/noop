@@ -139,14 +139,20 @@ final class SchemaOracleTests: XCTestCase {
     /// becomes ambiguous. Worse, an exactly-duplicated identifier makes GRDB skip the second body
     /// entirely, because the first already recorded that name in `grdb_migrations`.
     ///
-    /// So: identifiers unique, and their `vN` prefixes exactly 1...N with no gaps and no repeats.
+    /// Major versions must remain exactly 1...N. Pin the v52 compatibility
+    /// repair separately so it cannot move after the first reader in v53.
     func testGrdbMigrationIdentifiersAreUniqueAndSequential() throws {
         let ids = WhoopStore.makeMigrator().migrations
         XCTAssertEqual(Set(ids).count, ids.count,
                        "duplicate GRDB migration identifier — GRDB would silently SKIP the second body")
 
+        let repair = "v52.1-repair-ride-default"
+        let v52 = try XCTUnwrap(ids.firstIndex(of: "v52-ride-discipline"))
+        XCTAssertEqual(Array(ids.dropFirst(v52 + 1).prefix(2)), [repair, "v53-existing-cycling-as-gravel"])
+
         var numbers: [Int] = []
-        for id in ids {
+        let majorIDs = ids.filter { $0 != repair }
+        for id in majorIDs {
             let digits = id.dropFirst().prefix { $0.isNumber }
             guard id.hasPrefix("v"), let n = Int(digits) else {
                 return XCTFail("migration identifier '\(id)' is not of the form v<N>[-slug]")
@@ -154,7 +160,7 @@ final class SchemaOracleTests: XCTestCase {
             numbers.append(n)
         }
         for (offset, n) in numbers.enumerated() where n != offset + 1 {
-            return XCTFail("GRDB migration '\(ids[offset])' claims v\(n) but is #\(offset + 1) in "
+            return XCTFail("GRDB migration '\(majorIDs[offset])' claims v\(n) but is #\(offset + 1) in "
                            + "registration order — two migrations claiming the same vN, or a gap, makes the "
                            + "GRDB-name <-> Room-version mapping ambiguous. Renumber before merging.")
         }
