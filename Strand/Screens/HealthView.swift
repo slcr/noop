@@ -1107,7 +1107,9 @@ private struct VitalitySection: View {
             SectionHeader("Vitality", overline: "Weekly",
                           trailing: bodyAge.map { String(localized: "Body Age \(BodyAgeFormat.years($0))") })
             if let v = vitality, let ba = bodyAge {
-                hero(vitality: v, bodyAge: ba)
+                NavigationLink { BodyAgeView() } label: { hero(vitality: v, bodyAge: ba) }
+                    .buttonStyle(LiquidPressStyle())
+                    .accessibilityHint(Text(String(localized: "Opens your Body Age history.")))
             } else if loaded {
                 ComingSoon(what: "A few more days and we can show your Vitality.", symbol: "sparkles")
             } else {

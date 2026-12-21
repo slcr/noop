@@ -557,7 +557,11 @@ struct MetricExplorerView: View {
                                     // against TWO registered destinations and double-pushed — the detail
                                     // flashed then popped straight back (#38).
                                     NavigationLink {
-                                        MetricDetailView(metric: metric)
+                                        if metric.key == BodyAgeWeekly.bodyAgeKey {
+                                            BodyAgeView()
+                                        } else {
+                                            MetricDetailView(metric: metric)
+                                        }
                                     } label: {
                                         MetricRow(metric: metric,
                                                   isEmpty: emptyByID[metric.id] ?? false)

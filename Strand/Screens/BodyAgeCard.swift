@@ -465,7 +465,9 @@ struct BodyAgeTodayCard: View {
     }
 
     var body: some View {
-        Group {
+        VStack(spacing: 0) {
+            // Always something on screen: `.task` never starts on an empty view, so the card could not load.
+            Color.clear.frame(height: 0)
             if let s = visible {
                 NavigationLink(value: TabRoute.metric(BodyAgeWeekly.bodyAgeKey)) {
                     card(s, chronoAge: Double(profile.age))
@@ -476,46 +478,42 @@ struct BodyAgeTodayCard: View {
                 .transition(.opacity)
             }
         }
+        // Hidden, it takes back the list spacing its empty row would add.
+        .padding(.bottom, visible == nil ? -NoopMetrics.space3 : 0)
         .task(id: repo.refreshSeq) { snapshot = await BodyAgeSnapshot.load(repo) }
     }
 
     func card(_ s: BodyAgeSnapshot, chronoAge: Double) -> some View {
         let tone = AgeTone(delta: s.bodyAge - chronoAge)
-        let top = s.factors.first
-        return NoopCard {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("New Body Age").strandOverline()
-                    Spacer()
-                    Button {
-                        withAnimation(.easeOut(duration: 0.2)) { seenDay = s.day }
-                    } label: {
-                        Image(systemName: "xmark")
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(StrandPalette.textTertiary)
-                            .frame(width: 28, height: 28)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(Text(String(localized: "Dismiss")))
-                }
-                HStack(alignment: .center, spacing: NoopMetrics.space4) {
+        return NoopCard(padding: NoopMetrics.space2) {
+            HStack(spacing: NoopMetrics.space2) {
+                AgeBlob(tone: tone, framesPerSecond: 20) {
                     Text(BodyAgeFormat.years(s.bodyAge))
-                        .font(StrandFont.number(46, weight: .bold))
-                        .foregroundStyle(tone == .neutral ? AnyShapeStyle(StrandPalette.textPrimary)
-                            : AnyShapeStyle(LinearGradient(colors: [tone.text, tone.tip], startPoint: .top, endPoint: .bottom)))
-                    VStack(alignment: .leading, spacing: NoopMetrics.space1 + 2) {
-                        Text(BodyAgeFormat.deltaLine(bodyAge: s.bodyAge, chronoAge: chronoAge))
-                            .font(StrandFont.headline).foregroundStyle(tone.text)
-                        if let p = s.previous { BodyAgeWeekChip(change: s.bodyAge - p) }
-                    }
-                    Spacer(minLength: 0)
+                        .font(StrandFont.number(15, weight: .bold)).foregroundStyle(StrandPalette.textPrimary)
                 }
-                if let top {
-                    let t = AgeTone(delta: top.years)
-                    Text("Biggest factor: \(BodyAgeFormat.label(top.key)) \(BodyAgeFormat.signedYears(top.years))")
-                        .font(StrandFont.footnote).foregroundStyle(t == .neutral ? StrandPalette.textSecondary : t.text)
+                .frame(width: 68, height: 68)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("New Body Age")
+                        .font(StrandFont.subhead.weight(.medium)).foregroundStyle(StrandPalette.textPrimary)
+                    Text(BodyAgeFormat.deltaLine(bodyAge: s.bodyAge, chronoAge: chronoAge))
+                        .font(StrandFont.footnote).foregroundStyle(tone.text)
                 }
+                Spacer(minLength: NoopMetrics.space2)
+                if let previous = s.previous, abs(s.bodyAge - previous) >= 0.05 {
+                    TrendChip(text: BodyAgeFormat.signedYears(s.bodyAge - previous),
+                              color: AgeTone(delta: s.bodyAge - previous).text)
+                }
+                Button {
+                    withAnimation(.easeOut(duration: 0.2)) { seenDay = s.day }
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(StrandPalette.textTertiary)
+                        .frame(width: 32, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(String(localized: "Dismiss")))
             }
         }
     }

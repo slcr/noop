@@ -5,7 +5,7 @@ import StrandAnalytics
 
 // MARK: - Screen
 
-/// The Body Age page: the score ring with this week's value, the pace of aging, body age against your age over
+/// The Body Age page: the blob with this week's value, the pace of aging, body age against your age over
 /// the stored weeks, the 20-year outlook, a what-if on each input, and what is driving the number.
 /// Everything is read from the stored weekly rows (`BodyAgeHistory`); only the what-if prices a change,
 /// with the engine that scored the week.
@@ -19,7 +19,7 @@ struct BodyAgeView: View {
     @State private var filledHistory = false
 
     var body: some View {
-        ScreenScaffold(title: showsPage ? nil : "Body Age", topBackground: AnyView(BodyAgeScene()),
+        ScreenScaffold(title: showsPage ? nil : "Body Age", topBackground: AnyView(BodyAgeScene(tone: tone)),
                        topBackgroundScrollHeight: BodyAgeScene.height) {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 if profile.age <= 0 {
@@ -38,7 +38,11 @@ struct BodyAgeView: View {
         .task(id: repo.refreshSeq) { await load() }
     }
 
-    /// The page's hero carries the title over the scene, like the score pages.
+    private var tone: AgeTone {
+        history?.latest.map { AgeTone(delta: $0.bodyAge - Double(profile.age)) } ?? .neutral
+    }
+
+    /// The page's hero carries the title over the backdrop, like the score pages.
     private var showsPage: Bool { profile.age > 0 && history?.latest != nil }
 
     private func load() async {
@@ -101,10 +105,17 @@ struct BodyAgePage: View {
                 .accessibilityAddTraits(.isHeader)
             Text("As of \(latest.date.formatted(.dateTime.month(.wide).day()))")
                 .font(StrandFont.subhead.weight(.medium)).foregroundStyle(StrandPalette.textSecondary)
-            ScoreRing(value: BodyAgeFormat.years(latest.bodyAge), fraction: latest.vitality.map { $0 / 100 },
-                      ramp: .age(tone), showsPercent: false, prominent: true, floating: true,
-                      caption: BodyAgeFormat.deltaLine(bodyAge: latest.bodyAge, chronoAge: chronoAge))
-                .padding(.vertical, NoopMetrics.space4)
+            AgeBlob(tone: tone) {
+                VStack(spacing: NoopMetrics.space1) {
+                    Text(BodyAgeFormat.years(latest.bodyAge))
+                        .font(StrandFont.number(60, weight: .bold)).foregroundStyle(StrandPalette.textPrimary)
+                    Text(BodyAgeFormat.deltaLine(bodyAge: latest.bodyAge, chronoAge: chronoAge))
+                        .font(StrandFont.headline).foregroundStyle(tone.text)
+                }
+                .lineLimit(1).minimumScaleFactor(0.6)
+                .frame(maxWidth: 170)
+            }
+            .frame(width: 300, height: 300)
             if let previous = history.previous {
                 BodyAgeWeekChip(change: latest.bodyAge - previous.bodyAge)
             }
@@ -120,7 +131,7 @@ struct BodyAgePage: View {
     private static func plain(_ v: Double) -> String { v.formatted(.number.precision(.fractionLength(1))) }
     private static func times(_ v: Double) -> String { plain(v) + "×" }
 
-    /// Two pip rows in the style of the Trends averages: Vitality, which also fills the ring, and pace.
+    /// Two pip rows in the style of the Trends averages: Vitality and pace.
     private var measuresCard: some View {
         NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.space5) {
@@ -351,11 +362,12 @@ struct BodyAgePage: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text("What if").strandOverline()
                     Spacer()
-                    if !changes.isEmpty {
-                        Button("Reset") { withAnimation(.easeOut(duration: 0.2)) { overrides = [:] } }
-                            .buttonStyle(.plain)
-                            .font(StrandFont.subhead.weight(.medium)).foregroundStyle(StrandPalette.accent)
-                    }
+                    // Always laid out, so the card does not jump when the first bar moves.
+                    Button("Reset") { withAnimation(.easeOut(duration: 0.2)) { overrides = [:] } }
+                        .buttonStyle(.plain)
+                        .font(StrandFont.subhead.weight(.medium)).foregroundStyle(StrandPalette.accent)
+                        .opacity(changes.isEmpty ? 0 : 1).disabled(changes.isEmpty)
+                        .accessibilityHidden(changes.isEmpty)
                 }
                 HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space3) {
                     Text(BodyAgeFormat.years(whatIfAge))
@@ -408,9 +420,8 @@ struct BodyAgePage: View {
                     Text(BodyAgeFormat.label(key))
                         .font(StrandFont.subhead.weight(.medium)).foregroundStyle(StrandPalette.textPrimary)
                     Spacer(minLength: NoopMetrics.space2)
-                    if let change {
-                        TrendChip(text: BodyAgeFormat.signedYears(change), color: AgeTone(delta: change).text)
-                    }
+                    TrendChip(text: BodyAgeFormat.signedYears(change ?? 1), color: AgeTone(delta: change ?? 0).text)
+                        .opacity(change == nil ? 0 : 1)
                     Text(BodyAgeFormat.value(key, value.wrappedValue))
                         .font(StrandFont.bodyNumber).foregroundStyle(StrandPalette.textPrimary)
                 }
@@ -473,20 +484,13 @@ private struct Line: Shape {
     }
 }
 
-/// The lake photograph behind the hero, fading into the canvas above the cards. A fixed morning in light
-/// mode and dusk in dark mode, so the title always reads. A custom background, or the day-cycle setting
-/// switched off, takes over as on every other screen.
+/// The colour wash behind the hero. A custom background takes over, as on every other screen.
 struct BodyAgeScene: View {
-    static let height: CGFloat = 480
-    @Environment(\.colorScheme) private var scheme
-    @AppStorage(SceneBackgroundPrefs.enabledKey) private var showDayCycleBackground = true
+    static let height: CGFloat = 560
+    let tone: AgeTone
     @ObservedObject private var backgroundStore = BackgroundImageStore.shared
 
     var body: some View {
-        if backgroundStore.isActive || !showDayCycleBackground {
-            LiquidScaffoldSky(height: Self.height)
-        } else {
-            SceneScreenBackground(hour: scheme == .dark ? 19 : 8, height: Self.height)
-        }
+        if backgroundStore.isActive { BackgroundImageBackdrop() } else { AgeAurora(tone: tone).frame(height: Self.height) }
     }
 }

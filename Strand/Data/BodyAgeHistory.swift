@@ -13,7 +13,7 @@ struct BodyAgeHistory: Equatable {
         let years: [String: Double]
         /// Each factor's 7-day input value, by factor key.
         let inputs: [String: Double]
-        /// The week's stored Vitality (0–100, 50 = typical for your age), which fills the page's ring.
+        /// The week's stored Vitality (0–100, 50 = typical for your age).
         var vitality: Double? = nil
         var id: String { day }
     }
