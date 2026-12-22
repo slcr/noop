@@ -74,6 +74,7 @@ as a binary.
 |-----------|---------------------------|-------|
 | macOS     | 13 (Ventura) or newer     | Deployment target is macOS 13.0 |
 | Xcode     | 26.x (Swift 6.3 toolchain) | Provides `xcodebuild` and the macOS SDK |
+| Metal Toolchain | from Xcode          | Compiles the streak's fire shader; `xcodebuild -downloadComponent MetalToolchain` once |
 | XcodeGen  | 2.45+                     | Generates `Strand.xcodeproj` from `project.yml` |
 
 Install XcodeGen via Homebrew:

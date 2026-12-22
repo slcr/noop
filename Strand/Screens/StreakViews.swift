@@ -5,10 +5,15 @@ import StrandAnalytics
 // The training streak and the week's quests, in the sizes Today, Workouts and the Goals page need.
 // The numbers come from `GoalsSnapshot`.
 
-/// A small ember disc with the flame: the streak's mark on every screen.
+/// A small ember disc: the streak's mark on every screen. It shows a flame, or the number itself with
+/// `showsCount`, and from the fifth day on real fire burns round it.
 struct StreakFlame: View {
+    let streak: Int
     var size: CGFloat = 44
-    var lit = true
+    var showsCount = false
+    var burns = true
+
+    private var lit: Bool { streak > 0 }
 
     var body: some View {
         ZStack {
@@ -16,16 +21,25 @@ struct StreakFlame: View {
                 Circle().fill(LinearGradient(colors: ScoreRamp.effort.colors, startPoint: .top, endPoint: .bottom))
                 Circle().fill(RadialGradient(colors: [.white.opacity(0.75), .white.opacity(0)],
                                              center: .init(x: 0.35, y: 0.2), startRadius: 0, endRadius: size * 0.6))
-                AtmosphericGrainOverlay(opacity: 0.16, fadesBottom: false).clipShape(Circle())
             } else {
                 Circle().fill(NoopVisualStyle.inset)
             }
-            Image(systemName: "flame.fill")
-                .font(StrandFont.glyph(size * 0.46, weight: .semibold))
-                .foregroundStyle(lit ? StrandPalette.onDark : StrandPalette.textTertiary)
+            if showsCount {
+                Text(verbatim: String(streak))
+                    .font(StrandFont.number(size * 0.42, weight: .bold))
+                    .lineLimit(1).minimumScaleFactor(0.5)
+                    .padding(.horizontal, size * 0.1)
+                    .foregroundStyle(lit ? StrandPalette.onDark : StrandPalette.textTertiary)
+                    .shadow(color: ScoreRamp.effort.tip.opacity(lit ? 0.8 : 0), radius: size * 0.05)
+            } else {
+                Image(systemName: "flame.fill")
+                    .font(StrandFont.glyph(size * 0.46, weight: .semibold))
+                    .foregroundStyle(lit ? StrandPalette.onDark : StrandPalette.textTertiary)
+            }
         }
         .frame(width: size, height: size)
         .shadow(color: ScoreRamp.effort.tip.opacity(lit ? 0.35 : 0), radius: size * 0.14, y: size * 0.05)
+        .background { if burns { StreakFire(streak: streak, size: size) } }
         .accessibilityHidden(true)
     }
 }
@@ -178,7 +192,7 @@ struct StreakTodayCard: View {
         NoopCard {
             VStack(spacing: 14) {
                 HStack(spacing: 12) {
-                    StreakFlame(lit: s.streak.current > 0)
+                    StreakFlame(streak: s.streak.current)
                     VStack(alignment: .leading, spacing: 0) {
                         Text("Streak").font(StrandFont.subhead.weight(.medium)).foregroundStyle(StrandPalette.textSecondary)
                         StreakCount(count: s.streak.current, size: 22)
@@ -243,7 +257,7 @@ struct StreakChip: View {
             if let streak {
                 Button { showsGoals = true } label: {
                     HStack(spacing: 6) {
-                        StreakFlame(size: 24, lit: streak.current > 0)
+                        StreakFlame(streak: streak.current, size: 24, burns: false)
                         Text(verbatim: String(streak.current)).font(StrandFont.number(17, weight: .bold))
                             .foregroundStyle(StrandPalette.textPrimary)
                     }

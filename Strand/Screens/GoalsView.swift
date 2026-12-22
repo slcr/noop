@@ -50,14 +50,15 @@ struct GoalsView: View {
             Text("Goals")
                 .font(StrandFont.title2).foregroundStyle(StrandPalette.textPrimary)
                 .accessibilityAddTraits(.isHeader)
-            StreakFlame(size: 84, lit: streak.current > 0)
-                .padding(.top, NoopMetrics.space4)
-            VStack(spacing: 0) {
-                Text(verbatim: String(streak.current)).font(StrandFont.number(60, weight: .bold))
+            VStack(spacing: NoopMetrics.space3) {
+                StreakFlame(streak: streak.current, size: 116, showsCount: true)
+                    .padding(.top, NoopMetrics.space4 + StreakFire.reach(streak.current, size: 116) * 0.8)
                 Text(streak.current == 1 ? "training day" : "training days").font(StrandFont.headline)
             }
             .foregroundStyle(StrandPalette.textPrimary)
-            .accessibilityElement(children: .combine)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(streak.current == 1 ? "training day" : "training days"))
+            .accessibilityValue(Text(verbatim: String(streak.current)))
             NoopCard {
                 VStack(alignment: .leading, spacing: 16) {
                     HStack {

@@ -123,3 +123,14 @@ final class TodayLayoutPrefsTests: XCTestCase {
         XCTAssertEqual(draft.visible, [.hrv])
     }
 }
+
+final class StreakFireTests: XCTestCase {
+    func testAFewDaysDoNotBurnAndLongerStreaksBurnHigher() {
+        XCTAssertNil(StreakFire.strength(0))
+        XCTAssertNil(StreakFire.strength(StreakFire.burnsFrom - 1))
+        XCTAssertEqual(StreakFire.strength(StreakFire.burnsFrom), 0)
+        XCTAssertEqual(StreakFire.strength(400), 1)
+        XCTAssertLessThan(StreakFire.reach(5, size: 44), StreakFire.reach(20, size: 44))
+        XCTAssertEqual(StreakFire.reach(3, size: 44), 0)
+    }
+}
