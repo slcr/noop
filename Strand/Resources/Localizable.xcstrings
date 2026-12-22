@@ -75400,64 +75400,6 @@
         }
       }
     },
-    "Coach talks only to the server URL you set. Point it at a local model (Ollama, LM Studio, llama.cpp) to keep everything on your own machine. Nothing is sent until you ask.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Coach spricht nur mit der Server-URL, die du festlegst. Richte ihn auf ein lokales Modell (Ollama, LM Studio, llama.cpp), um alles auf deinem eigenen Rechner zu behalten. Nichts wird gesendet, bis du fragst."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El coach solo se comunica con la URL del servidor que configures. Apúntalo a un modelo local (Ollama, LM Studio, llama.cpp) para mantener todo en tu propia máquina. No se envía nada hasta que tú lo pidas."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le coach ne communique qu'avec l'URL du serveur que vous définissez. Pointez-le vers un modèle local (Ollama, LM Studio, llama.cpp) pour tout garder sur votre propre machine. Rien n'est envoyé tant que vous ne le demandez pas."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Coach comunica solo con l'URL del server che imposti, puntalo a un modello locale (Ollama, LM Studio, llama.cpp) per mantenere tutto sulla tua macchina. Non viene inviato nulla finché non lo richiedi."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O Treinador fala apenas com o URL do servidor que definiu. Aponte para um modelo local (Ollama, LM Studio, llama.cpp) para manter tudo na tua máquina. Nada é enviado até que pergunte."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ИИ-тренер обращается только к указанному вами URL сервера. Укажите локальную модель (Ollama, LM Studio, llama.cpp), чтобы всё оставалось на вашем устройстве. Ничего не отправляется, пока вы не запросите."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "教练只与你设置的服务器 URL 通信，将它指向一个本地模型（Ollama、LM Studio、llama.cpp），即可让一切都留在你自己的机器上。在你主动请求之前，不会发送任何内容。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "教練只與你設定的伺服器 URL 通信，將它指向一個本地模型（Ollama、LM Studio、llama.cpp），即可讓一切都留在你自己的機器上。在你主動請求之前，不會發送任何內容。"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Coach komunikuje się tylko z ustawionym adresem URL serwera. Skieruj go na model lokalny (Ollama, LM Studio, llama.cpp), aby zachować wszystko na własnej maszynie. Nic nie zostanie wysłane, dopóki nie poprosisz."
-          }
-        }
-      }
-    },
     "Coach uses your own API key. Pick a provider, paste a key, and choose a model. Your key is stored securely in the Keychain and never leaves %@ except as the request you make.": {
       "localizations": {
         "de": {
@@ -190206,70 +190148,6 @@
         }
       }
     },
-    "This is the only feature that leaves %@. It sends a summary of your metrics to %@ using your own key. Nothing is sent until you ask.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das ist die einzige Funktion, die Daten von %1$@ sendet. Sie sendet eine Zusammenfassung deiner Metriken mit deinem eigenen Schlüssel an %2$@. Nichts wird gesendet, bis du fragst."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "This is the only feature that leaves %1$@, it sends a summary of your metrics to %2$@ using your own key. Nothing is sent until you ask."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Esta es la única función que sale de %@. Envía un resumen de tus métricas a %@ usando tu propia clave. No se envía nada hasta que lo pidas."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "C'est la seule fonctionnalité qui quitte %1$@. Elle envoie un résumé de vos métriques à %2$@ en utilisant votre propre clé. Rien n'est envoyé tant que vous ne le demandez pas."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Questa è l'unica funzione che lascia %1$@, invia un riepilogo delle tue metriche a %2$@ usando la tua chiave. Nulla viene inviato finché non lo chiedi."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Este é o único recurso que sai do %1$@, envia um resumo das tuas métricas para o %2$@ usando a tua própria chave. Nada é enviado até que pergunte."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Это единственная функция, данные которой покидают %1$@ — она отправляет сводку ваших показателей в %2$@ с использованием вашего собственного ключа. Ничего не отправляется, пока вы не запросите это."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "这是唯一会离开 %1$@ 的功能，它使用你自己的密钥，将你各项指标的摘要发送到 %2$@。在你主动请求之前，不会发送任何内容。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "這是唯一會離開 %1$@ 的功能，它使用你自己的金鑰，將你各項指標的摘要發送到 %2$@。在你主動請求之前，不會發送任何內容。"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jest to jedyna funkcja, która opuszcza %1$@, wysyła podsumowanie twoich metryk do %2$@ przy użyciu własnego klucza. Nic nie zostanie wysłane, dopóki nie poprosisz."
-          }
-        }
-      }
-    },
     "This is the only feature that leaves your Mac, it sends a summary of your metrics to %@ using your own key. Nothing is sent until you ask.": {
       "extractionState": "stale",
       "localizations": {
@@ -276840,6 +276718,244 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kawa 8:00 lub sauna 19:00–19:30"
+          }
+        }
+      }
+    },
+    "Coach talks only to the server URL you set. Point it at a local model (Ollama, LM Studio, llama.cpp) to keep everything on your own machine.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Coach spricht nur mit der Server-URL, die du festlegst. Richte ihn auf ein lokales Modell (Ollama, LM Studio, llama.cpp), um alles auf deinem eigenen Rechner zu behalten."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El coach solo se comunica con la URL del servidor que configures. Apúntalo a un modelo local (Ollama, LM Studio, llama.cpp) para mantener todo en tu propia máquina."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le coach ne communique qu'avec l'URL du serveur que vous définissez. Pointez-le vers un modèle local (Ollama, LM Studio, llama.cpp) pour tout garder sur votre propre machine."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coach comunica solo con l'URL del server che imposti, puntalo a un modello locale (Ollama, LM Studio, llama.cpp) per mantenere tutto sulla tua macchina."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Treinador fala apenas com o URL do servidor que definiu. Aponte para um modelo local (Ollama, LM Studio, llama.cpp) para manter tudo na tua máquina."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ИИ-тренер обращается только к указанному вами URL сервера. Укажите локальную модель (Ollama, LM Studio, llama.cpp), чтобы всё оставалось на вашем устройстве."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "教练只与你设置的服务器 URL 通信，将它指向一个本地模型（Ollama、LM Studio、llama.cpp），即可让一切都留在你自己的机器上。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "教練只與你設定的伺服器 URL 通信，將它指向一個本地模型（Ollama、LM Studio、llama.cpp），即可讓一切都留在你自己的機器上。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coach komunikuje się tylko z ustawionym adresem URL serwera. Skieruj go na model lokalny (Ollama, LM Studio, llama.cpp), aby zachować wszystko na własnej maszynie."
+          }
+        }
+      }
+    },
+    "This is the only feature that leaves %@. It sends a summary of your metrics to %@ using your own key.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist die einzige Funktion, die Daten von %1$@ sendet. Sie sendet eine Zusammenfassung deiner Metriken mit deinem eigenen Schlüssel an %2$@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "This is the only feature that leaves %1$@, it sends a summary of your metrics to %2$@ using your own key."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta es la única función que sale de %@. Envía un resumen de tus métricas a %@ usando tu propia clave."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C'est la seule fonctionnalité qui quitte %1$@. Elle envoie un résumé de vos métriques à %2$@ en utilisant votre propre clé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa è l'unica funzione che lascia %1$@, invia un riepilogo delle tue metriche a %2$@ usando la tua chiave."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este é o único recurso que sai do %1$@, envia um resumo das tuas métricas para o %2$@ usando a tua própria chave."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это единственная функция, данные которой покидают %1$@ — она отправляет сводку ваших показателей в %2$@ с использованием вашего собственного ключа."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这是唯一会离开 %1$@ 的功能，它使用你自己的密钥，将你各项指标的摘要发送到 %2$@。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這是唯一會離開 %1$@ 的功能，它使用你自己的金鑰，將你各項指標的摘要發送到 %2$@。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jest to jedyna funkcja, która opuszcza %1$@, wysyła podsumowanie twoich metryk do %2$@ przy użyciu własnego klucza."
+          }
+        }
+      }
+    },
+    "Nothing is sent until you ask.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts wird gesendet, bis du fragst."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se envía nada hasta que lo pidas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien n'est envoyé tant que vous ne le demandez pas."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nulla viene inviato finché non lo chiedi."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada é enviado até que pergunte."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ничего не отправляется, пока вы не запросите это."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在你主动请求之前，不会发送任何内容。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在你主動請求之前，不會發送任何內容。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nic nie zostanie wysłane, dopóki nie poprosisz."
+          }
+        }
+      }
+    },
+    "Nothing is sent until you ask. If you let the coach use your data, some pages also ask for a short note once a day. You can turn that off in the coach’s settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts wird gesendet, bis du fragst. Wenn der Coach deine Daten nutzen darf, holen sich einige Seiten außerdem einmal am Tag eine kurze Notiz. Das kannst du in den Coach-Einstellungen ausschalten."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se envía nada hasta que lo pidas. Si dejas que el coach use tus datos, algunas páginas también piden una nota breve una vez al día. Puedes desactivarlo en los ajustes del coach."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien n'est envoyé tant que vous ne le demandez pas. Si vous laissez le coach utiliser vos données, certaines pages demandent aussi une courte note une fois par jour. Vous pouvez désactiver cela dans les réglages du coach."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nulla viene inviato finché non lo chiedi. Se consenti al coach di usare i tuoi dati, alcune pagine chiedono anche una breve nota una volta al giorno. Puoi disattivarlo nelle impostazioni del coach."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada é enviado até que pergunte. Se deixares o coach usar os teus dados, algumas páginas também pedem uma nota curta uma vez por dia. Podes desativar isso nas definições do coach."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ничего не отправляется, пока вы не запросите это. Если вы разрешите тренеру использовать ваши данные, некоторые страницы также раз в день запрашивают короткую заметку. Это можно отключить в настройках тренера."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nic nie zostanie wysłane, dopóki nie poprosisz. Jeśli pozwolisz trenerowi korzystać z twoich danych, niektóre strony raz dziennie proszą też o krótką notatkę. Możesz to wyłączyć w ustawieniach trenera."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在你主动请求之前，不会发送任何内容。如果你允许教练使用你的数据，部分页面还会每天请求一次简短笔记。你可以在教练设置中关闭此功能。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在你主動請求之前，不會發送任何內容。如果你允許教練使用你的資料，部分頁面還會每天請求一次簡短筆記。你可以在教練設定中關閉此功能。"
           }
         }
       }

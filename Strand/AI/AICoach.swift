@@ -267,8 +267,10 @@ final class AICoachEngine: ObservableObject {
     @Published private var notes = CoachNoteStore.load()
     @Published private(set) var writingNote: CoachPage?
     @Published private(set) var noteErrors: [CoachPage: String] = [:]
-    /// Lets a page write its note when it opens. OFF by default: otherwise a note is written on a tap.
-    @Published var automaticNotes: Bool = UserDefaults.standard.bool(forKey: "ai.automaticNotes") {
+    /// Lets a page write its note when it opens, once a day. ON by default, and only ever with a key saved and
+    /// data consent given. Off, a note is written on a tap.
+    @Published var automaticNotes: Bool = UserDefaults.standard.object(forKey: "ai.automaticNotes") == nil
+        || UserDefaults.standard.bool(forKey: "ai.automaticNotes") {
         didSet { UserDefaults.standard.set(automaticNotes, forKey: "ai.automaticNotes") }
     }
 
@@ -1053,6 +1055,13 @@ final class AICoachEngine: ObservableObject {
     /// Today's note, if there is one.
     func note(for page: CoachPage) -> CoachNote? {
         notes[page].flatMap { $0.day == Repository.localDayKey(Date()) ? $0 : nil }
+    }
+
+    /// Whether opening the page writes today's note. Not before last night is scored, as the note stays for the
+    /// whole day, and not again by itself after a failure.
+    func shouldWriteNoteItself(for page: CoachPage) -> Bool {
+        guard automaticNotes, note(for: page) == nil, noteErrors[page] == nil else { return false }
+        return repo.today?.day == Repository.localDayKey(Date()) && repo.today?.recovery != nil
     }
 
     /// Asks for one page's note and stores it. One at a time; a failure shows on the page's own row.

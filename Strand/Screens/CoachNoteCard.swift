@@ -8,9 +8,12 @@ struct CoachNoteCard: View {
 
     @EnvironmentObject private var coach: AICoachEngine
     @EnvironmentObject private var router: NavRouter
+    /// Observed so the card notices when today's data arrives.
+    @EnvironmentObject private var repo: Repository
     @AppStorage("noop.coachEnabled") private var coachEnabled = true
 
     private var writing: Bool { coach.writingNote == page }
+    private var writesItself: Bool { coach.writingNote == nil && coach.shouldWriteNoteItself(for: page) }
 
     var body: some View {
         if coachEnabled, coach.canWriteNotes {
@@ -47,8 +50,10 @@ struct CoachNoteCard: View {
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isButton)
             .accessibilityHint(coach.note(for: page) == nil ? Text("Writes a short note") : Text("Opens the chat"))
-            .task(id: page) {
-                if coach.automaticNotes, coach.note(for: page) == nil { await coach.writeNote(for: page) }
+            // Turns true once the day's data is loaded and no other page is writing.
+            .task(id: writesItself) {
+                // Its own task: leaving the page must not cancel the request halfway.
+                if writesItself { Task { await coach.writeNote(for: page) } }
             }
         }
     }
