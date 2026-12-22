@@ -50,12 +50,12 @@ struct NOOPWidgetView: View {
         case .accessoryRectangular:
             rectangular
         case .systemLarge:
-            large.padding(14)
+            large.padding(16)
         case .systemMedium:
-            medium.padding(14)
+            medium.padding(16)
         default:
             // systemSmall (and any future compact family)
-            small.padding(14)
+            small.padding(16)
         }
     }
 
@@ -172,64 +172,35 @@ struct NOOPWidgetView: View {
 
     // MARK: - Home Screen: systemSmall
 
-    /// Charge leads, Effort and Rest sit beside it. Three equal rings would be too small to read.
+    /// Charge alone. The wider sizes add Effort and Rest.
     private var small: some View {
-        VStack(spacing: 6) {
-            HStack(spacing: 6) {
-                scoreCell("Charge", text: snap.recovery.map(String.init), score: snap.recovery,
-                          ramp: .charge(snap.recovery.map(Double.init)), outOf: 100, diameter: 84,
-                          font: StrandFont.rounded(12, weight: .semibold))
-                VStack(spacing: 4) {
-                    scoreCell("Effort", text: effortText, score: snap.effort, ramp: .effort,
-                              outOf: snap.effortWhoop == true ? 21 : 100, diameter: 40,
-                              font: StrandFont.rounded(10, weight: .semibold), spacing: 1)
-                    scoreCell("Rest", text: snap.rest.map(String.init), score: snap.rest, ramp: .rest,
-                              outOf: 100, diameter: 40, font: StrandFont.rounded(10, weight: .semibold), spacing: 1)
-                }
-                .frame(width: 44)
-            }
-            Spacer(minLength: 0)
-            vitalsFooter(compact: true)
-        }
-        .padding(2)
+        scoreCell("Charge", text: snap.recovery.map(String.init), score: snap.recovery,
+                  ramp: .charge(snap.recovery.map(Double.init)), outOf: 100, diameter: 98,
+                  font: StrandFont.rounded(14, weight: .semibold), spacing: 6)
+            .frame(maxHeight: .infinity)
     }
 
     // MARK: - Home Screen: systemMedium
 
-    /// Wider three-ring row with room for a fuller vitals footer (live HR + strap battery).
     private var medium: some View {
-        VStack(spacing: 5) {
-            scoreRings(diameter: 92, labelFont: StrandFont.rounded(12, weight: .semibold))
-            Spacer(minLength: 0)
-            vitalsFooter(compact: false)
-        }
-        .padding(.horizontal, 4)
+        scoreRings(diameter: 92, labelFont: StrandFont.rounded(13, weight: .semibold))
+            .frame(maxHeight: .infinity)
     }
 
     // MARK: - Home Screen: systemLarge
 
-    /// Rings on top, then the richer stat grid (HRV, RHR, live HR, battery) — "show me more".
+    /// The rings, then the readings behind them as a short list.
     private var large: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(spacing: 0) {
             scoreRings(diameter: 96, labelFont: StrandFont.rounded(13, weight: .semibold))
-            HStack(alignment: .top, spacing: 0) {
-                statCell("HRV", value: snap.hrv.map { "\($0)" }, unit: "ms",
-                         name: "Heart rate variability",
-                         spoken: snap.hrv.map { "\($0) milliseconds" })
-                statCell("Rest HR", value: snap.restingHr.map { "\($0)" }, unit: "bpm",
-                         name: "Resting heart rate",
-                         spoken: snap.restingHr.map { "\($0) beats per minute" })
-                statCell("HR", value: snap.bpm.map { "\($0)" }, unit: "bpm",
-                         name: "Heart rate",
-                         spoken: snap.bpm.map { "\($0) beats per minute" })
-                statCell("Battery", value: snap.batteryPct.map { "\($0)%" },
-                         name: "Strap battery",
-                         spoken: snap.batteryPct.map { "\($0) percent" })
-            }
-            .padding(12)
-            .widgetPanel()
-            StepsWeekPanel(steps: snap.steps, date: entry.date)
-                .frame(maxHeight: .infinity)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 14)
+            statRow("HRV", value: snap.hrv.map { "\($0)" }, unit: "ms",
+                    name: "Heart rate variability", spoken: snap.hrv.map { "\($0) milliseconds" })
+            statRow("Resting HR", value: snap.restingHr.map { "\($0)" }, unit: "bpm",
+                    name: "Resting heart rate", spoken: snap.restingHr.map { "\($0) beats per minute" })
+            statRow("Strap battery", value: snap.batteryPct.map { "\($0)" }, unit: "%",
+                    name: "Strap battery", spoken: snap.batteryPct.map { "\($0) percent" })
         }
         .padding(4)
     }
@@ -254,7 +225,7 @@ struct NOOPWidgetView: View {
     private func scoreCell(_ label: LocalizedStringKey, text: String?, score: Int?, ramp: ScoreRamp, outOf: Int,
                            diameter: CGFloat, font: Font, spacing: CGFloat = 4) -> some View {
         VStack(spacing: spacing) {
-            WidgetRing(value: text ?? "–", fraction: score.map { Double($0) / 100 }, ramp: ramp, showsPercent: false,
+            WidgetRing(value: text ?? "–", fraction: score.map { Double($0) / 100 }, ramp: ramp,
                        diameter: diameter)
             Text(label)
                 .font(font)
@@ -268,87 +239,31 @@ struct NOOPWidgetView: View {
         .accessibilityValue(text.map { Text("\($0) out of \(outOf)") } ?? Text("No data"))
     }
 
-    /// Home-Screen footer: heart rate, HRV, strap battery, under the score rings.
-    ///
-    /// `heart.fill` is HR and `waveform.path.ecg` is HRV, which is the metric pairing the rest of the app
-    /// uses — `TodayView` renders them as adjacent rows that way, and `DashboardCards`,
-    /// `TodayCustomizationMetadata`, `MetricCatalog` and this extension's own Live Activity all agree.
-    /// The two were inverted here from #1022 until #1795 reported it.
-    ///
-    /// The inversion was an easy one to make and is worth naming so it is not "corrected" back:
-    /// `waveform.path.ecg` IS the right symbol for Live HR as a FEATURE — `RootView`, `RootTabView` and
-    /// `HomeScreenQuickActions` all use it for the Live screen. As a METRIC icon it belongs to HRV, and
-    /// this footer is the one place that renders both metrics side by side, where the collision is the
-    /// entire problem: nothing here carries a text label, so the glyph is the only thing naming a number.
-    private func vitalsFooter(compact: Bool) -> some View {
-        HStack {
-            vital(symbol: "heart.fill", text: snap.bpm.map(String.init),
-                  name: "Heart rate", spoken: snap.bpm.map { "\($0) beats per minute" })
-            Spacer()
-            if !compact, let hrv = snap.hrv {
-                vital(symbol: "waveform.path.ecg", text: "\(hrv)",
-                      name: "Heart rate variability", spoken: "\(hrv) milliseconds")
-                Spacer()
+    /// `name` and `spoken` keep VoiceOver from reading an abbreviation and a spelled-out unit.
+    private func statRow(_ label: LocalizedStringKey, value: String?, unit: String,
+                         name: LocalizedStringKey, spoken: String?) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 3) {
+            Text(label)
+                .font(StrandFont.rounded(14, weight: .medium))
+                .foregroundStyle(StrandPalette.textSecondary)
+            Spacer(minLength: 8)
+            Text(value ?? "–")
+                .font(StrandFont.rounded(18, weight: .semibold))
+                .foregroundStyle(value == nil ? StrandPalette.textTertiary : StrandPalette.textPrimary)
+            if value != nil {
+                Text(verbatim: unit)
+                    .font(StrandFont.rounded(12, weight: .medium))
+                    .foregroundStyle(StrandPalette.textSecondary)
             }
-            if !snap.bonded {
-                Image(systemName: "antenna.radiowaves.left.and.right.slash")
-                    .foregroundStyle(ScoreRamp.charge(0).tip)
-                    .accessibilityLabel(Text("Disconnected"))
-            }
-            vital(symbol: "battery.50", text: snap.batteryPct.map { "\($0)%" },
-                  name: "Strap battery", spoken: snap.batteryPct.map { "\($0) percent" })
         }
-        .font(StrandFont.rounded(12, weight: .semibold))
-        .foregroundStyle(StrandPalette.textSecondary)
-        .labelStyle(.titleAndIcon)
-    }
-
-    /// One footer vital. `spoken` is carried separately from the rendered `text` because VoiceOver gets
-    /// neither of the two things a sighted reader uses here: the glyph that names the metric, and the
-    /// unit, which the footer shows for none of them. Without this a reader hears "58", "64", "84 percent"
-    /// — three anonymous numbers. Same reasoning as `accessoryScore`, which #1715 fixed for the lock
-    /// screen; this footer predates it.
-    ///
-    /// Plain literals rather than `String(localized:)`, for the reason spelled out on `accessoryScore`:
-    /// this extension does not carry the app's string catalog, so `String(localized:)` would look
-    /// localized and render English anyway.
-    private func vital(symbol: String, text: String?, name: LocalizedStringKey, spoken: String?) -> some View {
-        Label(text ?? "–", systemImage: symbol)
-            // Collapse first, like `accessoryScore` and `WidgetScoreRing` already do. A `Label` under
-            // `.titleAndIcon` renders an image beside a text, so without this the bare number stays its
-            // own element and whether the label below wins is SwiftUI container semantics rather than
-            // something this file decides. Every other labelled graphic here ignores its children.
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(name))
-            .accessibilityValue(Text(spoken ?? "No data"))
-    }
-
-    /// One labelled stat in the large grid — value over a caption, equal-width so the columns align.
-    ///
-    /// `name` and `spoken` exist because the on-screen caption is abbreviated for width and the unit is a
-    /// separate view: read as-is, VoiceOver produces "64", "ms", "HRV" — three fragments, value before
-    /// label, with "ms" and "bpm" spelled out letter by letter. Collapsing to one element lets the cell
-    /// speak "Heart rate variability, 64 milliseconds". `spoken` falls back to the rendered value rather
-    /// than to "No data", so a caller that omits it degrades to the old reading instead of lying.
-    private func statCell(_ label: LocalizedStringKey, value: String?, unit: String? = nil,
-                          tint: Color = StrandPalette.textPrimary,
-                          name: LocalizedStringKey? = nil, spoken: String? = nil) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(alignment: .firstTextBaseline, spacing: 2) {
-                Text(value ?? "–")
-                    .font(.system(size: 20, weight: .semibold, design: .rounded))
-                    .foregroundStyle(value == nil ? StrandPalette.textTertiary : tint)
-                if let unit, value != nil {
-                    Text(unit).font(.caption2).foregroundStyle(StrandPalette.textTertiary)
-                }
-            }
-            Text(label).font(StrandFont.rounded(11, weight: .semibold)).foregroundStyle(StrandPalette.textSecondary)
-                .lineLimit(1).minimumScaleFactor(0.7)
+        .lineLimit(1)
+        .frame(maxHeight: .infinity)
+        .overlay(alignment: .top) {
+            Rectangle().fill(StrandPalette.textPrimary.opacity(0.08)).frame(height: 0.5)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(name ?? label))
-        .accessibilityValue(Text(spoken ?? value ?? "No data"))
+        .accessibilityLabel(Text(name))
+        .accessibilityValue(Text(spoken ?? "No data"))
     }
 }
 
@@ -359,7 +274,7 @@ struct NOOPWidget: Widget {
         StaticConfiguration(kind: kind, provider: NOOPProvider()) { entry in
             if #available(iOS 17.0, *) {
                 NOOPWidgetView(entry: entry)
-                    .containerBackground(for: .widget) { WidgetSky(date: entry.date) }
+                    .containerBackground(for: .widget) { WidgetSurface() }
             } else {
                 NOOPWidgetView(entry: entry)
                     .padding()
@@ -367,7 +282,7 @@ struct NOOPWidget: Widget {
             }
         }
         .configurationDisplayName("NOOP")
-        .description("Charge, Effort and Rest as score rings, plus live HR and strap battery at a glance.")
+        .description("Charge, Effort and Rest as score rings.")
         .supportedFamilies([
             .systemSmall, .systemMedium, .systemLarge,
             .accessoryCircular, .accessoryInline, .accessoryRectangular

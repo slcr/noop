@@ -72,23 +72,6 @@ private struct StressCurveShape: Shape {
     }
 }
 
-/// The hours sitting in the HIGH band, dotted above the line as the screen marks them.
-private struct StressHighDotsShape: Shape {
-    let series: [StressPoint]
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        let r: CGFloat = 2
-        for p in StressTrace.highPoints(series, width: rect.width, height: rect.height) {
-            // Lifted clear of the stroke so a dot is never half-hidden under the line it marks.
-            let y = max(p.y - 5, r)
-            path.addEllipse(in: CGRect(x: min(max(p.x, r), rect.maxX - r) - r, y: y - r,
-                                       width: r * 2, height: r * 2))
-        }
-        return path
-    }
-}
-
 /// The stretches the motion gate masked, marked along the base rather than scored.
 private struct StressMovingMarksShape: Shape {
     let series: [StressPoint]
@@ -118,6 +101,7 @@ private struct StressMovingMarksShape: Shape {
 
 struct StressWidgetView: View {
     let entry: StressEntry
+    @Environment(\.colorScheme) private var scheme
     /// Resolved on read, so a curve scored for a day that is over is dropped rather than drawn. Measured
     /// from `entry.date` rather than `Date()` because WidgetKit renders an entry at ITS date, which is
     /// the same reasoning the heart-rate widget's prune follows.
@@ -132,75 +116,44 @@ struct StressWidgetView: View {
     private var steady: ScoreRamp { .age(.younger) }
     private var tense: ScoreRamp { .effort }
 
-    /// Vertical, because `StressTrace.segments` maps the score onto Y off a FIXED domain: height already
-    /// encodes level, so one top-to-bottom gradient paints every run the colour its own score deserves.
-    /// The screen's ramp read upward.
-    private var rampGradient: LinearGradient {
-        LinearGradient(colors: [tense.tip, steady.tip, calm.tip], startPoint: .top, endPoint: .bottom)
-    }
-
-    private var level: (ramp: ScoreRamp, name: LocalizedStringKey) {
+    private var level: (ramp: ScoreRamp, name: String) {
         switch latest ?? 0 {
-        case ..<1: return (calm, "LOW")
-        case ..<StressTrace.highBandFloor: return (steady, "MEDIUM")
-        default: return (tense, "HIGH")
+        case ..<1: return (calm, String(localized: "LOW"))
+        case ..<StressTrace.highBandFloor: return (steady, String(localized: "MEDIUM"))
+        default: return (tense, String(localized: "HIGH"))
         }
     }
 
     private var readout: some View {
-        VStack(spacing: 0) {
-            WidgetRing(value: latest.map { StressTrace.formatLevel($0) } ?? "—",
-                       fraction: latest.map { $0 / StressTrace.domainMax },
-                       ramp: level.ramp, showsPercent: false)
-                .padding(.bottom, 4)
-            Text("Stress")
-                .font(StrandFont.rounded(18, weight: .bold))
-                .foregroundStyle(StrandPalette.textPrimary)
-            if latest != nil {
-                Text(level.name)
-                    .font(StrandFont.rounded(11, weight: .semibold))
-                    .foregroundStyle(StrandPalette.textPrimary.opacity(0.75))
-            }
-        }
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
-        .frame(width: 112)
-        .frame(maxHeight: .infinity)
+        RingReadout(symbol: "brain.head.profile", fraction: latest.map { $0 / StressTrace.domainMax },
+                    ramp: level.ramp, headline: String(localized: "Stress"), caption: latest.map { _ in level.name.localizedCapitalized })
+            .frame(width: 112)
     }
 
-    @ViewBuilder private var panel: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            if let stats, let peak = stats.peak.level {
-                HStack(spacing: 4) {
-                    Text("Peak").font(StrandFont.rounded(13, weight: .bold)).foregroundStyle(StrandPalette.textPrimary)
-                    Spacer(minLength: 4)
-                    // Data, not copy: the only word with a translation is "Peak".
-                    Text(verbatim: StressTrace.formatLevel(peak) + " · " + Date(timeIntervalSince1970: TimeInterval(stats.peak.ts))
-                        .formatted(date: .omitted, time: .shortened))
-                        .foregroundStyle(StrandPalette.textSecondary)
-                }
-                StressCurveChart(series: series, ramp: rampGradient, fillTint: steady.tip, dotTint: tense.tip)
-                StressTimeAxis(series: series)
+    private var curve: some View {
+        VStack(spacing: 8) {
+            if stats != nil {
+                StressCurveChart(series: series, tint: level.ramp.mark(scheme))
+                WidgetTimeSpan(ticks: StressTrace.timeTicks(series))
             } else {
                 Text("No stress reading yet today")
-                    .foregroundStyle(StrandPalette.textSecondary)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .font(StrandFont.rounded(11, weight: .semibold))
-        .padding(10)
-        .widgetPanel()
+        .font(StrandFont.rounded(11, weight: .medium))
+        .foregroundStyle(StrandPalette.textSecondary)
+        .padding(.vertical, 6)
     }
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 20) {
             readout
-            panel
+            curve
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityText)
-        .widgetCanvas { WidgetScene(name: "widgetDesert") }
+        .widgetCanvas { WidgetSurface(tint: level.ramp.tip) }
     }
 
     /// One spoken sentence rather than a run of loose numbers, the same choice the heart-rate widget
@@ -219,16 +172,14 @@ struct StressWidgetView: View {
     }
 }
 
-/// The chart: fill, stroke, high-band dots, and the movement strip beneath them.
+/// The chart: fill, stroke, and the movement strip beneath them.
 ///
 /// The marks get their OWN row rather than a reserved band inside the chart's coordinate space:
 /// a `VStack` gives each part its own rect and the arithmetic
 /// disappears.
 private struct StressCurveChart: View {
     let series: [StressPoint]
-    let ramp: LinearGradient
-    let fillTint: Color
-    let dotTint: Color
+    let tint: Color
 
     private var hasMarks: Bool { series.contains(where: \.moving) }
 
@@ -237,42 +188,20 @@ private struct StressCurveChart: View {
             ZStack {
                 StressCurveShape(series: series, filled: true)
                     .fill(LinearGradient(
-                        colors: [fillTint.opacity(0.3), fillTint.opacity(0)],
+                        colors: [tint.opacity(0.16), tint.opacity(0)],
                         startPoint: .top, endPoint: .bottom,
                     ))
                 StressCurveShape(series: series, filled: false)
-                    .stroke(ramp, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-                StressHighDotsShape(series: series)
-                    .fill(dotTint)
+                    .stroke(tint, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
             }
+            .widgetAccentable()
             if hasMarks {
                 StressMovingMarksShape(series: series)
-                    .fill(StrandPalette.textSecondary.opacity(0.45))
+                    .fill(StrandPalette.textSecondary.opacity(0.3))
                     .frame(height: 3)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-}
-
-private struct StressTimeAxis: View {
-    let series: [StressPoint]
-
-    var body: some View {
-        let ticks = StressTrace.timeTicks(series)
-        // One instant pinned to the left edge reads as a stray rather than an axis, so it waits for a
-        // span to label.
-        if ticks.count >= 2 {
-            HStack {
-                ForEach(Array(ticks.enumerated()), id: \.offset) { i, ts in
-                    Text(Date(timeIntervalSince1970: TimeInterval(ts)),
-                         format: .dateTime.hour().minute())
-                        .font(StrandFont.rounded(9, weight: .semibold))
-                        .foregroundStyle(StrandPalette.textSecondary)
-                    if i < ticks.count - 1 { Spacer(minLength: 0) }
-                }
-            }
-        }
     }
 }
 

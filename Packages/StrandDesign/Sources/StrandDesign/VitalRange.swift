@@ -152,12 +152,12 @@ public struct VitalRangeRow: View {
 }
 
 /// The vitals side by side on upright rails. Every rail puts its own usual range in the middle half, so
-/// one soft band runs behind them all and a glance shows which dot has left it.
+/// one soft band runs behind them all. Only a dot that has left it takes a colour.
 public struct VitalRails: View {
     private let items: [VitalRangeItem]
     private let railHeight: CGFloat
     private let large: Bool
-    /// For renderings that keep only opacity: no plates, and the reading stands out by brightness.
+    /// For renderings that keep only opacity: the reading stands out by brightness.
     private let flat: Bool
     @Environment(\.colorScheme) private var scheme
 
@@ -172,37 +172,30 @@ public struct VitalRails: View {
 
     private var rails: some View {
         Canvas { context, size in
-            let width: CGFloat = large ? 34 : 26
             let step = size.width / CGFloat(max(1, items.count))
             let inset = DashboardMarker.reach
             let length = size.height - 2 * inset
-            for index in items.indices {
-                let x = step * (CGFloat(index) + 0.5)
-                let rail = Path(roundedRect: CGRect(x: x - width / 2, y: 0, width: width, height: size.height),
-                                cornerRadius: width / 2)
-                context.fill(rail, with: .color(NoopVisualStyle.surface.opacity(flat ? 0.12 : scheme == .dark ? 0.55 : 0.7)))
-            }
             for (index, item) in items.enumerated() {
                 let x = step * (CGFloat(index) + 0.5)
-                let track: CGFloat = large ? 12 : 9
+                let track: CGFloat = large ? 10 : 7
                 func bar(_ from: CGFloat, _ to: CGFloat, _ color: Color) {
                     let rect = CGRect(x: x - track / 2, y: inset + length * from + 1.5,
                                       width: track, height: length * (to - from) - 3)
                     context.fill(Path(roundedRect: rect, cornerRadius: min(track, rect.height) / 2), with: .color(color))
                 }
-                let quiet = ink.secondary.opacity(0.18)
+                let quiet = ink.secondary.opacity(0.12)
                 guard let range = item.range, let state = item.state else {
                     bar(0, 1, quiet)
                     continue
                 }
                 bar(0, 0.25, quiet)
-                bar(0.25, 0.75, ink.green.opacity(flat ? 0.4 : state == .within ? 0.85 : 0.35))
+                bar(0.25, 0.75, ink.secondary.opacity(flat ? 0.5 : 0.35))
                 bar(0.75, 1, quiet)
                 let y = inset + length * (1 - DashboardRange.position(item.value, in: range))
                 if flat {
                     context.fill(Path(ellipseIn: CGRect(x: x - 7, y: y - 7, width: 14, height: 14)), with: .color(.white))
                 } else {
-                    DashboardMarker.draw(&context, at: CGPoint(x: x, y: y), tint: state.color(ink))
+                    DashboardMarker.draw(&context, at: CGPoint(x: x, y: y), tint: state == .within ? ink.primary : state.color(ink))
                 }
             }
         }

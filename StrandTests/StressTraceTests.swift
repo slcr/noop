@@ -166,28 +166,6 @@ final class StressTraceTests: XCTestCase {
         XCTAssertEqual(spans[0].lowerBound, 0, accuracy: 0.001)
     }
 
-    // MARK: - the high band
-
-    func testOnlyHoursAtOrAboveTheHighBandGetADot() {
-        let day = [at(0, 1.0), at(1, 1.9), at(2, 2.0), at(3, 2.8), at(4, nil)]
-        // 2.0 is the floor itself, so it counts; 1.9 does not.
-        XCTAssertEqual(StressTrace.highPoints(day, width: 100, height: 100).count, 2)
-    }
-
-    func testADotLandsOnItsOwnVertex() {
-        let day = [at(0, 0.5), at(1, 2.5)]
-        let vertex = StressTrace.segments(day, width: 100, height: 100)[0][1]
-        let dot = StressTrace.highPoints(day, width: 100, height: 100)[0]
-        // Dot and line are placed by the same rule, so a nudge to one cannot leave the other behind.
-        // The view lifts the dot above the stroke; the geometry must agree exactly.
-        XCTAssertEqual(vertex.x, dot.x, accuracy: 0.001)
-        XCTAssertEqual(vertex.y, dot.y, accuracy: 0.001)
-    }
-
-    func testACalmDayGetsNoDotsAtAll() {
-        XCTAssertTrue(StressTrace.highPoints([at(0, 0.4), at(1, 1.2)], width: 100, height: 100).isEmpty)
-    }
-
     // MARK: - stats
 
     func testMeanCoversScoredHoursOnlyAndPeakIsTheHighestOfThem() throws {

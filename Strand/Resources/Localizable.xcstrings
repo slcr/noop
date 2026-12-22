@@ -275747,64 +275747,6 @@
         }
       }
     },
-    "Charge, Effort and Rest as score rings, plus live HR and strap battery at a glance.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Energie, Belastung und Erholung als Ringe, dazu Live-Puls und Strap-Akku."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Carga, esfuerzo y descanso en anillos, con la frecuencia cardíaca en vivo y la batería de la banda."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Charge, effort et repos en anneaux, avec le pouls en direct et la batterie du bracelet."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Carica, sforzo e riposo come anelli, con battito in tempo reale e batteria della fascia."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Carga, esforço e descanso em anéis, com a frequência cardíaca em direto e a bateria da banda."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Заряд, усилие и отдых в виде колец, а также текущий пульс и заряд браслета."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "以圆环显示能量、消耗和休息，并附实时心率和手环电量。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "以圓環顯示能量、消耗與休息，並附即時心率和手環電量。"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Energia, wysiłek i odpoczynek jako pierścienie oraz tętno na żywo i bateria opaski."
-          }
-        }
-      }
-    },
     "Today's coaching brief at a glance. Tap to open Coach.": {
       "localizations": {
         "de": {
@@ -307924,6 +307866,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "時間"
+          }
+        }
+      }
+    },
+    "Charge, Effort and Rest as score rings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Energie, Belastung und Erholung als Ringe."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carga, esfuerzo y descanso en anillos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charge, effort et repos en anneaux."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carica, sforzo e riposo come anelli."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carga, esforço e descanso em anéis."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заряд, усилие и отдых в виде колец."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以圆环显示能量、消耗和休息。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以圓環顯示能量、消耗與休息。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Energia, wysiłek i odpoczynek jako pierścienie."
           }
         }
       }

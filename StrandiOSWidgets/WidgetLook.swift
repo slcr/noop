@@ -2,42 +2,35 @@ import SwiftUI
 import StrandDesign
 import WidgetKit
 
-// What makes a widget look like the app: Today's sky or one of the score scenes behind it, raised score
-// rings, and frosted panels. On a tinted or clear Home Screen the system keeps only opacity, so plates and
-// panels fade back there and the content stays readable.
+// What makes a widget look like the app without competing with the Home Screen around it: the app's card
+// surface with its slight grain, a faint glow in the widget's one colour, and the raised score rings. On a
+// tinted or clear Home Screen the system drops the surface and keeps only opacity.
 
-/// Today's sky at the entry's hour.
-struct WidgetSky: View {
-    let date: Date
+/// The app's card surface with a faint glow of the widget's own colour behind the main reading.
+struct WidgetSurface: View {
+    var tint: Color?
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        let clock = Calendar.current.dateComponents([.hour, .minute], from: date)
-        let hour = Double(clock.hour ?? 12) + Double(clock.minute ?? 0) / 60
         ZStack {
-            StrandPalette.surfaceBase
-            // Twice as tall as the widget, so the wash is still strong at the lower edge.
-            GeometryReader { geo in
-                OrbitSky(hour: hour, ready: false)
-                    .frame(width: geo.size.width, height: geo.size.height * 1.7)
+            StrandPalette.surfaceRaised
+            if let tint {
+                GeometryReader { geo in
+                    RadialGradient(colors: [tint.opacity(scheme == .dark ? 0.13 : 0.10), tint.opacity(0)],
+                                   center: .topLeading, startRadius: 0,
+                                   endRadius: min(geo.size.width, geo.size.height) * 1.3)
+                }
             }
             AtmosphericGrainOverlay(fadesBottom: false)
         }
     }
 }
 
-/// A score scene.
-struct WidgetScene: View {
-    let name: String
-    @Environment(\.colorScheme) private var scheme
-
-    var body: some View {
-        Color.clear
-            .overlay { Image(name).resizable().aspectRatio(contentMode: .fill) }
-            .clipped()
-            // The headline sits on the busiest part of the night scenes, so they deepen toward the foot.
-            .overlay(LinearGradient(colors: [.clear, .black.opacity(scheme == .dark ? 0.6 : 0)],
-                                    startPoint: .center, endPoint: .bottom))
-            .overlay(AtmosphericGrainOverlay(fadesBottom: false))
+extension ScoreRamp {
+    /// The single colour a widget draws its marks in: the ramp's tip, or its brighter middle step where a
+    /// deep tip would sink into the dark surface.
+    func mark(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? colors[colors.count / 2] : tip
     }
 }
 
@@ -46,15 +39,25 @@ struct WidgetRing: View {
     let value: String
     let fraction: Double?
     let ramp: ScoreRamp
-    var showsPercent = true
+    /// Stands in for the number where the headline under the ring already gives it.
+    var symbol: String?
     /// Set for a small ring: the plate is drawn at Today's size and scaled, so its proportions hold.
     var diameter: CGFloat?
     @Environment(\.widgetRenderingMode) private var mode
+    @Environment(\.colorScheme) private var scheme
 
     @ViewBuilder private var ring: some View {
-        ScoreRing(value: value, fraction: fraction, ramp: ramp, showsPercent: showsPercent,
+        ScoreRing(value: value, fraction: fraction, ramp: ramp, showsPercent: false,
                   floating: mode == .fullColor)
             .widgetAccentable()
+            .overlay {
+                if let symbol {
+                    Image(systemName: symbol)
+                        .font(.system(size: 24, weight: .semibold))
+                        .foregroundStyle(ramp.mark(scheme))
+                        .accessibilityHidden(true)
+                }
+            }
     }
 
     var body: some View {
@@ -80,8 +83,7 @@ struct WidgetDisc: View {
         let full = mode == .fullColor
         Image(systemName: symbol)
             .font(.system(size: diameter * 0.42, weight: .semibold))
-            .foregroundStyle(LinearGradient(colors: [tint.opacity(0.65), tint], startPoint: .topLeading,
-                                            endPoint: .bottomTrailing))
+            .foregroundStyle(tint)
             .widgetAccentable()
             .frame(width: diameter, height: diameter)
             .background {
@@ -96,36 +98,23 @@ struct WidgetDisc: View {
     }
 }
 
-private struct WidgetPanel: ViewModifier {
-    @Environment(\.widgetRenderingMode) private var mode
-
-    func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
-        content.background {
-            shape.fill(NoopVisualStyle.surface.opacity(mode == .fullColor ? 0.76 : 0.12))
-                .overlay(shape.strokeBorder(Color.white.opacity(mode == .fullColor ? 0.18 : 0), lineWidth: 0.5))
-        }
-    }
-}
-
 extension View {
-    func widgetPanel() -> some View { modifier(WidgetPanel()) }
-
     /// Fills the widget edge to edge; the widget must disable its content margins.
     func widgetCanvas<B: View>(@ViewBuilder _ background: () -> B) -> some View {
         frame(maxWidth: .infinity, maxHeight: .infinity)
-            .padding(12)
+            .padding(16)
             .containerBackground(for: .widget, content: background)
     }
 }
 
-/// Seven days as upright rails that fill toward the target. A day that reached it is full and glows.
+/// Seven days as upright bars that fill toward the target. Today is at full strength, the rest recede.
 struct WeekRails: View {
     /// Oldest first, today last. nil is a day without a reading.
     let values: [Int?]
     let target: Int
     let ramp: ScoreRamp
     let endingOn: Date
+    @Environment(\.colorScheme) private var scheme
 
     private func letter(_ index: Int) -> String {
         let calendar = Calendar.current
@@ -139,21 +128,14 @@ struct WeekRails: View {
                 let share = values[index].map { min(1, Double($0) / Double(max(1, target))) }
                 VStack(spacing: 4) {
                     GeometryReader { geo in
-                        let width = min(18, geo.size.width - 6)
+                        let width = min(14, geo.size.width - 6)
                         ZStack(alignment: .bottom) {
-                            Capsule().fill(StrandPalette.textPrimary.opacity(0.08))
+                            Capsule().fill(StrandPalette.textPrimary.opacity(0.06))
                             if let share {
                                 Capsule()
-                                    .fill(LinearGradient(colors: ramp.colors.reversed(), startPoint: .bottom, endPoint: .top))
+                                    .fill(ramp.mark(scheme).opacity(index == 6 ? 1 : 0.38))
                                     .frame(height: max(width, geo.size.height * share))
-                                    .shadow(color: ramp.tip.opacity(share >= 1 ? 0.55 : 0), radius: 4)
-                            }
-                            if let share, share >= 1 {
-                                Image(systemName: "checkmark")
-                                    .font(.system(size: 8, weight: .heavy))
-                                    .foregroundStyle(.white)
-                                    .frame(width: width, height: width)
-                                    .frame(maxHeight: .infinity, alignment: .top)
+                                    .widgetAccentable()
                             }
                         }
                         .frame(width: width)
@@ -166,5 +148,27 @@ struct WeekRails: View {
             }
         }
         .accessibilityHidden(true)
+    }
+}
+
+/// When a chart starts and ends.
+struct WidgetTimeSpan: View {
+    let ticks: [Int64]
+
+    var body: some View {
+        // One instant pinned to the left edge reads as a stray, so it waits for a span to label.
+        if ticks.count >= 2, let first = ticks.first, let last = ticks.last {
+            HStack {
+                label(first)
+                Spacer(minLength: 4)
+                label(last)
+            }
+            .font(StrandFont.rounded(11, weight: .medium))
+            .foregroundStyle(StrandPalette.textSecondary)
+        }
+    }
+
+    private func label(_ ts: Int64) -> Text {
+        Text(Date(timeIntervalSince1970: TimeInterval(ts)), format: .dateTime.hour().minute())
     }
 }

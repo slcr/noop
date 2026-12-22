@@ -9,30 +9,63 @@ private func duration(_ minutes: Int) -> String {
     Duration.seconds(minutes * 60).formatted(.units(allowed: [.hours, .minutes], width: .narrow))
 }
 
-/// The ring with its headline and one line under it, the way the app's score pages open.
-private struct RingReadout: View {
-    let percent: Double?
+/// The ring around the metric's symbol, its number, and one quiet line under it.
+struct RingReadout: View {
+    let symbol: String
+    let fraction: Double?
     let ramp: ScoreRamp
     let headline: String
     let caption: String?
 
     var body: some View {
         VStack(spacing: 0) {
-            WidgetRing(value: percent.map { "\(Int(($0 * 100).rounded()))" } ?? "—", fraction: percent, ramp: ramp)
-                .padding(.bottom, 4)
+            WidgetRing(value: "", fraction: fraction, ramp: ramp, symbol: symbol)
+                .padding(.bottom, 6)
             Text(headline)
                 .font(StrandFont.rounded(20, weight: .bold))
                 .foregroundStyle(StrandPalette.textPrimary)
             if let caption {
                 Text(caption)
-                    .font(StrandFont.rounded(11, weight: .semibold))
-                    .foregroundStyle(StrandPalette.textPrimary.opacity(0.85))
+                    .font(StrandFont.rounded(11, weight: .medium))
+                    .foregroundStyle(StrandPalette.textSecondary)
             }
         }
         .lineLimit(1)
         .minimumScaleFactor(0.7)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// The night as one stepped line from awake at the top down to deep.
+private struct NightSteps: View {
+    let segments: [SleepGlance.Segment]
+    @Environment(\.colorScheme) private var scheme
+
+    private static let order = ["awake", "rem", "light", "deep"]
+
+    var body: some View {
+        Canvas { context, size in
+            guard let end = segments.map(\.end).max(), end > 0 else { return }
+            let stroke: CGFloat = 2.5
+            var line = Path()
+            var last: Int?
+            for segment in segments.sorted(by: { $0.start < $1.start }) {
+                guard let level = Self.order.firstIndex(of: segment.stage) else { continue }
+                func point(_ second: Int) -> CGPoint {
+                    CGPoint(x: stroke / 2 + (size.width - stroke) * CGFloat(second) / CGFloat(end),
+                            y: stroke / 2 + (size.height - stroke) * CGFloat(level) / CGFloat(Self.order.count - 1))
+                }
+                // A stretch without a stage stays a gap; nothing was measured there.
+                if last == segment.start { line.addLine(to: point(segment.start)) } else { line.move(to: point(segment.start)) }
+                line.addLine(to: point(segment.end))
+                last = segment.end
+            }
+            context.stroke(line, with: .color(ScoreRamp.rest.mark(scheme)),
+                           style: StrokeStyle(lineWidth: stroke, lineCap: .round, lineJoin: .round))
+        }
+        .widgetAccentable()
+        .accessibilityHidden(true)
     }
 }
 
@@ -45,7 +78,7 @@ struct SleepWidgetView: View {
     private var sleep: SleepGlance? { entry.snapshot.currentSleep(now: entry.date) }
 
     private func readout(_ sleep: SleepGlance?) -> some View {
-        RingReadout(percent: sleep.map { Double($0.asleepMin) / Double(max(1, $0.needMin)) }, ramp: .rest,
+        RingReadout(symbol: "moon.fill", fraction: sleep.map { Double($0.asleepMin) / Double(max(1, $0.needMin)) }, ramp: .rest,
                     headline: sleep.map { duration($0.asleepMin) } ?? String(localized: "Sleep"),
                     caption: sleep.map(balance) ?? String(localized: "No sleep tracked last night"))
     }
@@ -57,61 +90,29 @@ struct SleepWidgetView: View {
                            : String(localized: "\(duration(minutes)) over need")
     }
 
-    /// "Last night" only while that is true. The night before is named by its weekday.
-    private func title(_ sleep: SleepGlance) -> String {
-        sleep.day == WidgetSnapshot.localDayNumber(entry.date)
-            ? String(localized: "Last night") : sleep.wake.formatted(.dateTime.weekday(.wide))
-    }
-
-    private func stageTotal(_ stage: SleepStage, _ minutes: Int) -> some View {
-        VStack(spacing: 1) {
-            HStack(spacing: 4) {
-                Circle().fill(StrandPalette.sleepStageColor(stage, palette: .noop)).frame(width: 7, height: 7)
-                Text(stage.label)
-            }
-            Text(duration(minutes)).foregroundStyle(StrandPalette.textPrimary)
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "\(stage.label), \(duration(minutes))"))
-    }
-
-    private func nightPanel(_ sleep: SleepGlance) -> some View {
+    private func night(_ sleep: SleepGlance) -> some View {
         VStack(spacing: 8) {
-            Text(title(sleep))
-                .font(StrandFont.rounded(13, weight: .bold))
-                .foregroundStyle(StrandPalette.textPrimary)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            // The night before last is named, so it cannot pass for last night.
+            if sleep.day != WidgetSnapshot.localDayNumber(entry.date) {
+                Text(sleep.wake, format: .dateTime.weekday(.wide))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
             if sleep.segments.isEmpty {
                 Spacer(minLength: 0)
             } else {
-                Hypnogram(intervals: sleep.segments.compactMap { segment in
-                    SleepStage(rawValue: segment.stage).map {
-                        SleepInterval(stage: $0, start: TimeInterval(segment.start), end: TimeInterval(segment.end))
-                    }
-                }, height: family == .systemLarge ? 50 : 66, showsStageAxis: false, showsHover: false, smoothingSeconds: 0)
+                NightSteps(segments: sleep.segments)
             }
             HStack {
-                Label { Text(sleep.bed, format: .dateTime.hour().minute()) } icon: { Image(systemName: "moon.zzz.fill") }
+                Text(sleep.bed, format: .dateTime.hour().minute())
                 Spacer(minLength: 4)
-                Label { Text(sleep.wake, format: .dateTime.hour().minute()) } icon: { Image(systemName: "sun.max.fill") }
-            }
-            .labelStyle(.titleAndIcon)
-            if family == .systemLarge {
-                HStack(spacing: 0) {
-                    stageTotal(.deep, sleep.deepMin)
-                    stageTotal(.rem, sleep.remMin)
-                    stageTotal(.light, sleep.lightMin)
-                }
+                Text(sleep.wake, format: .dateTime.hour().minute())
             }
         }
-        .font(StrandFont.rounded(11, weight: .semibold))
+        .font(StrandFont.rounded(11, weight: .medium))
         .foregroundStyle(StrandPalette.textSecondary)
         .lineLimit(1)
         .minimumScaleFactor(0.7)
-        .padding(10)
         .frame(maxHeight: .infinity)
-        .widgetPanel()
     }
 
     var body: some View {
@@ -119,40 +120,32 @@ struct SleepWidgetView: View {
             switch family {
             case .systemMedium:
                 if let sleep {
-                    HStack(spacing: 12) {
+                    HStack(spacing: 20) {
                         readout(sleep).frame(width: 112)
-                        nightPanel(sleep)
+                        night(sleep).padding(.vertical, 6)
                     }
                 } else {
                     readout(nil)
                 }
             case .systemLarge:
-                VStack(spacing: 12) {
-                    if let sleep {
-                        HStack(spacing: 12) {
+                if let sleep {
+                    VStack(spacing: 24) {
+                        HStack(spacing: 20) {
                             readout(sleep).frame(width: 118)
-                            nightPanel(sleep)
+                            night(sleep).padding(.vertical, 6)
                         }
-                        .frame(height: 166)
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text("Last 7 nights")
-                                .font(StrandFont.rounded(13, weight: .bold))
-                                .foregroundStyle(StrandPalette.textPrimary)
-                            WeekRails(values: DayValue.week(sleep.nights, endingOn: sleep.day), target: sleep.needMin,
-                                      ramp: .rest, endingOn: sleep.wake)
-                        }
-                        .padding(12)
-                        .frame(maxHeight: .infinity)
-                        .widgetPanel()
-                    } else {
-                        readout(nil)
+                        .frame(height: 142)
+                        WeekRails(values: DayValue.week(sleep.nights, endingOn: sleep.day), target: sleep.needMin,
+                                  ramp: .rest, endingOn: sleep.wake)
                     }
+                } else {
+                    readout(nil)
                 }
             default:
                 readout(sleep)
             }
         }
-        .widgetCanvas { WidgetScene(name: "widgetLake") }
+        .widgetCanvas { WidgetSurface(tint: ScoreRamp.rest.tip) }
     }
 }
 
@@ -177,38 +170,6 @@ private extension StepsGlance? {
 
 private let stepsRamp = ScoreRamp.age(.younger)
 
-/// The last seven days against the goal, or against the average of the earlier days without one.
-struct StepsWeekPanel: View {
-    let steps: StepsGlance?
-    let date: Date
-
-    private var trailing: Text? {
-        guard steps.week(date)[6] != nil else { return nil }
-        switch steps?.source {
-        case .strap?: return Text("Strap")
-        case .phone?: return Text("Apple Health")
-        case .estimate?: return Text("Estimate")
-        case nil: return nil
-        }
-    }
-
-    var body: some View {
-        VStack(spacing: 8) {
-            HStack {
-                Text("Steps").foregroundStyle(StrandPalette.textPrimary)
-                Spacer(minLength: 4)
-                trailing?
-                    .font(StrandFont.rounded(11, weight: .medium))
-                    .foregroundStyle(StrandPalette.textSecondary)
-            }
-            .font(StrandFont.rounded(13, weight: .bold))
-            WeekRails(values: steps.week(date), target: steps.target(date) ?? 1, ramp: stepsRamp, endingOn: date)
-        }
-        .padding(10)
-        .widgetPanel()
-    }
-}
-
 struct StepsWidgetView: View {
     @Environment(\.widgetFamily) private var family
     let entry: NOOPEntry
@@ -229,22 +190,25 @@ struct StepsWidgetView: View {
             caption = String(localized: "No steps yet today")
         }
         let share = today.flatMap { today in target.map { Double(today) / Double(max(1, $0)) } }
-        return RingReadout(percent: share, ramp: stepsRamp,
+        return RingReadout(symbol: "figure.walk", fraction: share, ramp: stepsRamp,
                            headline: today?.formatted() ?? String(localized: "Steps"), caption: caption)
     }
 
     var body: some View {
         Group {
             if family == .systemMedium {
-                HStack(spacing: 12) {
+                HStack(spacing: 20) {
                     readout.frame(width: 112)
-                    StepsWeekPanel(steps: steps, date: entry.date)
+                    // Measured against the goal, or the average of the earlier days without one.
+                    WeekRails(values: steps.week(entry.date), target: steps.target(entry.date) ?? 1,
+                              ramp: stepsRamp, endingOn: entry.date)
+                        .padding(.vertical, 6)
                 }
             } else {
                 readout
             }
         }
-        .widgetCanvas { WidgetScene(name: "widgetMeadow") }
+        .widgetCanvas { WidgetSurface(tint: stepsRamp.tip) }
     }
 }
 
@@ -310,8 +274,7 @@ struct VitalsWidgetView: View {
                 }
             }
         }
-        .padding(large ? 6 : 2)
-        .widgetCanvas { WidgetSky(date: entry.date) }
+        .widgetCanvas { WidgetSurface() }
     }
 }
 

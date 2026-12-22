@@ -103,13 +103,11 @@ struct CoachBriefWidgetView: View {
 
     private var small: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 6) {
-                WidgetDisc(symbol: "sparkles", tint: NoopVisualStyle.iconViolet, diameter: 26)
-                Text("Coach Brief")
-                    .font(StrandFont.rounded(14, weight: .bold))
-                    .foregroundStyle(StrandPalette.textPrimary)
-                Spacer(minLength: 0)
-            }
+            Image(systemName: "sparkles")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(NoopVisualStyle.iconViolet)
+                .widgetAccentable()
+                .accessibilityLabel(Text("Coach Brief"))
             if entry.briefText == nil {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("No brief yet")
@@ -128,16 +126,9 @@ struct CoachBriefWidgetView: View {
                     .minimumScaleFactor(0.85)
                     .layoutPriority(1)
             }
-            Spacer(minLength: 0)
-            if let date = entry.briefDate {
-                Text(date, format: .dateTime.hour().minute())
-                    .font(StrandFont.rounded(10, weight: .semibold))
-                    .foregroundStyle(StrandPalette.textSecondary)
-                    .monospacedDigit()
-            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .padding(12)
+        .padding(16)
     }
 
     // MARK: - Text helpers
@@ -166,7 +157,7 @@ struct CoachBriefWidget: Widget {
         StaticConfiguration(kind: Self.kind, provider: CoachBriefProvider()) { entry in
             if #available(iOS 17.0, *) {
                 CoachBriefWidgetView(entry: entry)
-                    .containerBackground(for: .widget) { WidgetSky(date: entry.date) }
+                    .containerBackground(for: .widget) { WidgetSurface(tint: NoopVisualStyle.iconViolet) }
             } else {
                 CoachBriefWidgetView(entry: entry)
                     .padding()

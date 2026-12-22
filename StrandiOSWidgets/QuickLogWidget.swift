@@ -41,17 +41,7 @@ struct QuickLogProvider: AppIntentTimelineProvider {
 
 struct QuickLogWidgetView: View {
     @Environment(\.widgetFamily) private var family
-    @Environment(\.widgetRenderingMode) private var mode
     let entry: QuickLogEntry
-
-    private func tint(for destination: QuickLogDestination) -> Color {
-        switch destination {
-        case .hydration: return NoopVisualStyle.iconCyan
-        case .caffeine:  return NoopVisualStyle.iconOrange
-        case .journal:   return NoopVisualStyle.iconViolet
-        case .workout:   return ScoreRamp.effort.tip
-        }
-    }
 
     var body: some View {
         Group {
@@ -67,17 +57,7 @@ struct QuickLogWidgetView: View {
                     .font(StrandFont.headline)
             default:
                 VStack(spacing: 8) {
-                    WidgetDisc(symbol: entry.destination.symbol, tint: tint(for: entry.destination), diameter: 78)
-                        .overlay(alignment: .bottomTrailing) {
-                            // Its two colours would merge into a blob on a tinted Home Screen.
-                            if mode == .fullColor {
-                                Image(systemName: "plus.circle.fill")
-                                    .font(.system(size: 22, weight: .semibold))
-                                    .symbolRenderingMode(.palette)
-                                    .foregroundStyle(.white, tint(for: entry.destination))
-                                    .accessibilityHidden(true)
-                            }
-                        }
+                    WidgetDisc(symbol: entry.destination.symbol, tint: StrandPalette.accent, diameter: 78)
                     Text(entry.destination.title)
                         .font(StrandFont.rounded(17, weight: .bold))
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -88,7 +68,7 @@ struct QuickLogWidgetView: View {
             }
         }
         .widgetURL(entry.destination.url)
-        .containerBackground(for: .widget) { WidgetSky(date: entry.date) }
+        .containerBackground(for: .widget) { WidgetSurface(tint: StrandPalette.accent) }
     }
 
     private var medium: some View {
@@ -96,7 +76,7 @@ struct QuickLogWidgetView: View {
             ForEach(QuickLogDestination.allCases) { destination in
                 Link(destination: destination.url) {
                     VStack(spacing: 10) {
-                        WidgetDisc(symbol: destination.symbol, tint: tint(for: destination), diameter: 54)
+                        WidgetDisc(symbol: destination.symbol, tint: StrandPalette.accent, diameter: 54)
                         Text(destination.title)
                             .font(StrandFont.rounded(13, weight: .semibold))
                             .foregroundStyle(StrandPalette.textPrimary)
@@ -105,7 +85,6 @@ struct QuickLogWidgetView: View {
                     }
                     .padding(.horizontal, 4)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .widgetPanel()
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

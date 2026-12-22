@@ -111,8 +111,8 @@ struct HeartRateWidgetView: View {
 
     private var readout: some View {
         VStack(spacing: 2) {
-            WidgetDisc(symbol: "heart.fill", tint: accent, diameter: 52)
-                .padding(.bottom, 4)
+            WidgetDisc(symbol: "heart.fill", tint: accent, diameter: 48)
+                .padding(.bottom, 6)
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(shown.bpm.map(String.init) ?? "—")
                     .font(StrandFont.number(32, weight: .bold))
@@ -123,10 +123,11 @@ struct HeartRateWidgetView: View {
                         .foregroundStyle(StrandPalette.textSecondary)
                 }
             }
-            if let updated = entry.snap?.updated, updated != .distantPast {
+            // Only an old reading needs its time; a current one is simply current.
+            if shown.stale, let updated = entry.snap?.updated, updated != .distantPast {
                 Text("Updated \(updated, format: .dateTime.hour().minute())")
-                    .font(StrandFont.rounded(11, weight: .semibold))
-                    .foregroundStyle(StrandPalette.textPrimary.opacity(0.75))
+                    .font(StrandFont.rounded(11, weight: .medium))
+                    .foregroundStyle(StrandPalette.textSecondary)
             }
         }
         .lineLimit(1)
@@ -135,41 +136,31 @@ struct HeartRateWidgetView: View {
         .frame(maxHeight: .infinity)
     }
 
-    private var panel: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text("Heart rate")
-                    .font(StrandFont.rounded(13, weight: .bold))
-                    .foregroundStyle(StrandPalette.textPrimary)
-                Spacer(minLength: 4)
-                if let stats {
-                    Text("Min \(stats.min) • Max \(stats.max)")
-                }
-            }
+    private var trace: some View {
+        VStack(spacing: 8) {
             if series.isEmpty {
                 Text("No heart rate in the last three hours")
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 HrTraceChart(series: series, accent: accent)
-                HrTimeAxis(series: series)
+                WidgetTimeSpan(ticks: HrTrace.timeTicks(series))
             }
         }
-        .font(StrandFont.rounded(11, weight: .semibold))
+        .font(StrandFont.rounded(11, weight: .medium))
         .foregroundStyle(StrandPalette.textSecondary)
         .lineLimit(2)
-        .padding(10)
-        .widgetPanel()
+        .padding(.vertical, 6)
     }
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 20) {
             readout
-            panel
+            trace
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityText)
-        .widgetCanvas { WidgetSky(date: entry.date) }
+        .widgetCanvas { WidgetSurface(tint: accent) }
     }
 
     /// One spoken sentence rather than a run of loose numbers. SwiftUI can combine the whole card, so
@@ -193,34 +184,14 @@ private struct HrTraceChart: View {
         ZStack {
             HrTraceShape(series: series, filled: true)
                 .fill(LinearGradient(
-                    colors: [accent.opacity(0.35), accent.opacity(0)],
+                    colors: [accent.opacity(0.16), accent.opacity(0)],
                     startPoint: .top, endPoint: .bottom,
                 ))
             HrTraceShape(series: series, filled: false)
                 .stroke(accent, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
         }
+        .widgetAccentable()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-}
-
-private struct HrTimeAxis: View {
-    let series: [HrPoint]
-
-    var body: some View {
-        let ticks = HrTrace.timeTicks(series)
-        // One instant pinned to the left edge reads as a stray rather than an axis, so it waits for a
-        // span to label.
-        if ticks.count >= 2 {
-            HStack {
-                ForEach(Array(ticks.enumerated()), id: \.offset) { i, ts in
-                    Text(Date(timeIntervalSince1970: TimeInterval(ts)),
-                         format: .dateTime.hour().minute())
-                        .font(StrandFont.rounded(9, weight: .semibold))
-                        .foregroundStyle(StrandPalette.textSecondary)
-                    if i < ticks.count - 1 { Spacer(minLength: 0) }
-                }
-            }
-        }
     }
 }
 

@@ -150,20 +150,6 @@ public enum StressTrace {
         return out
     }
 
-    /// The scored hours sitting in the HIGH band, for the dots the screen puts above the line.
-    ///
-    /// Mapped through the same placement as `segments`, so a dot lands exactly on its own vertex.
-    public static func highPoints(_ series: [StressPoint], width: CGFloat, height: CGFloat) -> [Pt] {
-        guard let firstPoint = series.first, let lastPoint = series.last,
-              width > 0, height > 0 else { return [] }
-        let t0 = firstPoint.ts
-        let span = CGFloat(lastPoint.ts - t0)
-        return series.compactMap { p in
-            guard let level = p.level, level >= highBandFloor else { return nil }
-            return place(ts: p.ts, level: level, t0: t0, span: span, width: width, height: height)
-        }
-    }
-
     /// The hours masked as movement, grouped into CONTIGUOUS x ranges, for the marks along the base.
     ///
     /// A run rather than a mark per hour, because a run says which STRETCH of the day was masked, and
