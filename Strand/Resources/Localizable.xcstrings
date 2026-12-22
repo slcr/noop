@@ -29977,7 +29977,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": " ANSTRENGUNG"
+            "value": " BELASTUNG"
           }
         },
         "es": {
@@ -32957,7 +32957,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ Handgelenk-Hinweise"
+            "value": "Handgelenk-Hinweise von %@"
           }
         },
         "en": {
@@ -36784,7 +36784,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@: %2$@. Noch nicht genug Geschichte für einen typischen Bereich."
+            "value": "%1$@: %2$@. Noch nicht genug Verlauf für einen typischen Bereich."
           }
         },
         "es": {
@@ -49300,7 +49300,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "7-Nacht-Basislinie %1$lld ms, normal %2$lld zu %3$lld ms%4$@"
+            "value": "7-Nächte-Basislinie %1$lld ms, normal %2$lld bis %3$lld ms%4$@"
           }
         },
         "es": {
@@ -52411,7 +52411,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein Read-Only Plews / Altini am kleinsten Wert während der Änderung deiner nächtlichen HRV: Es zeigt an, ob deine 7-Nächte-HRV-Basislinie über, innerhalb oder unter deinem persönlichen normalen Band liegt. Es ändert nichts anderes - der Energiering ist identisch, ob dieser ein- oder ausgeschaltet ist. Dies ist eine grobe / frühe Prüfung, die noch nicht gegen unterschiedliche reale Daten (n = 1) validiert wurde."
+            "value": "Eine reine Anzeige nach Plews/Altini (kleinste bedeutsame Veränderung) für deine nächtliche HRV: Sie zeigt, ob deine 7-Nächte-Basislinie über, in oder unter deinem persönlichen Normalbereich liegt. Sonst ändert sie nichts: Der Energie-Ring ist derselbe, egal ob das hier an oder aus ist. Früher Test, noch nicht an unterschiedlichen echten Daten geprüft (n = 1)."
           }
         },
         "es": {
@@ -53172,7 +53172,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein transparentes kardiorespiratorisches Rezept, das sich tief und REM besser erholt als das ältere V1-Staging und jetzt standardmäßig ist. Es ändert sich nur, wie bereits erkannte Nächte in Etappen unterteilt sind (Erkennung und Ergebnisse sind unverändert); Schalte es aus, um auf V1 zurückzugreifen. Tritt in den nächsten Nächten inszeniert."
+            "value": "Ein nachvollziehbares Verfahren aus Herz- und Atemdaten, das Tief- und REM-Schlaf besser erkennt als die ältere Einteilung V1 und jetzt Standard ist. Es ändert nur, wie bereits erkannte Nächte in Phasen eingeteilt werden (Erkennung und Werte bleiben gleich). Schalte es aus, um zu V1 zurückzukehren. Gilt ab den nächsten Nächten, die eingeteilt werden."
           }
         },
         "es": {
@@ -56578,7 +56578,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Füge deine Oura-App-Anmeldeinformationen zu OuraSecrets.xcconfig hinzu, um dies zu ermöglichen."
+            "value": "Trage deine Oura-App-Zugangsdaten in OuraSecrets.xcconfig ein, um das zu aktivieren."
           }
         },
         "es": {
@@ -60530,7 +60530,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bewaffnet auf dem gurt selbst, so dass es zu ihrer wachzeit summen kann, auch wenn ihr telefon schläft oder xnoopx geschlossen ist. Sendet den genauen Alarmbefehl, den die offizielle App sendet, bestätigtes Summen auf einem echten WHOOP 4.0 (Community-Wire-Capture + On-Device-Test, #535). Halte einen Backup-Alarm für alles, was du wirklich nicht verpassen kannst."
+            "value": "Der Alarm liegt auf dem Strap selbst. Er kann dich also auch wecken, wenn dein Telefon schläft oder NOOP geschlossen ist. NOOP sendet genau den Alarmbefehl der offiziellen App; auf einem echten WHOOP 4.0 hat er nachweislich vibriert (Mitschnitt aus der Community + Test am Gerät, #535). Stell für alles, was du wirklich nicht verpassen darfst, einen zweiten Wecker."
           }
         },
         "es": {
@@ -60646,7 +60646,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Armiert den Riemen, um zu deiner Weckzeit zu summen, auch wenn NOOP geschlossen ist. Sendet den genauen Alarmbefehl, den die offizielle App sendet, bestätigtes Summen auf einem echten WHOOP 4.0 (Community-Wire-Capture + On-Device-Test, #535). Halte einen Backup-Alarm für alles, was du wirklich nicht verpassen kannst."
+            "value": "Stellt den Strap so, dass er zu deiner Weckzeit vibriert, auch wenn NOOP geschlossen ist. NOOP sendet genau den Alarmbefehl der offiziellen App; auf einem echten WHOOP 4.0 hat er nachweislich vibriert (Mitschnitt aus der Community + Test am Gerät, #535). Stell für alles, was du wirklich nicht verpassen darfst, einen zweiten Wecker."
           }
         },
         "es": {
@@ -60762,7 +60762,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Heute vereinbaren"
+            "value": "„Heute“ anordnen"
           }
         },
         "es": {
@@ -69014,7 +69014,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Broadcast HR von diesem Telefon"
+            "value": "HF von diesem Telefon senden"
           }
         },
         "es": {
@@ -69304,7 +69304,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sendeband HR (Garmin/ANT)"
+            "value": "Strap-HF senden (Garmin/ANT)"
           }
         },
         "es": {
@@ -74183,7 +74183,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Änderung der Zahl"
+            "value": "In Zahl ändern"
           }
         },
         "es": {
@@ -74241,7 +74241,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Änderung zu Ja/Nein"
+            "value": "In Ja/Nein ändern"
           }
         },
         "es": {
@@ -74479,7 +74479,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Charge heute %lld, daher liegt dein Zielbereich bei %lld–%lld bpm."
+            "value": "Deine Energie liegt heute bei %1$lld, daher ist dein Zielbereich %2$lld–%3$lld bpm."
           }
         },
         "es": {
@@ -75355,7 +75355,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ladeskala, von erschöpft bis zum Höchststand"
+            "value": "Energieskala, von erschöpft bis zum Höchststand"
           }
         },
         "es": {
@@ -82637,7 +82637,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mitwirkende"
+            "value": "Einflussfaktoren"
           }
         },
         "es": {
@@ -84331,7 +84331,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gekoppelt"
+            "value": "Zusammengefasst"
           }
         },
         "ru": {
@@ -86281,7 +86281,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Täglicher 0–3-Proxy"
+            "value": "Täglicher 0–3-Näherungswert"
           }
         },
         "es": {
@@ -88779,7 +88779,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Detaillierte Fliesen"
+            "value": "Detaillierte Kacheln"
           }
         },
         "es": {
@@ -92237,7 +92237,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "ANSTRENGUNG"
+            "value": "BELASTUNG"
           }
         },
         "es": {
@@ -92295,7 +92295,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "ANSTRENGUNG IM AUFBAU"
+            "value": "BELASTUNG IM AUFBAU"
           }
         },
         "es": {
@@ -101594,7 +101594,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oura Zugang vergessen"
+            "value": "Oura-Zugang vergessen"
           }
         },
         "es": {
@@ -103482,7 +103482,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Guten Nachmittag"
+            "value": "Guten Tag"
           }
         },
         "es": {
@@ -105298,7 +105298,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "HR-from-PPG Sublag Interpolation (v26 gap-fill)"
+            "value": "HF aus PPG: feinere Interpolation (füllt v26-Lücken)"
           }
         },
         "es": {
@@ -106070,7 +106070,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "HRV-Reife (experimentell): %1$@"
+            "value": "HRV-Bereitschaft (experimentell): %1$@"
           }
         },
         "es": {
@@ -106761,7 +106761,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Heads up: Dieser Testmodus ist ausgeschaltet, so dass der Bericht keine Erfassung dafür hat. Für einen nützlichen Bericht schalte den Modus ein, reproduzieren das Problem beim Tragen des Riemens und melde es erneut."
+            "value": "Hinweis: Dieser Testmodus ist aus, der Bericht enthält also keine Aufzeichnung dafür. Schalte den Modus ein, stelle das Problem mit angelegtem Strap nach und melde es dann erneut."
           }
         },
         "es": {
@@ -110041,7 +110041,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Geschichte bleibt unter der ursprünglichen Frage, so dass WHOOP-Importe immer noch Schlange stehen."
+            "value": "Der Verlauf bleibt unter der ursprünglichen Frage, damit WHOOP-Importe weiterhin passen."
           }
         },
         "es": {
@@ -112190,7 +112190,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wie man das liest: HRV, Ruhe HR, Schlafdauer, Atemfrequenz und Hauttemperatur werden vom Band gemessen (Hauttemperatur wird als Abweichung von der eigenen Baseline angezeigt). Workouts ist die Anzahl der Aktivitäten, die du protokolliert hast oder die erkannt wurden. Recovery, Strain und Stress sind die eigenen On-Device-Scores von NOOP, keine klinischen Maßnahmen: Erholung ist eine tägliche Bereitschaft Komposit (HRV, Ruhe HR, Schlaf und Haut-Temper-Trend), Strain ist Herz-Kreislauf-Last von der Herzfrequenz abgeleitet, und Stress ist ein 0-3 autonome Last-Index von Ruhe HR und HRV."
+            "value": "So liest du das: HRV, Ruhe-HF, Schlafdauer, Atemfrequenz und Hauttemperatur werden vom Strap gemessen (Hauttemperatur wird als Abweichung von deiner eigenen Basislinie angezeigt). Workouts ist die Zahl der Aktivitäten, die du erfasst hast oder die erkannt wurden. Erholung, Belastung und Stress sind NOOPs eigene Werte auf dem Gerät, keine klinischen Messungen: Erholung ist ein täglicher Bereitschafts-Kompositwert (HRV, Ruhe-HF, Schlaf und Hauttemperatur-Trend), Belastung ist die aus der Herzfrequenz abgeleitete kardiovaskuläre Last, und Stress ist ein 0–3-Index der autonomen Belastung aus Ruhe-HF und HRV."
           }
         },
         "es": {
@@ -114523,7 +114523,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wiedereinfuhr"
+            "value": "Erneut importieren"
           }
         },
         "es": {
@@ -121740,7 +121740,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deine Baseline wird gelernt, %lld von %lld Nächten."
+            "value": "Deine Basislinie wird gelernt, %lld von %lld Nächten."
           }
         },
         "en": {
@@ -126325,7 +126325,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Längere Reichweiten werden freigeschaltet, wenn mehr Geschichte erstellt wird."
+            "value": "Längere Zeiträume werden verfügbar, sobald mehr Verlauf vorliegt."
           }
         },
         "es": {
@@ -127289,7 +127289,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Standard. Schritte und die laufende Anstrengung beginnen mit dem erkannten Hauptschlaf neu. Nickerchen starten keinen neuen Tag; bei fehlendem Schlaf verwendet NOOP ersatzweise die lokale Mitternacht."
+            "value": "Standard. Schritte und die laufende Belastung beginnen mit dem erkannten Hauptschlaf neu. Nickerchen starten keinen neuen Tag; bei fehlendem Schlaf verwendet NOOP ersatzweise die lokale Mitternacht."
           }
         },
         "es": {
@@ -131587,7 +131587,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Meist über dem Zielbereich - härter, als dein heutiger Charge-Wert tragen konnte."
+            "value": "Meist über dem Zielbereich – härter, als deine heutige Energie hergab."
           }
         },
         "es": {
@@ -131703,7 +131703,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Meist unter dem Zielbereich - heute war noch mehr drin."
+            "value": "Meist unter dem Zielbereich – heute war noch mehr drin."
           }
         },
         "es": {
@@ -131819,7 +131819,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Motion-Aware Wake Verfeinerung"
+            "value": "Bewegungsbasierte Wachphasen-Korrektur"
           }
         },
         "es": {
@@ -131877,7 +131877,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bewegen"
+            "value": "Verschieben"
           }
         },
         "es": {
@@ -132174,7 +132174,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bewegt euch sowieso"
+            "value": "Trotzdem verschieben"
           }
         },
         "es": {
@@ -132290,7 +132290,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bewege diesen Schlaf?"
+            "value": "Diesen Schlaf verschieben?"
           }
         },
         "es": {
@@ -133358,7 +133358,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "NOOP bietet dir drei tägliche Werte (Charge, Effort und Rest), jede auf einer 0-100-Skala. Sie werden aus den rohen Signalen deines Gurts mit veröffentlichten, von Experten begutachteten Sportwissenschaften aufgebaut und vollständig auf deinem Gerät berechnet. Sie sind NICHT die Ergebnisse von WHOOP: Wir haben keine privaten Algorithmen von WHOOP und tun nicht so, als ob. Sie zielen auf die gleichen drei Fragen mit Open Science, so dass sie normalerweise WHOOP in Richtung verfolgen, aber nicht mit Zahl für Zahl übereinstimmen. Und darum geht es."
+            "value": "NOOP gibt dir drei Tageswerte (Energie, Belastung und Erholung), jeweils auf einer Skala von 0–100. Sie entstehen aus den Rohsignalen deines Straps mit veröffentlichter, begutachteter Sportwissenschaft und werden vollständig auf deinem Gerät berechnet. Es sind NICHT WHOOPs Werte: Wir haben WHOOPs private Algorithmen nicht und tun auch nicht so. Sie zielen mit offener Wissenschaft auf dieselben drei Fragen, folgen WHOOPs Werten also meist in der Richtung, stimmen aber nicht Zahl für Zahl überein. Und genau das ist der Punkt."
           }
         },
         "es": {
@@ -137255,7 +137255,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Heute ist kein Charge-Wert erfasst, daher wählt dein Zielbereich einen vorsichtigen Mittelweg: %lld–%lld bpm."
+            "value": "Heute gibt es keinen Energiewert, daher wählt dein Zielbereich einen vorsichtigen Mittelweg: %1$lld–%2$lld bpm."
           }
         },
         "es": {
@@ -145697,7 +145697,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ältere Backups darüber hinaus werden viele beschnitten, älteste zuerst (≈ so viele Tage). Wenn Daten jemals korrumpiert werden, stelle das Neueste wieder her."
+            "value": "Ältere Backups über diese Anzahl hinaus werden gelöscht, die ältesten zuerst (≈ so viele Tage). Sind deine Daten einmal beschädigt, stelle das neueste wieder her."
           }
         },
         "es": {
@@ -151193,7 +151193,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "HFV-Erfassung pausieren"
+            "value": "HRV-Erfassung pausieren"
           }
         },
         "es": {
@@ -156550,7 +156550,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "RUHE"
+            "value": "PAUSE"
           }
         },
         "es": {
@@ -156666,7 +156666,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "RESTORATIVER SCHLAF"
+            "value": "ERHOLSAMER SCHLAF"
           }
         },
         "es": {
@@ -158223,7 +158223,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lies deine Herzfrequenz, HRV, Blutsauerstoff, Atemfrequenz, Schlaf, Schritte und Energie direkt von Apple Health und schreibe NOOP's Banddaten zurück: Schlafe mit vollen Stadien, kontinuierlicher Herzfrequenz, Workouts und nächtlichen Vitalen. Alles bleibt auf %1$@."
+            "value": "Liest Herzfrequenz, HRV, Blutsauerstoff, Atemfrequenz, Schlaf, Schritte und Energie direkt aus Apple Health und schreibt NOOPs Strap-Daten zurück: Schlaf mit allen Phasen, durchgehende Herzfrequenz, Workouts und nächtliche Vitalwerte. Alles bleibt auf %1$@."
           }
         },
         "es": {
@@ -158403,7 +158403,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Readiness: %@"
+            "value": "Bereitschaft: %@"
           }
         },
         "es": {
@@ -158461,7 +158461,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Readiness: %1$@. %2$@"
+            "value": "Bereitschaft: %1$@. %2$@"
           }
         },
         "en": {
@@ -159373,7 +159373,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lesungen"
+            "value": "Messwerte"
           }
         },
         "es": {
@@ -161968,7 +161968,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Refresh Fitness Alter"
+            "value": "Fitnessalter aktualisieren"
           }
         },
         "es": {
@@ -163558,7 +163558,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Name des Unternehmens"
+            "value": "Eintrag umbenennen"
           }
         },
         "es": {
@@ -163616,7 +163616,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Umbenennung..."
+            "value": "Umbenennen…"
           }
         },
         "es": {
@@ -164138,7 +164138,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Research-Grade Alternativen / Präzisions-Tweaks. Opt-in, standardmäßig ausgeschaltet, nicht klinisch."
+            "value": "Alternativen auf Forschungsniveau und Feineinstellungen. Freiwillig, standardmäßig aus, nicht klinisch."
           }
         },
         "es": {
@@ -165748,7 +165748,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Band neu starten ..."
+            "value": "Strap neu starten…"
           }
         },
         "es": {
@@ -165806,7 +165806,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Starte dieses Band neu?"
+            "value": "Diesen Strap neu starten?"
           }
         },
         "es": {
@@ -167286,7 +167286,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rezensiert jeden bewerteten Wake-Block auf echte Beweise für das Aufstehen (laufende Kadenz, eine Veränderung der Körperposition) anstelle von nur einem Herzfrequenzanstieg. Ein Wachblock ohne Fortbewegung und eine stabile Haltung - eine heiße Nacht, eine kurze Wende - wird in leichten Schlaf zurückgeklappt; ein echtes Aufstehen bleibt in Ruhe. Überprüft selbst, wie viele Bewegungsdetails Ihr Gurt tatsächlich aufgenommen hat, und bleibt in einer Nacht, die zu spärlich ist, um zu vertrauen (hauptsächlich ältere WHOOP 4.0-Firmware). Standardmäßig ausgeschaltet; tritt in den nächsten inszenierten Nächten in Kraft."
+            "value": "Prüft bei jeder erkannten Wachphase, ob du wirklich aufgestanden bist (Schritte, veränderte Körperlage), statt nur auf einen Anstieg der Herzfrequenz zu achten. Eine Wachphase ohne Fortbewegung und mit stabiler Lage, etwa in einer heißen Nacht oder beim kurzen Umdrehen, zählt wieder als leichter Schlaf; echtes Aufstehen bleibt unverändert. Die Funktion prüft selbst, wie viele Bewegungsdaten dein Strap aufgezeichnet hat, und greift nicht ein, wenn es zu wenige sind (vor allem bei älterer WHOOP-4.0-Firmware). Standardmäßig aus; gilt ab den nächsten Nächten, die eingeteilt werden."
           }
         },
         "es": {
@@ -168534,7 +168534,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Läuft den kontinuierlichen HRV-Stream nur während deines ruhigen Stundenfensters (standardmäßig 22:00-07:00 Uhr) aus und halbiert damit die Batteriekosten. Tagesstresswerte werden sparsamer sein. Hinweis: Die kontinuierliche Hintergrund-HRV-Erfassung (einschließlich Nickerchen am Tag) wird außerhalb dieses Fensters angehalten. Für On-Demand-HRV-Messungen am Tag (einschließlich Nickerchen), verwende die Schaltfläche \"Take an HRV reading\" auf dem Live-Bildschirm."
+            "value": "Lässt den kontinuierlichen HRV-Stream nur in deiner Ruhezeit laufen (standardmäßig 22:00–07:00 Uhr) und halbiert so etwa den Akkuverbrauch. Tagsüber gibt es dann weniger Stresswerte. Hinweis: Außerhalb dieser Zeit pausiert die HRV-Erfassung im Hintergrund, auch bei Nickerchen am Tag. Für eine einzelne HRV-Messung am Tag nutze die HRV-Messung auf dem Live-Bildschirm."
           }
         },
         "es": {
@@ -170298,7 +170298,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sichere eine vollständige Sicherung in einen Ordner deiner Wahl – richte ihn auf Google Drive, iCloud oder Dropbox für Sync außerhalb des Geräts."
+            "value": "Speichert eine vollständige Sicherung in einem Ordner deiner Wahl. Wähle Google Drive, iCloud oder Dropbox, um sie auch außerhalb des Geräts zu haben."
           }
         },
         "es": {
@@ -175588,7 +175588,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stilles haptisches HIIT, der Strap vibriert die Übergänge"
+            "value": "Stilles HIIT: Der Strap vibriert bei jedem Wechsel"
           }
         },
         "en": {
@@ -175652,7 +175652,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stilles haptisches HIIT: Der Strap vibriert die Übergänge"
+            "value": "Stilles HIIT: Der Strap vibriert bei jedem Wechsel"
           }
         },
         "es": {
@@ -175710,7 +175710,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stilles Strap-Coaching anhand deiner heutigen Charge."
+            "value": "Stilles Strap-Coaching, abgestimmt auf deine heutige Energie."
           }
         },
         "es": {
@@ -178376,7 +178376,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schlafende Herzfrequenz durch die Nacht"
+            "value": "Herzfrequenz im Schlaf über die Nacht"
           }
         },
         "es": {
@@ -178672,7 +178672,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verlangsamt die Hintergrund-Synchronisierung des Sensors (alle 45 statt 15 Minuten), wenn der Akku deines Bandes niedrig ist. Kein Datenverlust – das Band speichert alles, die Synchronisierung erfolgt nur in größeren, selteneren Schüben."
+            "value": "Synchronisiert den Strap im Hintergrund seltener (alle 45 statt 15 Minuten), solange sein Akku niedrig ist. Es gehen keine Daten verloren: Der Strap speichert alles und überträgt es in größeren, selteneren Paketen."
           }
         },
         "es": {
@@ -179938,7 +179938,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Squarer-Kacheln mit einem Trendgraphen unter der Bar."
+            "value": "Quadratischere Kacheln mit einem Trenddiagramm unter dem Balken."
           }
         },
         "es": {
@@ -180600,7 +180600,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Starte eine Live-Session. Beta. Stilles Strap-Coaching gegen deinen heutigen Charge-Wert."
+            "value": "Starte eine Live-Session. Beta. Stilles Strap-Coaching, abgestimmt auf deine heutige Energie."
           }
         },
         "es": {
@@ -186868,7 +186868,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wyłącz automatyczne przesuwanie w nocy (22:00–7:00)."
+            "value": "Wycisz automatyczne przypomnienia w nocy (22:00–7:00)."
           }
         }
       }
@@ -188942,7 +188942,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "TYPISCHE ANSTRENGUNG"
+            "value": "TYPISCHE BELASTUNG"
           }
         },
         "es": {
@@ -189754,7 +189754,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tippe auf eine Bühne, um mit deinem 30-Tage-Typ zu vergleichen."
+            "value": "Tippe auf eine Schlafphase, um sie mit deinen typischen 30 Tagen zu vergleichen."
           }
         },
         "es": {
@@ -190816,7 +190816,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deshalb beginnt eine Watch-Only-Energie mit \"Kalibrieren\". NOOP benötigt etwa sieben Nächte deiner HRV, um zu erfahren, wie normal für dich aussieht. Bis es sie hat, hält es die Punktzahl zurück, anstatt zu erraten. Sobald die Basislinie festgelegt ist, erscheint deine Energie mit ihrem Vertrauen auf der gleichen 0-100-Skala wie ein Gurt."
+            "value": "Deshalb beginnt die Energie nur mit Apple Watch bei „Kalibrierung“. NOOP braucht etwa sieben Nächte deiner HRV, um zu lernen, was für dich normal ist. Bis dahin hält es den Wert zurück, statt zu raten. Sobald die Basislinie steht, erscheint deine Energie mit ihrer Konfidenz, auf derselben Skala von 0–100 wie bei einem Strap."
           }
         },
         "es": {
@@ -190874,7 +190874,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deshalb startet eine Nur-Uhr-Energie als „Kalibrierung“. NOOP braucht etwa sieben Nächte deiner HRV, um zu lernen, was für dich normal ist. Bis dahin hält es den Wert zurück, statt zu raten. Sobald die Basislinie steht, erscheint deine Energie mit ihrer Konfidenz, auf derselben Skala von 0–100 wie bei einem Strap."
+            "value": "Deshalb beginnt die Energie nur mit Apple Watch bei „Kalibrierung“. NOOP braucht etwa sieben Nächte deiner HRV, um zu lernen, was für dich normal ist. Bis dahin hält es den Wert zurück, statt zu raten. Sobald die Basislinie steht, erscheint deine Energie mit ihrer Konfidenz, auf derselben Skala von 0–100 wie bei einem Strap."
           }
         },
         "es": {
@@ -190990,7 +190990,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der WHOOP 4.0-Reboot-Frame wird nicht bestätigt - ein normaler Neustart wird ignoriert (# 235). Sende sie an jeden Kandidaten und beobachte dabei sowohl das Straplog als auch den Strap selbst. \"Keine Trennung innerhalb von 12s\" bedeutet, dass das Band den Rahmen ignoriert hat. Eine \"Link Drop\" -Linie bedeutet, dass der Rahmen den Riemen erreicht hat - aber ein Drop Link allein ist kein Neustart: Ein echter Neustart schaltet auch das Sensorlicht des Riemens für ein paar Sekunden aus, also wenn das Licht anblieb, war es nur eine Drop-Verbindung, kein Neustart. Zerstörungsfrei - deine Daten werden gespeichert. Bitte teile das Protokoll, damit wir den echten Rahmen anheften können."
+            "value": "Der Neustart-Befehl für WHOOP 4.0 ist noch nicht bestätigt: Ein normaler Neustart wird ignoriert (#235). Sende jeden Kandidaten einzeln und beobachte dabei das Strap-Log UND den Strap. „no disconnect within 12s“ heißt, der Strap hat den Befehl ignoriert. Eine Zeile mit „link dropped“ heißt, der Befehl kam an. Eine getrennte Verbindung allein ist aber noch kein Neustart: Bei einem echten Neustart geht auch das Sensorlicht für ein paar Sekunden aus. Blieb es an, wurde nur die Verbindung getrennt. Nichts wird zerstört, deine Daten bleiben erhalten. Bitte teile das Log, damit wir den richtigen Befehl finden."
           }
         },
         "es": {
@@ -191396,7 +191396,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der ehrliche Haken: Eine Uhr ist kein Brustgurt. Sie ist brillant bei Schlaf, Schritten, Workouts und Fitness und leichter bei der dichten Herzfrequenzvariabilität, die ein Gurt die ganze Nacht misst. Die Erholung braucht daher etwa eine Woche zum Kalibrieren, und ein paar Metriken hängen von deinem Uhrenmodell ab. NOOP ist bei all dem offen. Jede von der Uhr abgeleitete Zahl trägt eine Konfidenz, und wo die Uhr nicht ehrlich sein kann, zeigt NOOP nichts statt einer erfundenen Zahl."
+            "value": "Der ehrliche Haken: Eine Uhr ist kein Brustgurt. Sie ist stark bei Schlaf, Schritten, Workouts und Fitness, misst die Herzfrequenzvariabilität aber nicht so dicht wie ein Gurt die ganze Nacht. Die Erholung braucht daher etwa eine Woche zum Kalibrieren, und ein paar Metriken hängen von deinem Uhrenmodell ab. NOOP sagt das alles offen. Jede Zahl aus der Uhr trägt eine Konfidenz, und wo die Uhr keinen ehrlichen Wert liefern kann, zeigt NOOP nichts statt einer erfundenen Zahl."
           }
         },
         "es": {
@@ -191454,7 +191454,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Linie ist der 0-3 Proxy jeder Wachstunde, der heute gegen deine eigenen ruhigen Stunden erzielt wurde. Die Bar unten teilt deinen Tag in ruhige, moderate und hohe Stresszeit."
+            "value": "Die Linie zeigt den 0–3-Näherungswert jeder Wachstunde, gemessen an deinen eigenen ruhigen Stunden heute. Der Balken darunter teilt deinen Tag in ruhige, mäßige und hohe Stresszeiten."
           }
         },
         "es": {
@@ -191512,7 +191512,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Linie ist der 0–3-Proxy jeder wachen Stunde, bewertet gegen deine eigenen ruhigen Stunden heute. Der Balken darunter teilt deinen Tag in ruhige, moderate und hochgestresste Zeit."
+            "value": "Die Linie zeigt den 0–3-Näherungswert jeder Wachstunde, gemessen an deinen eigenen ruhigen Stunden heute. Der Balken darunter teilt deinen Tag in ruhige, mäßige und hohe Stresszeiten."
           }
         },
         "es": {
@@ -191982,7 +191982,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Riemen meldet eine andere Zeit als NOOP sendet, so dass sein Firmware-Alarm nicht zu deiner Weckzeit feuert - normalerweise ein Riemen, dessen Uhr oder Alarm zurückgesetzt wurde. Setze den Riemen in der offiziellen WHOOP-App zurück (oder lade ihn vollständig auf und verbinde ihn wieder), und halte den Uhralarm deines Telefons solange wach, bis es dauert."
+            "value": "Der Strap meldet immer wieder eine andere Zeit, als NOOP sendet. Sein eigener Alarm geht deshalb nicht zu deiner Weckzeit los. Meist wurden Uhr oder Alarm des Straps zurückgesetzt. Setze den Strap in der offiziellen WHOOP-App zurück (oder lade ihn ganz auf und verbinde ihn neu) und lass dich bis dahin vom Wecker deines Telefons wecken."
           }
         },
         "es": {
@@ -192858,7 +192858,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Auch diese Sicherungen sind unverschlüsselt. Wenn dieser Ordner mit Drive, Dropbox oder iCloud synchronisiert wird, landet die lesbare Datei auch dort — zeige nur auf einen Dienst, dem du vertraust."
+            "value": "Auch diese Sicherungen sind unverschlüsselt. Wird dieser Ordner mit Drive, Dropbox oder iCloud synchronisiert, landet die lesbare Datei auch dort. Wähle nur einen Dienst, dem du vertraust."
           }
         },
         "en": {
@@ -193289,7 +193289,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dies löscht jede geplante Bandprotokoll- und Rohdaten-Erfassungsdatei, die NOOP gespeichert hat. Dies kann nicht rückgängig gemacht werden."
+            "value": "Das löscht jedes geplante Strap-Log und jede Rohdaten-Aufzeichnung, die NOOP gespeichert hat. Das kann nicht rückgängig gemacht werden."
           }
         },
         "es": {
@@ -194058,7 +194058,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das ist keine NOOP-Sicherung aus dieser App. Ihr fehlt die Migrations-Buchführung, die eine NOOP-Sicherung trägt (sie sieht nach der Datenbank einer anderen App aus), und ihre Wiederherstellung würde deinen Speicher stranden lassen. Um deinen Verlauf zwischen Plattformen zu bewegen, exportiere auf dem anderen Gerät die CSV im WHOOP-Format (Einstellungen → Daten exportieren) und importiere sie hier, oder importiere deinen ursprünglichen WHOOP- / Apple-Health-Export."
+            "value": "Das ist keine NOOP-Sicherung aus dieser App. Ihr fehlen die Versionsangaben einer NOOP-Sicherung (sie sieht nach der Datenbank einer anderen App aus), und nach dem Wiederherstellen wäre deine Datenbank nicht mehr nutzbar. Um deinen Verlauf zwischen Plattformen zu bewegen, exportiere auf dem anderen Gerät die CSV im WHOOP-Format (Einstellungen → Daten exportieren) und importiere sie hier, oder importiere deinen ursprünglichen WHOOP- / Apple-Health-Export."
           }
         },
         "es": {
@@ -194116,7 +194116,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dies bewegt die Nacht zu einer Zeit ohne aufgezeichnete Daten. Stufen können dort nicht abgeleitet werden, so dass sie als leer angezeigt werden können, bis die Daten sie abdecken."
+            "value": "Damit verschiebst du die Nacht in eine Zeit ohne aufgezeichnete Daten. Dort lassen sich keine Schlafphasen ableiten, sie kann also leer erscheinen, bis Daten vorliegen."
           }
         },
         "es": {
@@ -195984,7 +195984,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tipp: Über das Teilen-Blatt kannst du das PDF in „Dateien“ sichern, per AirDrop senden oder weiterleiten."
+            "value": "Tipp: Über das Teilen-Menü kannst du das PDF in „Dateien“ sichern, per AirDrop senden oder weiterleiten."
           }
         },
         "es": {
@@ -199096,7 +199096,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schalte Benachrichtigungen für NOOP in den Einstellungen ein, um deine Winddown-Erinnerung zu erhalten."
+            "value": "Schalte Mitteilungen für NOOP in den Einstellungen ein, um deine Erinnerung zum Runterkommen zu erhalten."
           }
         },
         "es": {
@@ -205399,7 +205399,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wir vergleichen die heutige Ruheherzfrequenz und HRV mit deiner eigenen 30-Tage-Baseline. Eine höher als üblich ruhende HR und eine niedriger als üblich HRV schieben beide die Punktzahl nach oben, klassische Zeichen, dass der Körper aktiviert wird. Die kombinierte Schicht wird auf eine 0-3 Skala abgebildet: 0 ist ruhig, 1,5 sitzt an der Basislinie, 3 ist stark aktiviert."
+            "value": "Wir vergleichen die heutige Ruheherzfrequenz und HRV mit deiner eigenen 30-Tage-Basislinie. Eine höhere Ruhe-HF als üblich und eine niedrigere HRV als üblich treiben den Wert beide nach oben, klassische Zeichen dafür, dass der Körper aktiviert ist. Die kombinierte Verschiebung wird auf eine Skala von 0–3 abgebildet: 0 ist ruhig, 1,5 liegt auf deiner Basislinie, 3 ist hoch aktiviert."
           }
         },
         "es": {
@@ -208203,7 +208203,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wenn NOOP die Herzfrequenz aus der optischen Wellenform WHOOP 5/MG v26 rekonstruiert (die Sekunden, in denen das Band keine HR gespeichert hat), verfeinere den Autokorrelationspeak mit einem parabolischen Sublag-Fit, so dass die Schätzung nicht auf etwa 16 bpm-Schritte in der Nähe einer hohen HR quantifiziert wird. Es füllt nur Sekunden, die das Band nie gemeldet hat; es überschreibt niemals eine gespeicherte HR. 5/MG, standardmäßig ausgeschaltet."
+            "value": "Wenn NOOP die Herzfrequenz aus dem optischen Signal (v26) des WHOOP 5/MG rekonstruiert, also für Sekunden, in denen der Strap keine HF gespeichert hat, wird die Schätzung mit einer parabolischen Anpassung verfeinert. So springt sie bei hoher HF nicht in Stufen von etwa 16 bpm. Gefüllt werden nur Sekunden, die der Strap nie gemeldet hat; eine gespeicherte HF wird nie überschrieben. Nur 5/MG, standardmäßig aus."
           }
         },
         "es": {
@@ -209092,7 +209092,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wenn der Akku deines Bandes niedrig ist, wird der dauerhafte HFV-Hintergrundstream gestoppt – der größte Dauerverbraucher am Band. Ein Live-Bildschirm zeigt weiterhin die Herzfrequenz an, und er wird automatisch reaktiviert, sobald das Band geladen ist."
+            "value": "Ist der Akku deines Straps niedrig, stoppt der dauerhafte HRV-Stream im Hintergrund, der größte Dauerverbraucher am Strap. Der Live-Bildschirm zeigt weiterhin die Herzfrequenz, und der Stream startet von selbst wieder, sobald der Strap geladen ist."
           }
         },
         "es": {
@@ -215184,7 +215184,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ihr Gurt akzeptiert den Alarm nicht"
+            "value": "Dein Strap nimmt den Alarm nicht an"
           }
         },
         "es": {
@@ -215730,7 +215730,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zone %1$lld: %2$lld-%3$lld bpm (%4$lld-%5$lld%% max HR)"
+            "value": "Zone %1$lld: %2$lld–%3$lld bpm (%4$lld–%5$lld%% max. HF)"
           }
         },
         "es": {
@@ -216607,7 +216607,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "über der Basislinie, Unterschied zu klein, um Charge zu verändern"
+            "value": "über der Basislinie, Unterschied zu klein, um die Energie zu verändern"
           }
         },
         "es": {
@@ -217721,7 +217721,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "unter der Basislinie, Unterschied zu klein, um Charge zu verändern"
+            "value": "unter der Basislinie, Unterschied zu klein, um die Energie zu verändern"
           }
         },
         "es": {
@@ -227512,7 +227512,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "v%1$lld Geschichte"
+            "value": "v%1$lld-Verlauf"
           }
         },
         "es": {
@@ -232336,7 +232336,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "ECG-Rohdatensperre (nur WHOOP MG)"
+            "value": "EKG-Rohdatensperre (nur WHOOP MG)"
           }
         },
         "es": {
@@ -232510,7 +232510,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dein Band hat seine eigenen Geräte-Konfigurationsschlüssel aufgelistet, darunter enable_raw_data_w_ecg. Auf einem MG ohne ECG-Abo steht er auf '0' — während alle drei ECG-Befehle mit SUCCESS antworten und trotzdem keine Daten senden (#891). Das ist die naheliegendste Vermutung, was ECG verschlossen hält. Ob das Umlegen tatsächlich ECG-Daten liefert, weiß niemand: genau das herauszufinden ist der Zweck, und „immer noch nichts“ ist ein brauchbares Ergebnis, das sich zu posten lohnt (#891)."
+            "value": "Dein Band hat seine eigenen Geräte-Konfigurationsschlüssel aufgelistet, darunter enable_raw_data_w_ecg. Auf einem MG ohne EKG-Abo steht er auf '0' — während alle drei EKG-Befehle mit SUCCESS antworten und trotzdem keine Daten senden (#891). Das ist die naheliegendste Vermutung, was das EKG verschlossen hält. Ob das Umlegen tatsächlich EKG-Daten liefert, weiß niemand: genau das herauszufinden ist der Zweck, und „immer noch nichts“ ist ein brauchbares Ergebnis, das sich zu posten lohnt (#891)."
           }
         },
         "es": {
@@ -240354,7 +240354,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "15 Minuten, zweimal täglich (Rahmen Presence Process)."
+            "value": "15 Minuten, zweimal täglich (nach dem Presence Process)."
           }
         },
         "es": {
@@ -241570,7 +241570,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schamanisch-rhythmische Atmung ist kontextabhängig und oft begleitet. Hier nur ruhiger Timer mit Edu — Intensität selbst sicher setzen."
+            "value": "Schamanisch-rhythmische Atmung hängt vom Rahmen ab und wird oft begleitet. Hier gibt es nur einen ruhigen Timer und Hintergrundwissen; die Intensität bestimmst du selbst, in sicherem Maß."
           }
         },
         "es": {
@@ -242466,7 +242466,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Holotrop-ähnliche Arbeit ist durchgehend, oft schnelles verbundenes Atmen in begleitetem Setting. NOOP bietet nur Timer und Edu — keinen Auto-Pacer — weil Intensität stark variiert und normalerweise begleitet wird."
+            "value": "Holotrop-ähnliches Atmen ist durchgehend und oft schnell verbunden, in begleitetem Rahmen. NOOP bietet dafür nur einen Timer und Hintergrundwissen, keinen Taktgeber, weil die Intensität stark schwankt und normalerweise begleitet wird."
           }
         },
         "es": {
@@ -242908,7 +242908,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein Trainingswert, unabhängig von deinem Charge-Score."
+            "value": "Ein Trainingswert, unabhängig von deiner Energie."
           }
         },
         "es": {
@@ -245730,7 +245730,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Herzfrequenz vom Band übertragen"
+            "value": "Herzfrequenz vom Strap senden"
           }
         },
         "es": {
@@ -245966,7 +245966,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "WHOOP-MG-Schalter für ECG-Rohdaten"
+            "value": "WHOOP-MG-Schalter für EKG-Rohdaten"
           }
         },
         "es": {
@@ -246025,7 +246025,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nur MG-Protokolltests, keine medizinische ECG-Funktion."
+            "value": "Nur MG-Protokolltests, keine medizinische EKG-Funktion."
           }
         },
         "es": {
@@ -248883,7 +248883,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Morgenbrief"
+            "value": "Morgenbriefing"
           }
         },
         "es": {
@@ -249075,7 +249075,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Morgenbrief-Zeit"
+            "value": "Uhrzeit des Morgenbriefings"
           }
         },
         "es": {
@@ -249139,7 +249139,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Um %@ verwendet NOOP deinen Schlüssel, um den heutigen Brief zu generieren. Best-Effort: das System auf %@ entscheidet, wann eine Hintergrund-App aktiviert wird."
+            "value": "Um %1$@ erstellt NOOP mit deinem Schlüssel das heutige Briefing. Ohne Garantie auf die Minute: %2$@ entscheidet, wann eine App im Hintergrund aufwacht."
           }
         },
         "es": {
@@ -249843,7 +249843,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coach-Brief"
+            "value": "Coach-Briefing"
           }
         },
         "es": {
@@ -249907,7 +249907,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Noch kein Brief"
+            "value": "Noch kein Briefing"
           }
         },
         "es": {
@@ -249971,7 +249971,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aktiviere den Morgenbrief in den Coach-Einstellungen, um die heutige Bereitschaft hier zu sehen."
+            "value": "Aktiviere das Morgenbriefing in den Coach-Einstellungen, um die heutige Bereitschaft hier zu sehen."
           }
         },
         "es": {
@@ -251747,7 +251747,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ladung im Detail öffnen"
+            "value": "Energie im Detail öffnen"
           }
         },
         "en": {
@@ -252293,7 +252293,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "An: Ladung, Erholung, HRV und Workouts gehen an den Anbieter, jedes Workout mit Sportart, Dauer, Distanz und Herzfrequenz."
+            "value": "An: Energie, Erholung, HRV und Workouts gehen an den Anbieter, jedes Workout mit Sportart, Dauer, Distanz und Herzfrequenz."
           }
         },
         "en": {
@@ -253401,7 +253401,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Linie zeigt den 0–3-Näherungswert jeder Wachstunde, bewertet anhand deiner persönlichen Tages-Baseline (wie deine Tage normalerweise verlaufen). Der Balken darunter teilt deinen Tag in ruhige, mäßige und hohe Stresszeiten."
+            "value": "Die Linie zeigt den 0–3-Näherungswert jeder Wachstunde, gemessen an deiner persönlichen Tages-Basislinie (wie deine Tage normalerweise verlaufen). Der Balken darunter teilt deinen Tag in ruhige, mäßige und hohe Stresszeiten."
           }
         },
         "es": {
@@ -254039,7 +254039,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erholung & Anstrengung"
+            "value": "Erholung & Belastung"
           }
         },
         "es": {
@@ -260050,7 +260050,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deine Energie-Baseline neu starten"
+            "value": "Deine Energie-Basislinie neu starten"
           }
         },
         "es": {
@@ -260688,7 +260688,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deine Baseline wird gelernt"
+            "value": "Deine Basislinie wird gelernt"
           }
         },
         "es": {
@@ -261500,7 +261500,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Live-Sitzungen"
+            "value": "Live-Sessions"
           }
         },
         "es": {
@@ -272574,7 +272574,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dein Coach-Brief für heute. Tippen öffnet den Coach."
+            "value": "Dein Coach-Briefing für heute. Tippen öffnet den Coach."
           }
         },
         "es": {
@@ -282764,6 +282764,1282 @@
           "stringUnit": {
             "state": "translated",
             "value": "會將你的評分、訓練和器材資訊傳送給你的 AI 供應商。"
+          }
+        }
+      }
+    },
+    "Cardiovascular load for the day, on a 0-100 scale (was 0-21).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kardiovaskuläre Tageslast auf einer Skala von 0–100 (früher 0–21)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carga cardiovascular del día, en una escala de 0 a 100 (antes 0–21)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charge cardiovasculaire du jour, sur une échelle de 0 à 100 (auparavant 0–21)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carico cardiovascolare della giornata, su una scala 0–100 (prima 0–21)."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carga cardiovascular do dia, numa escala de 0 a 100 (era de 0 a 21)."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сердечно-сосудистая нагрузка за день по шкале 0–100 (раньше 0–21)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当天的心血管负荷，按 0–100 计分（原为 0–21）。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "當天的心血管負荷，以 0–100 為量表（原為 0–21）。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obciążenie układu sercowo-naczyniowego w ciągu dnia w skali 0–100 (wynosiło 0–21)."
+          }
+        }
+      }
+    },
+    "HR Zones 1-3": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HF-Zonen 1–3"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zonas de FC 1–3"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zones FC 1–3"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zone FC 1–3"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zonas de RH 1–3"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зоны пульса 1–3"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "心率区间 1–3"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "心率區間 1–3"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strefy tętna 1–3"
+          }
+        }
+      }
+    },
+    "HR Zones 4-5": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HF-Zonen 4–5"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zonas de FC 4–5"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zones FC 4–5"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zone FC 4–5"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zonas de RH 4–5"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зоны пульса 4–5"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "心率区间 4–5"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "心率區間 4–5"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strefy tętna 4–5"
+          }
+        }
+      }
+    },
+    "Suppress auto-nudges overnight (10pm-7am).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-Anstöße über Nacht unterdrücken (22–7 Uhr)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silencia los avisos automáticos durante la noche (22:00–7:00)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suspendre les rappels automatiques la nuit (22 h–7 h)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silenzia gli avvisi automatici di notte (22–7)."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suprima os estímulos automáticos durante a noite (22h às 7h)."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отключать автоматические подсказки ночью (22:00–7:00)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "夜间（晚 10 点至早 7 点）暂停自动提醒。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "夜間（晚上 10 點至早上 7 點）暫停自動提示。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wycisz automatyczne przypomnienia w nocy (22:00–7:00)."
+          }
+        }
+      }
+    },
+    "Average HR must be 25-250 bpm.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durchschnittliche HF muss 25–250 bpm sein."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La FC media debe estar entre 25 y 250 bpm."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La FC moyenne doit être comprise entre 25 et 250 bpm."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La FC media deve essere tra 25 e 250 bpm."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A FC média deve ser de 25–250 bpm."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Средний пульс должен быть от 25 до 250 уд/мин."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平均心率必须在 25–250 bpm 之间。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平均心率必須在 25–250 bpm 之間。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Średnie tętno musi wynosić 25–250 bpm."
+          }
+        }
+      }
+    },
+    "Calories must be 0-20,000.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalorien müssen 0–20.000 sein."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las calorías deben estar entre 0 y 20,000."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les calories doivent être comprises entre 0 et 20 000."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le calorie devono essere tra 0 e 20.000."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As calorias devem ser de 0 a 20.000."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Калории должны быть в диапазоне 0–20 000."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "热量须在 0–20,000 之间。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "熱量必須介於 0–20,000。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalorie muszą wynosić 0–20 000."
+          }
+        }
+      }
+    },
+    "Same cardiovascular-load idea as WHOOP's Day Strain (0-21). We rescaled the top of the ladder from 21 to 100 so all three scores share one scale. The rungs didn't move, so a 100 is as rare as a 21.0 was.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieselbe Idee kardiovaskulärer Last wie WHOOPs Day Strain (0–21). Wir haben das obere Ende der Leiter von 21 auf 100 skaliert, damit alle drei Werte eine Skala teilen. Die Sprossen haben sich nicht bewegt – eine 100 ist so selten wie früher eine 21,0."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La misma idea de carga cardiovascular que el Day Strain de WHOOP (0–21). Reescalamos el tope de la escala de 21 a 100 para que las tres puntuaciones compartan una misma escala. Los peldaños no se movieron, así que un 100 es tan raro como lo era un 21.0."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Même idée de charge cardiovasculaire que le Day Strain de WHOOP (0–21). Nous avons remis à l'échelle le sommet de l'échelle de 21 à 100 afin que les trois scores partagent une seule échelle. Les échelons n'ont pas bougé, donc un 100 est aussi rare que l'était un 21,0."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stessa idea di carico cardiovascolare del Day Strain di WHOOP (0–21). Abbiamo riscalato la cima della scala da 21 a 100 così i tre punteggi condividono un'unica scala. I gradini non si sono spostati, quindi un 100 è raro quanto lo era un 21.0."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A mesma ideia de carga cardiovascular do Day Strain do WHOOP (0–21). Redimensionámos o topo da escala de 21 para 100, para que todas as três pontuações partilhem uma escala. Os degraus não se moveram, pelo que 100 é tão raro como 21,0."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Та же идея сердечно-сосудистой нагрузки, что и в Day Strain WHOOP (0–21). Мы изменили масштаб верхней границы шкалы с 21 до 100, чтобы все три показателя использовали одну шкалу. Сами ступени не изменились, поэтому 100 так же редки, как раньше был показатель 21,0."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "与 WHOOP 的日强度（0–21）采用相同的心血管负荷理念。我们把量表的上限从 21 重新缩放到 100，让三项分数共用同一个刻度。梯级本身没有变，所以 100 分和过去的 21.0 一样罕见。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "與 WHOOP 的 Day Strain（0–21）採用相同的心血管負荷概念。我們將刻度的頂端從 21 重新調整為 100，讓三項評分共用同一個尺度。刻度本身沒有移動，因此 100 分和過去的 21.0 一樣罕見。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten sam pomysł na obciążenie układu krążenia, co Dzień Obciążenie WHOOP (0–21). Przeskalowaliśmy szczyt drabiny z 21 na 100, więc wszystkie trzy wyniki mają tę samą skalę. Szczeble się nie poruszyły, więc liczba 100 jest tak rzadka jak liczba 21,0."
+          }
+        }
+      }
+    },
+    "Your cardiovascular load. NOOP turns every second of heart rate into a training-impulse using heart-rate-reserve zones (Karvonen), weights time in harder zones more heavily (Edwards / Banister), and places it on a logarithmic 0-100 scale, so easy days sit low and an all-out day approaches 100, which stays genuinely rare. A long walk with little cardio still counts, through a steps / active-energy floor.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine kardiovaskuläre Last. NOOP verwandelt jede Sekunde Herzfrequenz über Herzfrequenzreserve-Zonen (Karvonen) in einen Trainingsimpuls, gewichtet Zeit in härteren Zonen stärker (Edwards / Banister) und legt das auf eine logarithmische Skala von 0–100 – lockere Tage liegen niedrig, ein Maximaltag nähert sich 100, was wirklich selten bleibt. Ein langer Spaziergang mit wenig Cardio zählt trotzdem, über einen Boden aus Schritten / aktiver Energie."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu carga cardiovascular. NOOP convierte cada segundo de frecuencia cardíaca en un impulso de entrenamiento usando zonas de reserva de frecuencia cardíaca (Karvonen), pondera más el tiempo en zonas duras (Edwards / Banister) y lo coloca en una escala logarítmica de 0–100, así los días fáciles quedan bajos y un día al límite se acerca a 100, algo genuinamente raro. Una caminata larga con poco cardio también cuenta, mediante un piso de pasos / energía activa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre charge cardiovasculaire. NOOP transforme chaque seconde de fréquence cardiaque en impulsion d'entraînement à l'aide des zones de réserve de fréquence cardiaque (Karvonen), pondère davantage le temps passé dans les zones plus dures (Edwards / Banister), et le place sur une échelle logarithmique de 0–100, de sorte que les jours faciles restent bas et qu'une journée à fond approche 100, ce qui reste vraiment rare. Une longue marche avec peu de cardio compte quand même, grâce à un plancher basé sur les pas / l'énergie active."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo carico cardiovascolare. NOOP trasforma ogni secondo di frequenza cardiaca in un impulso di allenamento usando le zone di riserva di frequenza cardiaca (Karvonen), pesa di più il tempo nelle zone più dure (Edwards / Banister) e lo colloca su una scala logaritmica da 0 a 100, così le giornate facili restano in basso e una giornata al massimo si avvicina a 100, cosa che resta davvero rara. Una lunga camminata con poco cardio conta comunque, grazie a una soglia minima basata su passi ed energia attiva."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tua carga cardiovascular. O NOOP transforma cada segundo de frequência cardíaca num impulso de treino utilizando zonas de reserva de frequência cardíaca (Karvonen), pondera mais o tempo em zonas mais difíceis (Edwards/Banister) e coloca-o numa escala logarítmica de 0 a 100, de modo que os dias fáceis se tornam baixos e um dia completo se aproxima de 100, o que continua a ser genuinamente raro. Uma longa caminhada com pouco cardio ainda conta, através de um piso de degraus/energia ativa."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваша сердечно-сосудистая нагрузка. NOOP превращает каждую секунду пульса в тренировочный импульс, используя зоны резерва пульса (Карвонен), придаёт больший вес времени в более тяжёлых зонах (Эдвардс / Банистер) и переводит это в логарифмическую шкалу 0–100, так что лёгкие дни оказываются внизу, а максимальный день приближается к 100, что остаётся по-настоящему редким. Долгая прогулка с малой кардионагрузкой всё равно учитывается благодаря минимальному порогу по шагам / активным калориям."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的心血管负荷。NOOP 使用心率储备区间（Karvonen）把每一秒心率转化为训练冲量，对更高强度区间的时间给予更大权重（Edwards / Banister），并将其放在 0–100 的对数刻度上，因此轻松的日子分数偏低，全力以赴的一天接近 100，而这种情况确实罕见。心肺负荷不高的长距离步行也会通过步数 / 活动能量下限计入。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的心血管負荷。NOOP 使用心率儲備區間（Karvonen）將每一秒的心率轉換為訓練衝量，對較高強度區間的時間給予更大權重（Edwards / Banister），並將其放在 0–100 的對數刻度上：輕鬆的日子分數低，全力以赴的一天接近 100，而這種情況確實罕見。透過步數／活動能量的下限機制，心肺負荷不高的長距離步行也會計入。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoje obciążenie układu krążenia. NOOP zamienia każdą sekundę tętna w impuls treningowy, korzystając ze stref rezerwy tętna (Karvonen), mocniej waży czas w trudniejszych strefach (Edwards / Banister) i umieszcza go w logarytmicznej skali 0–100, dzięki czemu łatwe dni są niskie, a dzień pełen wrażeń zbliża się do 100, co jest naprawdę rzadkie. Długi spacer z małą ilością cardio nadal się liczy, po schodach / podłodze z aktywną energią."
+          }
+        }
+      }
+    },
+    "Daily 0-3 proxy": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Täglicher 0–3-Näherungswert"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indicador diario 0–3"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indicateur quotidien 0–3"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proxy giornaliero 0–3"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Procuração diária 0–3"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Суточный показатель-заменитель 0–3"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每日 0–3 代理值"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每日 0–3 代理指標"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codziennie 0–3 proxy"
+          }
+        }
+      }
+    },
+    "Today's value is your recorded daily stress score (0-3).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der heutige Wert ist dein aufgezeichneter täglicher Stresswert (0–3)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El valor de hoy es tu puntuación diaria de estrés registrada (0–3)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La valeur du jour est votre score de stress quotidien enregistré (0–3)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il valore di oggi è il tuo punteggio di stress giornaliero registrato (0–3)."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O valor de hoje é a tua pontuação de stress diário registada (0–3)."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сегодняшнее значение, это ваш записанный дневной балл стресса (0–3)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天的数值是你记录的每日压力评分（0–3）。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天的數值是你記錄的每日壓力評分（0–3）。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dzisiejsza wartość to zarejestrowany dzienny wynik stresu (0–3)."
+          }
+        }
+      }
+    },
+    "Haptics": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haptik"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibración"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibrations"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibrazioni"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wibracje"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibração"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вибрация"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "触感"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "觸覺回饋"
+          }
+        }
+      }
+    },
+    "Choose which in-session cues buzz your wrist during a breathing session, timer, or workout.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle, welche Signale bei Atemübung, Timer oder Workout an deinem Handgelenk vibrieren."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige qué señales vibran en tu muñeca durante una respiración, un temporizador o un entrenamiento."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez les signaux qui vibrent à votre poignet pendant une respiration, un minuteur ou un entraînement."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli quali segnali vibrano al polso durante una respirazione, un timer o un allenamento."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wybierz, które sygnały mają wibrować na nadgarstku podczas oddychania, timera lub treningu."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolhe que sinais vibram no pulso durante uma respiração, um temporizador ou um treino."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите, какие сигналы вибрируют на запястье во время дыхания, таймера или тренировки."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择在呼吸练习、计时器或锻炼期间，哪些提示会在手腕上震动。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇在呼吸練習、計時器或鍛鍊期間，哪些提示會在手腕上震動。"
+          }
+        }
+      }
+    },
+    "Breathing pacer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atemtakt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ritmo de respiración"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rythme respiratoire"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ritmo del respiro"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rytm oddechu"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ritmo da respiração"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Темп дыхания"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "呼吸节奏"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "呼吸節奏"
+          }
+        }
+      }
+    },
+    "Buzz each inhale and exhale during a breathing or resonance session.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibriert bei jedem Ein- und Ausatmen während einer Atem- oder Resonanzübung."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibra en cada inhalación y exhalación durante una sesión de respiración o resonancia."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibre à chaque inspiration et expiration pendant une séance de respiration ou de résonance."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibra a ogni inspirazione ed espirazione durante una sessione di respirazione o risonanza."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wibruje przy każdym wdechu i wydechu podczas sesji oddechowej lub rezonansowej."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibra a cada inspiração e expiração durante uma sessão de respiração ou ressonância."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вибрирует на каждом вдохе и выдохе во время дыхательной или резонансной сессии."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在呼吸或共振练习中，每次吸气和呼气时震动。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在呼吸或共振練習中，每次吸氣和呼氣時震動。"
+          }
+        }
+      }
+    },
+    "Interval timer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervall-Timer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temporizador de intervalos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minuteur d'intervalle"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timer a intervalli"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timer interwałowy"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temporizador de intervalos"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Интервальный таймер"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "间歇计时器"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "間歇計時器"
+          }
+        }
+      }
+    },
+    "Buzz on each interval change.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibriert bei jedem Intervallwechsel."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibra en cada cambio de intervalo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibre à chaque changement d'intervalle."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibra a ogni cambio di intervallo."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wibruje przy każdej zmianie interwału."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibra a cada mudança de intervalo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вибрирует при каждой смене интервала."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每次间歇切换时震动。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每次間歇切換時震動。"
+          }
+        }
+      }
+    },
+    "Live Session cues": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signale der Live-Session"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Señales de la sesión en vivo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signaux de la séance en direct"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segnali della sessione dal vivo"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sygnały sesji na żywo"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sinais da sessão ao vivo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сигналы живой сессии"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实时训练提示"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即時訓練提示"
+          }
+        }
+      }
+    },
+    "Coaching buzzes during a live workout session.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coaching-Vibrationen während einer Live-Session."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibraciones de guía durante una sesión de entrenamiento en vivo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibrations de coaching pendant une séance d'entraînement en direct."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibrazioni di coaching durante una sessione di allenamento dal vivo."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wibracje z podpowiedziami podczas treningu na żywo."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibrações de orientação durante uma sessão de treino ao vivo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подсказки вибрацией во время живой тренировки."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实时训练期间的指导震动。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即時訓練期間的指導震動。"
+          }
+        }
+      }
+    },
+    "Workout start & end": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start & Ende des Workouts"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicio y fin del entrenamiento"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Début et fin de l'entraînement"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inizio e fine dell'allenamento"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Początek i koniec treningu"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Início e fim do treino"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Начало и конец тренировки"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "锻炼开始与结束"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鍛鍊開始與結束"
+          }
+        }
+      }
+    },
+    "A buzz confirms a workout starting and saving.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Vibration bestätigt, dass ein Workout startet und gespeichert wird."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una vibración confirma que un entrenamiento empieza y se guarda."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une vibration confirme le début et l'enregistrement d'un entraînement."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una vibrazione conferma l'inizio e il salvataggio di un allenamento."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wibracja potwierdza rozpoczęcie i zapisanie treningu."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma vibração confirma o início e a gravação de um treino."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вибрация подтверждает начало и сохранение тренировки."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "锻炼开始和保存时以震动确认。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鍛鍊開始和儲存時以震動確認。"
+          }
+        }
+      }
+    },
+    "Predictive runtime warning": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorausschauende Akkuwarnung"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aviso anticipado de batería"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alerte de batterie anticipée"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avviso batteria anticipato"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wczesne ostrzeżenie o baterii"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aviso antecipado de bateria"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Раннее предупреждение о заряде"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电量提前预警"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "電量提前預警"
+          }
+        }
+      }
+    },
+    "An early \"recharge tonight\" heads-up when the strap has about a day of estimated runtime left, at most once per discharge cycle. Turn off to keep only the 15% warning.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein früher Hinweis „Heute Abend laden“, wenn der Strap geschätzt noch etwa einen Tag durchhält, höchstens einmal pro Ladezyklus. Schalte ihn aus, um nur die Warnung bei 15 % zu behalten."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un aviso temprano de «recarga esta noche» cuando a la pulsera le queda más o menos un día de autonomía estimada, como máximo una vez por ciclo de descarga. Desactívalo para dejar solo el aviso del 15 %."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un rappel anticipé « à recharger ce soir » quand il reste environ un jour d'autonomie estimée au bracelet, au plus une fois par cycle de décharge. Désactivez-le pour ne garder que l'alerte à 15 %."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un avviso anticipato «ricarica stasera» quando alla fascia resta circa un giorno di autonomia stimata, al massimo una volta per ciclo di scarica. Disattivalo per tenere solo l'avviso al 15 %."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wczesne przypomnienie „naładuj dziś wieczorem”, gdy pasek ma szacunkowo około doby pracy, najwyżej raz na cykl rozładowania. Wyłącz, aby zostawić tylko ostrzeżenie przy 15 %."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um aviso antecipado de «carregar esta noite» quando a bracelete tem cerca de um dia de autonomia estimada, no máximo uma vez por ciclo de descarga. Desativa para manter só o aviso dos 15 %."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Раннее напоминание «зарядите сегодня вечером», когда браслету осталось примерно на день работы, не чаще одного раза за цикл разряда. Выключите, чтобы оставить только предупреждение при 15 %."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当手环预计剩余续航约为一天时，提前提醒「今晚充电」，每个放电周期最多一次。关闭后只保留 15% 电量警告。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "當手環預估剩餘續航約為一天時，提前提醒「今晚充電」，每個放電週期最多一次。關閉後只保留 15% 電量警告。"
           }
         }
       }

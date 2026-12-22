@@ -934,7 +934,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ladung"
+            "value": "Energie"
           }
         },
         "en": {
@@ -998,7 +998,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coherence"
+            "value": "Kohärenz"
           }
         },
         "en": {
@@ -1190,7 +1190,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anstrengung"
+            "value": "Belastung"
           }
         },
         "en": {
@@ -1958,7 +1958,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "RUHE"
+            "value": "PAUSE"
           }
         },
         "en": {
@@ -2086,7 +2086,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Relax"
+            "value": "Entspannen"
           }
         },
         "en": {
@@ -2214,7 +2214,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ruhe"
+            "value": "Erholung"
           }
         },
         "en": {

@@ -30,27 +30,11 @@
     ],
     [
       "Packages/StrandDesign/Sources/StrandDesign/Appearance.swift",
-      "Custom"
-    ],
-    [
-      "Packages/StrandDesign/Sources/StrandDesign/Appearance.swift",
       "Fit"
     ],
     [
       "Packages/StrandDesign/Sources/StrandDesign/Appearance.swift",
-      "Frosted"
-    ],
-    [
-      "Packages/StrandDesign/Sources/StrandDesign/Appearance.swift",
-      "Midnight"
-    ],
-    [
-      "Packages/StrandDesign/Sources/StrandDesign/Appearance.swift",
       "Mint"
-    ],
-    [
-      "Packages/StrandDesign/Sources/StrandDesign/Appearance.swift",
-      "Ocean"
     ],
     [
       "Packages/StrandDesign/Sources/StrandDesign/Appearance.swift",
@@ -122,18 +106,6 @@
     ],
     [
       "Strand/Data/MetricCatalog.swift",
-      "Cardiovascular load for the day, on a 0-100 scale (was 0-21)."
-    ],
-    [
-      "Strand/Data/MetricCatalog.swift",
-      "HR Zones 1-3"
-    ],
-    [
-      "Strand/Data/MetricCatalog.swift",
-      "HR Zones 4-5"
-    ],
-    [
-      "Strand/Data/MetricCatalog.swift",
       "Heart"
     ],
     [
@@ -163,58 +135,6 @@
     [
       "Strand/Screens/AddDeviceWizard.swift",
       "The most common cause is the ring was not fully reset in the Oura app, or the Oura app is still running. Reset the ring again, force-quit Oura, then try once more. If it keeps failing, your ring may be a generation NOOP cannot adopt yet. The ring is not bricked: re-pair it in the Oura app to recover it. You can still use file import."
-    ],
-    [
-      "Strand/Screens/AutomationsView.swift",
-      "A buzz confirms a workout starting and saving."
-    ],
-    [
-      "Strand/Screens/AutomationsView.swift",
-      "An early \\\"recharge tonight\\\" heads-up when the strap has about a day of estimated runtime left, at most once per discharge cycle. Turn off to keep only the 15% warning."
-    ],
-    [
-      "Strand/Screens/AutomationsView.swift",
-      "Breathing pacer"
-    ],
-    [
-      "Strand/Screens/AutomationsView.swift",
-      "Buzz each inhale and exhale during a breathing or resonance session."
-    ],
-    [
-      "Strand/Screens/AutomationsView.swift",
-      "Buzz on each interval change."
-    ],
-    [
-      "Strand/Screens/AutomationsView.swift",
-      "Choose which in-session cues buzz your wrist during a breathing session, timer, or workout."
-    ],
-    [
-      "Strand/Screens/AutomationsView.swift",
-      "Coaching buzzes during a live workout session."
-    ],
-    [
-      "Strand/Screens/AutomationsView.swift",
-      "Haptics"
-    ],
-    [
-      "Strand/Screens/AutomationsView.swift",
-      "Interval timer"
-    ],
-    [
-      "Strand/Screens/AutomationsView.swift",
-      "Live Session cues"
-    ],
-    [
-      "Strand/Screens/AutomationsView.swift",
-      "Predictive runtime warning"
-    ],
-    [
-      "Strand/Screens/AutomationsView.swift",
-      "Suppress auto-nudges overnight (10pm-7am)."
-    ],
-    [
-      "Strand/Screens/AutomationsView.swift",
-      "Workout start & end"
     ],
     [
       "Strand/Screens/BackupSyncView.swift",
@@ -318,19 +238,11 @@
     ],
     [
       "Strand/Screens/DevicesView.swift",
-      "Clock latched: \\(latched) · last frame \\(frame)"
-    ],
-    [
-      "Strand/Screens/DevicesView.swift",
       "Connected, but not paired"
     ],
     [
       "Strand/Screens/DevicesView.swift",
       "Data kept"
-    ],
-    [
-      "Strand/Screens/DevicesView.swift",
-      "Historical record layout v\\(layout)"
     ],
     [
       "Strand/Screens/DevicesView.swift",
@@ -453,14 +365,6 @@
       "New item group"
     ],
     [
-      "Strand/Screens/JournalLogCard.swift",
-      "Rename, regroup, or remove an item to tidy your list. Renaming keeps the original question behind the scenes, so a WHOOP import still lines up. Custom items are deleted; built-in ones are hidden and can be restored below."
-    ],
-    [
-      "Strand/Screens/JournalLogCard.swift",
-      "\\(group.title), \\(groupItems.count) items, \\(collapsed ? \"collapsed\" : \"expanded\")"
-    ],
-    [
       "Strand/Screens/LabBookView.swift",
       "Choose CSV…"
     ],
@@ -493,18 +397,6 @@
       "Authenticated ring stream"
     ],
     [
-      "Strand/Screens/LiveView.swift",
-      "Streaming"
-    ],
-    [
-      "Strand/Screens/ManualWorkoutSheet.swift",
-      "Average HR must be 25-250 bpm."
-    ],
-    [
-      "Strand/Screens/ManualWorkoutSheet.swift",
-      "Calories must be 0-20,000."
-    ],
-    [
       "Strand/Screens/MetricExplorerView.swift",
       "No measured temperature for these nights — showing the difference from your baseline instead. A re-score refills temperatures for nights that have one."
     ],
@@ -531,14 +423,6 @@
     [
       "Strand/Screens/RhythmView.swift",
       "Some variation"
-    ],
-    [
-      "Strand/Screens/ScoringGuideView.swift",
-      "Same cardiovascular-load idea as WHOOP's Day Strain (0-21). We rescaled the top of the ladder from 21 to 100 so all three scores share one scale. The rungs didn't move, so a 100 is as rare as a 21.0 was."
-    ],
-    [
-      "Strand/Screens/ScoringGuideView.swift",
-      "Your cardiovascular load. NOOP turns every second of heart rate into a training-impulse using heart-rate-reserve zones (Karvonen), weights time in harder zones more heavily (Edwards / Banister), and places it on a logarithmic 0-100 scale, so easy days sit low and an all-out day approaches 100, which stays genuinely rare. A long walk with little cardio still counts, through a steps / active-energy floor."
     ],
     [
       "Strand/Screens/SettingsView.swift",
@@ -574,19 +458,11 @@
     ],
     [
       "Strand/Screens/SettingsView.swift",
-      "Trend chart style"
-    ],
-    [
-      "Strand/Screens/SettingsView.swift",
       "WHOOP 5.0 / MG · motion → steps"
     ],
     [
       "Strand/Screens/SettingsView.swift",
       "We're not seeing motion from your WHOOP 5.0 / MG yet. Keep NOOP connected and let strap history finish syncing; the experimental R22 flags are not required. Account or Apple Health imports do not contain the raw strap motion this estimate needs."
-    ],
-    [
-      "Strand/Screens/SettingsView.swift",
-      "Your WHOOP 5.0/MG sends a strap-computed SpO₂ percentage (the @82 candidate byte) every second — an 8-night independent validation tracked it at corr +0.99 against the WHOOP app, but two nights on the original test device moved the OPPOSITE direction, so device/firmware variance is unresolved. An Oura ring's own SpO₂ reading runs high on the wire (over 100% on a fifth to a half of samples on a clean night); this instead surfaces the ring's mean with each sample capped at 100% first, which has matched the Oura app's own displayed value on every full night checked against it so far, though only a few nights. Turning this on surfaces whichever applies to your device as \\\"strap estimate (unverified)\\\" in the Blood Oxygen tile when no calibrated import exists. It never feeds recovery or illness scoring. WHOOP 4.0 has no @82 stream, so this does nothing there."
     ],
     [
       "Strand/Screens/SettingsView.swift",
@@ -681,14 +557,6 @@
       "stages approximate (on-device)"
     ],
     [
-      "Strand/Screens/StressView.swift",
-      "Daily 0-3 proxy"
-    ],
-    [
-      "Strand/Screens/StressView.swift",
-      "Today's value is your recorded daily stress score (0-3)."
-    ],
-    [
       "Strand/Screens/TestCentreView.swift",
       "Backfill skin-temp absolutes"
     ],
@@ -699,10 +567,6 @@
     [
       "Strand/Screens/TestCentreView.swift",
       "Clear legacy R22 flags on strap"
-    ],
-    [
-      "Strand/Screens/TestCentreView.swift",
-      "Clock latched"
     ],
     [
       "Strand/Screens/TestCentreView.swift",
@@ -719,10 +583,6 @@
     [
       "Strand/Screens/TestCentreView.swift",
       "Keys each Oura sleep night on its stable 0x49 onset and suppresses duplicate re-serves at the source, instead of the shipped end-anchored persist (#1284). Off by default — a hardware-validation toggle. Watch the strap log for \\u{201C}onset-key(#1284)\\u{201D} lines."
-    ],
-    [
-      "Strand/Screens/TestCentreView.swift",
-      "Last frame"
     ],
     [
       "Strand/Screens/TestCentreView.swift",
@@ -795,10 +655,6 @@
     [
       "Strand/Screens/WorkoutDetailView.swift",
       "Effort \\(UnitFormatter.effortDisplay(strain, scale: effortScale)) \\(effortScale == .whoop ? \"of 21\" : \"of 100\")"
-    ],
-    [
-      "Strand/Screens/WorkoutDetailView.swift",
-      "of 21"
     ],
     [
       "Strand/Screens/WorkoutSelectionScreen.swift",
@@ -878,23 +734,7 @@
     ],
     [
       "Strand/Screens/WorkoutsView.swift",
-      "Select sessions to merge or delete"
-    ],
-    [
-      "Strand/Screens/WorkoutsView.swift",
       "These sessions have no sport label yet. Pick one for the merged session."
-    ],
-    [
-      "Strand/Screens/WorkoutsView.swift",
-      "Typical effort \\(UnitFormatter.effortDisplay(avgStrain, scale: effortScale))"
-    ],
-    [
-      "Strand/Screens/WorkoutsView.swift",
-      "Typical effort, no data"
-    ],
-    [
-      "Strand/Screens/WorkoutsView.swift",
-      "\\(WorkoutSource.displaySport(row.sport)), \\(compactRowSubtitle(row)), \\(effort)"
     ],
     [
       "Strand/Screens/WorkoutsView.swift",
@@ -915,10 +755,6 @@
     [
       "Strand/Screens/WorkoutsView.swift",
       "no Effort recorded"
-    ],
-    [
-      "Strand/Screens/WorkoutsView.swift",
-      "of 21"
     ],
     [
       "Strand/System/CoachBriefScheduler.swift",
