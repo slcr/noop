@@ -527,7 +527,7 @@ struct LiquidTodayView: View {
         LiquidTodayHeader(
             dayTitle: dayTitle,
             shortDate: shortDateLine,
-            headline: selectedDayOffset == 0 ? greeting : dateLine,
+            headline: selectedDayOffset == 0 ? profile.greeting(greeting) : dateLine,
             dayPickerBinding: dayPickerBinding,
             showDayPicker: $showDayPicker,
             showSettings: $showSettings

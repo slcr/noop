@@ -2263,7 +2263,7 @@ struct TodayView: View {
         let score = d?.recovery
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(greetingWord)
+                Text(profile.greeting(greetingWord))
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .lineLimit(1)

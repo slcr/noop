@@ -283347,6 +283347,180 @@
           }
         }
       }
+    },
+    "What should the coach call you?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie soll dich der Coach nennen?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cómo quieres que te llame el coach?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comment le coach doit-il vous appeler ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come ti deve chiamare il coach?"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jak trener ma się do Ciebie zwracać?"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como deve o coach chamar-te?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Как тренеру к тебе обращаться?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "教练该怎么称呼你？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "教練該怎麼稱呼你？"
+          }
+        }
+      }
+    },
+    "First name or nickname": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorname oder Spitzname"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre o apodo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prénom ou surnom"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nome o soprannome"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imię lub pseudonim"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nome próprio ou alcunha"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Имя или прозвище"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名字或昵称"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名字或暱稱"
+          }
+        }
+      }
+    },
+    "Also used in the greeting on Today. It goes to your AI provider only if the coach may use your data, and it stays out of backups.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Name steht auch in der Begrüßung auf „Heute“. An deinen KI-Anbieter geht er nur, wenn der Coach deine Daten nutzen darf, und in Backups kommt er nicht vor."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "También aparece en el saludo de Hoy. Solo se envía a tu proveedor de IA si el coach puede usar tus datos, y no se incluye en las copias de seguridad."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il apparaît aussi dans le message d'accueil d'Aujourd'hui. Il n'est envoyé à votre fournisseur d'IA que si le coach peut utiliser vos données, et il ne figure pas dans les sauvegardes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compare anche nel saluto di Oggi. Va al tuo fornitore di IA solo se il coach può usare i tuoi dati e resta fuori dai backup."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pojawia się też w powitaniu na ekranie Dzisiaj. Trafia do dostawcy AI tylko wtedy, gdy trener może korzystać z Twoich danych, i nie jest zapisywane w kopiach zapasowych."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Também aparece na saudação em Hoje. Só é enviado ao teu fornecedor de IA se o coach puder usar os teus dados, e fica fora das cópias de segurança."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Используется и в приветствии на экране «Сегодня». Отправляется твоему ИИ-провайдеру, только если тренеру разрешено использовать твои данные, и не попадает в резервные копии."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "也会用于“今天”页面的问候语。仅当教练可以使用你的数据时，才会发送给你的 AI 提供商，并且不会包含在备份中。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "也會用於「今天」頁面的問候語。僅當教練可以使用你的資料時，才會傳送給你的 AI 供應商，並且不會包含在備份中。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

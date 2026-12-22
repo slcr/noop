@@ -962,7 +962,7 @@ final class AICoachEngine: ObservableObject {
             persistMessages()
         }
 
-        let context = await buildFullContext()
+        let context = await buildBriefContext()
         let wire: [(role: ChatMessage.Role, content: String)] =
             [(.user, context + "\n\n---\n\n" + Self.briefInstruction)]
 
@@ -1039,7 +1039,7 @@ final class AICoachEngine: ObservableObject {
         // the AI switched off.
         guard CoachBriefScheduler.coachMasterEnabled else { return nil }
         guard isConfigured, dataConsent, let key = resolvedKey else { return nil }
-        let context = await buildFullContext()
+        let context = await buildBriefContext()
         let wire: [(role: ChatMessage.Role, content: String)] =
             [(.user, context + "\n\n---\n\n" + Self.briefInstruction)]
         guard let reply = try? await callProvider(key: key, messages: wire) else { return nil }
@@ -1117,7 +1117,7 @@ final class AICoachEngine: ObservableObject {
     /// Full data context = the metrics summary + recent workouts (+ an OPT-IN on-device-signals summary
     /// when the second consent is on). Used when the user has granted data access.
     func buildFullContext() async -> String {
-        var ctx = buildContext()
+        var ctx = [nameLine, buildContext()].compactMap { $0 }.joined(separator: "\n\n")
         ctx += "\n\n" + (await recentWorkoutsBlock())
         ctx += "\n\n" + (await strengthBlock())
         // Derived stress: a single Baevsky Stress Index summary line over today's R-R, computed the same
@@ -1130,6 +1130,19 @@ final class AICoachEngine: ObservableObject {
             if !block.isEmpty { ctx += "\n\n" + block }
         }
         return ctx
+    }
+
+    /// A brief knows what the user asked the coach to remember, like the chat does.
+    func buildBriefContext() async -> String {
+        [await buildFullContext(), CoachMemoryStore.shared.context].compactMap { $0 }.joined(separator: "\n\n")
+    }
+
+    /// What to call the user, when they set a name in their profile. Part of the data that needs consent.
+    var nameLine: String? {
+        ProfileStore.calledName(UserDefaults.standard.string(forKey: ProfileStore.nameKey)).map {
+            "THE USER'S NAME: \($0)\nUse it the way a person texting would: in a greeting, for praise or with a warning. "
+                + "At most once in a reply, and not in every reply."
+        }
     }
 
     /// One derived stress line for the coach context: the Baevsky Stress Index over TODAY's R-R, read

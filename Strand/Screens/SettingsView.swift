@@ -508,6 +508,22 @@ struct SettingsView: View {
 
     private var profileCard: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
+            SettingsGroup(title: "What should the coach call you?") {
+                TextField("First name or nickname", text: $profile.name)
+                    .textFieldStyle(.plain)
+                    .font(StrandFont.body)
+                    .foregroundStyle(StrandPalette.textPrimary)
+                    .disableAutocorrection(true)
+                    #if os(iOS)
+                    .textContentType(.givenName)
+                    .submitLabel(.done)
+                    #endif
+                    .frame(minHeight: NoopButtonMetrics.minHitTarget)
+                Text("Also used in the greeting on Today. It goes to your AI provider only if the coach may use your data, and it stays out of backups.")
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             SettingsGroup(title: "Body", blurb: "These power your heart-rate zones, calorie estimates and recovery baselines. Keep them accurate.") {
                 FormRow(label: "Date of birth") {
                     // #146: age is derived from the date of birth, so it advances on its own.

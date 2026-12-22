@@ -42,6 +42,23 @@ final class AICoachPromptAndStressTests: XCTestCase {
         XCTAssertEqual(AICoachEngine.personality, .standard)
     }
 
+    /// The name goes out with the user's data when one is set, on one line whatever was typed.
+    func testTheNameIsPartOfTheContextOnlyWhenSet() async {
+        let defaults = UserDefaults.standard
+        let before = defaults.string(forKey: ProfileStore.nameKey)
+        defer { defaults.set(before, forKey: ProfileStore.nameKey) }
+        let engine = makeEngine(), profile = ProfileStore()
+        profile.name = "  \n "
+        XCTAssertNil(engine.nameLine)
+        XCTAssertEqual(profile.greeting("Hello"), "Hello")
+        profile.name = " Ana\n Maria "
+        XCTAssertEqual(profile.greeting("Hello"), "Hello, Ana Maria")
+        for context in [await engine.buildFullContext(), await engine.buildBriefContext()] {
+            XCTAssertTrue(context.hasPrefix("THE USER'S NAME: Ana Maria\n"))
+        }
+        XCTAssertEqual(ProfileStore.calledName(String(repeating: "x", count: 90))?.count, 40)
+    }
+
     func testDefaultsToBuiltInPromptWhenNothingStored() {
         let engine = makeEngine()
         XCTAssertEqual(engine.systemPrompt, AICoachEngine.defaultSystemPrompt)

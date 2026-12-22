@@ -7,6 +7,9 @@ import StrandAnalytics
 /// Powers HR zones, calories and recovery baselines.
 @MainActor
 final class ProfileStore: ObservableObject {
+    /// What the wearer wants to be called, as typed; empty = not set. Read it through `calledName`.
+    /// Not in `BackupSettings`: backups get attached to public issues.
+    @Published var name: String { didSet { d.set(name, forKey: Self.nameKey) } }
     /// Canonical source of truth for age (#146): a date of birth, so age advances on its own instead
     /// of silently going stale until the user remembers to bump a number. `age` is derived from this.
     @Published var dateOfBirth: Date {
@@ -66,6 +69,8 @@ final class ProfileStore: ObservableObject {
     /// hand expecting calibration to start, which it cannot without strap motion.
     @Published var stepsHasBankedMotion: Bool { didSet { d.set(stepsHasBankedMotion, forKey: K.stepsHasMotion) } }
 
+    nonisolated static let nameKey = "profile.name"
+
     private let d = UserDefaults.standard
     private enum K {
         static let dateOfBirth = "profile.dateOfBirth"
@@ -107,6 +112,7 @@ final class ProfileStore: ObservableObject {
         // forbids reading before every stored property is initialized).
         d.set(resolvedDOB, forKey: K.dateOfBirth)
         d.set(Self.years(from: resolvedDOB, to: Date()), forKey: K.legacyAge)
+        name = d.string(forKey: Self.nameKey) ?? ""
         sex = d.string(forKey: K.sex) ?? "male"
         weightKg = d.object(forKey: K.weight) as? Double ?? 75
         heightCm = d.object(forKey: K.height) as? Double ?? 178
@@ -122,6 +128,17 @@ final class ProfileStore: ObservableObject {
         stepsCalibrationManual = d.object(forKey: K.stepsManualFlag) as? Bool ?? false
         stepsManualCoefficient = max(0, d.object(forKey: K.stepsManualCoeff) as? Double ?? 0)
         stepsHasBankedMotion = d.object(forKey: K.stepsHasMotion) as? Bool ?? false
+    }
+
+    /// The name to use, or nil when none is set: one line, at most 40 characters.
+    nonisolated static func calledName(_ typed: String?) -> String? {
+        let name = (typed ?? "").split(whereSeparator: \.isWhitespace).joined(separator: " ").prefix(40)
+        return name.isEmpty ? nil : String(name)
+    }
+
+    /// "Good morning, Chris", or the greeting alone when no name is set.
+    func greeting(_ words: String) -> String {
+        Self.calledName(name).map { String(localized: "\(words), \($0)") } ?? words
     }
 
     /// The manual override to feed into `StepsEstimateEngine.calibrate(_:manualOverride:)`:
