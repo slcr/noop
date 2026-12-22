@@ -52,6 +52,10 @@ enum WorkoutSource: Equatable {
         return splitCamelCase(sport)
     }
 
+    /// `displaySport` in the device language, for text on screen only. Filters, counts and saved rows keep
+    /// using `displaySport` / `editableSport`.
+    static func sportTitle(_ sport: String) -> String { SportNames.title(displaySport(sport)) }
+
     /// The camelCase splitter shared by the display and KEY paths. Deliberately NOT localized: the
     /// key path below must be locale-stable.
     private static func splitCamelCase(_ sport: String) -> String {
@@ -476,7 +480,8 @@ struct WorkoutFilter: Equatable {
         if let sourceClass, WorkoutSource.classify(row.source) != sourceClass { return false }
         let q = search.trimmingCharacters(in: .whitespaces)
         if !q.isEmpty,
-           WorkoutSource.displaySport(row.classifiedSport).range(of: q, options: .caseInsensitive) == nil {
+           WorkoutSource.displaySport(row.classifiedSport).range(of: q, options: .caseInsensitive) == nil,
+           WorkoutSource.sportTitle(row.classifiedSport).range(of: q, options: .caseInsensitive) == nil {
             return false
         }
         return true

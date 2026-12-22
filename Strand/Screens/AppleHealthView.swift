@@ -114,15 +114,15 @@ struct AppleHealthView: View {
 
     private static let spanFormatter: DateFormatter = {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "d MMM yyyy"
+        f.locale = AppLanguage.activeLocale
+        f.setLocalizedDateFormatFromTemplate("dMMMyyyy")
         return f
     }()
 
     private static let asOfFormatter: DateFormatter = {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "d MMM"
+        f.locale = AppLanguage.activeLocale
+        f.setLocalizedDateFormatFromTemplate("dMMM")
         return f
     }()
 

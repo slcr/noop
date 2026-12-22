@@ -89,18 +89,19 @@ public struct DoseResponse: Equatable, Sendable {
 
     /// Plain-English read. Honest about whether it's still the prior or now the user's own.
     public func sentence() -> String {
-        let mag = DoseResponseEngine.round1(abs(perUnit))
-        let dir = perUnit <= 0 ? "lower" : "higher"
+        let mag = "\(DoseResponseEngine.round1(abs(perUnit)))"
+        let name = outcome == "Charge" ? String(localized: "Charge") : outcome
         if priorDominated {
-            return "Each extra unit typically lines up with about \(mag) \(outcome) \(dir) "
-                + " - typical patterns, not yet yours (n=\(nUser))."
+            return perUnit <= 0
+                ? String(localized: "Each extra unit typically lines up with about \(mag) lower \(name). These are typical patterns, not yet yours (n=\(nUser)).")
+                : String(localized: "Each extra unit typically lines up with about \(mag) higher \(name). These are typical patterns, not yet yours (n=\(nUser)).")
         }
         if contradictsPrior {
-            return "In your data so far, this doesn't move your \(outcome) the way it typically "
-                + "does (n=\(nUser))."
+            return String(localized: "In your data so far, this doesn't move your \(name) the way it typically does (n=\(nUser)).")
         }
-        return "Each extra unit tends to line up with about \(mag) \(outcome) \(dir) for you "
-            + "(n=\(nUser))."
+        return perUnit <= 0
+            ? String(localized: "Each extra unit tends to line up with about \(mag) lower \(name) for you (n=\(nUser)).")
+            : String(localized: "Each extra unit tends to line up with about \(mag) higher \(name) for you (n=\(nUser)).")
     }
 }
 

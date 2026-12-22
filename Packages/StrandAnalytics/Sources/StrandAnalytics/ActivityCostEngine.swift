@@ -84,15 +84,14 @@ public struct ActivityCost: Equatable, Sendable {
         let mag = abs(delta)
         let points = ActivityCostEngine.roundToInt(mag)
         if mag < ActivityCostEngine.barelyMovesPoints {
-            return "Sessions like this barely move your next-day Charge (n=\(n))."
+            return String(localized: "Sessions like this barely move your next-day Charge (n=\(n)).")
         }
-        let direction = delta >= 0 ? "cost you" : "lift"
-        let head = "Sessions like this usually \(direction) about \(points) Charge "
-            + "point\(points == 1 ? "" : "s") the next morning"
-        if let days = daysToBaseline {
-            return head + " and take about \(days) day\(days == 1 ? "" : "s") to bounce back (n=\(n))."
-        }
-        return head + " (n=\(n))."
+        let head = delta >= 0
+            ? String(localized: "Sessions like this usually lower your Charge the next morning by about \(points) (n=\(n)).")
+            : String(localized: "Sessions like this usually raise your Charge the next morning by about \(points) (n=\(n)).")
+        guard let days = daysToBaseline else { return head }
+        return head + " " + (days == 1 ? String(localized: "It is back to normal after about a day.")
+                                       : String(localized: "It is back to normal after about \(days) days."))
     }
 }
 

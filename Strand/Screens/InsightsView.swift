@@ -616,7 +616,7 @@ struct InsightsView: View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: snapshot.behavior)
+                    Text(verbatim: JournalCatalogStore.starterLabel(for: snapshot.behavior) ?? snapshot.behavior)
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
                         .lineLimit(2)
@@ -1055,7 +1055,7 @@ struct InsightsView: View {
         }()
         // Build the plain-English sentence ONCE and reuse it for both the visible
         // copy and the accessibility label (was computed twice per card).
-        let sentence = BehaviorInsights.sentence(e)
+        let sentence = BehaviorInsights.sentence(e, behaviorTitle: JournalCatalogStore.starterLabel(for: e.behavior))
 
         // The card wash reads as the OUTCOME's colour world (so the whole Behaviour
         // Effects section sits in one world), while the dot / StatTile accents stay
@@ -1069,7 +1069,7 @@ struct InsightsView: View {
                         MetricRing(fraction: min(1, abs(e.cohensD) / 0.8), ramp: ScoreRamp(tint: tintColor))
                             .frame(width: 26, height: 26)
                             .accessibilityHidden(true)
-                        Text(e.behavior)
+                        Text(JournalCatalogStore.starterLabel(for: e.behavior) ?? e.behavior)
                             .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
                     }
@@ -1173,7 +1173,7 @@ struct InsightsView: View {
                         .font(StrandFont.glyph(14, weight: .semibold))
                         .foregroundStyle(accent)
                         .frame(width: 20)
-                    Text(cost.sport)
+                    Text(SportNames.title(cost.sport))
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
                         .lineLimit(1)

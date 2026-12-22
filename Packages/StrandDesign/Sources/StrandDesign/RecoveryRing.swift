@@ -83,7 +83,7 @@ public struct RecoveryRing: View {
                 stops: ScoreRamp.charge(score).gradient.stops,
                 tipColor: tipColor,
                 numberText: numberString,
-                captionText: showsLabel ? "of 100" : nil,
+                captionText: showsLabel ? String(localized: "of 100", bundle: .module) : nil,
                 stateText: showsLabel ? stateWord : nil,
                 supporting: supporting,
                 diameter: diameter,

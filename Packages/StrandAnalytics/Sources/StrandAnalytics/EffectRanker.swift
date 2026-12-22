@@ -60,16 +60,16 @@ public struct RankedEffect: Equatable, Sendable {
     /// Plain-English lead/lag chip text, e.g. "same day" / "next morning" / "2 mornings later".
     public var leadLagText: String {
         switch lag {
-        case 0: return "same day"
-        case 1: return "next morning"
-        default: return "\(lag) mornings later"
+        case 0: return String(localized: "same day")
+        case 1: return String(localized: "next morning")
+        default: return String(localized: "\(lag) mornings later")
         }
     }
 
     /// The sign-aware sentence for this row, reusing BehaviorInsights' renderer plus the
     /// lead/lag clause so each card reads "…, showing up the next morning."
-    public func sentence() -> String {
-        let base = BehaviorInsights.sentence(effect)
+    public func sentence(behaviorTitle: String? = nil) -> String {
+        let base = BehaviorInsights.sentence(effect, behaviorTitle: behaviorTitle)
         // Drop the trailing period, append the lead/lag, restore it.
         let trimmed = base.hasSuffix(".") ? String(base.dropLast()) : base
         return "\(trimmed) (\(leadLagText))."

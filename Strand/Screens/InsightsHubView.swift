@@ -111,7 +111,7 @@ struct InsightsHubView: View {
                 HStack(alignment: .firstTextBaseline) {
                     HStack(spacing: 8) {
                         Circle().fill(tintColor).frame(width: 8, height: 8)
-                        Text(r.behavior)
+                        Text(JournalCatalogStore.starterLabel(for: r.behavior) ?? r.behavior)
                             .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
                             .lineLimit(1)
@@ -122,7 +122,7 @@ struct InsightsHubView: View {
                 }
 
                 // The engine's sign-aware sentence (includes the lead/lag clause).
-                Text(r.sentence())
+                Text(r.sentence(behaviorTitle: JournalCatalogStore.starterLabel(for: r.behavior)))
                     .font(StrandFont.body)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -161,7 +161,7 @@ struct InsightsHubView: View {
         }
         .accessibilityElement(children: .combine)
         // One whole-string key; the args are complete sentences, never concatenated tails.
-        .accessibilityLabel(String(localized: "\(r.sentence()) Cohen's d \(String(format: "%.2f", e.cohensD)). \(Self.scoreState(r.confidence).accessibilityWord)"))
+        .accessibilityLabel(String(localized: "\(r.sentence(behaviorTitle: JournalCatalogStore.starterLabel(for: r.behavior))) Cohen's d \(String(format: "%.2f", e.cohensD)). \(Self.scoreState(r.confidence).accessibilityWord)"))
     }
 
     // MARK: - Alcohol / caffeine dose-response

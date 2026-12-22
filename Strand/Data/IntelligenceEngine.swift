@@ -3257,7 +3257,7 @@ final class IntelligenceEngine: ObservableObject {
         if selectedNight == nil {
         results = out
         note = out.isEmpty
-            ? "No scored nights yet. Wear the strap with NOOP connected overnight and the engine will score your charge, effort and rest itself, no WHOOP cloud required."
+            ? String(localized: "No scored nights yet. Wear the strap with NOOP connected overnight and the engine will score your charge, effort and rest itself, no WHOOP cloud required.")
             : nil
 
         }

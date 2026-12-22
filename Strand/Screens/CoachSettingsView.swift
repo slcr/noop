@@ -379,7 +379,7 @@ struct CoachSettingsView: View {
                     CoachBriefScheduler.setEnabled(on, generateBrief: { await coach.generateBrief() }) { outcome in
                         if outcome == .denied {
                             briefEnabled = false
-                            briefStatus = "Notifications are off for NOOP — enable them in Settings first."
+                            briefStatus = String(localized: "Notifications are off for NOOP — enable them in Settings first.")
                         }
                     }
                 }
@@ -431,7 +431,7 @@ struct CoachSettingsView: View {
             if let text {
                 coach.appendGeneratedBrief(text)
             } else {
-                briefStatus = "Couldn't generate a brief right now — check your key and data access."
+                briefStatus = String(localized: "Couldn't generate a brief right now — check your key and data access.")
             }
         }
     }

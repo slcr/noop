@@ -36,12 +36,12 @@ enum HomeAssistantExport {
 
         var errorDescription: String? {
             switch self {
-            case .invalidURL: return "Enter a valid Home Assistant URL using http or https."
-            case .missingConfiguration: return "Save the Home Assistant URL and access token first."
-            case .missingDailyData: return "NOOP has no strap data to send yet. Sync your WHOOP strap first."
-            case .response(let code): return "Home Assistant returned HTTP \(code). Check the URL and token."
-            case .invalidResponse: return "Home Assistant returned an unexpected response."
-            case .keychain(let status): return "iOS Keychain could not save the access token (\(status))."
+            case .invalidURL: return String(localized: "Enter a valid Home Assistant URL using http or https.")
+            case .missingConfiguration: return String(localized: "Save the Home Assistant URL and access token first.")
+            case .missingDailyData: return String(localized: "NOOP has no strap data to send yet. Sync your WHOOP strap first.")
+            case .response(let code): return String(localized: "Home Assistant returned HTTP \(code). Check the URL and token.")
+            case .invalidResponse: return String(localized: "Home Assistant returned an unexpected response.")
+            case .keychain(let status): return String(localized: "iOS Keychain could not save the access token (\(status)).")
             }
         }
     }
@@ -136,14 +136,14 @@ enum HomeAssistantExport {
                                                 entityPrefix: configuredPrefix, strapModel: strapModel)
             let stamp = Date()
             UserDefaults.standard.set(stamp.timeIntervalSince1970, forKey: lastExportTsKey)
-            UserDefaults.standard.set("Updated \(result.entitiesUpdated) entities (\(reason))",
+            UserDefaults.standard.set(String(localized: "Updated \(result.entitiesUpdated) entities (\(reason))"),
                                       forKey: lastExportStatusKey)
             log?("Home Assistant: pushed \(result.entitiesUpdated) sensors (\(reason), day=\(result.day ?? "live"))")
             return true
         } catch ExportError.missingDailyData {
             return true
         } catch {
-            UserDefaults.standard.set("Failed (\(reason)): \(error.localizedDescription)",
+            UserDefaults.standard.set(String(localized: "Failed (\(reason)): \(error.localizedDescription)"),
                                       forKey: lastExportStatusKey)
             log?("Home Assistant: export failed (\(reason)) — \(error.localizedDescription)")
             return false

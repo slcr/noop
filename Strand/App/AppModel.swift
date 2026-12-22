@@ -2546,9 +2546,9 @@ final class AppModel: ObservableObject {
                     let f = DateFormatter(); f.dateFormat = "MMM yyyy"
                     span = " · \(f.string(from: a))-\(f.string(from: b))"
                 } else { span = "" }
-                finishImport(.whoop, summary: "Imported \(summary.recordCount) records\(span)")
+                finishImport(.whoop, summary: String(localized: "Imported \(summary.recordCount) records") + span)
             } catch {
-                finishImport(.whoop, summary: "Import failed: \(error)", failed: true)
+                finishImport(.whoop, summary: String(localized: "Import failed: \(String(describing: error))"), failed: true)
             }
         }
     }
@@ -2579,9 +2579,9 @@ final class AppModel: ObservableObject {
                 } else { span = "" }
                 let days = summary.countsByCategory["days"] ?? 0
                 let sleeps = summary.countsByCategory["sleepSessions"] ?? 0
-                finishImport(.xiaomi, summary: "Imported \(days) days · \(sleeps) sleeps\(span)")
+                finishImport(.xiaomi, summary: String(localized: "Imported \(days) days · \(sleeps) sleeps") + span)
             } catch {
-                finishImport(.xiaomi, summary: "Import failed: \(error)", failed: true)
+                finishImport(.xiaomi, summary: String(localized: "Import failed: \(String(describing: error))"), failed: true)
             }
         }
     }
@@ -2613,9 +2613,9 @@ final class AppModel: ObservableObject {
                 // the next visit re-reads the freshly imported data. (refresh() alone is insufficient here.)
                 repo.appleHealthCache = nil
                 repo.appleHealthLoadedSeq = -1
-                finishImport(.appleHealth, summary: "Imported \(summary.recordCount) records")
+                finishImport(.appleHealth, summary: String(localized: "Imported \(summary.recordCount) records"))
             } catch {
-                finishImport(.appleHealth, summary: "Import failed: \(error)", failed: true)
+                finishImport(.appleHealth, summary: String(localized: "Import failed: \(String(describing: error))"), failed: true)
             }
         }
     }
@@ -2736,10 +2736,10 @@ final class AppModel: ObservableObject {
             // next visit re-reads. (Same reasoning as the file-import path above.)
             repo.appleHealthCache = nil
             repo.appleHealthLoadedSeq = -1
-            let w = workouts > 0 ? " · \(workouts) workouts" : ""
-            finishImport(.appleHealth, summary: "Imported \(days) days\(w)")
+            let w = workouts > 0 ? " · " + String(localized: "\(workouts) workouts") : ""
+            finishImport(.appleHealth, summary: String(localized: "Imported \(days) days") + w)
         case .nothingToImport:
-            finishImport(.appleHealth, summary: "Nothing new to import.")
+            finishImport(.appleHealth, summary: String(localized: "Nothing new to import."))
         case .rejected(let reason):
             finishImport(.appleHealth, summary: reason, failed: true)
         }

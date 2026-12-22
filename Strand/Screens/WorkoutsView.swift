@@ -562,17 +562,17 @@ struct WorkoutsView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 filterMenu(
-                    title: sportFilter ?? String(localized: "All sports"),
+                    title: sportFilter.map(Self.sportFilterLabel) ?? String(localized: "All sports"),
                     active: sportFilter != nil,
                     a11y: String(localized: "Filter by sport")
                 ) {
                     Button(String(localized: "All sports")) { sportFilter = nil }
                     Divider()
                     if allRows.contains(where: { $0.ride != nil }) {
-                        Button(WorkoutFilter.allCycling) { sportFilter = WorkoutFilter.allCycling }
+                        Button(Self.sportFilterLabel(WorkoutFilter.allCycling)) { sportFilter = WorkoutFilter.allCycling }
                     }
                     ForEach(availableSports, id: \.self) { s in
-                        Button(s) { sportFilter = s }
+                        Button(Self.sportFilterLabel(s)) { sportFilter = s }
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -746,6 +746,10 @@ struct WorkoutsView: View {
         return filter.apply(windowed)
     }
 
+    private static func sportFilterLabel(_ key: String) -> String {
+        key == WorkoutFilter.allCycling ? String(localized: "All cycling") : SportNames.title(key)
+    }
+
     /// The set of displayed-sport names present across ALL loaded rows, for the sport-filter menu.
     /// Ordered by frequency (desc) so the common sports sit at the top.
     private var availableSports: [String] {
@@ -827,7 +831,7 @@ struct WorkoutsView: View {
             ScoreRing(value: hasData ? UnitFormatter.effortDisplay(avgStrain, scale: effortScale) : "—",
                       fraction: hasData ? fraction : nil, ramp: .effort, showsPercent: false,
                       prominent: true, floating: true,
-                      caption: hasData ? (effortScale == .whoop ? "of 21" : "of 100") : String(localized: "No data"))
+                      caption: hasData ? (effortScale == .whoop ? String(localized: "of 21") : String(localized: "of 100")) : String(localized: "No data"))
                 .frame(width: 168, height: 168)
                 .accessibilityElement(children: .combine)
         }
@@ -849,7 +853,7 @@ struct WorkoutsView: View {
                          tint: StrandPalette.effortBright)
             }
             Text(modal.count > 0
-                 ? "Mostly \(WorkoutSource.displaySport(modal.sport)) (\(effectiveRange.caption))."
+                 ? "Mostly \(WorkoutSource.sportTitle(modal.sport)) (\(effectiveRange.caption))."
                  : "Logged sessions across \(effectiveRange.caption).")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
@@ -1072,7 +1076,7 @@ struct WorkoutsView: View {
                         .font(StrandFont.glyph(15, weight: .semibold))
                         .foregroundStyle(StrandPalette.effortColor)
                         .frame(width: 22, alignment: .center)
-                    Text(WorkoutSource.displaySport(g.sport))
+                    Text(WorkoutSource.sportTitle(g.sport))
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
                         .lineLimit(1)
@@ -1483,7 +1487,7 @@ struct WorkoutsView: View {
                     .font(StrandFont.glyph(12, weight: .medium))
                     .foregroundStyle(StrandPalette.textSecondary)
                     .frame(width: 16)
-                Text(WorkoutSource.displaySport(row.classifiedSport))
+                Text(WorkoutSource.sportTitle(row.classifiedSport))
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textPrimary)
                     .lineLimit(1)
@@ -1565,7 +1569,7 @@ struct WorkoutsView: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 8) {
-                        Text(WorkoutSource.displaySport(row.classifiedSport))
+                        Text(WorkoutSource.sportTitle(row.classifiedSport))
                             .font(StrandFont.subhead)
                             .foregroundStyle(StrandPalette.textPrimary)
                             .lineLimit(1)
@@ -1648,7 +1652,7 @@ struct WorkoutsView: View {
         let effort = row.strain != nil
             ? String(localized: "Effort \(Self.effortCellLabel(strain: row.strain, scale: effortScale))")
             : String(localized: "no Effort recorded")
-        let base = String(localized: "\(WorkoutSource.displaySport(row.classifiedSport)), \(compactRowSubtitle(row)), \(effort)")
+        let base = [WorkoutSource.sportTitle(row.classifiedSport), compactRowSubtitle(row), effort].joined(separator: ", ")
         guard selectionMode else { return base }
         if !selectable { return String(localized: "\(base). Imported, can't be merged.") }
         return isSelected ? String(localized: "\(base). Selected.") : String(localized: "\(base). Not selected.")
@@ -1700,7 +1704,7 @@ struct WorkoutsView: View {
         case .detected:
             Menu("Re-label as") {
                 ForEach(Self.relabelSports, id: \.self) { sport in
-                    Button(sport) { relabel(row, to: sport) }
+                    Button(SportNames.title(sport)) { relabel(row, to: sport) }
                 }
             }
             Button("Edit details…") { editWorkout(row) }
@@ -1857,8 +1861,8 @@ struct WorkoutsView: View {
 
     private static let dateFmt: DateFormatter = {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "d MMM yyyy"
+        f.locale = AppLanguage.activeLocale
+        f.setLocalizedDateFormatFromTemplate("dMMMyyyy")
         return f
     }()
 
@@ -2011,7 +2015,8 @@ private struct WorkoutRecoveryTrendChart: View {
 
     private static let tooltipDateFormatter: DateFormatter = {
         let f = DateFormatter()
-        f.dateFormat = "d MMM yyyy"
+        f.locale = AppLanguage.activeLocale
+        f.setLocalizedDateFormatFromTemplate("dMMMyyyy")
         return f
     }()
 

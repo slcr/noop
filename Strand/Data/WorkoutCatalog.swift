@@ -23,6 +23,8 @@ enum WorkoutCatalog {
         let name: String
         /// Types where a route makes sense → GPS hint / default on.
         let isDistanceSport: Bool
+        /// The name on screen, in the device language.
+        var title: String { SportNames.title(name) }
         var id: String { name }
     }
 
@@ -158,12 +160,22 @@ enum WorkoutCatalog {
         return all.first { $0.name.caseInsensitiveCompare(q) == .orderedSame }
     }
 
-    /// Catalogue filtered by a search query (empty → the whole list). Names only, case-insensitive.
+    /// The stored name for typed text: a sport picked or typed by its translated title maps back to the
+    /// English name, so one sport never splits in two. Anything else is kept as typed.
+    static func storedName(for text: String) -> String {
+        if let match = sport(named: text) { return match.name }
+        let q = text.trimmingCharacters(in: .whitespaces)
+        return all.first { $0.title.caseInsensitiveCompare(q) == .orderedSame }?.name ?? text
+    }
+
+    /// Catalogue filtered by a search query (empty → the whole list). Matches the stored and the shown
+    /// name, case-insensitive.
     static func matching(_ query: String) -> [Sport] {
         let q = query.trimmingCharacters(in: .whitespaces)
         guard !q.isEmpty else { return all }
         return all.filter {
             $0.name.range(of: q, options: .caseInsensitive) != nil ||
+                $0.title.range(of: q, options: .caseInsensitive) != nil ||
                 (RideDiscipline.resolve($0.name) != nil && ["cycling", "bike", "biking", "ride"].contains { $0.hasPrefix(q.lowercased()) })
         }
     }

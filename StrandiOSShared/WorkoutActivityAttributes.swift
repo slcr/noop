@@ -37,7 +37,7 @@ public struct WorkoutActivityAttributes: ActivityAttributes {
         }
     }
 
-    /// The catalogue sport name ("Running"), verbatim: sport names are stored data and never localized.
+    /// The catalogue sport name ("Running"), verbatim; the widget translates it through `SportNames`.
     public var sport: String
     /// Whether this workout records a GPS route. Without one the banner shows no distance / pace columns at all,
     /// rather than dashes that would never fill in.

@@ -63,10 +63,10 @@ struct XiaomiBandView: View {
         return f
     }()
     private static let spanFormatter: DateFormatter = {
-        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "d MMM yyyy"; return f
+        let f = DateFormatter(); f.locale = AppLanguage.activeLocale; f.setLocalizedDateFormatFromTemplate("dMMMyyyy"); return f
     }()
     private static let asOfFormatter: DateFormatter = {
-        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "d MMM"; return f
+        let f = DateFormatter(); f.locale = AppLanguage.activeLocale; f.setLocalizedDateFormatFromTemplate("dMMM"); return f
     }()
     private static let groupedIntFmt: NumberFormatter = {
         let f = NumberFormatter(); f.numberStyle = .decimal; f.maximumFractionDigits = 0; return f
@@ -178,7 +178,7 @@ struct XiaomiBandView: View {
             }),
             .chart("Active energy", "energy_kcal", amberGradient, 0...1000, { "\(intString($0)) kcal" }),
             .chart("Intensity minutes", "intensity_min", amberGradient, 0...120, { "\(Int($0.rounded())) min" }),
-            .header("Wellbeing", "Body energy"),
+            .header("Wellbeing", String(localized: "Body energy")),
             .chart("Stress", "stress", amberGradient, 0...100, { "\(Int($0.rounded()))" }),
             .chart("Vitality", "vitality", accentGradient, 0...100, { "\(Int($0.rounded()))" }),
         ]
@@ -338,7 +338,7 @@ struct XiaomiBandView: View {
     }
 
     private static let nightFormatter: DateFormatter = {
-        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "d MMM"; return f
+        let f = DateFormatter(); f.locale = AppLanguage.activeLocale; f.setLocalizedDateFormatFromTemplate("dMMM"); return f
     }()
 
     // MARK: - Tiles

@@ -213,13 +213,13 @@ public struct MenuBarContent: View {
     private var statsRow: some View {
         HStack(spacing: 0) {
             statCell(
-                "BATTERY",
+                String(localized: "BATTERY"),
                 strapBatteryPct.map { "\(Int($0.rounded()))%" } ?? "—",
                 tint: strapBatteryPct == nil ? StrandPalette.textPrimary : toneColor(batteryTone)
             )
             cellDivider
             statCell(
-                "RESTING HR",
+                String(localized: "RESTING HR"),
                 repo.today?.restingHr.map { "\($0)" } ?? "—",
                 tint: StrandPalette.textPrimary
             )
@@ -292,7 +292,7 @@ public struct MenuBarContent: View {
         VStack(spacing: 8) {
             if live.bonded {
                 menuButton(
-                    live.liveFeedActive ? "Stop live feed" : "Start live feed",
+                    live.liveFeedActive ? String(localized: "Stop live feed") : String(localized: "Start live feed"),
                     systemImage: live.liveFeedActive ? "pause.fill" : "play.fill",
                     tone: .accent
                 ) {

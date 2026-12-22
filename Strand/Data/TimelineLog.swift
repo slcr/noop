@@ -129,7 +129,7 @@ extension Repository {
         }
         items += workouts.map { row in
             TimelineItem(id: "workout:\(row.source):\(row.startTs)", source: .workout,
-                         title: WorkoutSource.displaySport(row.classifiedSport),
+                         title: WorkoutSource.sportTitle(row.classifiedSport),
                          detail: TimelineKind.duration(row.durationS ?? Double(row.endTs - row.startTs)),
                          symbol: sportSymbol(row.classifiedSport), start: date(row.startTs), end: date(row.endTs))
         }

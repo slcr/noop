@@ -82,7 +82,7 @@ struct HomeAssistantSettingsView: View {
                         HomeAssistantExport.clearToken()
                         hasSavedToken = false
                         token = ""
-                        status = "Saved token removed from this iPhone."
+                        status = String(localized: "Saved token removed from this iPhone.")
                         statusIsError = false
                     }
                     .font(StrandFont.footnote)
@@ -168,7 +168,7 @@ struct HomeAssistantSettingsView: View {
             if HomeAssistantExport.isAutoExportConfigured {
                 HealthWritebackBackgroundScheduler.schedule()
             }
-            status = "Connection settings saved."
+            status = String(localized: "Connection settings saved.")
             statusIsError = false
         } catch { show(error) }
     }
@@ -178,7 +178,7 @@ struct HomeAssistantSettingsView: View {
         Task {
             do {
                 try await HomeAssistantExport.testConnection(baseURL: endpoint)
-                status = "Connected to Home Assistant. No health data was sent."
+                status = String(localized: "Connected to Home Assistant. No health data was sent.")
                 statusIsError = false
             } catch { show(error) }
             isWorking = false
@@ -195,7 +195,7 @@ struct HomeAssistantSettingsView: View {
                     entityPrefix: sanitizedPrefix,
                     strapModel: model.deviceRegistry?.activeDevice?.model
                 )
-                status = "Updated \(result.entitiesUpdated) sensor states for \(result.day ?? "live state")."
+                status = String(localized: "Updated \(result.entitiesUpdated) sensor states for \(result.day ?? String(localized: "live state")).")
                 statusIsError = false
             } catch { show(error) }
             isWorking = false

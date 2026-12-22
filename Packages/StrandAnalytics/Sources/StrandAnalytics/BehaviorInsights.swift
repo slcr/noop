@@ -169,26 +169,22 @@ public enum BehaviorInsights {
     /// Render an effect as a plain-English sentence for the UI, e.g.
     /// "On days you logged ‘Alcohol’, Recovery was 12% lower (avg 61 vs 69, n=140 vs 498)."
     /// Falls back to absolute units when pctChange is unavailable.
-    public static func sentence(_ e: BehaviorEffect) -> String {
-        let directionWord: String
-        if e.delta > 0 { directionWord = "higher" }
-        else if e.delta < 0 { directionWord = "lower" }
-        else { directionWord = "unchanged" }
-
+    public static func sentence(_ e: BehaviorEffect, behaviorTitle: String? = nil) -> String {
         let magnitude: String
         if e.delta == 0 {
-            magnitude = "no different"
+            magnitude = String(localized: "no different")
         } else if let pct = e.pctChange {
-            magnitude = "\(roundedInt(abs(pct)))% \(directionWord)"
+            let points = roundedInt(abs(pct))
+            magnitude = e.delta > 0 ? String(localized: "\(points)% higher") : String(localized: "\(points)% lower")
         } else {
-            magnitude = "\(round1(abs(e.delta))) \(directionWord)"
+            let points = "\(round1(abs(e.delta)))"
+            magnitude = e.delta > 0 ? String(localized: "\(points) higher") : String(localized: "\(points) lower")
         }
 
         let avgWith = roundedInt(e.meanWith)
         let avgWithout = roundedInt(e.meanWithout)
 
-        return "On days you logged ‘\(e.behavior)’, \(e.outcome) was \(magnitude) "
-            + "(avg \(avgWith) vs \(avgWithout), n=\(e.nWith) vs \(e.nWithout))."
+        return String(localized: "On days you logged ‘\(behaviorTitle ?? e.behavior)’, \(e.outcome) was \(magnitude) (avg \(avgWith) vs \(avgWithout), n=\(e.nWith) vs \(e.nWithout)).")
     }
 
     // MARK: - Statistics helpers

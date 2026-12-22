@@ -224,26 +224,26 @@ extension FitnessAgeEngine {
                                        rhrDays: Int, activityDays: Int,
                                        hasHeightWeight: Bool, hasWaist: Bool) -> FitnessAgeReadiness {
         let items: [FitnessReadinessItem] = [
-            FitnessReadinessItem(key: "age", label: "Your age",
+            FitnessReadinessItem(key: "age", label: String(localized: "Your age"),
                 status: hasAge ? .satisfied : .missing, required: true, role: .drivesAge,
-                detail: hasAge ? "Set" : "Add it in Settings"),
-            FitnessReadinessItem(key: "sex", label: "Biological sex",
+                detail: hasAge ? String(localized: "Set") : String(localized: "Add it in Settings")),
+            FitnessReadinessItem(key: "sex", label: String(localized: "Biological sex"),
                 status: hasSex ? .satisfied : .missing, required: true, role: .drivesAge,
-                detail: hasSex ? "Set" : "Add it in Settings"),
-            FitnessReadinessItem(key: "rhr", label: "Resting heart rate",
+                detail: hasSex ? String(localized: "Set") : String(localized: "Add it in Settings")),
+            FitnessReadinessItem(key: "rhr", label: String(localized: "Resting heart rate"),
                 status: coverageStatus(rhrDays, floor: minCoverageDays), required: true, role: .drivesAge,
-                detail: "\(rhrDays) of last 7 nights"),
-            FitnessReadinessItem(key: "activity", label: "Recent activity",
+                detail: String(localized: "\(rhrDays) of last 7 nights")),
+            FitnessReadinessItem(key: "activity", label: String(localized: "Recent activity"),
                 status: coverageStatus(activityDays, floor: minCoverageDays), required: false, role: .drivesAge,
-                detail: "\(activityDays) of last 7 days"),
-            FitnessReadinessItem(key: "bodyMetrics", label: "Height & weight",
+                detail: String(localized: "\(activityDays) of last 7 days")),
+            FitnessReadinessItem(key: "bodyMetrics", label: String(localized: "Height & weight"),
                 status: hasHeightWeight ? .satisfied : .missing, required: false, role: .unlocksVO2max,
                 // Height/weight feed calories/BMI, not the VO₂max estimate (Nes uses waist; the Uth
                 // fallback uses HR only). So neutral "Set" — never implying they gate or sharpen VO₂max.
-                detail: hasHeightWeight ? "Set" : "Add it in Settings"),
-            FitnessReadinessItem(key: "waist", label: "Waist (optional)",
+                detail: hasHeightWeight ? String(localized: "Set") : String(localized: "Add it in Settings")),
+            FitnessReadinessItem(key: "waist", label: String(localized: "Waist (optional)"),
                 status: hasWaist ? .satisfied : .missing, required: false, role: .unlocksVO2max,
-                detail: hasWaist ? "Sharpens VO₂max" : "Optional - sharpens VO₂max"),
+                detail: hasWaist ? String(localized: "Sharpens VO₂max") : String(localized: "Optional - sharpens VO₂max")),
         ]
         let confidence: FitnessAgeConfidence
         if !hasAge || !hasSex || rhrDays < minCoverageDays {

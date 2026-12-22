@@ -611,3 +611,25 @@ final class WorkoutSourceTests: XCTestCase {
     }
 
 }
+
+final class SportNameTests: XCTestCase {
+    /// Every catalogue sport has a translation, and none of them is lost between the field and the store.
+    func testCatalogueNamesRoundTrip() throws {
+        for sport in WorkoutCatalog.all {
+            XCTAssertEqual(WorkoutCatalog.storedName(for: sport.title), sport.name)
+        }
+        XCTAssertEqual(WorkoutCatalog.storedName(for: "Quidditch"), "Quidditch")
+        for language in ["de", "es", "fr", "it", "pl", "pt-PT", "ru", "zh-Hans", "zh-Hant"] {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"), language)
+            let bundle = try XCTUnwrap(Bundle(path: path))
+            for sport in WorkoutCatalog.all {
+                let shown = bundle.localizedString(forKey: sport.name.lowercased(), value: "?", table: "Sports")
+                XCTAssertNotEqual(shown, "?", "\(language): \(sport.name)")
+            }
+            let titles = Dictionary(grouping: WorkoutCatalog.all) {
+                bundle.localizedString(forKey: $0.name.lowercased(), value: nil, table: "Sports").lowercased()
+            }
+            XCTAssertEqual(titles.filter { $1.count > 1 }.mapValues { $0.map(\.name) }, [:], language)
+        }
+    }
+}

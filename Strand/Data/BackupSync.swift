@@ -406,7 +406,7 @@ enum FolderBackup {
     /// step it calls only AFTER the user confirms.
     static func restore(snapshotNamed name: String) -> DataBackup.BackupResult {
         guard let folder = resolveFolder() else {
-            return .failure("Couldn't open your backup folder - re-pick it and try again.")
+            return .failure(String(localized: "Couldn't open your backup folder - re-pick it and try again."))
         }
         let scoped = folder.startAccessingSecurityScopedResource()
         defer { if scoped { folder.stopAccessingSecurityScopedResource() } }
@@ -429,8 +429,8 @@ enum FolderBackup {
         }
         guard FileManager.default.fileExists(atPath: source.path) else {
             return .failure(wasPlaceholder
-                ? "That backup is still downloading from iCloud - wait a moment and try again."
-                : "That backup is no longer in your folder.")
+                ? String(localized: "That backup is still downloading from iCloud - wait a moment and try again.")
+                : String(localized: "That backup is no longer in your folder."))
         }
         return DataBackup.restore(from: source)
     }

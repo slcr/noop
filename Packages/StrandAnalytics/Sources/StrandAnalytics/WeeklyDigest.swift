@@ -195,13 +195,13 @@ public enum BalanceRead: String, Equatable, Sendable {
     public var sentence: String {
         switch self {
         case .overreaching:
-            return "Your Effort outpaced your Charge this week: you leaned into the red. Watch for a recovery dip."
+            return String(localized: "Your Effort outpaced your Charge this week: you leaned into the red. Watch for a recovery dip.")
         case .balanced:
-            return "Effort and Charge tracked together this week: a sustainable load."
+            return String(localized: "Effort and Charge tracked together this week: a sustainable load.")
         case .underloaded:
-            return "You carried more Charge than you spent this week: there's room to push if you want it."
+            return String(localized: "You carried more Charge than you spent this week: there's room to push if you want it.")
         case .insufficient:
-            return "Not enough Effort and Charge days this week to read your balance."
+            return String(localized: "Not enough Effort and Charge days this week to read your balance.")
         }
     }
 }

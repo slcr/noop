@@ -17,10 +17,10 @@ struct HomeAssistantAPIClient {
 
         var errorDescription: String? {
             switch self {
-            case .invalidURL: return "Enter a valid Home Assistant URL using http or https."
-            case .invalidEntityID: return "NOOP generated an invalid Home Assistant entity ID."
-            case .response(let code): return "Home Assistant returned HTTP \(code). Check the URL and token."
-            case .invalidResponse: return "Home Assistant returned an unexpected response."
+            case .invalidURL: return String(localized: "Enter a valid Home Assistant URL using http or https.")
+            case .invalidEntityID: return String(localized: "NOOP generated an invalid Home Assistant entity ID.")
+            case .response(let code): return String(localized: "Home Assistant returned HTTP \(code). Check the URL and token.")
+            case .invalidResponse: return String(localized: "Home Assistant returned an unexpected response.")
             }
         }
     }

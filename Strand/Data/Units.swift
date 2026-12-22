@@ -74,7 +74,7 @@ enum HrvWindow: String, CaseIterable, Identifiable {
     case deep
     var id: String { rawValue }
     /// Segmented-control label.
-    var label: String { self == .deep ? "Deep sleep" : "Whole night" }
+    var label: String { self == .deep ? String(localized: "Deep sleep") : String(localized: "Whole night") }
 }
 
 /// UserDefaults keys and backwards-compatible preference resolution.

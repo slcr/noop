@@ -26,7 +26,7 @@ final class SkinTempAbsoluteDisplayTests: XCTestCase {
         let caption = reading(secondary: "+0.9 Δ°F").stateCaption
         XCTAssertTrue(caption.hasPrefix("+0.9 Δ°F · "),
                       "the deviation must come first, directly under the headline — got \(caption)")
-        XCTAssertTrue(caption.contains("25 Aug") || caption.contains("Aug 25"),
+        XCTAssertTrue(caption.contains(BodyVitalSigns.dayFormatter.string(from: BodyVitalSigns.dayParser.date(from: "2026-08-25")!)),
                       "the day must still be there — got \(caption)")
     }
 

@@ -246,7 +246,7 @@ struct CalendarDaySheet: View {
                     section("Workouts") {
                         ForEach(workouts.sorted { $0.startTs < $1.startTs }, id: \.startTs) { row in
                             line(symbol: sportSymbol(row.classifiedSport),
-                                 title: WorkoutSource.displaySport(row.classifiedSport),
+                                 title: WorkoutSource.sportTitle(row.classifiedSport),
                                  detail: detail(row))
                         }
                     }

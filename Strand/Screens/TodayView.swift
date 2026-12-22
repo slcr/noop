@@ -160,7 +160,7 @@ private struct ActiveWorkoutIndicatorCard: View {
     }
 
     private var sportLabel: some View {
-        Text(model.sport)
+        Text(SportNames.title(model.sport))
             .font(StrandFont.headline)
             .foregroundStyle(StrandPalette.textPrimary)
             .lineLimit(1)
@@ -4130,7 +4130,7 @@ struct TodayView: View {
                             workoutDetail = WorkoutDetailTarget(row: w)
                         } label: {
                             StatTile(
-                                label: "\(WorkoutSource.displaySport(w.classifiedSport))",
+                                label: "\(WorkoutSource.sportTitle(w.classifiedSport))",
                                 value: workoutDuration(w),
                                 caption: workoutCaption(w),
                                 accent: ScoreRamp.effort.tip,
@@ -4335,7 +4335,7 @@ struct TodayView: View {
         let label: String
         switch activityClass {
         case 1:  symbol = "figure.walk"; label = String(localized: "Walking")
-        case 2:  symbol = "figure.run";  label = String(localized: "Running")
+        case 2:  symbol = "figure.run";  label = SportNames.title("Running")
         default: symbol = "figure.stand"; label = String(localized: "Still")   // 0 = still
         }
         return Image(icon: symbol)

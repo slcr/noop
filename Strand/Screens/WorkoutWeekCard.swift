@@ -295,7 +295,7 @@ struct WorkoutWeekReview: View {
                     VStack(alignment: .leading, spacing: 16) {
                         HStack(spacing: 0) {
                             stat("Sessions", "\(week.count)")
-                            stat("Time", ExerciseClock.hours(time.reduce(0) { $0 + $1.minutes }))
+                            stat("Time spent", ExerciseClock.hours(time.reduce(0) { $0 + $1.minutes }))
                             stat("Records", "\(records.count)")
                         }
                         SportSplit(time: time.map(\.minutes), tints: tints)
@@ -346,7 +346,7 @@ struct WorkoutWeekReview: View {
                 .foregroundStyle(tint)
                 .frame(width: 22)
                 .accessibilityHidden(true)
-            Text(entry.sport).font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary).lineLimit(1)
+            Text(SportNames.title(entry.sport)).font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary).lineLimit(1)
             if entry.sessions > 1 {
                 Text(String(entry.sessions) + "×").font(StrandFont.captionNumber)
                     .foregroundStyle(StrandPalette.textTertiary)
@@ -366,7 +366,7 @@ struct WorkoutWeekReview: View {
                 .frame(width: 22)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
-                Text(record.sport).font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
+                Text(SportNames.title(record.sport)).font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
                 Text(record.kind == .distance ? "Furthest" : "Longest")
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
             }

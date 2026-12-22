@@ -22,7 +22,7 @@ struct WorkoutLiveActivity: Widget {
             let a = context.attributes, s = context.state
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    Label(a.sport, systemImage: Self.symbol(a.sport))
+                    Label(SportNames.title(a.sport), systemImage: Self.symbol(a.sport))
                         .font(.caption).lineLimit(1)
                         .foregroundStyle(StrandPalette.effortColor)
                 }
@@ -65,7 +65,7 @@ struct WorkoutLiveActivity: Widget {
                 Image(systemName: Self.symbol(a.sport))
                     .font(.headline)
                     .foregroundStyle(StrandPalette.effortColor)
-                Text(a.sport)
+                Text(SportNames.title(a.sport))
                     .font(.headline).lineLimit(1)
                     .foregroundStyle(.primary)
                 if s.pausedElapsed != nil {

@@ -12,8 +12,8 @@ Strand/Resources/Localizable.xcstrings de 16
 Strand/Resources/Localizable.xcstrings es 20
 Strand/Resources/Localizable.xcstrings fr 16
 Strand/Resources/Localizable.xcstrings it 15
-Strand/Resources/Localizable.xcstrings pl 17
-Strand/Resources/Localizable.xcstrings pt-PT 10
+Strand/Resources/Localizable.xcstrings pl 15
+Strand/Resources/Localizable.xcstrings pt-PT 9
 Strand/Resources/Localizable.xcstrings ru 7
 Strand/Resources/Localizable.xcstrings zh-Hans 8
 Strand/Resources/Localizable.xcstrings zh-Hant 7

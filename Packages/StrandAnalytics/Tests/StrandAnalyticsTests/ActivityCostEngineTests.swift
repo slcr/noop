@@ -207,15 +207,15 @@ final class ActivityCostEngineTests: XCTestCase {
         let c = ActivityCost(sport: "running", delta: 12.0, meanNextMorning: 58,
                              baselineMean: 70, daysToBaseline: 2, n: 9, confidence: .solid)
         XCTAssertEqual(c.sentence(),
-            "Sessions like this usually cost you about 12 Charge points the next morning "
-            + "and take about 2 days to bounce back (n=9).")
+            "Sessions like this usually lower your Charge the next morning by about 12 (n=9). "
+            + "It is back to normal after about 2 days.")
     }
 
     func testSentenceDropsDaysClauseWhenNil() {
         let c = ActivityCost(sport: "running", delta: 12.0, meanNextMorning: 58,
                              baselineMean: 70, daysToBaseline: nil, n: 9, confidence: .solid)
         XCTAssertEqual(c.sentence(),
-            "Sessions like this usually cost you about 12 Charge points the next morning (n=9).")
+            "Sessions like this usually lower your Charge the next morning by about 12 (n=9).")
     }
 
     func testSentenceBarelyMoves() {
@@ -230,8 +230,8 @@ final class ActivityCostEngineTests: XCTestCase {
         let c = ActivityCost(sport: "yoga", delta: -1.0, meanNextMorning: 71,
                              baselineMean: 70, daysToBaseline: 1, n: 8, confidence: .solid)
         XCTAssertEqual(c.sentence(),
-            "Sessions like this usually lift about 1 Charge point the next morning "
-            + "and take about 1 day to bounce back (n=8).")
+            "Sessions like this usually raise your Charge the next morning by about 1 (n=8). "
+            + "It is back to normal after about a day.")
     }
 
     // MARK: - Empty input

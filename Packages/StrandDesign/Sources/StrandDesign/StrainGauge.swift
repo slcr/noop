@@ -87,7 +87,7 @@ public struct StrainGauge: View {
                 stops: ScoreRamp.effort.gradient.stops,
                 tipColor: tipColor,
                 numberText: strainString,
-                captionText: showsLabel ? "of \(Int(outOf.rounded()))" : nil,
+                captionText: showsLabel ? String(localized: "of \(Int(outOf.rounded()))", bundle: .module) : nil,
                 stateText: showsLabel ? strainWord : nil,
                 supporting: supporting,
                 diameter: diameter,

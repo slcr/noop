@@ -261,7 +261,7 @@ struct JournalLogCard: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("\(group.title), \(answered) of \(total) answered, \(collapsed ? "collapsed" : "expanded")")
+                .accessibilityLabel("\(group.title), \(answered) of \(total) answered, \(collapsed ? String(localized: "collapsed") : String(localized: "expanded"))")
 
                 if !collapsed {
                     ForEach(groupItems) { item in itemRow(item) }

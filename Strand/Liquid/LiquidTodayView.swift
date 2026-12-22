@@ -1200,7 +1200,7 @@ struct LiquidTodayView: View {
                     .background(NoopVisualStyle.activityRing.opacity(0.11), in: Circle())
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
-                    Text(WorkoutSource.displaySport(w.classifiedSport)).font(StrandFont.headline)
+                    Text(WorkoutSource.sportTitle(w.classifiedSport)).font(StrandFont.headline)
                     Text(workoutSub(w)).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                 }
                 Spacer(minLength: 0)

@@ -268,7 +268,7 @@ struct WorkoutDetailView: View {
     private var headerCard: some View {
         let shape = RoundedRectangle(cornerRadius: NoopVisualStyle.cardRadius, style: .continuous)
         return VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-            Label(WorkoutSource.displaySport(row.classifiedSport), icon: sportSymbol(row.classifiedSport))
+            Label(WorkoutSource.sportTitle(row.classifiedSport), icon: sportSymbol(row.classifiedSport))
                 .font(StrandFont.title2)
                 .accessibilityAddTraits(.isHeader)
             Text("\(dateLabel(row.startTs)) · \(timeRangeLabel(row.startTs, row.endTs))")
@@ -291,7 +291,7 @@ struct WorkoutDetailView: View {
                               floating: true, caption: String(localized: "Effort"))
                         .frame(width: 132, height: 132)
                         .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("Effort \(UnitFormatter.effortDisplay(strain, scale: effortScale)) \(effortScale == .whoop ? "of 21" : "of 100")")
+                        .accessibilityLabel("Effort \(UnitFormatter.effortDisplay(strain, scale: effortScale)) \(effortScale == .whoop ? String(localized: "of 21") : String(localized: "of 100"))")
                 }
             }
         }
@@ -325,7 +325,7 @@ struct WorkoutDetailView: View {
                          accent: StrandPalette.metricCyan)
             }
             if let speed = UnitFormatter.speedFromKilometersPerHour(row.rideSpeedKmh, system: distanceUnitSystem) {
-                StatTile(label: "Avg speed", value: speed, caption: "Over session", accent: StrandPalette.effortColor)
+                StatTile(label: "Avg speed", value: speed, caption: String(localized: "Over session"), accent: StrandPalette.effortColor)
             }
             // Steps for an on-foot sport (#398). Shown for the on-foot set even before the value lands, so
             // the tile doesn't pop in; "–" until a source has data. Caption is honest about the source.
@@ -433,7 +433,7 @@ struct WorkoutDetailView: View {
 
     private var routeAccessibilityLabel: String {
         let dist = distanceLabel(row.distanceM)
-        return String(localized: "Map of your \(WorkoutSource.displaySport(row.classifiedSport)) route, \(dist).")
+        return String(localized: "Map of your \(WorkoutSource.sportTitle(row.classifiedSport)) route, \(dist).")
     }
 
     /// #1205: the route card's overline and description must be honest about where the route came
@@ -485,7 +485,7 @@ struct WorkoutDetailView: View {
                         showsArea: false,
                         valueFormat: { String(localized: "\(Int($0.rounded())) bpm") },
                         dateFormat: { Self.tooltipTime.string(from: $0) },
-                        accessibilityLabel: String(localized: "Heart rate during \(WorkoutSource.displaySport(row.classifiedSport))"),
+                        accessibilityLabel: String(localized: "Heart rate during \(WorkoutSource.sportTitle(row.classifiedSport))"),
                         workoutTimeAxis: Date(timeIntervalSince1970: TimeInterval(row.startTs))...Date(timeIntervalSince1970: TimeInterval(row.endTs))
                     )
                 } footer: {
@@ -615,8 +615,8 @@ struct WorkoutDetailView: View {
 
     private static let dateFmt: DateFormatter = {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "EEEE d MMM yyyy"
+        f.locale = AppLanguage.activeLocale
+        f.setLocalizedDateFormatFromTemplate("EEEEdMMMyyyy")
         return f
     }()
     /// #1821: routed through AppClock so the Clock format setting reaches this label. Was a `static

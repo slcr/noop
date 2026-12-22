@@ -25,7 +25,7 @@ struct CoachBriefProvider: TimelineProvider {
     func placeholder(in context: Context) -> CoachBriefEntry {
         CoachBriefEntry(
             date: Date(),
-            briefText: "Recovery is strong today — consider a higher-intensity session this afternoon.",
+            briefText: String(localized: "Recovery is strong today — consider a higher-intensity session this afternoon."),
             briefDate: Date()
         )
     }
@@ -144,7 +144,7 @@ struct CoachBriefWidgetView: View {
 
     /// The full brief text for the widget body, or a placeholder when there's no brief.
     private var briefDisplay: String {
-        entry.briefText ?? "No brief available."
+        entry.briefText ?? String(localized: "No brief available.")
     }
 
     /// One-line summary for the inline accessory (capped at ~100 chars).
