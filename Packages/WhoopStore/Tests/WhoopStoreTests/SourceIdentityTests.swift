@@ -86,4 +86,54 @@ final class SourceIdentityTests: XCTestCase {
         XCTAssertEqual(SourceIdentity.resolve(address: "AA:BB:CC:DD:EE:02",
                                               rows: [removed, strap], currentId: "my-whoop"), "whoop-123")
     }
+
+    // MARK: - Two WHOOPs of different generations
+
+    private func whoop(_ id: String, _ model: String, _ address: String?, _ status: DeviceStatus = .paired) -> PairedDevice {
+        PairedDevice(id: id, brand: "WHOOP", model: model, peripheralId: address, sourceKind: .liveBLE,
+                     capabilities: [.hr], status: status, addedAt: 0, lastSeenAt: 0)
+    }
+
+    func testAnotherRegisteredStrapIsNotTheActiveOne() {
+        let four = whoop("my-whoop", "WHOOP 4.0", "44")
+        for own in ["55", nil] {   // with its own address, and after that address was cleared
+            let rows = [four, whoop("whoop-5", "5.0 MG", own, .active)]
+            XCTAssertTrue(SourceIdentity.isOtherStrap(address: "44", rows: rows, activeId: "whoop-5"))
+            XCTAssertFalse(SourceIdentity.isOtherStrap(address: "55", rows: rows, activeId: "whoop-5"))
+        }
+        XCTAssertTrue(SourceIdentity.isOtherStrap(
+            address: "44", rows: [whoop("my-whoop", "WHOOP 4.0", "44", .archived), whoop("whoop-5", "5.0 MG", nil, .active)],
+            activeId: "whoop-5"), "a removed WHOOP 4 stays out")
+    }
+
+    /// Removing a strap and adding it again must not lock it out, whatever the old row is labelled.
+    func testAReAddedStrapIsNotLockedOutByItsRemovedRow() {
+        for model in ["5.0 MG", "WHOOP"] {
+            let rows = [whoop("old", model, "55", .archived), whoop("new", "5.0 MG", nil, .active)]
+            XCTAssertFalse(SourceIdentity.isOtherStrap(address: "55", rows: rows, activeId: "new"))
+        }
+    }
+
+    func testAnAddressSavedOnTheWrongStrapIsReleased() async throws {
+        let store = try await WhoopStore.inMemory()
+        let registry = DeviceRegistryStore(dbQueue: store.registryWriter)
+        try registry.add(whoop("my-whoop", "WHOOP 4.0", "44"))
+        try registry.add(whoop("whoop-5", "5.0 MG", "44"))
+        try registry.setActive("whoop-5")
+
+        XCTAssertEqual(try registry.releaseMisassignedAddress(lastFamily: .whoop4)?.id, "whoop-5")
+        let rows = try registry.all()
+        XCTAssertNil(rows.first { $0.id == "whoop-5" }?.peripheralId)
+        XCTAssertEqual(rows.first { $0.id == "my-whoop" }?.peripheralId, "44")
+        XCTAssertNil(try registry.releaseMisassignedAddress(lastFamily: .whoop5), "nothing left to repair")
+    }
+
+    func testSharedAddressRepairFollowsTheEvidence() {
+        let rows = [whoop("my-whoop", "WHOOP 4.0", "44"), whoop("whoop-5", "5.0 MG", "44", .active)]
+        XCTAssertEqual(SourceIdentity.misassignedRow(rows: rows, lastFamily: .whoop5)?.id, "my-whoop")
+        XCTAssertEqual(SourceIdentity.misassignedRow(rows: rows, lastFamily: nil)?.id, "whoop-5")
+        XCTAssertNil(SourceIdentity.misassignedRow(
+            rows: [whoop("a", "WHOOP", "55"), whoop("b", "5.0 MG", "55", .active)], lastFamily: .whoop4),
+            "one strap registered twice is not a mix-up")
+    }
 }

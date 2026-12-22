@@ -1,4 +1,5 @@
 import Foundation
+import WhoopProtocol
 
 /// Which registry device a live BLE link's samples belong to (#1881).
 ///
@@ -43,5 +44,45 @@ public enum SourceIdentity {
     /// Byte-identical to `SourceCoordinator.isWhoop`.
     public static func isWhoop(_ device: PairedDevice) -> Bool {
         device.id == "my-whoop" || device.brand.caseInsensitiveCompare("WHOOP") == .orderedSame
+    }
+
+    /// True when `address` belongs to a WHOOP other than the active one, so the active WHOOP must neither
+    /// connect to it nor take over its address. Unknown addresses are false: a first connect stays possible.
+    ///
+    /// A removed row only counts when it is a different WHOOP generation. A re-added strap leaves a removed
+    /// row with the same address behind, and that row must not lock the strap out.
+    public static func isOtherStrap(address: String?, rows: [PairedDevice], activeId: String) -> Bool {
+        guard let address, let active = rows.first(where: { $0.id == activeId }), isWhoop(active),
+              !has(active, address) else { return false }
+        return rows.contains {
+            $0.id != activeId && isWhoop($0) && has($0, address)
+                && ($0.status != .archived || differ($0, active))
+        }
+    }
+
+    /// The row holding an address that is really another strap's: two WHOOPs of different generations cannot
+    /// share one. `lastFamily` is the generation NOOP last connected to, so the row of the other generation
+    /// is the wrong one. Without it, the active row is: only the active row is ever given a new address.
+    public static func misassignedRow(rows: [PairedDevice], lastFamily: DeviceFamily?) -> PairedDevice? {
+        for row in rows where isWhoop(row) {
+            guard let address = row.peripheralId,
+                  let other = rows.first(where: {
+                      $0.id != row.id && isWhoop($0) && has($0, address) && differ($0, row)
+                  }) else { continue }
+            if let lastFamily { return family(row) == lastFamily ? other : row }
+            return other.status == .active ? other : row
+        }
+        return nil
+    }
+
+    private static func has(_ row: PairedDevice, _ address: String) -> Bool {
+        row.peripheralId?.caseInsensitiveCompare(address) == .orderedSame
+    }
+
+    private static func family(_ row: PairedDevice) -> DeviceFamily { .forRegistryModel(row.model) }
+
+    /// Positively different generations. The seeded row's bare "WHOOP" label names none, so it never differs.
+    private static func differ(_ a: PairedDevice, _ b: PairedDevice) -> Bool {
+        a.model != "WHOOP" && b.model != "WHOOP" && family(a) != family(b)
     }
 }

@@ -553,6 +553,13 @@ final class SourceCoordinator: ObservableObject {
         guard isWhoop(activeId),
               let device = registry.devices.first(where: { $0.id == activeId }) else { return }
 
+        // Another registered WHOOP's address is never this one's, whatever the bond state says. A restored
+        // link reads as bonded, so the re-adoption below once saved an old WHOOP 4 as the active WHOOP 5.
+        guard !SourceIdentity.isOtherStrap(address: uuid, rows: registry.devices, activeId: activeId) else {
+            live.append(log: "Multi-WHOOP: \(uuid) belongs to another registered strap — not adopting it for \(activeId).")
+            return
+        }
+
         switch device.peripheralId {
         case .none:
             // First connect for this WHOOP row → adopt the strap's stable identity.

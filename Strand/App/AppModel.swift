@@ -664,7 +664,9 @@ final class AppModel: ObservableObject {
 
     private func wireSourceCoordinator() async {
         guard sourceCoordinator == nil, let store = await repo.storeHandle() else { return }
-        let registry = DeviceRegistry(store: DeviceRegistryStore(dbQueue: store.registryWriter))
+        let registryStore = DeviceRegistryStore(dbQueue: store.registryWriter)
+        ble.repairStrapAddresses(in: registryStore)   // before the coordinator pins the saved address
+        let registry = DeviceRegistry(store: registryStore)
         registry.reload()
         let coordinator = SourceCoordinator(
             registry: registry,

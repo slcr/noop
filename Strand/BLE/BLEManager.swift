@@ -1529,6 +1529,7 @@ public final class BLEManager: NSObject, ObservableObject {
         // its own concurrency).
         let registry = DeviceRegistryStore(dbQueue: store.registryWriter)
         self.registryStore = registry
+        repairStrapAddresses(in: registry)
         seedLastSyncFromActiveStrap(registry: registry)
         if let activeId = try? registry.activeDeviceId(), !activeId.isEmpty {
             // #1881: adopt the active id ONLY when the active device is a WHOOP. This is the line the
@@ -1547,6 +1548,8 @@ public final class BLEManager: NSObject, ObservableObject {
                 log("Active device \(activeId) is not a WHOOP — leaving sample attribution on \(deviceId) (#1881)")
             } else {
                 self.deviceId = activeId
+                // Known before the first connect, not only once the coordinator is wired up.
+                if preferredPeripheralUUID == nil { setPreferredPeripheral(activeRow?.peripheralId) }
             }
         }
         // Restore the ECG latch for THIS device now that `deviceId` has settled for the launch. Done
@@ -1849,7 +1852,7 @@ public final class BLEManager: NSObject, ObservableObject {
         // same call the pinned path above and the standing reconnect already make. Foreground behaviour is
         // unchanged, so a scan still finds a strap the user has switched to.
         if UIApplication.shared.applicationState != .active,
-           let last = Self.lastConnectedPeripheralUUID,
+           let last = Self.lastConnectedPeripheralUUID, !isOtherRegisteredStrap(last),
            let p = central.retrievePeripherals(withIdentifiers: [last]).first {
             log("Connecting to last strap \(last) — targeted (app not on screen; a background scan would not find it)")
             preparePeripheral(p)
@@ -2170,9 +2173,53 @@ public final class BLEManager: NSObject, ObservableObject {
     /// attach/reconnect paths consult this so they can never adopt the WRONG already-connected strap on a
     /// multi-WHOOP setup (the registry said one strap, the radio stayed on another — multi-WHOOP switch bug).
     private func isPreferredPeripheral(_ p: CBPeripheral) -> Bool {
-        guard let preferred = preferredPeripheralUUID else { return true }
+        guard let preferred = preferredPeripheralUUID else { return !isOtherRegisteredStrap(p.identifier) }
         return p.identifier == preferred
     }
+
+    /// True when this strap is registered as a WHOOP other than the active one. False until the registry
+    /// has opened.
+    private func isOtherRegisteredStrap(_ id: UUID) -> Bool {
+        guard let rows = try? registryStore?.all(),
+              let activeId = rows.first(where: { $0.status == .active })?.id else { return false }
+        return SourceIdentity.isOtherStrap(address: id.uuidString, rows: rows, activeId: activeId)
+    }
+
+    /// Undo an address saved on the wrong strap, and look for the active strap's own generation again.
+    /// Idempotent: both the engine's and the app's registry open call it, whichever comes first.
+    func repairStrapAddresses(in registry: DeviceRegistryStore) {
+        let lastFamily = UserDefaults.standard.string(forKey: "selectedWhoopModel")
+            .flatMap(WhoopModel.init(rawValue:))?.deviceFamily
+        guard let row = (try? registry.releaseMisassignedAddress(lastFamily: lastFamily)) ?? nil else { return }
+        log("\(row.id) was saved with another strap's address — cleared, it is looked for again")
+        guard row.status == .active else { return }
+        let model: WhoopModel = DeviceFamily.forRegistryModel(row.model) == .whoop4 ? .whoop4 : .whoop5mg
+        UserDefaults.standard.set(model.rawValue, forKey: "selectedWhoopModel")
+        if !state.connected { selectedModel = model }
+    }
+
+    #if os(iOS)
+    private var unlockWait: AnyCancellable?
+
+    /// After a restart, iOS can launch NOOP before the first unlock. The registry and the settings are
+    /// unreadable then, so NOOP does not know which strap is the active one, and a scan takes any WHOOP in
+    /// range. Wait for the unlock instead. A locked phone that was unlocked once keeps both readable.
+    private func connectAfterFirstUnlock() {
+        log("Phone not unlocked since its restart — waiting with the connection until the strap list is readable")
+        let center = NotificationCenter.default
+        unlockWait = center.publisher(for: UIApplication.protectedDataDidBecomeAvailableNotification)
+            .merge(with: center.publisher(for: UIApplication.didBecomeActiveNotification))
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                Task { @MainActor in
+                    guard let self, self.unlockWait != nil, UIApplication.shared.isProtectedDataAvailable else { return }
+                    self.unlockWait = nil
+                    await self.bootstrapStore()
+                    if !self.state.connected { self.connectFromSystem() }
+                }
+            }
+    }
+    #endif
 
     /// #52: a strap reached a GENUINE encrypted bond. Remember its identifier as the live working strap
     /// (the candidate the registry pin should follow if a stale pin keeps refusing), and clear the
@@ -5301,6 +5348,13 @@ public final class BLEManager: NSObject, ObservableObject {
         bytes.map { String(format: "%02x", $0) }.joined()
     }
 
+    private func dropOtherStrap(_ p: CBPeripheral) {
+        log("Dropping \(p.identifier) — registered as another strap, not the active one")
+        restoredPeripheral = nil
+        if peripheral?.identifier == p.identifier { peripheral = nil }
+        central.cancelPeripheralConnection(p)
+    }
+
     private func preparePeripheral(_ p: CBPeripheral) {
         peripheral = p
         p.delegate = self
@@ -6120,8 +6174,8 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
             radioStateErrorShown = false
         }
         // Bootstrap the async store once on first poweredOn (idempotent if already set).
-        Task { @MainActor in await bootstrapStore() }
         if let p = restoredPeripheral {
+            Task { @MainActor in await bootstrapStore() }
             log("poweredOn with restored peripheral — reconnecting \(p.identifier)")
             if p.state != .connected {
                 connectRestored(p, reason: "poweredOn")
@@ -6132,7 +6186,17 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
             // #78 hole-2: poweredOn is SYSTEM-initiated (every Bluetooth toggle / bluetoothd restart
             // lands here), so it must not reset a latched bond-loop give-up - it gets ONE bounded
             // attempt with the give-up intact, not a fresh hammer.
-            connectFromSystem()
+            // After the store, which says which strap is the active one.
+            Task { @MainActor in
+                await bootstrapStore()
+                #if os(iOS)
+                if registryStore == nil, !UIApplication.shared.isProtectedDataAvailable {
+                    connectAfterFirstUnlock()
+                    return
+                }
+                #endif
+                if !state.connected { connectFromSystem() }
+            }
         }
     }
 
@@ -6206,6 +6270,10 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
             log("Discovered \(safeName) (\(peripheral.identifier)) — not the preferred strap; ignoring")
             return
         }
+        if isOtherRegisteredStrap(peripheral.identifier) {
+            log("Discovered \(safeName) (\(peripheral.identifier)) — registered as another strap; ignoring")
+            return
+        }
         // No gate here for the same reason as `startScan`: reaching a discovery means a scan is running,
         // and a scan only runs because the user asked or because the gated system entry allowed it.
         cancelScanFallback()
@@ -6233,6 +6301,12 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
     }
 
     public func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
+        // A connect left standing for a strap that is no longer the active one can still complete. The
+        // disconnect it causes looks for the active strap.
+        if isOtherRegisteredStrap(peripheral.identifier) {
+            dropOtherStrap(peripheral)
+            return
+        }
         armClockSettleTimeout()
         cancelScanFallback()
         cancelPendingConnectProbe()   // #730: the connect resolved; no pending-connect log needed
@@ -6880,7 +6954,15 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
             // #1881: `didConnect` never fires on this path (see above), so the identity adoption that lives
             // there would be skipped for a restored link — the very path a radio toggle and a relaunch take.
             // After `bootstrapStore`, because it is what creates `registryStore`.
-            if let p = self.peripheral ?? self.restoredPeripheral { self.adoptSourceIdentity(for: p) }
+            if let p = self.peripheral ?? self.restoredPeripheral {
+                if self.isOtherRegisteredStrap(p.identifier) {
+                    let wasConnected = p.state == .connected
+                    self.dropOtherStrap(p)
+                    if !wasConnected { self.connectFromSystem() }
+                    return
+                }
+                self.adoptSourceIdentity(for: p)
+            }
         }
         if p.state == .connected {
             state.connected = true

@@ -172,4 +172,30 @@ final class ExperimentalDriversTests: XCTestCase {
         XCTAssertFalse(strapLogLines.contains(where: { $0.hasPrefix("HR-strap:") }),
                        "No StandardHRSource should be started for a HealthKit pseudo-device")
     }
+
+    /// A restored link reads as bonded, which once let an old WHOOP 4 overwrite the active WHOOP 5's address.
+    @MainActor
+    func testAnotherRegisteredStrapNeverTakesOverTheActiveOnesAddress() async throws {
+        let store = try await WhoopStore.inMemory()
+        let registry = DeviceRegistry(store: DeviceRegistryStore(dbQueue: store.registryWriter))
+        for (id, model, address) in [("my-whoop", "WHOOP 4.0", "44"), ("whoop-5", "5.0 MG", "55")] {
+            registry.add(PairedDevice(id: id, brand: "WHOOP", model: model, peripheralId: address,
+                                      sourceKind: .liveBLE, capabilities: [.hr], status: .paired,
+                                      addedAt: 0, lastSeenAt: 0))
+        }
+        registry.setActive("whoop-5")
+        let live = LiveState()
+        live.encryptedBond = true
+        let connected = PassthroughSubject<String?, Never>()
+        let coordinator = SourceCoordinator(
+            registry: registry, live: live, storeHandle: { nil }, startWhoop: {}, stopWhoop: {},
+            setWhoopPreferredPeripheral: { _ in }, setWhoopActiveDeviceId: { _ in },
+            connectedPeripheralUUID: connected.eraseToAnyPublisher(), straplog: { _ in })
+        coordinator.start()
+
+        connected.send("44")
+        XCTAssertEqual(registry.activeDevice?.peripheralId, "55")
+        connected.send("56")   // an unregistered strap is still taken over: the same strap after a re-pair
+        XCTAssertEqual(registry.activeDevice?.peripheralId, "56")
+    }
 }

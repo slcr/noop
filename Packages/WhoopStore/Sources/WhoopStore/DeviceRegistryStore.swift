@@ -1,5 +1,6 @@
 import Foundation
 import GRDB
+import WhoopProtocol
 
 /// Synchronous GRDB access to the device registry + day-ownership tables. Kept synchronous (its own
 /// queue) to mirror the existing store helpers; the app wraps it behind the WhoopStore actor / a
@@ -110,6 +111,15 @@ public struct DeviceRegistryStore: Sendable {
             try db.execute(sql: "UPDATE pairedDevice SET peripheralId = ? WHERE id = ?",
                            arguments: [peripheralId, id])
         }
+    }
+
+    /// Clear an address that was saved on the wrong strap (`SourceIdentity.misassignedRow`), so that strap
+    /// is found by a scan again. Returns the repaired row, nil when nothing was wrong.
+    @discardableResult
+    public func releaseMisassignedAddress(lastFamily: DeviceFamily?) throws -> PairedDevice? {
+        guard let row = SourceIdentity.misassignedRow(rows: try all(), lastFamily: lastFamily) else { return nil }
+        try setPeripheralId(row.id, peripheralId: nil)
+        return row
     }
 
     /// Find the registry row that has adopted a given BLE peripheral, if any. Used to map a
