@@ -14,6 +14,14 @@ final class CoachReplyTests: XCTestCase {
         XCTAssertEqual(CoachReply.bubbles("Good day.\n\n- One\n- Two"), ["Good day.", "- One\n- Two"])
     }
 
+    func testAListOfParagraphsBecomesOneBubbleAnItem() {
+        let long = String(repeating: "word ", count: 20) + "end"
+        XCTAssertEqual(CoachReply.bubbles("Today:\n\n- **Lift:** \(long)\n- Rest\n  - early"),
+                       ["Today:", "**Lift:** \(long)", "Rest\n  - early"])
+        XCTAssertEqual(CoachReply.bubbles("### Plan\n- \(long)\n\n- Rest\n\nBye"), ["### Plan\n\n\(long)", "Rest", "Bye"])
+        XCTAssertEqual(CoachReply.bubbles("1. \(long)\n2. Rest"), ["1. \(long)", "2. Rest"])
+    }
+
     func testHeadingsAndTablesStayWithTheirContent() {
         let table = "### Week\n\n| Day | Plan |\n|---|---|\n| Mon | Rest |"
         XCTAssertEqual(CoachReply.bubbles(table + "\n\nDone."), [table, "Done."])

@@ -57,6 +57,7 @@ struct CoachSettingsView: View {
             CoachMemoryCard()
             systemPromptBar
             morningBriefBar
+            CoachPrivacyNote()
         }
         // Opening this screen is the moment a stale catalogue is worth refreshing: a key exists here by
         // definition, and the picker above is about to be read. Rate-limited and silent on failure.

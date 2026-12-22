@@ -102,7 +102,7 @@ struct CoachTypingBubble: View {
         }
         .padding(.horizontal, NoopMetrics.space4)
         .frame(height: 40)
-        .background(StrandPalette.surfaceRaised, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(NoopVisualStyle.coachBubble, in: ChatBubbleShape(side: .leading))
         .onAppear { up = !reduceMotion }
         .accessibilityLabel(Text("Coach is thinking…"))
     }
@@ -160,5 +160,61 @@ struct CoachMemoryCard: View {
                 .frame(minHeight: 44)
         }
         .foregroundStyle(StrandPalette.textPrimary)
+    }
+}
+
+/// A chat bubble. Bubbles of one reply sit close together with tight corners between them, and the last has the tail.
+struct ChatBubbleShape: Shape {
+    let side: HorizontalAlignment
+    var first = true, last = true
+
+    func path(in rect: CGRect) -> Path {
+        let round = min(20, rect.height / 2), tight = min(6, round)
+        let top = first ? round : tight, bottom = last ? round : tight
+        // Drawn with the tail on the left, then mirrored for the wearer's side.
+        var path = Path()
+        path.move(to: CGPoint(x: 0, y: top))
+        path.addArc(tangent1End: .zero, tangent2End: CGPoint(x: top, y: 0), radius: top)
+        path.addArc(tangent1End: CGPoint(x: rect.width, y: 0), tangent2End: CGPoint(x: rect.width, y: round), radius: round)
+        path.addArc(tangent1End: CGPoint(x: rect.width, y: rect.height),
+                    tangent2End: CGPoint(x: rect.width - round, y: rect.height), radius: round)
+        if last {
+            path.addLine(to: CGPoint(x: 16, y: rect.height))
+            path.addQuadCurve(to: CGPoint(x: 5, y: rect.height - 4), control: CGPoint(x: 9, y: rect.height))
+            path.addQuadCurve(to: CGPoint(x: -6, y: rect.height), control: CGPoint(x: 1, y: rect.height))
+            path.addQuadCurve(to: CGPoint(x: 0, y: rect.height - 14), control: CGPoint(x: 0, y: rect.height - 5))
+        } else {
+            path.addArc(tangent1End: CGPoint(x: 0, y: rect.height), tangent2End: CGPoint(x: 0, y: rect.height - bottom), radius: bottom)
+        }
+        path.closeSubpath()
+        if side == .trailing {
+            path = path.applying(CGAffineTransform(scaleX: -1, y: 1).translatedBy(x: -rect.width, y: 0))
+        }
+        return path.offsetBy(dx: rect.minX, dy: rect.minY)
+    }
+}
+
+/// What leaves the device, and when.
+struct CoachPrivacyNote: View {
+    @EnvironmentObject private var coach: AICoachEngine
+
+    var body: some View {
+        Label {
+            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+                Text(coach.provider == .custom
+                     ? "Coach talks only to the server URL you set. Point it at a local model (Ollama, LM Studio, llama.cpp) to keep everything on your own machine."
+                     : "This is the only feature that leaves \(Platform.deviceNounPhrase). It sends a summary of your metrics to \(coach.provider.displayName) using your own key.")
+                Text(coach.automaticNotes
+                     ? "Nothing is sent until you ask. If you let the coach use your data, some pages also ask for a short note once a day. You can turn that off in the coach’s settings."
+                     : "Nothing is sent until you ask.")
+            }
+                .font(StrandFont.footnote)
+                .foregroundStyle(StrandPalette.textTertiary)
+                .fixedSize(horizontal: false, vertical: true)
+        } icon: {
+            Image(icon: "lock.shield")
+                .foregroundStyle(StrandPalette.textTertiary)
+        }
+        .accessibilityElement(children: .combine)
     }
 }

@@ -45,6 +45,9 @@ public enum NoopVisualStyle {
     public static let chatBubble = LinearGradient(colors: [Color(hex: "#3F82FF"), Color(hex: "#2466F0")],
                                                   startPoint: .top, endPoint: .bottom)
 
+    /// The coach's messages.
+    public static let coachBubble = Color(light: "#E6E2FF", dark: "#2B2850")
+
     public static let shadow = Color(light: "#33365C", dark: "#000314")
     /// Neutral edge for cards, tiles and controls: a near-invisible ring that only separates a
     /// surface from the canvas (black 5% light, white 8% dark). Paired with `liftShadow`.

@@ -196,27 +196,33 @@ struct CoachView: View {
             ScrollView {
                 // Lazy so off-screen messages aren't all laid out at once; the `maxStoredMessages` cap
                 // already bounds the transcript.
-                LazyVStack(alignment: .leading, spacing: 20) {
+                LazyVStack(alignment: .leading, spacing: NoopMetrics.space3) {
                     if coach.messages.isEmpty && !coach.sending { greeting }
                     // A reply starts as an empty message; it shows once its first words arrive.
-                    ForEach(coach.messages.filter { !$0.text.isEmpty }) { message in
+                    let shown = coach.messages.filter { !$0.text.isEmpty }
+                    ForEach(Array(shown.enumerated()), id: \.element.id) { index, message in
                         CoachBubble(message: message,
                                     streaming: coach.sending && message.id == coach.messages.last?.id,
+                                    stamped: index == 0 || message.sentAt.timeIntervalSince(shown[index - 1].sentAt) > 3600,
                                     onSave: saveAdvice)
                             .equatable().id(message.id)
                     }
                     if coach.sending {
-                        CoachTypingBubble().padding(.top, -NoopMetrics.space3).id("typing")
+                        CoachTypingBubble()
+                            // Right under the bubbles of the reply it continues.
+                            .padding(.top, coach.messages.last?.role == .assistant ? CoachBubble.gap - NoopMetrics.space3 : 0)
+                            .id("typing")
                     }
                     if let error = coach.errorText, !error.isEmpty { errorBanner(error) }
                     if coach.keyRejected || showKeyEditor { keyRepairPanel }
                     // K7: follow-ups after a reply, otherwise the contextual starters.
                     if !coach.sending {
-                        promptList(showFollowUpChips ? AICoachEngine.followUpSuggestions : suggestions)
+                        promptList(showFollowUpChips ? Array(AICoachEngine.followUpSuggestions.prefix(3)) : suggestions)
                     }
-                    privacyFootnote
+                    // Below a conversation it would be a wall of small print. The settings keep it.
+                    if coach.messages.isEmpty && !coach.sending { CoachPrivacyNote().padding(.top, NoopMetrics.space3) }
                 }
-                .padding(.horizontal, NoopMetrics.space5)
+                .padding(.horizontal, NoopMetrics.space4)
                 .padding(.vertical, NoopMetrics.space3)
                 .frame(maxWidth: 700)
                 .frame(maxWidth: .infinity)
@@ -438,7 +444,7 @@ struct CoachView: View {
                 }
 
                 Divider().overlay(StrandPalette.hairline)
-                privacyFootnote
+                CoachPrivacyNote()
             }
         }
     }
@@ -688,31 +694,33 @@ struct CoachView: View {
         if !showKeyEditor { keyFix = "" }
     }
 
+    /// Ready answers on the wearer's own side of the chat. A tap sends one.
     private func promptList(_ prompts: [String]) -> some View {
-        VStack(spacing: 0) {
+        VStack(alignment: .trailing, spacing: NoopMetrics.space2) {
             ForEach(prompts, id: \.self) { prompt in
                 Button {
                     send(prompt)
                 } label: {
-                    HStack(spacing: NoopMetrics.space4) {
-                        Image(systemName: "arrow.turn.down.right")
-                            .font(StrandFont.subhead)
-                            .foregroundStyle(StrandPalette.textTertiary)
-                            .accessibilityHidden(true)
-                        Text(prompt)
-                            .font(StrandFont.headline)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                            .multilineTextAlignment(.leading)
-                        Spacer(minLength: 0)
-                    }
-                    .padding(.vertical, NoopMetrics.space4)
-                    .contentShape(Rectangle())
+                    Text(prompt)
+                        .font(StrandFont.subhead.weight(.medium))
+                        .foregroundStyle(NoopVisualStyle.iconBlue)
+                        .multilineTextAlignment(.leading)
+                        .padding(.horizontal, NoopMetrics.space4)
+                        .padding(.vertical, NoopMetrics.space2)
+                        .frame(minHeight: 44)
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                .strokeBorder(NoopVisualStyle.iconBlue.opacity(0.45), lineWidth: 1)
+                        }
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(LiquidPressStyle())
                 .accessibilityLabel("Suggested prompt: \(prompt)")
-                if prompt != prompts.last { Divider().overlay(StrandPalette.hairline) }
             }
         }
+        .padding(.leading, 48)
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .padding(.top, NoopMetrics.space2)
     }
 
     /// K7: True when follow-up chips should show instead of the initial contextual chips —
@@ -854,26 +862,6 @@ struct CoachView: View {
     }
     #endif
 
-    private var privacyFootnote: some View {
-        Label {
-            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-                Text(coach.provider == .custom
-                     ? "Coach talks only to the server URL you set. Point it at a local model (Ollama, LM Studio, llama.cpp) to keep everything on your own machine."
-                     : "This is the only feature that leaves \(Platform.deviceNounPhrase). It sends a summary of your metrics to \(coach.provider.displayName) using your own key.")
-                Text(coach.automaticNotes
-                     ? "Nothing is sent until you ask. If you let the coach use your data, some pages also ask for a short note once a day. You can turn that off in the coach’s settings."
-                     : "Nothing is sent until you ask.")
-            }
-                .font(StrandFont.footnote)
-                .foregroundStyle(StrandPalette.textTertiary)
-                .fixedSize(horizontal: false, vertical: true)
-        } icon: {
-            Image(icon: "lock.shield")
-                .foregroundStyle(StrandPalette.textTertiary)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
     // MARK: - Actions
 
     private func saveKey() {
@@ -945,11 +933,18 @@ private struct CoachBubble: View, Equatable {
     let message: ChatMessage
     /// The reply is still arriving, so there is nothing finished to copy, share or save yet.
     let streaming: Bool
+    /// The time goes above the first message and after a long break.
+    let stamped: Bool
     let onSave: (String) -> Void
 
+    /// Between bubbles of one reply.
+    static let gap: CGFloat = 3
+
     @AppStorage(WorkoutEquipmentPrefs.key) private var equipmentRaw = WorkoutEquipmentPrefs.defaultValue
+    /// A brief is stored with its title in front, which shows as a caption rather than a bubble.
+    private var isBrief: Bool { message.role == .assistant && message.text.hasPrefix(AICoachEngine.briefPrefix) }
     private var parts: [CoachWorkout.Part] {
-        CoachWorkout.parts(of: CoachReply.memories(in: message.text).text, equipment: WorkoutEquipmentPrefs.decode(equipmentRaw))
+        CoachWorkout.parts(of: CoachReply.memories(in: isBrief ? String(message.text.dropFirst(AICoachEngine.briefPrefix.count)) : message.text).text, equipment: WorkoutEquipmentPrefs.decode(equipmentRaw))
     }
     /// The parts with prose cut into bubbles. While the reply streams, the bubble still being written stays
     /// back and the typing dots stand in for it.
@@ -968,15 +963,38 @@ private struct CoachBubble: View, Equatable {
     }
 
     static func == (lhs: CoachBubble, rhs: CoachBubble) -> Bool {
-        lhs.message == rhs.message && lhs.streaming == rhs.streaming
+        lhs.message == rhs.message && lhs.streaming == rhs.streaming && lhs.stamped == rhs.stamped
     }
 
     var body: some View {
-        content
+        VStack(spacing: NoopMetrics.space3) {
+            if stamped || isBrief { stamp }
+            content.frame(maxWidth: .infinity, alignment: .leading)
+        }
             .animation(StrandMotion.interactive, value: shownParts.count)
             .onChangeCompat(of: shownParts.count) { _ in
                 if streaming, message.role == .assistant { StrandHaptic.light.play() }
             }
+    }
+
+    private static let stampFormat: DateFormatter = {
+        let format = DateFormatter()
+        format.dateStyle = .medium
+        format.timeStyle = .short
+        format.doesRelativeDateFormatting = true
+        return format
+    }()
+
+    private var stamp: some View {
+        VStack(spacing: 2) {
+            if isBrief { Text("Today's brief").fontWeight(.semibold) }
+            Text(verbatim: Self.stampFormat.string(from: message.sentAt))
+        }
+        .font(StrandFont.caption)
+        .foregroundStyle(StrandPalette.textTertiary)
+        .frame(maxWidth: .infinity)
+        .padding(.top, NoopMetrics.space2)
+        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder private var content: some View {
@@ -991,9 +1009,7 @@ private struct CoachBubble: View, Equatable {
                     .multilineTextAlignment(.leading)
                     .padding(.horizontal, NoopMetrics.space4)
                     .padding(.vertical, NoopMetrics.space3)
-                    .background(NoopVisualStyle.chatBubble,
-                                in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                    .shadow(color: NoopVisualStyle.shadow.opacity(0.16), radius: 8, y: 4)
+                    .background(NoopVisualStyle.chatBubble, in: ChatBubbleShape(side: .trailing))
                     .frame(maxWidth: 520, alignment: .trailing)
             }
             .accessibilityElement(children: .combine)
@@ -1001,25 +1017,34 @@ private struct CoachBubble: View, Equatable {
         case .assistant:
             // Replies arrive as Markdown, one bubble a paragraph. User bubbles stay verbatim `Text`
             // so typed `*`/`#` never turn into surprise formatting.
-            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+            let shown = shownParts
+            VStack(alignment: .leading, spacing: Self.gap) {
                 if let reviewed = message.reviewed { CoachReviewedRow(payload: reviewed) }
-                ForEach(Array(shownParts.enumerated()), id: \.offset) { index, part in
+                ForEach(Array(shown.enumerated()), id: \.offset) { index, part in
                     switch part {
                     case .text(let text):
+                        // The typing dots carry the tail while more is on its way.
+                        let shape = ChatBubbleShape(side: .leading, first: index == 0, last: index == shown.count - 1 && !streaming)
                         Markdown(text)
                             .markdownTheme(.strand)
+                            #if os(macOS)
                             .textSelection(.enabled)
+                            #endif
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.horizontal, NoopMetrics.space4)
-                            .padding(.vertical, NoopMetrics.space3)
-                            .background(StrandPalette.surfaceRaised,
-                                        in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                            .shadow(color: NoopVisualStyle.shadow.opacity(0.06), radius: 6, y: 2)
+                            .padding(.vertical, NoopMetrics.space3 - 2)
+                            .background(NoopVisualStyle.coachBubble, in: shape)
+                            #if os(iOS)
+                            .contentShape(.contextMenuPreview, shape)
+                            #endif
+                            .contextMenu { actions(copying: text) }
+                            .padding(.trailing, 40)
                             .accessibilityElement(children: .combine)
                             .accessibilityLabel("Coach said: \(text)")
-                            .transition(.scale(scale: 0.92, anchor: .topLeading).combined(with: .opacity))
+                            .transition(.scale(scale: 0.92, anchor: .bottomLeading).combined(with: .opacity))
                     case .workout(let workout):
                         CoachWorkoutCard(workout: workout, programId: "coach-\(message.id.uuidString)-\(workoutIndex(index))")
+                            .contextMenu { actions(copying: CoachWorkoutCard.plainText([part])) }
                             .padding(.vertical, NoopMetrics.space1)
                     case .unfinished where streaming:
                         Label("Writing your workout…", systemImage: "dumbbell")
@@ -1029,42 +1054,28 @@ private struct CoachBubble: View, Equatable {
                             .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                     }
                 }
-                CoachRememberedRow(messageId: message.id)
-                // K8: Copy, Share and Save actions.
-                if !streaming {
-                    HStack(spacing: 0) {
-                        Button(action: copy) { Label("Copy", icon: "doc.on.doc").modifier(ReplyAction()) }
-                        ShareLink(item: CoachWorkoutCard.plainText(parts)) {
-                            Label("Share", icon: "square.and.arrow.up").modifier(ReplyAction())
-                        }
-                        Button { onSave(CoachWorkoutCard.plainText(parts)) } label: {
-                            Label("Save to Journal", icon: "square.and.pencil").modifier(ReplyAction())
-                        }
-                    }
-                    .buttonStyle(.plain)
-                    .padding(.leading, -NoopMetrics.space3)
-                }
+                CoachRememberedRow(messageId: message.id).padding(.top, NoopMetrics.space2)
             }
         }
     }
 
-    private func copy() {
-        #if os(macOS)
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(CoachWorkoutCard.plainText(parts), forType: .string)
-        #else
-        UIPasteboard.general.string = CoachWorkoutCard.plainText(parts)
-        #endif
+    /// Behind a long press, as in any chat. Share and Save take the whole reply.
+    @ViewBuilder private func actions(copying text: String) -> some View {
+        Button { copy(text) } label: { Label("Copy", icon: "doc.on.doc") }
+        if !streaming {
+            ShareLink(item: CoachWorkoutCard.plainText(parts)) { Label("Share", icon: "square.and.arrow.up") }
+            Button { onSave(CoachWorkoutCard.plainText(parts)) } label: {
+                Label("Save to Journal", icon: "square.and.pencil")
+            }
+        }
     }
 
-    private struct ReplyAction: ViewModifier {
-        func body(content: Content) -> some View {
-            content
-                .labelStyle(.iconOnly)
-                .font(StrandFont.headline)
-                .foregroundStyle(StrandPalette.textTertiary)
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
-        }
+    private func copy(_ text: String) {
+        #if os(macOS)
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
+        #else
+        UIPasteboard.general.string = text
+        #endif
     }
 }

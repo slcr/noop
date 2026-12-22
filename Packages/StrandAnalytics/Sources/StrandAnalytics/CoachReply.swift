@@ -41,8 +41,22 @@ public enum CoachReply {
 
     // MARK: - Bubbles
 
-    /// A Markdown reply as chat bubbles: one per paragraph. A list, a table and a code block stay whole, a
-    /// heading keeps what it heads, and a line ending in a colon keeps the list it introduces.
+    /// Told to the model for every chat reply and brief, so an edited coach prompt keeps the chat a chat.
+    public static let chatGuide = """
+    HOW TO WRITE:
+    This is a text chat, not a report. Write like a person texting: two to five short messages, each one or two \
+    sentences, with an empty line between them. The app shows each as its own bubble. Weave numbers into the \
+    sentences and pick only the few that matter. No headings, no numbered sections, no "Label: text" lines, and \
+    **bold** at most once or twice in the whole reply. Use a list only for real lists such as exercises or steps, \
+    with a few words per item. Use a table only when asked for a week plan. Leave details out and let the user ask, \
+    and end with a short question only when there is something to decide.
+    """
+
+    /// A list item longer than this reads as a paragraph, so its list becomes one bubble an item.
+    static let shortItem = 70
+
+    /// A Markdown reply as chat bubbles: one per paragraph. A list of short items, a table and a code block stay
+    /// whole, a heading keeps what it heads, and a line ending in a colon keeps the list it introduces.
     public static func bubbles(_ markdown: String) -> [String] {
         var blocks: [[Substring]] = [], current: [Substring] = [], fenced = false
         for line in markdown.split(separator: "\n", omittingEmptySubsequences: false) {
@@ -65,15 +79,39 @@ public enum CoachReply {
                 out.append(block)
             }
         }
-        return out.map { $0.joined(separator: "\n") }
+        return out.flatMap(splitLongList).map { $0.joined(separator: "\n") }
+    }
+
+    /// A list of whole paragraphs, cut into what comes before it and one bubble an item. Bullets go; numbers stay.
+    private static func splitLongList(_ block: [Substring]) -> [[Substring]] {
+        guard !block.contains(where: { $0.hasPrefix("|") || $0.drop { $0 == " " }.hasPrefix("```") }) else { return [block] }
+        var pieces: [[Substring]] = [[]]
+        for line in block {
+            if !line.hasPrefix(" "), isListItem(line) { pieces.append([line]) } else { pieces[pieces.count - 1].append(line) }
+        }
+        guard pieces.dropFirst().contains(where: { $0[0].count > shortItem }) else { return [block] }
+        var items = pieces.dropFirst().map { item -> [Substring] in
+            item[0].first?.isNumber == true ? item : [item[0].dropFirst(2)] + item.dropFirst()
+        }
+        var lead = pieces[0]
+        while lead.last?.isEmpty == true { lead.removeLast() }
+        if lead.count == 1, isHeading(lead[0]) {
+            items[0] = lead + [""] + items[0]
+        } else if !lead.isEmpty {
+            items.insert(lead, at: 0)
+        }
+        return items.map { item in Array(item.prefix((item.lastIndex { !$0.isEmpty } ?? 0) + 1)) }
+    }
+
+    private static func isHeading(_ line: Substring) -> Bool {
+        // A lone bold line is a heading too.
+        line.hasPrefix("#") || (line.hasPrefix("**") && line.hasSuffix("**"))
     }
 
     private static func joins(_ before: [Substring], _ next: [Substring]) -> Bool {
         guard let last = before.last, let first = next.first else { return false }
         let end = last.trimmingCharacters(in: CharacterSet(charactersIn: " *_"))
-        // A lone bold line is a heading too.
-        let bold = before.count == 1 && last.hasPrefix("**") && last.hasSuffix("**")
-        if last.hasPrefix("#") || bold { return true }
+        if last.hasPrefix("#") || (before.count == 1 && isHeading(last)) { return true }
         if isList(first) { return end.hasSuffix(":") || isListItem(last) || last.hasPrefix("  ") }
         // The indented second paragraph of a list item.
         return first.hasPrefix("  ") && (isListItem(last) || last.hasPrefix("  "))

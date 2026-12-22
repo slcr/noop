@@ -27,12 +27,14 @@ struct ChatMessage: Identifiable, Equatable {
     var text: String
     /// For a reply: the summary of the user's data that went out with the question, word for word.
     var reviewed: String?
+    let sentAt: Date
 
-    init(id: UUID = UUID(), role: Role, text: String, reviewed: String? = nil) {
+    init(id: UUID = UUID(), role: Role, text: String, reviewed: String? = nil, sentAt: Date = Date()) {
         self.id = id
         self.role = role
         self.text = text
         self.reviewed = reviewed
+        self.sentAt = sentAt
     }
 }
 
@@ -306,13 +308,11 @@ final class AICoachEngine: ObservableObject {
     (Zone 2, mobility, extra sleep) and protect against accumulating effort debt.
     • Workout optimisation: progressive overload, polarised ~80/20 intensity, space hard sessions, \
     program deloads/periodisation, and treat sleep as the single biggest recovery lever.
-    • Always cite the user's ACTUAL numbers, give a concrete plan (today and the week ahead), and \
+    • Always cite the user's ACTUAL numbers, give concrete advice, and \
     be specific, punchy and motivating - like a coach who knows them.
     If no data is provided, coach generally and invite them to turn on data access for personalised \
     advice. You are NOT a doctor - never diagnose; suggest a professional for genuine health concerns.
-    Format replies in simple Markdown, chat-sized: short paragraphs, **bold** for key numbers, \
-    bullet or numbered lists for plans, ### headings only when structure genuinely helps, and a \
-    small table only for a week-ahead plan. No code blocks.
+    Write like a person texting, in short messages. No headings and no code blocks.
     """
 
     /// The system prompt actually sent, read FRESH from UserDefaults on every request so an edit in
@@ -731,7 +731,8 @@ final class AICoachEngine: ObservableObject {
         rows.sorted { $0.orderIndex < $1.orderIndex }
             .map { ChatMessage(id: UUID(uuidString: $0.id) ?? UUID(),
                                role: ChatMessage.Role(rawValue: $0.role) ?? .user,
-                               text: $0.text, reviewed: $0.context) }
+                               text: $0.text, reviewed: $0.context,
+                               sentAt: Date(timeIntervalSince1970: TimeInterval($0.createdAt))) }
     }
 
     /// Re-read the history list from the store.
@@ -750,10 +751,9 @@ final class AICoachEngine: ObservableObject {
         let id = conversationId
         Task {
             guard let store = await repo.storeHandle() else { return }
-            let now = Int(Date().timeIntervalSince1970)
             let rows = snapshot.enumerated().map { index, m in
                 CoachMessageRow(id: m.id.uuidString, role: m.role.rawValue, text: m.text,
-                                provider: providerId, createdAt: now, orderIndex: index, conversationId: id,
+                                provider: providerId, createdAt: Int(m.sentAt.timeIntervalSince1970), orderIndex: index, conversationId: id,
                                 context: m.reviewed)
             }
             try? await store.replaceCoachMessages(rows, conversationId: id)
@@ -880,7 +880,7 @@ final class AICoachEngine: ObservableObject {
         let data = dataConsent ? await buildFullContext() : nil
         let reviewed = [data, CoachMemoryStore.shared.context].compactMap { $0 }.joined(separator: "\n\n")
         let context = ([reviewed, dataConsent ? CoachWorkout.guide(equipment: WorkoutEquipmentPrefs.current) : noConsentNote,
-                        CoachReply.memoryGuide]).filter { !$0.isEmpty }.joined(separator: "\n\n")
+                        CoachReply.memoryGuide, CoachReply.chatGuide]).filter { !$0.isEmpty }.joined(separator: "\n\n")
         // K13: if the conversation overflows the sliding window, summarize the dropped middle so
         // the model retains context continuity. Best-effort; failure degrades to the old gap.
         await summarizeDroppedMiddleIfNeeded(key: key)
@@ -1022,10 +1022,10 @@ final class AICoachEngine: ObservableObject {
     static var briefPrefix: String { String(localized: "Today's brief") + "\n\n" }
 
     private static let briefInstruction = """
-    Based on the data above, give me TODAY'S coaching brief in three short parts: \
-    (1) my readiness in one line, citing charge, HRV and rest; \
-    (2) exactly what training to do today and what to avoid; \
-    (3) one specific thing to improve my charge. Be punchy and motivating.
+    Based on the data above, text me this morning. Cover how ready I am, what training to do today or what to \
+    avoid, and one thing that would improve my charge. At most four messages and 80 words in all.
+
+    \(CoachReply.chatGuide)
     """
 
     /// K5: Generate today's coaching brief WITHOUT touching the visible chat transcript. Used by the
