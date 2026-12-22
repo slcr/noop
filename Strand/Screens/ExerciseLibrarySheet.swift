@@ -180,9 +180,7 @@ struct ExerciseLibrarySheet: View {
             .buttonStyle(.plain)
             if onPick != nil {
                 Button { explaining = ExerciseDetailTarget(name: exercise.displayName) } label: {
-                    Image(systemName: "info.circle")
-                        .font(StrandFont.glyph(17, weight: .regular))
-                        .foregroundStyle(StrandPalette.textTertiary)
+                    InfoMark()
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }

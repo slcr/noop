@@ -1,6 +1,29 @@
 import SwiftUI
 import StrandDesign
 
+/// The mark for "tap to learn more": an "i" on a soft chip in the accent colour. Drawn from shapes, because
+/// the icon font's "i" carries a serif that pulls it off centre.
+struct InfoMark: View {
+    var tint: Color = StrandPalette.accent
+    @ScaledMetric private var size: CGFloat
+
+    init(size: CGFloat = 22, tint: Color = StrandPalette.accent) {
+        self.tint = tint
+        _size = ScaledMetric(wrappedValue: size, relativeTo: .body)
+    }
+
+    var body: some View {
+        VStack(spacing: size * 0.09) {
+            Circle().frame(width: size * 0.135, height: size * 0.135)
+            Capsule().frame(width: size * 0.115, height: size * 0.32)
+        }
+        .foregroundStyle(tint)
+        .frame(width: size, height: size)
+        .background(tint.opacity(0.16), in: Circle())
+        .accessibilityHidden(true)
+    }
+}
+
 /// The round "i" beside a title. It opens a short sheet, so a screen can stay free of explanations.
 struct InfoButton: View {
     struct Item: Identifiable {
@@ -19,17 +42,16 @@ struct InfoButton: View {
 
     var body: some View {
         Button { shown = true } label: {
-            Image(icon: "info.circle")
-                .font(StrandFont.glyph(17))
-                .foregroundStyle(StrandPalette.textTertiary)
+            InfoMark()
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(LiquidPressStyle())
         // The tap area stays 44 pt without pushing the title's row apart.
         .padding(-12)
         .accessibilityLabel(Text("About"))
         .accessibilityHint(Text(title))
+        .help(Text(title))
         .sheet(isPresented: $shown) { InfoSheet(title: title, items: items, paragraphs: paragraphs) }
     }
 }

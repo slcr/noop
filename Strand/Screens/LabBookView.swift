@@ -126,9 +126,7 @@ struct LabBookView: View {
                     Button {
                         showingDisclaimer = true
                     } label: {
-                        Image(icon: "info.circle")
-                            .font(StrandFont.glyph(17, weight: .regular))
-                            .foregroundStyle(StrandPalette.textTertiary)
+                        InfoMark()
                             .frame(width: 32, height: 32)
                     }
                     .buttonStyle(.plain)

@@ -860,9 +860,7 @@ struct SleepView: View {
             // main block is logged as a nap, with the Edit next-step. Keyed by the nap's stable startTs so
             // one popover shows at a time across several nap rows. (spec 2026-06-20)
             Button { napWhyStartTs = (napWhyStartTs == nap.startTs) ? nil : nap.startTs } label: {
-                Image(icon: "info.circle")
-                    .font(StrandFont.headline)
-                    .foregroundStyle(StrandPalette.restColor)
+                InfoMark(tint: StrandPalette.restColor)
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
             }
@@ -1289,7 +1287,7 @@ struct SleepView: View {
             if mainSleepReasonText(night) != nil {
                 Button { showMainSleepWhy.toggle() } label: {
                     HStack(spacing: 5) {
-                        Image(icon: "info.circle")
+                        InfoMark(size: 18, tint: StrandPalette.restColor)
                         Text("Why this sleep?")
                     }
                     .font(StrandFont.footnote)

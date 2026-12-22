@@ -4298,9 +4298,7 @@ struct TodayView: View {
         Button {
             guideSection = section
         } label: {
-            Image(icon: "info.circle")
-                .font(StrandFont.glyph(13, weight: .regular))
-                .foregroundStyle(StrandPalette.textTertiary)
+            InfoMark(size: 18)
                 .padding(8)
                 .contentShape(Rectangle())
         }

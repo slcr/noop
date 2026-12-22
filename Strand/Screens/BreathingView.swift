@@ -388,9 +388,7 @@ private struct BreathingContent: View {
                 Button {
                     showEdu = true
                 } label: {
-                    Image(icon: "info.circle")
-                        .font(StrandFont.glyph(16, weight: .semibold))
-                        .foregroundStyle(StrandPalette.textSecondary)
+                    InfoMark()
                 }
                 .accessibilityLabel(String(localized: "Protocol info"))
                 if selectedBpm > 0 {

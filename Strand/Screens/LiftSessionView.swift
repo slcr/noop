@@ -205,9 +205,7 @@ struct LiftSessionView: View {
                                 .multilineTextAlignment(.leading)
                         }
                         Spacer(minLength: 0)
-                        Image(systemName: "info.circle")
-                            .font(StrandFont.glyph(15, weight: .regular))
-                            .foregroundStyle(StrandPalette.textTertiary)
+                        InfoMark()
                     }
                     .contentShape(Rectangle())
                 }
