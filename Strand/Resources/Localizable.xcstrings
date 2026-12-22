@@ -309092,6 +309092,934 @@
           }
         }
       }
+    },
+    "What HRV tells you": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was dir die HRV sagt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qué te dice la HRV"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce que dit votre HRV"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cosa ti dice l'HRV"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que a HRV te diz"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Co mówi HRV"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "О чём говорит HRV"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HRV 说明了什么"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HRV 說明了什麼"
+          }
+        }
+      }
+    },
+    "Not sure yet what is usual for you": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch unklar, was für dich normal ist"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no se sabe qué es normal para ti"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre niveau habituel n'est pas encore connu"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è ancora chiaro cosa è normale per te"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda não se sabe o que é normal para ti"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeszcze nie wiadomo, co jest u Ciebie normą"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пока неясно, что для вас обычно"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还不清楚你的平常水平"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "還不清楚你的平常水準"
+          }
+        }
+      }
+    },
+    "HRV is personal, so there is no good number for everyone. Days with a saved reading still needed: %lld.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HRV ist persönlich, einen guten Wert für alle gibt es nicht. So viele Tage mit gespeicherter Messung fehlen noch: %lld."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La HRV es personal: no hay un valor bueno para todos. Días con una medición guardada que faltan: %lld."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La HRV est personnelle, il n'y a pas de bonne valeur pour tous. Jours avec une mesure enregistrée encore nécessaires : %lld."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'HRV è personale: non esiste un valore buono per tutti. Giorni con una misurazione salvata ancora necessari: %lld."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A HRV é pessoal: não há um valor bom para todos. Dias com uma medição guardada ainda em falta: %lld."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HRV jest sprawą indywidualną i nie ma jednej dobrej wartości. Brakujące dni z zapisanym pomiarem: %lld."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HRV у каждого своя, единого хорошего значения нет. Осталось дней с сохранённым измерением: %lld."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HRV 因人而异，没有适合所有人的好数值。还需要保存读数的天数：%lld。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HRV 因人而異，沒有適合所有人的好數值。還需要儲存讀數的天數：%lld。"
+          }
+        }
+      }
+    },
+    "Lower than your usual": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niedriger als sonst"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más baja de lo habitual"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus basse que d'habitude"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Più bassa del solito"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mais baixa do que o habitual"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niżej niż zwykle"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ниже обычного"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "低于你的平常水平"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "低於你的平常水準"
+          }
+        }
+      }
+    },
+    "Normal for you": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal für dich"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal para ti"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normale pour vous"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normale per te"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal para ti"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W Twojej normie"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обычно для вас"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "对你来说正常"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "對你來說正常"
+          }
+        }
+      }
+    },
+    "Higher than your usual": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Höher als sonst"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más alta de lo habitual"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus haute que d'habitude"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Più alta del solito"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mais alta do que o habitual"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wyżej niż zwykle"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выше обычного"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高于你的平常水平"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高於你的平常水準"
+          }
+        }
+      }
+    },
+    "Lower than your nights": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niedriger als in deinen Nächten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más baja que en tus noches"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus basse que la nuit"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Più bassa che di notte"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mais baixa do que nas tuas noites"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niżej niż w nocy"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ниже, чем ночью"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "低于你的夜间水平"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "低於你的夜間水準"
+          }
+        }
+      }
+    },
+    "In line with your nights": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie in deinen Nächten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Similar a tus noches"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comme la nuit"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In linea con le tue notti"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em linha com as tuas noites"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tak jak w nocy"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Как ночью"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "与你的夜间水平一致"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "與你的夜間水準一致"
+          }
+        }
+      }
+    },
+    "Higher than your nights": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Höher als in deinen Nächten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más alta que en tus noches"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus haute que la nuit"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Più alta che di notte"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mais alta do que nas tuas noites"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wyżej niż w nocy"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выше, чем ночью"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高于你的夜间水平"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高於你的夜間水準"
+          }
+        }
+      }
+    },
+    "Often stress, tiredness or alcohol. A single low reading is no reason to worry.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oft Stress, Müdigkeit oder Alkohol. Eine einzelne niedrige Messung ist kein Grund zur Sorge."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suele ser estrés, cansancio o alcohol. Una sola medición baja no es motivo de preocupación."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Souvent le stress, la fatigue ou l'alcool. Une seule mesure basse n'a rien d'inquiétant."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spesso stress, stanchezza o alcol. Una sola misurazione bassa non deve preoccupare."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muitas vezes stress, cansaço ou álcool. Uma única medição baixa não é motivo de preocupação."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Często to stres, zmęczenie lub alkohol. Jeden niski pomiar to nie powód do obaw."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Часто это стресс, усталость или алкоголь. Одно низкое значение не повод для беспокойства."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "常见原因是压力、疲劳或饮酒。单次偏低无需担心。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "常見原因是壓力、疲勞或飲酒。單次偏低無需擔心。"
+          }
+        }
+      }
+    },
+    "That is common: HRV is often lower sitting up than asleep. Save readings on %lld days for a fairer comparison.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist häufig so: Im Sitzen ist die HRV oft niedriger als im Schlaf. Speichere an %lld Tagen eine Messung, dann wird der Vergleich fairer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es habitual: la HRV suele ser más baja sentado que dormido. Guarda mediciones en %lld días para una comparación más justa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C'est courant : la HRV est souvent plus basse en position assise que pendant le sommeil. Enregistrez des mesures sur %lld jours pour une comparaison plus juste."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "È comune: da seduti l'HRV è spesso più bassa che nel sonno. Salva misurazioni in %lld giorni per un confronto più equo."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "É comum: a HRV é muitas vezes mais baixa sentado do que a dormir. Guarda medições em %lld dias para uma comparação mais justa."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To częste: na siedząco HRV bywa niższe niż we śnie. Zapisz pomiary w ciągu %lld dni, aby porównanie było trafniejsze."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это обычно: сидя HRV часто ниже, чем во сне. Для более точного сравнения сохраните измерения за %lld дн."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这很常见：坐着时的 HRV 往往低于睡眠时。保存 %lld 天的读数，比较会更公平。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這很常見：坐著時的 HRV 往往低於睡眠時。儲存 %lld 天的讀數，比較會更公平。"
+          }
+        }
+      }
+    },
+    "Nothing stands out. Your body is about as relaxed as it usually is.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts Auffälliges. Dein Körper ist etwa so entspannt wie sonst."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada llama la atención. Tu cuerpo está más o menos tan relajado como siempre."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien de particulier. Votre corps est à peu près aussi détendu que d'habitude."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niente di particolare. Il tuo corpo è rilassato più o meno come al solito."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada de especial. O teu corpo está mais ou menos tão relaxado como de costume."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nic szczególnego. Twoje ciało jest mniej więcej tak rozluźnione jak zwykle."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ничего необычного. Тело расслаблено примерно как всегда."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有异常。你的身体和平时差不多放松。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有異常。你的身體和平時差不多放鬆。"
+          }
+        }
+      }
+    },
+    "Often a good sign: you are likely relaxed and rested.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oft ein gutes Zeichen: Du bist wahrscheinlich entspannt und erholt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suele ser buena señal: probablemente tu cuerpo está relajado y descansado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Souvent bon signe : votre corps est sans doute détendu et reposé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spesso è un buon segno: il tuo corpo è probabilmente rilassato e riposato."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muitas vezes é bom sinal: o teu corpo está provavelmente relaxado e descansado."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Często to dobry znak: ciało jest zapewne rozluźnione i wypoczęte."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Часто это хороший знак: тело, вероятно, расслаблено и отдохнуло."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通常是好现象：你可能很放松，休息得也不错。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通常是好現象：你可能很放鬆，休息得也不錯。"
+          }
+        }
+      }
+    },
+    "Higher than your usual often means rested and relaxed. Lower often means stress, tiredness, alcohol or an illness on its way. HRV differs a lot from person to person, so only compare it with your own.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Höher als sonst heißt oft erholt und entspannt. Niedriger heißt oft Stress, Müdigkeit, Alkohol oder eine nahende Krankheit. Die HRV ist von Mensch zu Mensch sehr verschieden, vergleiche sie also nur mit deiner eigenen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más alta de lo habitual suele indicar descanso y calma. Más baja suele indicar estrés, cansancio, alcohol o una enfermedad en camino. La HRV varía mucho de una persona a otra, así que compárala solo con la tuya."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus haute que d'habitude, elle indique souvent repos et détente. Plus basse, souvent stress, fatigue, alcool ou début de maladie. La HRV varie beaucoup d'une personne à l'autre : ne la comparez qu'à la vôtre."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Più alta del solito indica spesso riposo e calma. Più bassa indica spesso stress, stanchezza, alcol o una malattia in arrivo. L'HRV varia molto da persona a persona, quindi confrontala solo con la tua."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mais alta do que o habitual indica muitas vezes descanso e calma. Mais baixa indica muitas vezes stress, cansaço, álcool ou uma doença a caminho. A HRV varia muito de pessoa para pessoa, por isso compara-a só com a tua."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wyższe niż zwykle często oznacza wypoczynek i spokój. Niższe często oznacza stres, zmęczenie, alkohol lub nadchodzącą chorobę. HRV bardzo różni się między ludźmi, więc porównuj je tylko ze swoim."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выше обычного часто означает отдых и спокойствие. Ниже — стресс, усталость, алкоголь или начало болезни. HRV сильно различается у разных людей, поэтому сравнивайте её только со своей."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高于平常通常表示休息充分、身心放松。低于平常通常表示压力、疲劳、饮酒或即将生病。HRV 因人差异很大，请只与自己比较。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高於平常通常表示休息充分、身心放鬆。低於平常通常表示壓力、疲勞、飲酒或即將生病。HRV 因人差異很大，請只與自己比較。"
+          }
+        }
+      }
+    },
+    "SDNN is how much the gaps vary over the whole minute. Beats is how many were clean enough to count.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SDNN zeigt, wie stark die Abstände über die ganze Minute schwanken. Schläge zeigt, wie viele sauber genug zum Mitzählen waren."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SDNN indica cuánto varían los intervalos durante todo el minuto. Latidos indica cuántos eran lo bastante limpios para contar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SDNN indique combien les intervalles varient sur toute la minute. Battements indique combien étaient assez nets pour compter."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SDNN indica quanto variano gli intervalli nell'intero minuto. Battiti indica quanti erano abbastanza puliti da contare."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SDNN indica quanto os intervalos variam ao longo do minuto. Batidas indica quantas eram limpas o suficiente para contar."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SDNN pokazuje, jak bardzo odstępy zmieniają się w ciągu całej minuty. Uderzenia to liczba tych, które były dość czyste, by je liczyć."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SDNN показывает, насколько интервалы меняются за всю минуту. Удары — сколько из них были достаточно чистыми для расчёта."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SDNN 表示整分钟内间隔的变化幅度。心搏表示足够清晰、可计入的次数。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SDNN 表示整分鐘內間隔的變化幅度。心跳表示足夠清晰、可計入的次數。"
+          }
+        }
+      }
+    },
+    "Some beats were counted twice, so there is no result. Please try again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einige Schläge wurden doppelt gezählt, deshalb gibt es kein Ergebnis. Bitte versuch es noch einmal."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algunos latidos se contaron dos veces, así que no hay resultado. Inténtalo de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certains battements ont été comptés deux fois, il n'y a donc pas de résultat. Veuillez réessayer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alcuni battiti sono stati contati due volte, quindi non c'è un risultato. Riprova."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algumas batidas foram contadas duas vezes, por isso não há resultado. Tenta novamente."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niektóre uderzenia policzono dwa razy, dlatego nie ma wyniku. Spróbuj ponownie."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Некоторые удары посчитаны дважды, поэтому результата нет. Попробуйте ещё раз."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部分心搏被重复计数，因此没有结果。请重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部分心跳被重複計數，因此沒有結果。請重試。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

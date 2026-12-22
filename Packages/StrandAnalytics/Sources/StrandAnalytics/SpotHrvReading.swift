@@ -92,4 +92,46 @@ public enum SpotHrvReading {
             return base
         }
     }
+
+    // MARK: - Compared with what is usual
+
+    /// What a finished reading can be measured against.
+    public struct Usual: Equatable, Sendable {
+        public enum Basis: Equatable, Sendable {
+            /// Earlier readings taken the same way: the fair comparison.
+            case readings
+            /// Sleep HRV, the stand-in until there are enough readings. It often runs higher than sitting up.
+            case nights
+        }
+        public let range: ClosedRange<Double>
+        public let basis: Basis
+        public init(range: ClosedRange<Double>, basis: Basis) {
+            self.range = range
+            self.basis = basis
+        }
+    }
+
+    public enum Level: Equatable, Sendable { case below, within, above }
+
+    /// Earlier days with a saved reading that are needed before readings are compared with each other.
+    public static let minUsualReadings = 7
+
+    /// The usual range from earlier `readings` (one per day, oldest first, without today), else the personal
+    /// range of the nights. nil while neither is known: a range from other people says little about one
+    /// person's HRV, so it is never used here.
+    public static func usual(readings: [Double], nights: VitalBands.Result?) -> Usual? {
+        let cfg = Baselines.daytimeRMSSDCfg
+        let state = Baselines.rollingMeanSD(readings, cfg: cfg)
+        if state.nValid >= minUsualReadings {
+            let width = VitalBands.sigmaK * Baselines.sigma(state)
+            return Usual(range: max(cfg.minVal, state.baseline - width)...min(cfg.maxVal, state.baseline + width),
+                         basis: .readings)
+        }
+        guard let nights, nights.basis == .personal, let range = nights.range else { return nil }
+        return Usual(range: range, basis: .nights)
+    }
+
+    public static func level(_ rmssdMs: Double, in range: ClosedRange<Double>) -> Level {
+        rmssdMs < range.lowerBound ? .below : rmssdMs > range.upperBound ? .above : .within
+    }
 }

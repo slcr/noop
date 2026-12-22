@@ -63,8 +63,16 @@ struct HRVSnapshotView: View {
     /// The completed analysis (nil until `.done`).
     @State private var result: HRVAnalyzer.HRVResult? = nil
 
+    /// True when the last capture held more beat time than it lasted, so beats were counted twice.
+    @State private var overCounted = false
+
     /// Whether the just-finished snapshot has been saved (drives the Save button → "Saved").
     @State private var saved = false
+
+    /// What this wearer's HRV usually is. nil until enough readings or nights are known.
+    @State private var usual: SpotHrvReading.Usual? = nil
+    /// Earlier days with a saved reading.
+    @State private var earlierReadings = 0
 
     private let secondTimer = Timer.publish(every: 1.0, on: .main, in: .common).autoconnect()
 
@@ -73,8 +81,11 @@ struct HRVSnapshotView: View {
     #if DEBUG
     /// Read-only fixtures for reviewing the screen without a strap. The figures come from the same analysis
     /// as a real reading.
-    static var demoResult: some View {
+    static func demoResult(usual: SpotHrvReading.Usual?) -> some View {
         var screen = HRVSnapshotView()
+        screen.isDemo = true
+        screen._usual = State(initialValue: usual)
+        screen._earlierReadings = State(initialValue: 2)
         let rr = demoBeats
         screen._phase = State(initialValue: .done)
         screen._captureBuffer = State(initialValue: rr)
@@ -92,6 +103,8 @@ struct HRVSnapshotView: View {
         return screen.disabled(true)
     }
 
+    private var isDemo = false
+
     /// About a minute of resting beats that speed up and slow down with the breath, plus one stray beat.
     private static let demoBeats: [Int] = (0..<63).map { i in
         if i == 44 { return 610 }
@@ -103,8 +116,10 @@ struct HRVSnapshotView: View {
     var body: some View {
         ScreenScaffold(title: "HRV Reading",
                        topBackground: liquidScaffoldSky(height: 460), topBackgroundScrollHeight: 460, trailing: {
-                           InfoButton(title: "How this is measured", symbol: "waveform.path.ecg", tint: NoopVisualStyle.iconViolet,
-                                      paragraphs: ["A 60-second snapshot of your beat-to-beat (R-R) intervals from the strap, cleaned (range and ectopic-beat filtering) before computing RMSSD the same way your overnight HRV is computed.",
+                           InfoButton(title: "What HRV tells you", symbol: "waveform.path.ecg", tint: NoopVisualStyle.iconViolet,
+                                      paragraphs: ["Higher than your usual often means rested and relaxed. Lower often means stress, tiredness, alcohol or an illness on its way. HRV differs a lot from person to person, so only compare it with your own.",
+                                                   "SDNN is how much the gaps vary over the whole minute. Beats is how many were clean enough to count.",
+                                                   "A 60-second snapshot of your beat-to-beat (R-R) intervals from the strap, cleaned (range and ectopic-beat filtering) before computing RMSSD the same way your overnight HRV is computed.",
                                                    "A dot's height is the time since the beat before it. Grey dots are beats that were left out, such as an extra or a missed one."],
                                       note: "\(SpotHrvReading.caveatFor(source))")
                        }) {
@@ -121,6 +136,8 @@ struct HRVSnapshotView: View {
             guard phase == .capturing else { return }
             tick()
         }
+        // Again at every phase, so a finished reading is compared with the latest history.
+        .task(id: phase) { await loadUsual() }
         .onDisappear {
             ScreenIdle.keepAwake(false)
         }
@@ -170,7 +187,7 @@ struct HRVSnapshotView: View {
     @ViewBuilder private var readingCard: some View {
         NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.space4) {
-                HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
+                if !failed { HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
                     Text(headlineValue)
                         .font(StrandFont.number(56))
                         .foregroundStyle(phase == .done ? HRVBeatTrace.ink(scheme).tip : StrandPalette.textPrimary)
@@ -190,7 +207,9 @@ struct HRVSnapshotView: View {
                     }
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(readingAccessibilityLabel)
+                .accessibilityLabel(readingAccessibilityLabel) }
+
+                if phase == .done, let rmssd = result?.rmssd { verdict(rmssd) }
 
                 HRVBeatTrace(beats: HRVBeatTrace.beats(from: captureBuffer), duration: traceDuration,
                              isLive: phase == .capturing)
@@ -207,12 +226,80 @@ struct HRVSnapshotView: View {
                 }
             }
         }
-        Text(instruction)
-            .font(StrandFont.headline)
-            .foregroundStyle(StrandPalette.textPrimary)
-            .multilineTextAlignment(.center)
+        // A failed reading already says why, and what to do, inside the card.
+        if !failed {
+            Text(instruction)
+                .font(StrandFont.headline)
+                .foregroundStyle(StrandPalette.textPrimary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+        }
+    }
+
+    // MARK: - Verdict
+
+    @ViewBuilder
+    private func verdict(_ rmssd: Double) -> some View {
+        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+            if let usual {
+                let level = SpotHrvReading.level(rmssd, in: usual.range)
+                VitalRangeVerdict(Self.verdictTitle(level, basis: usual.basis), value: rmssd, range: usual.range)
+                verdictText(Self.verdictMeaning(level, basis: usual.basis))
+            } else {
+                let missing = max(1, SpotHrvReading.minUsualReadings - earlierReadings)
+                Text("Not sure yet what is usual for you")
+                    .font(StrandFont.headline)
+                    .foregroundStyle(StrandPalette.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                verdictText(String(localized: "HRV is personal, so there is no good number for everyone. Days with a saved reading still needed: \(missing)."))
+            }
+        }
+    }
+
+    private func verdictText(_ text: String) -> some View {
+        Text(text)
+            .font(StrandFont.subhead)
+            .foregroundStyle(StrandPalette.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity)
+    }
+
+    static func verdictTitle(_ level: SpotHrvReading.Level, basis: SpotHrvReading.Usual.Basis) -> String {
+        switch (basis, level) {
+        case (.readings, .below):  return String(localized: "Lower than your usual")
+        case (.readings, .within): return String(localized: "Normal for you")
+        case (.readings, .above):  return String(localized: "Higher than your usual")
+        case (.nights, .below):    return String(localized: "Lower than your nights")
+        case (.nights, .within):   return String(localized: "In line with your nights")
+        case (.nights, .above):    return String(localized: "Higher than your nights")
+        }
+    }
+
+    static func verdictMeaning(_ level: SpotHrvReading.Level, basis: SpotHrvReading.Usual.Basis) -> String {
+        switch (level, basis) {
+        case (.below, .readings):
+            return String(localized: "Often stress, tiredness or alcohol. A single low reading is no reason to worry.")
+        case (.below, .nights):
+            return String(localized: "That is common: HRV is often lower sitting up than asleep. Save readings on \(SpotHrvReading.minUsualReadings) days for a fairer comparison.")
+        case (.within, _):
+            return String(localized: "Nothing stands out. Your body is about as relaxed as it usually is.")
+        case (.above, _):
+            return String(localized: "Often a good sign: you are likely relaxed and rested.")
+        }
+    }
+
+    /// Nights use the same range the Health screen shows for HRV.
+    private func loadUsual() async {
+        #if DEBUG
+        if isDemo { return }
+        #endif
+        let today = Repository.dayString(Date())
+        let readings = await model.repo.series(key: HRVSnapshot.metricKey, source: HRVSnapshot.sourceId, days: 90)
+            .filter { $0.day < today }.map(\.value)
+        let nights = BodyVitalSigns.readings(sourceRows: model.repo.vitalMetricRows, temperatureUnit: .celsius)
+            .first { $0.key == "hrv" }?.banding
+        earlierReadings = readings.count
+        usual = SpotHrvReading.usual(readings: readings, nights: nights)
     }
 
     /// The trace fills up over the capture; a finished one is as wide as the beats it holds.
@@ -220,6 +307,8 @@ struct HRVSnapshotView: View {
         let beatTime = Double(captureBuffer.reduce(0, +)) / 1000
         return phase == .done ? beatTime : max(Double(Self.captureSeconds), beatTime)
     }
+
+    private var failed: Bool { phase == .done && result?.rmssd == nil }
 
     private var headlineValue: String {
         switch phase {
@@ -249,9 +338,6 @@ struct HRVSnapshotView: View {
         case .capturing:
             return String(localized: "Sit still, breathe normally. Keep your wrist relaxed and steady.")
         case .done:
-            if let r = result, r.rmssd == nil {
-                return String(localized: "Not enough clean beats. Sit still and try again.")
-            }
             return saved ? String(localized: "Saved") : String(localized: "Save this reading to keep it in your trends.")
         }
     }
@@ -313,7 +399,9 @@ struct HRVSnapshotView: View {
                 Image(icon: "exclamationmark.triangle.fill")
                     .foregroundStyle(StrandPalette.statusWarning)
                     .accessibilityHidden(true)
-                Text("Not enough clean beats. Sit still and try again. \(result.nClean) of \(result.nInput) beats survived filtering (need \(HRVAnalyzer.minBeats)).")
+                Text(overCounted
+                     ? "Some beats were counted twice, so there is no result. Please try again."
+                     : "Not enough clean beats. Sit still and try again. \(result.nClean) of \(result.nInput) beats survived filtering (need \(HRVAnalyzer.minBeats)).")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -321,21 +409,21 @@ struct HRVSnapshotView: View {
         } else {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 94), spacing: NoopMetrics.space2)],
                       spacing: NoopMetrics.space2) {
-                metricTile("SDNN", Self.format(result.sdnn, "%.0f"), "ms", StrandPalette.restBright)
-                metricTile(String(localized: "Mean HR"), Self.format(Self.meanHR(meanNN: result.meanNN), "%.0f"), "bpm", StrandPalette.metricRose)
-                metricTile(String(localized: "Beats"), "\(result.nClean)", String(localized: "used"), StrandPalette.metricCyan)
+                metricTile("SDNN", Self.format(result.sdnn, "%.0f"), "ms")
+                metricTile(String(localized: "Mean HR"), Self.format(Self.meanHR(meanNN: result.meanNN), "%.0f"), "bpm")
+                metricTile(String(localized: "Beats"), "\(result.nClean)", String(localized: "used"))
             }
         }
     }
 
-    private func metricTile(_ label: String, _ value: String, _ unit: String, _ accent: Color) -> some View {
+    private func metricTile(_ label: String, _ value: String, _ unit: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(label.uppercased()).strandOverline()
             Spacer(minLength: 6)
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(value)
                     .font(StrandFont.number(24))
-                    .foregroundStyle(accent)
+                    .foregroundStyle(StrandPalette.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                 Text(unit)
@@ -356,6 +444,7 @@ struct HRVSnapshotView: View {
         secondsRemaining = Self.captureSeconds
         runningRMSSD = nil
         result = nil
+        overCounted = false
         saved = false
         ScreenIdle.keepAwake(true)      // hold the screen awake through the hands-still capture (no-op on macOS)
     }
@@ -398,6 +487,7 @@ struct HRVSnapshotView: View {
                                               captureMs: Double(captureMs)) {
             result = HRVAnalyzer.HRVResult(rmssd: nil, sdnn: nil, meanNN: nil, pnn50: nil,
                                            nInput: raw.count, nClean: 0)
+            overCounted = true
             withAnimation(reduceMotion ? nil : .easeOut(duration: 0.35)) { phase = .done }
             return
         }

@@ -90,6 +90,49 @@ public struct VitalRangeTrack: View {
     }
 }
 
+/// A verdict in words over the range track, with the two ends of the usual range written under it.
+public struct VitalRangeVerdict: View {
+    private let title: String
+    private let value: Double
+    private let range: ClosedRange<Double>
+    @Environment(\.colorScheme) private var scheme
+    @ScaledMetric(relativeTo: .caption) private var labelHeight: CGFloat = 16
+
+    public init(_ title: String, value: Double, range: ClosedRange<Double>) {
+        self.title = title
+        self.value = value
+        self.range = range
+    }
+
+    public var body: some View {
+        let ink: MetricInk = scheme == .dark ? .dark : .light
+        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+            if let state = DashboardRange(value: value, range: range) {
+                HStack(spacing: 6) {
+                    Image(systemName: state.symbol).accessibilityHidden(true)
+                    Text(title).fixedSize(horizontal: false, vertical: true)
+                }
+                .font(StrandFont.headline)
+                .foregroundStyle(state.color(ink, text: true))
+            }
+            VStack(spacing: 2) {
+                VitalRangeTrack(value: value, range: range)
+                // The track keeps the usual range in its middle half, so its ends sit at a quarter and three quarters.
+                Canvas { context, size in
+                    for (edge, at) in [(range.lowerBound, 0.25), (range.upperBound, 0.75)] {
+                        context.draw(Text(verbatim: "\(Int(edge.rounded()))").font(StrandFont.captionNumber)
+                            .foregroundColor(ink.secondary),
+                                     at: CGPoint(x: 5 + (size.width - 10) * at, y: size.height / 2))
+                    }
+                }
+                .frame(height: labelHeight)
+                .accessibilityHidden(true)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
 /// Label, range track and value on one line.
 public struct VitalRangeRow: View {
     private let item: VitalRangeItem

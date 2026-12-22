@@ -151,4 +151,41 @@ final class SpotHrvReadingTests: XCTestCase {
             XCTAssertFalse(c.contains("—"), "no em-dash in caveat")
         }
     }
+
+    // MARK: - Usual range
+
+    private let nights = VitalBands.Result(band: .inRange, basis: .personal, nights: 30, range: 45...85)
+
+    func testUsualComesFromEnoughReadingsAndFollowsThem() {
+        for center in [30.0, 55, 90] {
+            let readings = [-6.0, 4, 0, 8, -8, 2, 0].map { center + $0 }
+            let usual = SpotHrvReading.usual(readings: readings, nights: nights)
+            XCTAssertEqual(usual?.basis, .readings)
+            XCTAssertEqual(usual!.range.lowerBound, center - 14, accuracy: 0.01)   // the 7 ms floor, twice
+            XCTAssertEqual(usual!.range.upperBound, center + 14, accuracy: 0.01)
+        }
+    }
+
+    func testTooFewReadingsFallBackToTheNights() {
+        let usual = SpotHrvReading.usual(readings: Array(repeating: 50, count: 6), nights: nights)
+        XCTAssertEqual(usual, SpotHrvReading.Usual(range: 45...85, basis: .nights))
+    }
+
+    func testAPopulationRangeIsNeverCalledUsual() {
+        let population = VitalBands.Result(band: .outOfRange, basis: .population, nights: 3, range: 40...120)
+        XCTAssertNil(SpotHrvReading.usual(readings: [], nights: population))
+        XCTAssertNil(SpotHrvReading.usual(readings: [50], nights: nil))
+    }
+
+    func testUsualRangeStaysPlausibleForAVeryLowHrv() {
+        let usual = SpotHrvReading.usual(readings: Array(repeating: 8, count: 7), nights: nil)
+        XCTAssertEqual(usual?.range.lowerBound, 5)
+    }
+
+    func testLevelCountsTheEdgesAsUsual() {
+        XCTAssertEqual(SpotHrvReading.level(39.9, in: 40...70), .below)
+        XCTAssertEqual(SpotHrvReading.level(40, in: 40...70), .within)
+        XCTAssertEqual(SpotHrvReading.level(70, in: 40...70), .within)
+        XCTAssertEqual(SpotHrvReading.level(70.1, in: 40...70), .above)
+    }
 }
