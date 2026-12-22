@@ -7,13 +7,13 @@ public enum CoachPersonality: String, CaseIterable, Sendable {
     public static let storageKey = "coach.personality"
     public static let standard = CoachPersonality.friend
 
-    /// The nine mesh colours, row by row. The fifth is the middle, where the white eyes sit, so it stays deep.
+    /// The nine mesh colours, row by row: the main colour on top, a second one rising from below. The fifth is the middle, where the white eyes sit, so it stays deep.
     var mesh: [Color] {
         let hex: [String] = switch self {
-        case .analyst: ["#DFFBF3", "#8FF0D8", "#2FD3C0", "#A6F5C8", "#10B5B0", "#7CEB9A", "#0A84C6", "#19C2BE", "#6FE3F0"]
-        case .protector: ["#FFF6DA", "#FFE08A", "#FFC23D", "#FFD36B", "#FF9A1F", "#FFE95C", "#FF6A3D", "#FFA62E", "#FFC98A"]
+        case .analyst: ["#DFFBF3", "#8FF0D8", "#2FD3C0", "#A6F5C8", "#10B5B0", "#A5F04A", "#2F6BFF", "#3E8BFF", "#6FE3F0"]
+        case .protector: ["#FFF6DA", "#FFE08A", "#FFC23D", "#FFD36B", "#FF9A1F", "#FFE23C", "#FF3F8E", "#FF6B8F", "#FFB08A"]
         case .friend: ["#EAF0FF", "#7CC4FF", "#8F8BFF", "#FFD0E6", "#8A6BFF", "#FFB07A", "#4F86FF", "#FF86C2", "#B79BFF"]
-        case .commander: ["#FFE9DC", "#FFB199", "#FF6B5E", "#FF9A7A", "#F5333F", "#FFB347", "#B5126B", "#FF4A4A", "#FF8A7A"]
+        case .commander: ["#FFE9DC", "#FFB199", "#FF6B5E", "#FF9A7A", "#F5333F", "#FFB347", "#8A1FD6", "#D61FA0", "#FF8A7A"]
         }
         return hex.map { Color(hex: $0) }
     }
@@ -60,6 +60,8 @@ struct CoachGlow: View {
             if let grain = Self.grain {
                 Image(decorative: grain, scale: 2)
                     .resizable(resizingMode: .tile)
+                    // A leaning body reaches past the frame.
+                    .padding(-geo.size.width * 0.25)
                     .blendMode(.overlay)
                     .opacity(0.2)
             }

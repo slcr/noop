@@ -8,6 +8,7 @@ struct CoachPersonalityPicker: View {
     @AppStorage(CoachPersonality.storageKey) private var chosen = CoachPersonality.standard
     @State private var shown = AICoachEngine.personality
     @State private var drag: CGFloat = 0
+    @State private var pokes = 0
 
     private let all = CoachPersonality.allCases
     private var index: Int { all.firstIndex(of: shown) ?? 0 }
@@ -87,13 +88,14 @@ struct CoachPersonalityPicker: View {
             ZStack {
                 ForEach(Array(all.enumerated()), id: \.element) { i, personality in
                     let distance = CGFloat(i - index) + drag / step
-                    CoachAvatar(size: 208, animated: personality == shown, personality: personality)
+                    CoachAvatar(size: 208, animated: personality == shown, personality: personality,
+                                pokes: personality == shown ? pokes : 0)
                         .scaleEffect(1 - min(abs(distance), 1) * 0.2)
                         .blur(radius: min(abs(distance), 1) * 6)
                         .opacity(1 - min(abs(distance), 1) * 0.45)
                         .rotationEffect(.degrees(Double(distance) * 8))
                         .offset(x: distance * step, y: abs(distance) * 24)
-                        .onTapGesture { show(i) }
+                        .onTapGesture { i == index ? pokes += 1 : show(i) }
                 }
             }
             .frame(width: geo.size.width, height: 230)
