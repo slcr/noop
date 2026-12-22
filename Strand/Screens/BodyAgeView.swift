@@ -27,7 +27,7 @@ struct BodyAgeView: View {
                        topBackgroundScrollHeight: BodyAgeScene.height) {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 if profile.age <= 0 {
-                    ComingSoon(what: "Add your date of birth in Settings to see your Body Age.", symbol: "figure.stand")
+                    ComingSoon(what: "Add your date of birth in Settings to see your Body Age.", symbol: "hourglass")
                 } else if let history, let latest = history.latest {
                     BodyAgePage(history: history, latest: latest, chronoAge: Double(profile.age),
                                 dateOfBirth: profile.dateOfBirth, overrides: $overrides,
@@ -39,9 +39,9 @@ struct BodyAgeView: View {
                     }
                 } else if history != nil {
                     ComingSoon(what: "Body Age needs a week with at least three of resting heart rate, HRV, sleep and steps.",
-                               symbol: "figure.stand")
+                               symbol: "hourglass")
                 } else {
-                    ComingSoon(what: "Reading your Body Age…", symbol: "figure.stand")
+                    ComingSoon(what: "Reading your Body Age…", symbol: "hourglass")
                 }
             }
         }

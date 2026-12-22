@@ -603,11 +603,11 @@ struct RootTabView: View {
     }
 
     private var moreContent: some View {
-        let shortcuts: [MoreDestination] = [.live, .workouts, .alarms, .health]
+        let shortcuts: [MoreDestination] = [.live, .workouts, .bodyAge, .health]
         let groups: [(String, [MoreDestination])] = [
             ("Body", [.calendar, .liftLog, .weight, .health, .stress, .breathe, .intervals, .labBook, .rhythm]),
             ("Insights", [.explore, .insights, .compare, .insightsHub, .intelligence]),
-            ("App", [.settings, .devices, .automations, .powerSaving, .siriShortcuts, .testCentre]),
+            ("App", [.settings, .devices, .alarms, .automations, .powerSaving, .siriShortcuts, .testCentre]),
             ("Data", [.dataSources, .appleHealth, .fusedRecord, .miBand, .backupSync,
                       .shortcutsExport, .homeAssistant, .noopLimitations])
         ]
@@ -729,9 +729,16 @@ private struct MoreShortcut: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
                 Image(icon: route.item.icon)
-                    .font(StrandFont.glyph(22, weight: .semibold))
+                    .font(StrandFont.glyph(26, weight: .semibold))
                     .foregroundStyle(route.tint)
-                    .frame(width: NoopMetrics.rowIconWidth, height: NoopMetrics.rowIconWidth)
+                    .frame(width: 40, height: 40)
+                    // Echo rings hang on the icon, so they stay centred on it whatever its size.
+                    .background {
+                        ForEach([50, 62], id: \.self) { diameter in
+                            Circle().stroke(route.tint.opacity(0.13), lineWidth: 1)
+                                .frame(width: CGFloat(diameter), height: CGFloat(diameter))
+                        }
+                    }
                 Spacer()
                 Image(systemName: "arrow.up.right")
                     .font(StrandFont.glyph(13, weight: .semibold))
@@ -749,18 +756,10 @@ private struct MoreShortcut: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        // Frosted Liquid Glass tile (as before the 2026-12 redesign) with a faint tint wash and echo rings
-        // drawn inside the glass, so the four shortcuts stay distinguishable at a glance.
+        // Frosted Liquid Glass tile (as before the 2026-12 redesign) with a faint tint wash inside the glass,
+        // so the four shortcuts stay distinguishable at a glance.
         .background {
-            ZStack(alignment: .topLeading) {
-                route.tint.opacity(0.06)
-                ForEach([50, 62], id: \.self) { diameter in
-                    Circle().stroke(route.tint.opacity(0.13), lineWidth: 1)
-                        .frame(width: CGFloat(diameter), height: CGFloat(diameter))
-                        .offset(x: 34 - CGFloat(diameter) / 2, y: 34 - CGFloat(diameter) / 2)
-                }
-                .accessibilityHidden(true)
-            }
+            route.tint.opacity(0.06)
             .mask(LinearGradient(colors: [.white, .white.opacity(0.35)], startPoint: .topLeading, endPoint: .bottomTrailing))
             .clipShape(RoundedRectangle(cornerRadius: NoopVisualStyle.cardRadius, style: .continuous))
         }
@@ -773,7 +772,7 @@ private struct MoreShortcut: View {
         switch route {
         case .live: MoreLiveStatus()
         case .workouts: MoreWorkoutStatus()
-        case .alarms: MoreWakeStatus()
+        case .bodyAge: MoreBodyAgeStatus()
         case .health:
             MonitorReadings { readings in
                 let checked = readings.filter { $0.comparison != nil }
@@ -824,17 +823,27 @@ private struct MoreWorkoutStatus: View {
     }
 }
 
-private struct MoreWakeStatus: View {
-    @EnvironmentObject private var behavior: BehaviorStore
+private struct MoreBodyAgeStatus: View {
+    @EnvironmentObject private var repo: Repository
+    @EnvironmentObject private var profile: ProfileStore
+    @State private var snapshot: BodyAgeSnapshot?
+    @State private var loaded = false
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 60)) { context in
-            let overrides = WindDownNudge.perDayWakeOverrides
-            let base = behavior.smartAlarmMinutes
-            let day = SmartAlarmView.nextWakeWeekday(base: base, overrides: overrides, now: context.date)
-            let minutes = overrides[day] ?? base
-            let time = String(format: "%02d:%02d", minutes / 60, minutes % 60)
-            Text("Usual wake · \(time)")
+        Group {
+            if profile.age <= 0 {
+                Text("Add your date of birth")
+            } else if let snapshot {
+                Text("\(BodyAgeFormat.years(snapshot.bodyAge)) years")
+            } else {
+                Text(loaded ? "No data yet" : "…")
+            }
+        }
+        .task(id: repo.refreshSeq) {
+            let latest = await BodyAgeSnapshot.load(repo)
+            guard !Task.isCancelled else { return }
+            snapshot = latest
+            loaded = true
         }
     }
 }
@@ -845,7 +854,7 @@ private struct MoreWakeStatus: View {
 /// registration in `moreTab`.
 private enum MoreDestination: Hashable, CaseIterable {
     case insightsHub, intelligence, coach, insights, explore, compare
-    case calendar, live, workouts, liftLog, weight, health, labBook, stress, breathe, intervals, rhythm
+    case calendar, live, workouts, liftLog, weight, bodyAge, health, labBook, stress, breathe, intervals, rhythm
     case fusedRecord, appleHealth, miBand, dataSources, backupSync, shortcutsExport, homeAssistant, noopLimitations
     case alarms, automations, testCentre, siriShortcuts, powerSaving, settings, devices
 
@@ -854,7 +863,7 @@ private enum MoreDestination: Hashable, CaseIterable {
         case .live, .appleHealth: NoopVisualStyle.iconRed
         case .health: NoopVisualStyle.mint
         case .workouts, .liftLog, .intervals, .miBand, .automations: NoopVisualStyle.iconOrange
-        case .alarms: NoopVisualStyle.iconViolet
+        case .alarms, .bodyAge: NoopVisualStyle.iconViolet
         case .fusedRecord, .shortcutsExport, .powerSaving: NoopVisualStyle.iconGreen
         case .breathe, .homeAssistant, .devices, .dataSources: NoopVisualStyle.iconCyan
         case .explore, .labBook, .backupSync, .settings, .weight, .calendar: NoopVisualStyle.iconBlue
@@ -873,6 +882,7 @@ private enum MoreDestination: Hashable, CaseIterable {
         case .live: (String(localized: "Live"), "waveform.path.ecg")
         case .workouts: (String(localized: "Workouts"), "figure.run")
         case .liftLog: (String(localized: "Lift Log"), "dumbbell.fill")
+        case .bodyAge: (String(localized: "Body Age"), "hourglass")
         case .health: (String(localized: "Health"), "heart.text.square.fill")
         case .calendar: (String(localized: "Calendar"), "calendar")
         case .weight: (String(localized: "Weight"), "scalemass.fill")
@@ -914,6 +924,7 @@ private enum MoreDestination: Hashable, CaseIterable {
         case .liftLog:         LiftLogView()
         case .calendar:        CalendarView()
         case .weight:          WeightView()
+        case .bodyAge:         BodyAgeView()
         case .health:          HealthView()
         case .labBook:         LabBookView()
         case .stress:          StressView()
