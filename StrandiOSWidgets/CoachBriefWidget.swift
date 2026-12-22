@@ -103,11 +103,15 @@ struct CoachBriefWidgetView: View {
 
     private var small: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Image(systemName: "sparkles")
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(NoopVisualStyle.iconViolet)
-                .widgetAccentable()
-                .accessibilityLabel(Text("Coach Brief"))
+            HStack(spacing: 5) {
+                Image(systemName: "sparkles")
+                    .foregroundStyle(NoopVisualStyle.iconViolet)
+                    .widgetAccentable()
+                    .accessibilityHidden(true)
+                Text("Coach")
+                    .foregroundStyle(StrandPalette.textPrimary)
+            }
+            .font(StrandFont.rounded(15, weight: .bold))
             if entry.briefText == nil {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("No brief yet")
@@ -157,7 +161,7 @@ struct CoachBriefWidget: Widget {
         StaticConfiguration(kind: Self.kind, provider: CoachBriefProvider()) { entry in
             if #available(iOS 17.0, *) {
                 CoachBriefWidgetView(entry: entry)
-                    .containerBackground(for: .widget) { WidgetSurface(tint: NoopVisualStyle.iconViolet) }
+                    .containerBackground(for: .widget) { WidgetSurface(ramp: .rest) }
             } else {
                 CoachBriefWidgetView(entry: entry)
                     .padding()

@@ -126,14 +126,15 @@ struct StressWidgetView: View {
 
     private var readout: some View {
         RingReadout(symbol: "brain.head.profile", fraction: latest.map { $0 / StressTrace.domainMax },
-                    ramp: level.ramp, headline: String(localized: "Stress"), caption: latest.map { _ in level.name.localizedCapitalized })
+                    ramp: level.ramp, headline: String(localized: "Stress"), caption: latest.map { "\(level.name.localizedCapitalized) · \(StressTrace.formatLevel($0))" })
             .frame(width: 112)
     }
 
     private var curve: some View {
         VStack(spacing: 8) {
             if stats != nil {
-                StressCurveChart(series: series, tint: level.ramp.mark(scheme))
+                StressCurveChart(series: series, peak: stats?.peak,
+                                 bands: [calm, steady, tense].map { $0.mark(scheme) })
                 WidgetTimeSpan(ticks: StressTrace.timeTicks(series))
             } else {
                 Text("No stress reading yet today")
@@ -143,7 +144,7 @@ struct StressWidgetView: View {
         }
         .font(StrandFont.rounded(11, weight: .medium))
         .foregroundStyle(StrandPalette.textSecondary)
-        .padding(.vertical, 6)
+        .padding(.bottom, 4)
     }
 
     var body: some View {
@@ -153,7 +154,7 @@ struct StressWidgetView: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityText)
-        .widgetCanvas { WidgetSurface(tint: level.ramp.tip) }
+        .widgetCanvas { WidgetSurface(ramp: level.ramp) }
     }
 
     /// One spoken sentence rather than a run of loose numbers, the same choice the heart-rate widget
@@ -179,22 +180,54 @@ struct StressWidgetView: View {
 /// disappears.
 private struct StressCurveChart: View {
     let series: [StressPoint]
-    let tint: Color
+    let peak: StressPoint?
+    /// Calm, steady and tense. The curve takes each colour at that level's height.
+    let bands: [Color]
+
+    private func shade(_ strength: Double) -> LinearGradient {
+        LinearGradient(stops: [.init(color: bands[0].opacity(strength), location: 0.15),
+                               .init(color: bands[1].opacity(strength), location: 0.48),
+                               .init(color: bands[2].opacity(strength), location: 0.80)],
+                       startPoint: .bottom, endPoint: .top)
+    }
 
     private var hasMarks: Bool { series.contains(where: \.moving) }
+
+    /// Where calm ends and where tense begins.
+    private var levelLines: some View {
+        GeometryReader { geo in
+            ForEach([1, StressTrace.highBandFloor], id: \.self) { level in
+                Rectangle().fill(StrandPalette.textPrimary.opacity(0.10))
+                    .frame(height: 0.5)
+                    .offset(y: geo.size.height * (1 - level / StressTrace.domainMax))
+            }
+        }
+    }
+
+    /// The day's highest hour, named. A lone hour is already a dot.
+    private var peakMark: some View {
+        GeometryReader { geo in
+            let points = StressTrace.segments(series, width: geo.size.width, height: geo.size.height).flatMap { $0 }
+            if let level = peak?.level, points.count > 1, let top = points.min(by: { $0.y < $1.y }) {
+                ChartMark(point: CGPoint(x: top.x, y: top.y), text: StressTrace.formatLevel(level),
+                          color: bands[level < 1 ? 0 : level < StressTrace.highBandFloor ? 1 : 2], width: geo.size.width)
+            }
+        }
+    }
 
     var body: some View {
         VStack(spacing: 2) {
             ZStack {
                 StressCurveShape(series: series, filled: true)
-                    .fill(LinearGradient(
-                        colors: [tint.opacity(0.16), tint.opacity(0)],
-                        startPoint: .top, endPoint: .bottom,
-                    ))
+                    .fill(shade(0.30))
+                    .mask(LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom))
                 StressCurveShape(series: series, filled: false)
-                    .stroke(tint, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+                    .stroke(shade(1), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
             }
             .widgetAccentable()
+            .background { levelLines }
+            .overlay { peakMark }
+            .padding(.top, 8)
             if hasMarks {
                 StressMovingMarksShape(series: series)
                     .fill(StrandPalette.textSecondary.opacity(0.3))

@@ -107,22 +107,27 @@ struct HeartRateWidgetView: View {
         HrDisplay.resolve(bpm: entry.snap?.bpm, newestPointTs: series.last?.ts, now: entry.date)
     }
     /// This widget shows heart rate without assigning a training zone.
-    private var accent: Color { ScoreRamp.charge(0).tip }
+    private var ramp: ScoreRamp { .charge(0) }
+    private var accent: Color { ramp.tip }
+
+    private var live: Bool { shown.bpm != nil && !shown.stale }
 
     private var readout: some View {
-        VStack(spacing: 2) {
-            WidgetDisc(symbol: "heart.fill", tint: accent, diameter: 48)
-                .padding(.bottom, 6)
-            HStack(alignment: .firstTextBaseline, spacing: 3) {
+        VStack(spacing: 4) {
+            VStack(spacing: -3) {
                 Text(shown.bpm.map(String.init) ?? "—")
-                    .font(StrandFont.number(32, weight: .bold))
-                    .foregroundStyle(shown.stale ? StrandPalette.textSecondary : StrandPalette.textPrimary)
+                    .font(StrandFont.number(30, weight: .bold))
                 if shown.bpm != nil {
                     Text("bpm")
                         .font(StrandFont.rounded(12, weight: .semibold))
-                        .foregroundStyle(StrandPalette.textSecondary)
                 }
             }
+            // An old or missing reading pales the heart, where white would not read.
+            .foregroundStyle(live ? .white : StrandPalette.textPrimary)
+            // The widest part of a heart is above its middle.
+            .offset(y: -7)
+            .frame(width: 100, height: 92)
+            .background { WidgetHeart(live: live) }
             // Only an old reading needs its time; a current one is simply current.
             if shown.stale, let updated = entry.snap?.updated, updated != .distantPast {
                 Text("Updated \(updated, format: .dateTime.hour().minute())")
@@ -137,20 +142,19 @@ struct HeartRateWidgetView: View {
     }
 
     private var trace: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 6) {
             if series.isEmpty {
                 Text("No heart rate in the last three hours")
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                HrTraceChart(series: series, accent: accent)
+                HrTraceChart(series: series, ramp: ramp)
                 WidgetTimeSpan(ticks: HrTrace.timeTicks(series))
             }
         }
         .font(StrandFont.rounded(11, weight: .medium))
         .foregroundStyle(StrandPalette.textSecondary)
         .lineLimit(2)
-        .padding(.vertical, 6)
     }
 
     var body: some View {
@@ -160,7 +164,7 @@ struct HeartRateWidgetView: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityText)
-        .widgetCanvas { WidgetSurface(tint: accent) }
+        .widgetCanvas { WidgetSurface(ramp: ramp) }
     }
 
     /// One spoken sentence rather than a run of loose numbers. SwiftUI can combine the whole card, so
@@ -176,21 +180,64 @@ struct HeartRateWidgetView: View {
     }
 }
 
+/// The Live screen's heart as a still. Widgets cannot run its shader, so the asset is one frame of it.
+private struct WidgetHeart: View {
+    let live: Bool
+    @Environment(\.widgetRenderingMode) private var mode
+
+    var body: some View {
+        image
+            // The asset leaves room for the glow and the rings of the last beats.
+            .frame(width: 140, height: 140)
+            .opacity(live ? (mode == .fullColor ? 1 : 0.5) : 0.35)
+            .accessibilityHidden(true)
+    }
+
+    /// Desaturated on a tinted Home Screen: as one flat tint the heart would swallow its number.
+    @ViewBuilder private var image: some View {
+        if #available(iOS 18, *) {
+            Image("widgetHeart").resizable().widgetAccentedRenderingMode(.desaturated)
+        } else {
+            Image("widgetHeart").resizable()
+        }
+    }
+}
+
+/// The trace with its lowest and highest reading named, and a dot on the newest.
 private struct HrTraceChart: View {
     let series: [HrPoint]
-    let accent: Color
+    let ramp: ScoreRamp
 
     var body: some View {
         ZStack {
             HrTraceShape(series: series, filled: true)
                 .fill(LinearGradient(
-                    colors: [accent.opacity(0.16), accent.opacity(0)],
+                    colors: [ramp.tip.opacity(0.30), ramp.tip.opacity(0.02)],
                     startPoint: .top, endPoint: .bottom,
                 ))
             HrTraceShape(series: series, filled: false)
-                .stroke(accent, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+                .stroke(LinearGradient(colors: [ramp.tip, ramp.colors[1]], startPoint: .top, endPoint: .bottom),
+                        style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
         }
         .widgetAccentable()
+        .overlay {
+            GeometryReader { geo in
+                let points = HrTrace.points(series, width: geo.size.width, height: geo.size.height)
+                    .map { CGPoint(x: $0.x, y: $0.y) }
+                if points.count > 1, points.count == series.count, let last = points.last {
+                    let low = series.indices.min { series[$0].bpm < series[$1].bpm } ?? 0
+                    let high = series.indices.max { series[$0].bpm < series[$1].bpm } ?? 0
+                    ChartMark(point: last, text: nil, color: ramp.tip, width: geo.size.width)
+                    if series[low].bpm < series[high].bpm {
+                        ChartMark(point: points[high], text: "\(series[high].bpm)", color: ramp.tip, width: geo.size.width)
+                        ChartMark(point: points[low], text: "\(series[low].bpm)", color: ramp.colors[1], above: false,
+                                  width: geo.size.width)
+                    }
+                }
+            }
+        }
+        .padding(.vertical, 16)
+        .padding(.trailing, 4)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

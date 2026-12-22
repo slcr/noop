@@ -3,26 +3,32 @@ import StrandDesign
 import WidgetKit
 
 // What makes a widget look like the app without competing with the Home Screen around it: the app's card
-// surface with its slight grain, a faint glow in the widget's one colour, and the raised score rings. On a
+// surface with its slight grain, a soft wash in the widget's own ramp, and the raised score rings. On a
 // tinted or clear Home Screen the system drops the surface and keeps only opacity.
 
-/// The app's card surface with a faint glow of the widget's own colour behind the main reading.
+/// The app's card surface washed in the widget's own ramp: its deep end behind the main reading, its light
+/// end in the opposite corner.
 struct WidgetSurface: View {
-    var tint: Color?
+    var ramp: ScoreRamp?
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         ZStack {
             StrandPalette.surfaceRaised
-            if let tint {
+            if let ramp {
                 GeometryReader { geo in
-                    RadialGradient(colors: [tint.opacity(scheme == .dark ? 0.13 : 0.10), tint.opacity(0)],
-                                   center: .topLeading, startRadius: 0,
-                                   endRadius: min(geo.size.width, geo.size.height) * 1.3)
+                    let reach = max(geo.size.width, geo.size.height)
+                    glow(ramp.mark(scheme), scheme == .dark ? 0.22 : 0.15, .topLeading, reach * 0.95)
+                    glow(ramp.colors[0], scheme == .dark ? 0.09 : 0.17, .bottomTrailing, reach * 0.8)
                 }
             }
             AtmosphericGrainOverlay(fadesBottom: false)
         }
+    }
+
+    private func glow(_ color: Color, _ strength: Double, _ corner: UnitPoint, _ radius: CGFloat) -> some View {
+        RadialGradient(colors: [color.opacity(strength), color.opacity(0)], center: corner,
+                       startRadius: 0, endRadius: radius)
     }
 }
 
@@ -107,11 +113,12 @@ extension View {
     }
 }
 
-/// Seven days as upright bars that fill toward the target. Today is at full strength, the rest recede.
+/// Seven days as upright bars with the target as a dashed line across them. Today is at full strength, the
+/// rest recede.
 struct WeekRails: View {
     /// Oldest first, today last. nil is a day without a reading.
     let values: [Int?]
-    let target: Int
+    let target: Int?
     let ramp: ScoreRamp
     let endingOn: Date
     @Environment(\.colorScheme) private var scheme
@@ -122,32 +129,104 @@ struct WeekRails: View {
         return calendar.veryShortStandaloneWeekdaySymbols[calendar.component(.weekday, from: date) - 1]
     }
 
+    private var fill: LinearGradient {
+        LinearGradient(colors: scheme == .dark ? [ramp.colors[0], ramp.mark(scheme)] : [ramp.colors[ramp.colors.count / 2], ramp.tip],
+                       startPoint: .top, endPoint: .bottom)
+    }
+
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(values.indices, id: \.self) { index in
-                let share = values[index].map { min(1, Double($0) / Double(max(1, target))) }
-                VStack(spacing: 4) {
-                    GeometryReader { geo in
-                        let width = min(14, geo.size.width - 6)
-                        ZStack(alignment: .bottom) {
-                            Capsule().fill(StrandPalette.textPrimary.opacity(0.06))
-                            if let share {
-                                Capsule()
-                                    .fill(ramp.mark(scheme).opacity(index == 6 ? 1 : 0.38))
-                                    .frame(height: max(width, geo.size.height * share))
-                                    .widgetAccentable()
-                            }
-                        }
-                        .frame(width: width)
-                        .frame(maxWidth: .infinity)
+        // The tallest day or the target reaches the top, so a day over the target shows how far over.
+        let top = Double(max(1, target ?? 1, values.compactMap { $0 }.max() ?? 1))
+        VStack(spacing: 4) {
+            GeometryReader { geo in
+                let slot = geo.size.width / CGFloat(max(1, values.count))
+                let width = min(16, slot - 6)
+                HStack(alignment: .bottom, spacing: 0) {
+                    ForEach(values.indices, id: \.self) { index in
+                        Capsule()
+                            .fill(values[index] == nil ? AnyShapeStyle(StrandPalette.textPrimary.opacity(0.10)) : AnyShapeStyle(fill))
+                            .opacity(index == 6 || values[index] == nil ? 1 : 0.45)
+                            .frame(width: width, height: max(width, geo.size.height * Double(values[index] ?? 0) / top))
+                            .widgetAccentable()
+                            .frame(width: slot, height: geo.size.height, alignment: .bottom)
                     }
+                }
+                if let target {
+                    WidgetTargetLine()
+                        .frame(height: 1)
+                        .offset(y: min(geo.size.height - 1, geo.size.height * (1 - Double(target) / top)))
+                }
+            }
+            HStack(spacing: 0) {
+                ForEach(values.indices, id: \.self) { index in
                     Text(verbatim: letter(index))
                         .font(StrandFont.rounded(10, weight: index == 6 ? .heavy : .semibold))
                         .foregroundStyle(index == 6 ? StrandPalette.textPrimary : StrandPalette.textSecondary)
+                        .frame(maxWidth: .infinity)
                 }
             }
         }
         .accessibilityHidden(true)
+    }
+}
+
+/// The dashed line that marks a target, in a chart and in the caption naming it.
+struct WidgetTargetLine: View {
+    var body: some View {
+        GeometryReader { geo in
+            Path { path in
+                path.move(to: CGPoint(x: 0, y: geo.size.height / 2))
+                path.addLine(to: CGPoint(x: geo.size.width, y: geo.size.height / 2))
+            }
+            .stroke(StrandPalette.textPrimary.opacity(0.45), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+        }
+    }
+}
+
+/// Names the week's average and what the dashed line stands for.
+struct WeekCaption: View {
+    let average: String?
+    let target: String?
+
+    var body: some View {
+        HStack(spacing: 5) {
+            if let average { Text("Average \(average)") }
+            Spacer(minLength: 4)
+            if let target {
+                WidgetTargetLine().frame(width: 14, height: 8).accessibilityHidden(true)
+                Text(verbatim: target)
+            }
+        }
+        .font(StrandFont.rounded(11, weight: .medium))
+        .foregroundStyle(StrandPalette.textSecondary)
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+    }
+}
+
+/// A point worth naming on a chart, with its value just above or below it.
+struct ChartMark: View {
+    let point: CGPoint
+    let text: String?
+    let color: Color
+    var above = true
+    let width: CGFloat
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            Circle().fill(color)
+                .frame(width: 7, height: 7)
+                .background(Circle().fill(StrandPalette.surfaceRaised).padding(-2))
+                .position(point)
+                .widgetAccentable()
+            if let text {
+                Text(verbatim: text)
+                    .font(StrandFont.rounded(11, weight: .bold))
+                    .foregroundStyle(StrandPalette.textPrimary)
+                    .fixedSize()
+                    .position(x: min(max(point.x, 10), max(10, width - 10)), y: point.y + (above ? -13 : 13))
+            }
+        }
     }
 }
 

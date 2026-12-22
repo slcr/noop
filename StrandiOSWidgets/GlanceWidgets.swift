@@ -5,7 +5,7 @@ import WidgetKit
 // The sleep, steps and vitals widgets. They only draw what the app published in `WidgetSnapshot`, and a
 // missing reading shows as missing.
 
-private func duration(_ minutes: Int) -> String {
+func duration(_ minutes: Int) -> String {
     Duration.seconds(minutes * 60).formatted(.units(allowed: [.hours, .minutes], width: .narrow))
 }
 
@@ -37,32 +37,35 @@ struct RingReadout: View {
     }
 }
 
-/// The night as one stepped line from awake at the top down to deep.
+/// The night as a stepped chart from awake at the top down to deep, each stage in the Sleep page's colour.
 private struct NightSteps: View {
     let segments: [SleepGlance.Segment]
-    @Environment(\.colorScheme) private var scheme
 
-    private static let order = ["awake", "rem", "light", "deep"]
+    private static let order: [SleepStage] = [.awake, .rem, .light, .deep]
 
     var body: some View {
         Canvas { context, size in
             guard let end = segments.map(\.end).max(), end > 0 else { return }
-            let stroke: CGFloat = 2.5
-            var line = Path()
-            var last: Int?
+            let bar: CGFloat = 8
+            var joints = Path()
+            var bars: [(Path, Color)] = []
+            var last: (end: Int, y: CGFloat)?
             for segment in segments.sorted(by: { $0.start < $1.start }) {
-                guard let level = Self.order.firstIndex(of: segment.stage) else { continue }
-                func point(_ second: Int) -> CGPoint {
-                    CGPoint(x: stroke / 2 + (size.width - stroke) * CGFloat(second) / CGFloat(end),
-                            y: stroke / 2 + (size.height - stroke) * CGFloat(level) / CGFloat(Self.order.count - 1))
-                }
+                guard let stage = SleepStage(rawValue: segment.stage), let level = Self.order.firstIndex(of: stage) else { continue }
+                let x0 = size.width * CGFloat(segment.start) / CGFloat(end)
+                let x1 = size.width * CGFloat(segment.end) / CGFloat(end)
+                let y = bar / 2 + (size.height - bar) * CGFloat(level) / CGFloat(Self.order.count - 1)
                 // A stretch without a stage stays a gap; nothing was measured there.
-                if last == segment.start { line.addLine(to: point(segment.start)) } else { line.move(to: point(segment.start)) }
-                line.addLine(to: point(segment.end))
-                last = segment.end
+                if let last, last.end == segment.start {
+                    joints.move(to: CGPoint(x: x0, y: last.y))
+                    joints.addLine(to: CGPoint(x: x0, y: y))
+                }
+                let rect = CGRect(x: x0, y: y - bar / 2, width: max(2, x1 - x0), height: bar)
+                bars.append((Path(roundedRect: rect, cornerRadius: min(bar, rect.width) / 2), StrandPalette.sleepStageColor(stage)))
+                last = (segment.end, y)
             }
-            context.stroke(line, with: .color(ScoreRamp.rest.mark(scheme)),
-                           style: StrokeStyle(lineWidth: stroke, lineCap: .round, lineJoin: .round))
+            context.stroke(joints, with: .color(StrandPalette.textPrimary.opacity(0.22)), lineWidth: 1.5)
+            for (path, color) in bars { context.fill(path, with: .color(color)) }
         }
         .widgetAccentable()
         .accessibilityHidden(true)
@@ -88,6 +91,34 @@ struct SleepWidgetView: View {
         if minutes == 0 { return String(localized: "Sleep need met") }
         return minutes < 0 ? String(localized: "\(duration(-minutes)) short of need")
                            : String(localized: "\(duration(minutes)) over need")
+    }
+
+    /// How long each stage lasted. The dots double as the chart's legend.
+    private func stageTotals(_ sleep: SleepGlance, awake: Bool) -> some View {
+        HStack(alignment: .top, spacing: 6) {
+            stageTotal(.deep, sleep.deepMin)
+            stageTotal(.rem, sleep.remMin)
+            stageTotal(.light, sleep.lightMin)
+            if awake { stageTotal(.awake, sleep.awakeMin) }
+        }
+        .font(StrandFont.rounded(11, weight: .medium))
+        .foregroundStyle(StrandPalette.textSecondary)
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+    }
+
+    private func stageTotal(_ stage: SleepStage, _ minutes: Int) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            HStack(spacing: 4) {
+                Circle().fill(StrandPalette.sleepStageColor(stage)).frame(width: 6, height: 6).widgetAccentable()
+                Text(stage.label)
+            }
+            Text(duration(minutes))
+                .font(StrandFont.rounded(12, weight: .bold))
+                .foregroundStyle(StrandPalette.textPrimary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 
     private func night(_ sleep: SleepGlance) -> some View {
@@ -122,21 +153,30 @@ struct SleepWidgetView: View {
                 if let sleep {
                     HStack(spacing: 20) {
                         readout(sleep).frame(width: 112)
-                        night(sleep).padding(.vertical, 6)
+                        VStack(spacing: 8) {
+                            night(sleep)
+                            stageTotals(sleep, awake: false)
+                        }
                     }
                 } else {
                     readout(nil)
                 }
             case .systemLarge:
                 if let sleep {
-                    VStack(spacing: 24) {
+                    let week = DayValue.week(sleep.nights, endingOn: sleep.day)
+                    let slept = week.compactMap { $0 }
+                    VStack(spacing: 16) {
                         HStack(spacing: 20) {
                             readout(sleep).frame(width: 118)
                             night(sleep).padding(.vertical, 6)
                         }
                         .frame(height: 142)
-                        WeekRails(values: DayValue.week(sleep.nights, endingOn: sleep.day), target: sleep.needMin,
-                                  ramp: .rest, endingOn: sleep.wake)
+                        stageTotals(sleep, awake: true)
+                        VStack(spacing: 8) {
+                            WeekCaption(average: slept.isEmpty ? nil : duration(slept.reduce(0, +) / slept.count),
+                                        target: duration(sleep.needMin))
+                            WeekRails(values: week, target: sleep.needMin, ramp: .rest, endingOn: sleep.wake)
+                        }
                     }
                 } else {
                     readout(nil)
@@ -145,7 +185,7 @@ struct SleepWidgetView: View {
                 readout(sleep)
             }
         }
-        .widgetCanvas { WidgetSurface(tint: ScoreRamp.rest.tip) }
+        .widgetCanvas { WidgetSurface(ramp: .rest) }
     }
 }
 
@@ -161,7 +201,7 @@ struct SleepWidget: Widget {
 
 // MARK: - Steps
 
-private extension StepsGlance? {
+extension StepsGlance? {
     func week(_ date: Date) -> [Int?] {
         DayValue.week(self?.counts ?? [], endingOn: WidgetSnapshot.localDayNumber(date))
     }
@@ -200,15 +240,17 @@ struct StepsWidgetView: View {
                 HStack(spacing: 20) {
                     readout.frame(width: 112)
                     // Measured against the goal, or the average of the earlier days without one.
-                    WeekRails(values: steps.week(entry.date), target: steps.target(entry.date) ?? 1,
-                              ramp: stepsRamp, endingOn: entry.date)
-                        .padding(.vertical, 6)
+                    let week = steps.week(entry.date)
+                    VStack(spacing: 8) {
+                        WeekCaption(average: DayValue.averageBeforeToday(week)?.formatted(), target: steps?.goal?.formatted())
+                        WeekRails(values: week, target: steps.target(entry.date), ramp: stepsRamp, endingOn: entry.date)
+                    }
                 }
             } else {
                 readout
             }
         }
-        .widgetCanvas { WidgetSurface(tint: stepsRamp.tip) }
+        .widgetCanvas { WidgetSurface(ramp: stepsRamp) }
     }
 }
 
@@ -275,7 +317,7 @@ struct VitalsWidgetView: View {
                 }
             }
         }
-        .widgetCanvas { WidgetSurface() }
+        .widgetCanvas { WidgetSurface(ramp: items.isEmpty ? nil : outside == 0 ? .age(.younger) : .effort) }
     }
 }
 

@@ -10,6 +10,17 @@ extension QuickLogDestination: AppEnum {
     ]
 }
 
+private extension QuickLogDestination {
+    var tint: Color {
+        switch self {
+        case .hydration: NoopVisualStyle.iconCyan
+        case .caffeine: NoopVisualStyle.iconOrange
+        case .journal: NoopVisualStyle.iconViolet
+        case .workout: NoopVisualStyle.iconGreen
+        }
+    }
+}
+
 struct QuickLogConfiguration: WidgetConfigurationIntent {
     static var title: LocalizedStringResource = "Quick Log"
     static var description = IntentDescription("Open NOOP to log water, caffeine, a workout, or your journal.")
@@ -57,7 +68,7 @@ struct QuickLogWidgetView: View {
                     .font(StrandFont.headline)
             default:
                 VStack(spacing: 8) {
-                    WidgetDisc(symbol: entry.destination.symbol, tint: StrandPalette.accent, diameter: 78)
+                    WidgetDisc(symbol: entry.destination.symbol, tint: entry.destination.tint, diameter: 78)
                     Text(entry.destination.title)
                         .font(StrandFont.rounded(17, weight: .bold))
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -68,7 +79,7 @@ struct QuickLogWidgetView: View {
             }
         }
         .widgetURL(entry.destination.url)
-        .containerBackground(for: .widget) { WidgetSurface(tint: StrandPalette.accent) }
+        .containerBackground(for: .widget) { WidgetSurface(ramp: ScoreRamp(tint: family == .systemMedium ? StrandPalette.accent : entry.destination.tint)) }
     }
 
     private var medium: some View {
@@ -76,7 +87,7 @@ struct QuickLogWidgetView: View {
             ForEach(QuickLogDestination.allCases) { destination in
                 Link(destination: destination.url) {
                     VStack(spacing: 10) {
-                        WidgetDisc(symbol: destination.symbol, tint: StrandPalette.accent, diameter: 54)
+                        WidgetDisc(symbol: destination.symbol, tint: destination.tint, diameter: 54)
                         Text(destination.title)
                             .font(StrandFont.rounded(13, weight: .semibold))
                             .foregroundStyle(StrandPalette.textPrimary)

@@ -172,19 +172,35 @@ struct NOOPWidgetView: View {
 
     // MARK: - Home Screen: systemSmall
 
-    /// Charge alone. The wider sizes add Effort and Rest.
+    /// Charge as the ring, Effort and Rest as numbers. The wider sizes draw all three.
     private var small: some View {
-        scoreCell("Charge", text: snap.recovery.map(String.init), score: snap.recovery,
-                  ramp: .charge(snap.recovery.map(Double.init)), outOf: 100, diameter: 98,
-                  font: StrandFont.rounded(14, weight: .semibold), spacing: 6)
-            .frame(maxHeight: .infinity)
+        VStack(spacing: 8) {
+            scoreCell("Charge", text: snap.recovery.map(String.init), score: snap.recovery,
+                      ramp: .charge(snap.recovery.map(Double.init)), outOf: 100, diameter: 92,
+                      font: StrandFont.rounded(13, weight: .semibold), spacing: 3)
+            HStack(spacing: 14) {
+                reading("figure.strengthtraining.traditional", effortText, tint: NoopVisualStyle.iconOrange, name: "Effort")
+                reading("moon.fill", snap.rest.map(String.init), tint: NoopVisualStyle.iconViolet, name: "Rest")
+            }
+        }
+        .frame(maxHeight: .infinity)
     }
 
     // MARK: - Home Screen: systemMedium
 
     private var medium: some View {
-        scoreRings(diameter: 92, labelFont: StrandFont.rounded(13, weight: .semibold))
-            .frame(maxHeight: .infinity)
+        VStack(spacing: 10) {
+            scoreRings(diameter: 84, labelFont: StrandFont.rounded(12, weight: .semibold))
+            HStack(spacing: 0) {
+                reading("waveform.path.ecg", snap.hrv.map(String.init), unit: "ms", tint: NoopVisualStyle.iconViolet,
+                        name: "Heart rate variability").frame(maxWidth: .infinity)
+                reading("heart.fill", snap.restingHr.map(String.init), unit: "bpm", tint: NoopVisualStyle.iconRed,
+                        name: "Resting heart rate").frame(maxWidth: .infinity)
+                reading("battery.75percent", snap.batteryPct.map { "\($0)" }, unit: "%", tint: NoopVisualStyle.iconGreen,
+                        name: "Strap battery").frame(maxWidth: .infinity)
+            }
+        }
+        .frame(maxHeight: .infinity)
     }
 
     // MARK: - Home Screen: systemLarge
@@ -195,17 +211,50 @@ struct NOOPWidgetView: View {
             scoreRings(diameter: 96, labelFont: StrandFont.rounded(13, weight: .semibold))
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.bottom, 14)
-            statRow("HRV", value: snap.hrv.map { "\($0)" }, unit: "ms",
+            statRow("HRV", symbol: "waveform.path.ecg", tint: NoopVisualStyle.iconViolet, value: snap.hrv.map { "\($0)" }, unit: "ms",
                     name: "Heart rate variability", spoken: snap.hrv.map { "\($0) milliseconds" })
-            statRow("Resting HR", value: snap.restingHr.map { "\($0)" }, unit: "bpm",
+            statRow("Resting HR", symbol: "heart.fill", tint: NoopVisualStyle.iconRed, value: snap.restingHr.map { "\($0)" }, unit: "bpm",
                     name: "Resting heart rate", spoken: snap.restingHr.map { "\($0) beats per minute" })
-            statRow("Strap battery", value: snap.batteryPct.map { "\($0)" }, unit: "%",
+            statRow("Sleep", symbol: "moon.fill", tint: NoopVisualStyle.iconBlue, value: slept, unit: "", name: "Sleep", spoken: slept)
+            statRow("Steps", symbol: "figure.walk", tint: NoopVisualStyle.mint, value: walked, unit: "", name: "Steps", spoken: walked)
+            statRow("Strap battery", symbol: "battery.75percent", tint: NoopVisualStyle.iconGreen, value: snap.batteryPct.map { "\($0)" }, unit: "%",
                     name: "Strap battery", spoken: snap.batteryPct.map { "\($0) percent" })
         }
         .padding(4)
     }
 
+    /// Last night only; the sleep widget names an older night, this row has no room to.
+    private var slept: String? {
+        snap.sleep.flatMap { $0.day == WidgetSnapshot.localDayNumber(entry.date) ? duration($0.asleepMin) : nil }
+    }
+
+    private var walked: String? { snap.steps.week(entry.date)[6]?.formatted() }
+
     // MARK: - Shared pieces
+
+    /// A number with its symbol, for the readings beside the rings.
+    private func reading(_ symbol: String, _ value: String?, unit: String = "", tint: Color,
+                         name: LocalizedStringKey) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: symbol)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(tint)
+                .widgetAccentable()
+            Text(value ?? "–")
+                .font(StrandFont.rounded(14, weight: .bold))
+                .foregroundStyle(value == nil ? StrandPalette.textTertiary : StrandPalette.textPrimary)
+            if value != nil, !unit.isEmpty {
+                Text(verbatim: unit)
+                    .font(StrandFont.rounded(11, weight: .medium))
+                    .foregroundStyle(StrandPalette.textSecondary)
+            }
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(name))
+        .accessibilityValue(value.map { Text(verbatim: "\($0) \(unit)") } ?? Text("No data"))
+    }
 
     /// The Today hero trio as static score rings (widget-safe: no draw-in animation / onAppear race).
     /// Order matches TodayView: Charge · Effort · Rest. Each cell is honest-null ("–") until scored.
@@ -240,9 +289,14 @@ struct NOOPWidgetView: View {
     }
 
     /// `name` and `spoken` keep VoiceOver from reading an abbreviation and a spelled-out unit.
-    private func statRow(_ label: LocalizedStringKey, value: String?, unit: String,
+    private func statRow(_ label: LocalizedStringKey, symbol: String, tint: Color, value: String?, unit: String,
                          name: LocalizedStringKey, spoken: String?) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 3) {
+            Image(systemName: symbol)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(tint)
+                .widgetAccentable()
+                .frame(width: 24, alignment: .leading)
             Text(label)
                 .font(StrandFont.rounded(14, weight: .medium))
                 .foregroundStyle(StrandPalette.textSecondary)
@@ -250,7 +304,7 @@ struct NOOPWidgetView: View {
             Text(value ?? "–")
                 .font(StrandFont.rounded(18, weight: .semibold))
                 .foregroundStyle(value == nil ? StrandPalette.textTertiary : StrandPalette.textPrimary)
-            if value != nil {
+            if value != nil, !unit.isEmpty {
                 Text(verbatim: unit)
                     .font(StrandFont.rounded(12, weight: .medium))
                     .foregroundStyle(StrandPalette.textSecondary)
@@ -274,7 +328,7 @@ struct NOOPWidget: Widget {
         StaticConfiguration(kind: kind, provider: NOOPProvider()) { entry in
             if #available(iOS 17.0, *) {
                 NOOPWidgetView(entry: entry)
-                    .containerBackground(for: .widget) { WidgetSurface() }
+                    .containerBackground(for: .widget) { WidgetSurface(ramp: entry.snapshot.recovery.map { .charge(Double($0)) }) }
             } else {
                 NOOPWidgetView(entry: entry)
                     .padding()
