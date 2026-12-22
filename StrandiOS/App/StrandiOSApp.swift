@@ -508,6 +508,7 @@ private struct iOSRootView: View {
             return AnyView(
                 NavigationStack {
                     demo
+                        .tint(StrandPalette.accent)
                         .background(StrandPalette.surfaceBase.ignoresSafeArea())
                         .navigationBarTitleDisplayMode(.inline)
                 }
@@ -624,6 +625,7 @@ enum DemoScreens {
         case "intelligence": return AnyView(IntelligenceView())
         case "breathe": return AnyView(BreathingView())
         case "hrvresult": return AnyView(HRVSnapshotView.demoResult)
+        case "hrvcapture": return AnyView(HRVSnapshotView.demoCapture)
         case "hrvreading": return AnyView(HRVSnapshotView())
         case "hydration": return AnyView(HydrationView())
         case "workoutdetail": return AnyView(WorkoutDetailDemo())
@@ -636,6 +638,15 @@ enum DemoScreens {
         case "homeassistant": return AnyView(HomeAssistantSettingsView())
         case "chargebreakdown": return AnyView(ChargeBreakdownDemoHost())
         case "devices":  return AnyView(DevicesView())
+        case "datasources": return AnyView(DataSourcesView())
+        case "testcentre": return AnyView(TestCentreView())
+        case "storage": return AnyView(StorageView())
+        case "labbook": return AnyView(LabBookView())
+        case "insightshub": return AnyView(InsightsHubView())
+        case "liftlog": return AnyView(LiftLogView())
+        case "shortcutexport": return AnyView(ShortcutExportSettingsView())
+        case "settingsfeatures": return AnyView(SettingsView(page: .features))
+        case "settingsbackup": return AnyView(SettingsView(page: .backup))
         case "devicescatalog": return AnyView(DeviceCardCatalog())
         case "goals": return AnyView(GoalsView())
         case "calendar": return AnyView(CalendarView())

@@ -1,5 +1,6 @@
 import XCTest
 import Foundation
+import StrandAnalytics
 @testable import Strand
 
 /// #127 manual HRV snapshot — pins the pure view helpers that turn an `HRVResult` into the
@@ -53,6 +54,23 @@ final class HRVSnapshotViewTests: XCTestCase {
         XCTAssertTrue(HRVSnapshotView.captureWindowOpen(elapsedMs: 59_999))
         XCTAssertFalse(HRVSnapshotView.captureWindowOpen(elapsedMs: 60_000))
         XCTAssertFalse(HRVSnapshotView.captureWindowOpen(elapsedMs: 75_000))
+    }
+
+    // MARK: - Beat trace
+
+    func testBeatTraceKeepsEveryBeatAndGreysOutTheDroppedOne() {
+        var rr = Array(repeating: 1000, count: 30)
+        rr[10] = 500                    // far off its neighbours, so the cleaning drops it
+        let beats = HRVBeatTrace.beats(from: rr)
+        XCTAssertEqual(beats.count, 30)
+        XCTAssertEqual(beats.indices.filter { !beats[$0].isUsed }, [10])
+        XCTAssertEqual(beats.last!.time, 29.5, accuracy: 1e-9)
+        XCTAssertEqual(beats.filter(\.isUsed).count, HRVAnalyzer.analyze(rawRR: rr.map(Double.init)).nClean)
+    }
+
+    func testBeatTraceDoesNotZoomInOnASteadyHeart() {
+        XCTAssertEqual(HRVBeatTrace.halfRange([1000, 1005, 995], center: 1000), 120)
+        XCTAssertEqual(HRVBeatTrace.halfRange([800, 1200], center: 1000), 220, accuracy: 1e-9)
     }
 
     // MARK: - Snapshot constants

@@ -44,6 +44,7 @@ struct HRVSnapshotView: View {
     // MARK: - State
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var scheme
     @State private var phase: Phase = .idle
 
     /// Every R-R interval (ms) collected during the active capture window — uncapped on purpose; the
@@ -70,35 +71,46 @@ struct HRVSnapshotView: View {
     private var bonded: Bool { live.bonded }
 
     #if DEBUG
-    /// Read-only fixture for reviewing the completed layout without recording a measurement.
+    /// Read-only fixtures for reviewing the screen without a strap. The figures come from the same analysis
+    /// as a real reading.
     static var demoResult: some View {
         var screen = HRVSnapshotView()
+        let rr = demoBeats
         screen._phase = State(initialValue: .done)
-        screen._result = State(initialValue: HRVAnalyzer.HRVResult(
-            rmssd: 54, sdnn: 61, meanNN: 940, pnn50: 32, nInput: 64, nClean: 62))
+        screen._captureBuffer = State(initialValue: rr)
+        screen._result = State(initialValue: HRVAnalyzer.analyze(rawRR: rr.map(Double.init)))
         return screen.disabled(true)
+    }
+
+    static var demoCapture: some View {
+        var screen = HRVSnapshotView()
+        let rr = Array(demoBeats.prefix(38))
+        screen._phase = State(initialValue: .capturing)
+        screen._captureBuffer = State(initialValue: rr)
+        screen._secondsRemaining = State(initialValue: 24)
+        screen._runningRMSSD = State(initialValue: HRVAnalyzer.rmssdRaw(rr.map(Double.init)))
+        return screen.disabled(true)
+    }
+
+    /// About a minute of resting beats that speed up and slow down with the breath, plus one stray beat.
+    private static let demoBeats: [Int] = (0..<63).map { i in
+        if i == 44 { return 610 }
+        let beat = Double(i)
+        return Int(940 + 58 * sin(beat * 2 * .pi / 5.3) + 26 * sin(beat / 6.5) + 14 * sin(beat * 2.4))
     }
     #endif
 
     var body: some View {
         ScreenScaffold(title: "HRV Reading",
-                       topBackground: liquidScaffoldSky(height: 460), topBackgroundScrollHeight: 460) {
+                       topBackground: liquidScaffoldSky(height: 460), topBackgroundScrollHeight: 460, trailing: {
+                           InfoButton(title: "How this is measured", symbol: "waveform.path.ecg", tint: NoopVisualStyle.iconViolet,
+                                      paragraphs: ["A 60-second snapshot of your beat-to-beat (R-R) intervals from the strap, cleaned (range and ectopic-beat filtering) before computing RMSSD the same way your overnight HRV is computed.",
+                                                   "A dot's height is the time since the beat before it. Grey dots are beats that were left out, such as an extra or a missed one."],
+                                      note: "\(SpotHrvReading.caveatFor(source))")
+                       }) {
             statusRow
-            captureCard
-            if phase == .capturing, let runningRMSSD {
-                Text("RMSSD \(Int(runningRMSSD.rounded())) ms")
-                    .font(StrandFont.captionNumber)
-                    .frame(maxWidth: .infinity)
-            }
-            if phase == .done, let result {
-                resultCard(result)
-                    .transition(reduceMotion ? .identity : .opacity.combined(with: .move(edge: .bottom)))
-            }
+            readingCard
             controlRow
-            if phase != .capturing {
-                DisclosureGroup("How this is measured") { methodologyCard }
-            }
-            if !bonded && phase == .idle { notBondedHint }
         }
         // rrSeq-keyed: equal consecutive packets both count (see RRPacketObserver.swift).
         .onRRPackets(live) { rr in
@@ -153,68 +165,66 @@ struct HRVSnapshotView: View {
         }
     }
 
-    // MARK: - Capture card
+    // MARK: - Reading card
 
-    private var captureCard: some View {
-        VStack(spacing: NoopMetrics.space3) {
-            captureDial.frame(height: 248)
-            Text(instruction)
-                .font(StrandFont.headline)
-                .foregroundStyle(StrandPalette.textPrimary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    /// Show the countdown during capture and the final RMSSD once the reading is complete.
-    private var captureDial: some View {
-        GeometryReader { geo in
-            let d = min(geo.size.width, geo.size.height)
-            ZStack {
-                if phase == .done, result?.rmssd != nil {
-                    Circle().fill(StrandPalette.restColor.opacity(0.09))
-                        .frame(width: d, height: d)
-                        .transition(reduceMotion ? .identity : .scale.combined(with: .opacity))
-                }
-                MetricRing(fraction: Double(captureFraction), ramp: .rest, stroke: 10)
-                    .frame(width: d, height: d)
-                VStack(spacing: 2) {
-                    Text(dialValue)
-                        .font(StrandFont.number(48))
-                        .foregroundStyle(NoopVisualStyle.hrvRing)
+    @ViewBuilder private var readingCard: some View {
+        NoopCard {
+            VStack(alignment: .leading, spacing: NoopMetrics.space4) {
+                HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
+                    Text(headlineValue)
+                        .font(StrandFont.number(56))
+                        .foregroundStyle(phase == .done ? HRVBeatTrace.ink(scheme).tip : StrandPalette.textPrimary)
                         .contentTransition(.numericText())
-                        .animation(reduceMotion ? nil : .snappy, value: dialValue)
-                    Text(dialUnit)
-                        .font(StrandFont.footnote)
-                        .tracking(0.8)
-                        .foregroundStyle(StrandPalette.textTertiary)
+                        .animation(reduceMotion ? nil : .snappy, value: headlineValue)
+                    Text(headlineUnit)
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                    Spacer(minLength: 0)
                     if phase == .capturing {
-                        Text("\(captureBuffer.count) beats")
-                            .font(StrandFont.footnote)
-                            .foregroundStyle(StrandPalette.textTertiary)
-                            .padding(.top, 4)
+                        VStack(alignment: .trailing, spacing: 2) {
+                            Text("\(captureBuffer.count) beats")
+                            if let runningRMSSD { Text("RMSSD \(Int(runningRMSSD.rounded())) ms") }
+                        }
+                        .font(StrandFont.captionNumber)
+                        .foregroundStyle(StrandPalette.textSecondary)
                     }
                 }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(readingAccessibilityLabel)
+
+                HRVBeatTrace(beats: HRVBeatTrace.beats(from: captureBuffer), duration: traceDuration,
+                             isLive: phase == .capturing)
+                    .frame(height: 168)
+
+                Text("Each dot is a heartbeat. The more they bounce, the higher your HRV.")
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                if phase == .done, let result {
+                    Divider()
+                    resultDetails(result)
+                }
             }
-            .frame(width: geo.size.width, height: geo.size.height)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(dialAccessibilityLabel)
         }
+        Text(instruction)
+            .font(StrandFont.headline)
+            .foregroundStyle(StrandPalette.textPrimary)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
     }
 
-    /// 0…1 capture progress, driving the ring trim.
-    private var captureFraction: CGFloat {
-        switch phase {
-        case .idle:      return 0
-        case .capturing: return CGFloat(Self.captureSeconds - secondsRemaining) / CGFloat(Self.captureSeconds)
-        case .done:      return 1
-        }
+    /// The trace fills up over the capture; a finished one is as wide as the beats it holds.
+    private var traceDuration: Double {
+        let beatTime = Double(captureBuffer.reduce(0, +)) / 1000
+        return phase == .done ? beatTime : max(Double(Self.captureSeconds), beatTime)
     }
 
-    private var dialValue: String {
+    private var headlineValue: String {
         switch phase {
         case .idle:
-            return "—"
+            return String(Self.captureSeconds)
         case .capturing:
             return String(secondsRemaining)
         case .done:
@@ -222,8 +232,12 @@ struct HRVSnapshotView: View {
         }
     }
 
-    private var dialUnit: String {
-        phase == .capturing ? String(localized: "seconds left") : (phase == .idle ? "RMSSD" : "MS RMSSD")
+    private var headlineUnit: String {
+        switch phase {
+        case .idle:      return String(localized: "seconds")
+        case .capturing: return String(localized: "seconds left")
+        case .done:      return "ms RMSSD"
+        }
     }
 
     private var instruction: String {
@@ -242,7 +256,7 @@ struct HRVSnapshotView: View {
         }
     }
 
-    private var dialAccessibilityLabel: String {
+    private var readingAccessibilityLabel: String {
         switch phase {
         case .idle:      return String(localized: "HRV reading not started")
         case .capturing: return String(localized: "Capturing. \(secondsRemaining) seconds remaining, \(captureBuffer.count) beats collected.")
@@ -292,29 +306,24 @@ struct HRVSnapshotView: View {
 
     // MARK: - Result
 
-    private func resultCard(_ result: HRVAnalyzer.HRVResult) -> some View {
-        StrandCard(padding: 18, tint: StrandPalette.restColor) {
-            VStack(alignment: .leading, spacing: 14) {
-                Text("YOUR READING").strandOverline()
-
-                if result.rmssd == nil {
-                    HStack(spacing: 10) {
-                        Image(icon: "exclamationmark.triangle.fill")
-                            .foregroundStyle(StrandPalette.statusWarning)
-                            .accessibilityHidden(true)
-                        Text("Not enough clean beats. Sit still and try again. \(result.nClean) of \(result.nInput) beats survived filtering (need \(HRVAnalyzer.minBeats)).")
-                            .font(StrandFont.footnote)
-                            .foregroundStyle(StrandPalette.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                } else {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 94), spacing: NoopMetrics.space2)],
-                              spacing: NoopMetrics.space2) {
-                        metricTile("SDNN", Self.format(result.sdnn, "%.0f"), "ms", StrandPalette.restBright)
-                        metricTile(String(localized: "Mean HR"), Self.format(Self.meanHR(meanNN: result.meanNN), "%.0f"), "bpm", StrandPalette.metricRose)
-                        metricTile(String(localized: "Beats"), "\(result.nClean)", String(localized: "used"), StrandPalette.metricCyan)
-                    }
-                }
+    @ViewBuilder
+    private func resultDetails(_ result: HRVAnalyzer.HRVResult) -> some View {
+        if result.rmssd == nil {
+            HStack(spacing: 10) {
+                Image(icon: "exclamationmark.triangle.fill")
+                    .foregroundStyle(StrandPalette.statusWarning)
+                    .accessibilityHidden(true)
+                Text("Not enough clean beats. Sit still and try again. \(result.nClean) of \(result.nInput) beats survived filtering (need \(HRVAnalyzer.minBeats)).")
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        } else {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 94), spacing: NoopMetrics.space2)],
+                      spacing: NoopMetrics.space2) {
+                metricTile("SDNN", Self.format(result.sdnn, "%.0f"), "ms", StrandPalette.restBright)
+                metricTile(String(localized: "Mean HR"), Self.format(Self.meanHR(meanNN: result.meanNN), "%.0f"), "bpm", StrandPalette.metricRose)
+                metricTile(String(localized: "Beats"), "\(result.nClean)", String(localized: "used"), StrandPalette.metricCyan)
             }
         }
     }
@@ -335,51 +344,6 @@ struct HRVSnapshotView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .background(NoopPanelSurface(tint: accent, cornerRadius: 10))
-    }
-
-    // MARK: - Methodology
-
-    /// Source-aware methodology (#537): the first line states the spot RMSSD uses the SAME cleaned
-    /// Task-Force math as the nightly HRV (so the number is comparable to your overnight figure), then
-    /// `SpotHrvReading.caveatFor` adds the honest limits — including the noisier optical-PPG note on a
-    /// WHOOP 5/MG.
-    private var methodologyCard: some View {
-        StrandCard(tint: StrandPalette.restColor) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("A 60-second snapshot of your beat-to-beat (R-R) intervals from the strap, cleaned (range and ectopic-beat filtering) before computing RMSSD the same way your overnight HRV is computed.")
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(SpotHrvReading.caveatFor(source))
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-    }
-
-    // MARK: - Not-bonded hint
-
-    private var notBondedHint: some View {
-        HStack(spacing: 10) {
-            Image(icon: "applewatch.radiowaves.left.and.right")
-                .foregroundStyle(StrandPalette.statusWarning)
-                .accessibilityHidden(true)
-            Text("An HRV reading needs the live R-R stream. Open the Live screen and connect your strap, then come back.")
-                .font(StrandFont.footnote)
-                .foregroundStyle(StrandPalette.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-        }
-        .padding(14)
-        .background(StrandPalette.statusWarning.opacity(0.08),
-                    in: RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous)
-                .strokeBorder(StrandPalette.statusWarning.opacity(0.25), lineWidth: 1)
-        )
     }
 
     // MARK: - Capture control
@@ -399,6 +363,7 @@ struct HRVSnapshotView: View {
     private func cancel() {
         phase = .idle
         captureStart = nil
+        captureBuffer.removeAll()
         secondsRemaining = Self.captureSeconds
         runningRMSSD = nil
         ScreenIdle.keepAwake(false)
