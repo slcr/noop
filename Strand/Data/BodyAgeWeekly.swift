@@ -25,6 +25,10 @@ enum BodyAgeWeekly {
     nonisolated static func yearsKey(_ factor: String) -> String { "body_age_f_\(factor)" }
     nonisolated static func inputKey(_ factor: String) -> String { "body_age_in_\(factor)" }
 
+    /// The days a week needs of a measurement before it counts, so one day never stands for a week. The
+    /// same floor Fitness Age has.
+    static let minDays = FitnessAgeEngine.minCoverageDays
+
     /// How many past Saturdays a recompute refreshes, newest first. Each needs its full window inside
     /// the days passed in, so a short recompute window simply covers fewer weeks.
     static let weeksBack = 8
@@ -91,17 +95,32 @@ enum BodyAgeWeekly {
         return (rows, drop)
     }
 
+    /// Every key a week is stored under.
+    static var allKeys: [String] { [bodyAgeKey, vitalityKey] + factorKeys.flatMap { [yearsKey($0), inputKey($0)] } }
+
+    /// The Saturdays among `saturdays` that have days but too few of them to be scored, so a value stored
+    /// for one by an earlier version has to go. A week without any day is left alone: nothing speaks
+    /// against its value.
+    static func thinWeeks(_ saturdays: [String], days: [DailyMetric], scored points: [MetricPoint]) -> [String] {
+        let scored = Set(points.map(\.day))
+        return saturdays.filter { sat in
+            guard !scored.contains(sat), let from = shift(sat, by: -6) else { return false }
+            return days.contains { $0.day >= from && $0.day <= sat }
+        }
+    }
+
     /// The metric rows for one Saturday, or empty when fewer than `VitalityEngine.minFactors` inputs
-    /// exist in its window. `days` may hold any range; only the Sunday→Saturday window is read, and
+    /// have `minDays` days in its window. `days` may hold any range; only the Sunday→Saturday window is read, and
     /// steps only from days before `today`.
     static func rows(satKey: String, days: [DailyMetric], age: Int, today: String,
                      extras: Extras = Extras()) -> [MetricPoint] {
         guard age > 0, let from = shift(satKey, by: -6) else { return [] }
         let week = days.filter { $0.day >= from && $0.day <= satKey && $0.day <= today }
-        let nights = week.compactMap { $0.totalSleepMin }.map { $0 / 60.0 }.filter { $0 > 0 }
-        let hrvs = week.compactMap { $0.avgHrv }
-        let rhrs = week.compactMap { $0.restingHr }.map(Double.init)
-        let steps = week.filter { $0.day < today }.compactMap { $0.steps }.map(Double.init)
+        func enough(_ values: [Double]) -> [Double] { values.count >= minDays ? values : [] }
+        let nights = enough(week.compactMap { $0.totalSleepMin }.map { $0 / 60.0 }.filter { $0 > 0 })
+        let hrvs = enough(week.compactMap { $0.avgHrv })
+        let rhrs = enough(week.compactMap { $0.restingHr }.map(Double.init))
+        let steps = enough(week.filter { $0.day < today }.compactMap { $0.steps }.map(Double.init))
         func mean(_ a: [Double]) -> Double? { a.isEmpty ? nil : a.reduce(0, +) / Double(a.count) }
         let rhr = rhrs.isEmpty ? nil : IntelligenceEngine.medianOf(rhrs)
         let fitness = rhr == nil ? nil : extras.fitness

@@ -751,13 +751,15 @@ final class IntelligenceEngine: ObservableObject {
         let points = BodyAgeWeekly.rows(satKey: sat, days: days, age: profile.age, today: today, extras: extras(sat))
         guard !points.isEmpty else { return }
         _ = try? await store.upsertMetricSeries(points, deviceId: deviceId + "-noop")
-        await dropStaleBodyAgeFactors(points, satKey: sat, store: store)
+        await dropStaleBodyAgeFactors(points, satKey: sat, among: BodyAgeWeekly.factorKeys, store: store)
     }
 
-    private func dropStaleBodyAgeFactors(_ points: [MetricPoint], satKey: String, store: WhoopStore) async {
+    /// Removes the rows of `factors` that a re-scored week no longer rests on.
+    private func dropStaleBodyAgeFactors(_ points: [MetricPoint], satKey: String, among factors: [String],
+                                         store: WhoopStore) async {
         let kept = Set(points.filter { $0.day == satKey }.map(\.key))
         guard !kept.isEmpty else { return }
-        for factor in BodyAgeWeekly.optionalKeys where !kept.contains(BodyAgeWeekly.yearsKey(factor)) {
+        for factor in factors where !kept.contains(BodyAgeWeekly.yearsKey(factor)) {
             for key in [BodyAgeWeekly.yearsKey(factor), BodyAgeWeekly.inputKey(factor)] {
                 _ = try? await store.deleteMetricSeriesPoint(deviceId: deviceId + "-noop", day: satKey, key: key)
             }
@@ -2907,7 +2909,18 @@ final class IntelligenceEngine: ObservableObject {
         }
         if !baPoints.isEmpty {
             _ = await selectedReadState.read { try await store.upsertMetricSeries(baPoints, deviceId: computedId) }
-            if let latest = baSaturdays.first { await dropStaleBodyAgeFactors(baPoints, satKey: latest, store: store) }
+            for sat in baSaturdays {
+                await dropStaleBodyAgeFactors(
+                    baPoints, satKey: sat,
+                    among: sat == baSaturdays.first ? BodyAgeWeekly.factorKeys : BodyAgeWeekly.strapKeys, store: store)
+            }
+        }
+        if profile.age > 0 {
+            for sat in BodyAgeWeekly.thinWeeks(baSaturdays, days: baDays, scored: baPoints) {
+                for key in BodyAgeWeekly.allKeys {
+                    _ = try? await store.deleteMetricSeriesPoint(deviceId: computedId, day: sat, key: key)
+                }
+            }
         }
 
         markPostLoopPhase("weekly")

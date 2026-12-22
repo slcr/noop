@@ -38,7 +38,7 @@ struct BodyAgeView: View {
                                          running: plan != nil) { plan = ActiveBodyAgePlan.stored() }
                     }
                 } else if history != nil {
-                    ComingSoon(what: "Body Age needs a week with at least three of resting heart rate, HRV, sleep and steps.",
+                    ComingSoon(what: "Body Age needs at least four days in one week, Sunday to Saturday, with three of these: resting heart rate, HRV, sleep and steps.",
                                symbol: "hourglass")
                 } else {
                     ComingSoon(what: "Reading your Body Age…", symbol: "hourglass")
@@ -203,11 +203,12 @@ struct BodyAgePage: View {
                 }
             }
         } else {
-            let weeks = estimate?.weeks ?? 0, needed = estimate?.weeksNeeded ?? BodyAgeOutlook.minWeeks
+            let weeks = estimate?.weeks ?? 0, needed = estimate.map(\.weeksNeeded) ?? BodyAgeOutlook.minWeeks
             let ramp = ScoreRamp(tint: StrandPalette.textTertiary)
             measureRow("Pace of aging", symbol: "gauge.medium", text: String(localized: "Not settled yet"), ramp: ramp,
-                       note: String(localized: "Pace compares your weekly Body Age with the calendar. Weeks so far: \(weeks). About \(needed) more are needed to tell a trend from week-to-week noise.")) {
-                PipBar(value: Double(weeks), range: 0...Double(max(1, weeks + needed)), segments: 44,
+                       note: needed.map { String(localized: "Pace compares your weekly Body Age with the calendar. Weeks so far: \(weeks). About \($0) more are needed to tell a trend from week-to-week noise.") }
+                           ?? String(localized: "Pace compares your weekly Body Age with the calendar. Weeks so far: \(weeks). They differ too much from one another to show a trend.")) {
+                PipBar(value: Double(weeks), range: 0...Double(max(1, weeks + (needed ?? 0))), segments: 44,
                        tint: ramp.tip, height: 12)
             }
         }

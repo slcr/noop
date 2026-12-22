@@ -38,8 +38,9 @@ public enum BodyAgeOutlook {
         /// False while the range is still wider than `maxSD` or there are fewer than `minWeeks` weeks:
         /// the number is then mostly the "no drift" assumption and should not be shown as a finding.
         public let established: Bool
-        /// More weekly values needed before it is established, at this scatter. Zero once it is.
-        public let weeksNeeded: Int
+        /// More weekly values needed before it is established, at this scatter. Zero once it is, nil when
+        /// the weeks vary so much that even a full window of them would not settle it.
+        public let weeksNeeded: Int?
     }
 
     /// How far the offset is assumed to drift in a year before any data says so (years per year, one SD).
@@ -47,6 +48,8 @@ public enum BodyAgeOutlook {
     /// The least week-to-week scatter assumed (years), so a few weeks that happen to fall on a line do
     /// not pass for a precise trend.
     static let noiseFloor = 0.3
+    /// The most one week is taken to resemble the week before it.
+    static let maxCorrelation = 0.7
     public static let minWeeks = 8
     /// The widest one-SD range (years per year) at which the pace counts as established.
     static let maxSD = 0.5
@@ -83,24 +86,36 @@ public enum BodyAgeOutlook {
         var scatter = noiseFloor
         if let slope, n > 2 {
             var ssr = 0.0
-            for i in 0..<n { let r = y[i] - yMean - slope * (t[i] - tMean); ssr += r * r }
+            let residuals = (0..<n).map { y[$0] - yMean - slope * (t[$0] - tMean) }
+            for r in residuals { ssr += r * r }
             scatter = max(noiseFloor, (ssr / Double(n - 2)).squareRoot())
+            // A good or bad spell lasts longer than a week, so neighbouring weeks are partly the same
+            // evidence. Counting them as independent would make the range too narrow.
+            if n >= minWeeks, ssr > 1e-9 {
+                var shared = 0.0
+                for i in 1..<n where weeks[i].day - weeks[i - 1].day == 7 { shared += residuals[i] * residuals[i - 1] }
+                let correlation = min(maxCorrelation, max(0, shared / ssr))
+                scatter *= ((1 + correlation) / (1 - correlation)).squareRoot()
+            }
         }
         let d = drift(days: weeks.map(\.day), slope: slope, scatter: scatter)
         let established = n >= minWeeks && d.sd <= maxSD
 
         // How many more weekly values, seven days apart at the same scatter, until it is established.
-        var needed = 0
+        var needed: Int? = 0
         if !established {
             var days = weeks.map(\.day)
-            let cap = 104
-            while needed < cap {
-                needed += 1
+            needed = nil
+            // Past a full window every new week pushes an old one out, so more would not help.
+            for more in 1...(windowDays / 7 + 1) {
                 days.append((days.last ?? 0) + 7)
                 // Older weeks fall out of the window as new ones arrive.
                 let last = days[days.count - 1]
                 days.removeAll { last - $0 >= windowDays }
-                if days.count >= minWeeks, drift(days: days, slope: 0, scatter: scatter).sd <= maxSD { break }
+                if days.count >= minWeeks, drift(days: days, slope: 0, scatter: scatter).sd <= maxSD {
+                    needed = more
+                    break
+                }
             }
         }
         return Pace(pace: clamp(1 + d.mean, displayRange),

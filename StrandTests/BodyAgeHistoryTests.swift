@@ -61,6 +61,33 @@ final class BodyAgeHistoryTests: XCTestCase {
         XCTAssertEqual(asked.count, BodyAgeWeekly.historyWeeks)
     }
 
+    /// A strap first worn on the Saturday: one day is no week, four are.
+    func testAWeekNeedsFourDays() {
+        for count in 1...7 {
+            let first = BodyAgeWeekly.shift(lastSat, by: 1 - count)!
+            let rows = BodyAgeWeekly.rows(satKey: lastSat, days: days(from: first, count: count) { self.daily($0) },
+                                          age: 40, today: today)
+            XCTAssertEqual(rows.isEmpty, count < 4, "\(count) days")
+        }
+    }
+
+    /// Each measurement is held to the floor on its own: one night of HRV leaves HRV out, not the week.
+    func testAMeasurementWithTooFewDaysIsLeftOut() {
+        let data = days(from: "2026-12-13", count: 7) { self.daily($0, avgHrv: $0 == self.lastSat ? 20 : nil) }
+        let keys = Set(BodyAgeWeekly.rows(satKey: lastSat, days: data, age: 40, today: today).map(\.key))
+        XCTAssertTrue(keys.contains("body_age_f_rhr"))
+        XCTAssertFalse(keys.contains("body_age_f_hrv"))
+    }
+
+    /// Only a week with too few days loses its stored value. One without any keeps it.
+    func testThinWeeksAreTheOnesWithSomeDays() {
+        let data = days(from: lastSat, count: 1) { self.daily($0) } + days(from: "2026-11-29", count: 7) { self.daily($0) }
+        let sats = [lastSat, "2026-12-12", "2026-12-05"]
+        let points = sats.flatMap { BodyAgeWeekly.rows(satKey: $0, days: data, age: 40, today: today) }
+        XCTAssertEqual(BodyAgeWeekly.thinWeeks(sats, days: data, scored: points), [lastSat])
+        XCTAssertEqual(Set(BodyAgeWeekly.allKeys).count, 20)
+    }
+
     // MARK: Pace weeks
 
     /// A week scored without one of the latest week's factors is left out, and the offset only sums the

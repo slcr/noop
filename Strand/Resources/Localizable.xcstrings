@@ -270973,66 +270973,66 @@
         }
       }
     },
-    "Body Age needs a week with at least three of resting heart rate, HRV, sleep and steps.": {
+    "Body Age needs at least four days in one week, Sunday to Saturday, with three of these: resting heart rate, HRV, sleep and steps.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Body Age needs a week with at least three of resting heart rate, HRV, sleep and steps."
+            "value": "Body Age needs at least four days in one week, Sunday to Saturday, with three of these: resting heart rate, HRV, sleep and steps."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das Körperalter braucht eine Woche mit mindestens drei dieser Werte: Ruheherzfrequenz, HRV, Schlaf und Schritte."
+            "value": "Das Körperalter braucht in einer Woche von Sonntag bis Samstag mindestens vier Tage mit drei dieser Werte: Ruheherzfrequenz, HRV, Schlaf und Schritte."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La edad corporal necesita una semana con al menos tres de estos datos: frecuencia cardíaca en reposo, VFC, sueño y pasos."
+            "value": "La edad corporal necesita al menos cuatro días en una semana, de domingo a sábado, con tres de estos datos: frecuencia cardíaca en reposo, VFC, sueño y pasos."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’âge corporel a besoin d’une semaine avec au moins trois de ces données : fréquence cardiaque au repos, VFC, sommeil et pas."
+            "value": "L’âge corporel a besoin d’au moins quatre jours dans une semaine, du dimanche au samedi, avec trois de ces données : fréquence cardiaque au repos, VFC, sommeil et pas."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’età corporea richiede una settimana con almeno tre di questi dati: frequenza cardiaca a riposo, HRV, sonno e passi."
+            "value": "L’età corporea richiede almeno quattro giorni in una settimana, da domenica a sabato, con tre di questi dati: frequenza cardiaca a riposo, HRV, sonno e passi."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wiek ciała wymaga tygodnia z co najmniej trzema z tych danych: tętno spoczynkowe, HRV, sen i kroki."
+            "value": "Wiek ciała wymaga co najmniej czterech dni w jednym tygodniu, od niedzieli do soboty, z trzema z tych danych: tętno spoczynkowe, HRV, sen i kroki."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "A idade corporal precisa de uma semana com pelo menos três destes dados: frequência cardíaca em repouso, HRV, sono e passos."
+            "value": "A idade corporal precisa de pelo menos quatro dias numa semana, de domingo a sábado, com três destes dados: frequência cardíaca em repouso, HRV, sono e passos."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Для возраста тела нужна неделя, в которой есть хотя бы три показателя: пульс в покое, ВСР, сон и шаги."
+            "value": "Для возраста тела нужны хотя бы четыре дня за одну неделю, с воскресенья по субботу, с тремя из этих показателей: пульс в покое, ВСР, сон и шаги."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "身体年龄需要一周内至少有以下三项数据：静息心率、HRV、睡眠和步数。"
+            "value": "身体年龄需要一周内（周日至周六）至少有四天包含以下三项数据：静息心率、HRV、睡眠和步数。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "身體年齡需要一週內至少有以下三項資料：靜息心率、HRV、睡眠和步數。"
+            "value": "身體年齡需要一週內（週日至週六）至少有四天包含以下三項資料：靜息心率、HRV、睡眠和步數。"
           }
         }
       }
@@ -271353,6 +271353,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "速度是將每週的身體年齡與日曆時間進行比較。目前已有週數：%lld。還需要約 %lld 週，才能區分趨勢與每週之間的波動。"
+          }
+        }
+      }
+    },
+    "Pace compares your weekly Body Age with the calendar. Weeks so far: %lld. They differ too much from one another to show a trend.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pace compares your weekly Body Age with the calendar. Weeks so far: %lld. They differ too much from one another to show a trend."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Tempo vergleicht dein wöchentliches Körperalter mit dem Kalender. Wochen bisher: %lld. Sie unterscheiden sich zu stark, um einen Trend zu zeigen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El ritmo compara tu edad corporal semanal con el calendario. Semanas hasta ahora: %lld. Varían demasiado entre sí para mostrar una tendencia."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le rythme compare ton âge corporel hebdomadaire au calendrier. Semaines à ce jour : %lld. Elles diffèrent trop entre elles pour montrer une tendance."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il ritmo confronta la tua età corporea settimanale con il calendario. Settimane finora: %lld. Sono troppo diverse tra loro per mostrare una tendenza."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempo porównuje twój tygodniowy wiek ciała z kalendarzem. Tygodni do tej pory: %lld. Za bardzo różnią się od siebie, by pokazać trend."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O ritmo compara a tua idade corporal semanal com o calendário. Semanas até agora: %lld. Variam demasiado entre si para mostrar uma tendência."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Темп сравнивает еженедельный возраст тела с календарём. Недель на сегодня: %lld. Они слишком отличаются друг от друга, чтобы увидеть тенденцию."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "速度是将每周的身体年龄与日历时间进行比较。目前已有周数：%lld。各周差异太大，看不出趋势。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "速度是將每週的身體年齡與日曆時間進行比較。目前已有週數：%lld。各週差異太大，看不出趨勢。"
           }
         }
       }

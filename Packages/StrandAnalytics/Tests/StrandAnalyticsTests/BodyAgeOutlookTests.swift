@@ -53,7 +53,7 @@ final class BodyAgeOutlookTests: XCTestCase {
         XCTAssertFalse(p.established)
         XCTAssertGreaterThan(p.pace, 0.5)
         XCTAssertLessThan(p.pace, 1)
-        XCTAssertGreaterThan(p.weeksNeeded, 0)
+        XCTAssertGreaterThan(p.weeksNeeded ?? 0, 0)
         XCTAssertGreaterThan(p.high - p.low, 1)
     }
 
@@ -62,18 +62,40 @@ final class BodyAgeOutlookTests: XCTestCase {
         let quiet = BodyAgeOutlook.pace(weeks(52, noise: 0.3))!
         XCTAssertEqual(quiet.pace, 1, accuracy: 0.3)
         let calm = BodyAgeOutlook.pace(weeks(10, noise: 0.2))!
-        let rough = BodyAgeOutlook.pace(weeks(10, noise: 1.5))!
+        let rough = BodyAgeOutlook.pace(weeks(10, noise: 0.9))!
         XCTAssertFalse(calm.established)
         XCTAssertFalse(rough.established)
-        XCTAssertGreaterThan(rough.weeksNeeded, calm.weeksNeeded)
+        XCTAssertGreaterThan(rough.weeksNeeded!, calm.weeksNeeded!)
     }
 
     /// The weeks-needed count is honest: adding that many weeks at the same scatter establishes it.
     func testWeeksNeededIsEnough() {
         let p = BodyAgeOutlook.pace(weeks(10))!
         XCTAssertFalse(p.established)
-        XCTAssertTrue(BodyAgeOutlook.pace(weeks(10 + p.weeksNeeded))!.established)
-        XCTAssertFalse(BodyAgeOutlook.pace(weeks(10 + p.weeksNeeded - 1))!.established)
+        XCTAssertTrue(BodyAgeOutlook.pace(weeks(10 + p.weeksNeeded!))!.established)
+        XCTAssertFalse(BodyAgeOutlook.pace(weeks(10 + p.weeksNeeded! - 1))!.established)
+    }
+
+    /// Weeks that vary too much for even a full year of them never promise a number of weeks to wait.
+    func testHopelessScatterPromisesNoWeeks() {
+        for count in [10, 52] {
+            let p = BodyAgeOutlook.pace(weeks(count, noise: 4))!
+            XCTAssertFalse(p.established, "\(count) weeks")
+            XCTAssertNil(p.weeksNeeded, "\(count) weeks")
+        }
+    }
+
+    /// The same values in spells of several weeks are weaker evidence than shuffled ones, so their range
+    /// is wider. The spells go up and down alike: neither order has a trend.
+    func testSpellsWidenTheRange() {
+        func pace(_ sign: (Int) -> Double) -> BodyAgeOutlook.Pace {
+            BodyAgeOutlook.pace((0..<48).map { .init(day: 20_000 + $0 * 7, offset: sign($0) * 0.6) })!
+        }
+        let alternating = pace { $0 % 2 == 0 ? 1 : -1 }
+        for length in [3, 4, 6] {
+            let spells = pace { ($0 / length) % 2 == 0 ? 1 : -1 }
+            XCTAssertGreaterThan(spells.high - spells.low, 1.2 * (alternating.high - alternating.low), "spells of \(length)")
+        }
     }
 
     /// Weeks older than a year do not count, and order does not matter.

@@ -1212,9 +1212,22 @@ final class Repository: ObservableObject {
 
     // MARK: - Detail passthroughs
 
+    /// The merged daily history for a day range, by the same rules as `days`: imported rows over the nights
+    /// scored on this device, a hand-edited night keeping its edit, steps from activity files filling gaps.
     func dailyMetrics(fromDay: String, toDay: String) async -> [DailyMetric] {
         guard let store = await ensureStore() else { return [] }
-        return await unionDailyMetrics(store: store, from: fromDay, to: toDay)
+        let imported = await unionDailyMetrics(store: store, from: fromDay, to: toDay)
+        let computed = await unionComputedDailyMetrics(store: store, from: fromDay, to: toDay)
+        let activityFile = (try? await store.dailyMetrics(deviceId: Self.activityFileSource, from: fromDay, to: toDay)) ?? []
+        var edited: Set<String> = []
+        // An edit only matters where an import could hide it.
+        if !imported.isEmpty, !computed.isEmpty,
+           let from = Self.dayFormatter.date(from: fromDay), let to = Self.dayFormatter.date(from: toDay) {
+            edited = Self.userEditedDays(await unionComputedSleepSessions(
+                store: store, from: Int(from.timeIntervalSince1970) - 86_400, to: Int(to.timeIntervalSince1970) + 2 * 86_400))
+        }
+        return Self.mergeActivityFileSteps(
+            into: Self.mergeDaily(imported: imported, computed: computed, userEditedDays: edited), activityFile)
     }
 
     /// #856: the same dedup over an EXPLICIT id list, so a workout's zone minutes bin the rows its own

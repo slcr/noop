@@ -61,4 +61,26 @@ final class ReadSpineUnionTests: XCTestCase {
         XCTAssertNil(merged.remMin)
         XCTAssertNil(merged.lightMin)
     }
+
+    /// A strap-only history lives under the "-noop" ids alone, and the daily read has to return it: Body
+    /// Age's past weeks and the weekly plan stayed empty when it read the imported ids only.
+    @MainActor
+    func testDailyMetricsIncludesTheNightsScoredOnThisDevice() async throws {
+        let store = try await WhoopStore.inMemory()
+        _ = try await store.upsertDailyMetrics([dm("2026-12-19", totalSleepMin: 408, restingHr: 58, steps: 2757),
+                                                dm("2026-12-20", totalSleepMin: 512, restingHr: 54)],
+                                               deviceId: "my-whoop-noop")
+        _ = try await store.upsertDailyMetrics([dm("2026-12-20", restingHr: 50)], deviceId: "my-whoop")
+        _ = try await store.upsertDailyMetrics([dm("2026-12-19", avgHrv: 90), dm("2026-12-18", avgHrv: 90)],
+                                               deviceId: Repository.appleHealthSource)
+        for active in ["my-whoop", "whoop-test"] {
+            let repo = Repository(deviceId: active)
+            repo.setStoreForTesting(store)
+            let days = await repo.dailyMetrics(fromDay: "2026-12-13", toDay: "2026-12-21")
+            XCTAssertEqual(days.map(\.day), ["2026-12-19", "2026-12-20"], active)
+            XCTAssertEqual(days.map(\.restingHr), [58, 50], active)          // an import wins its day
+            XCTAssertEqual(days.map(\.totalSleepMin), [408, 512], active)    // and leaves the rest
+            XCTAssertNil(days[0].avgHrv, active)                              // Apple's HRV is another measure
+        }
+    }
 }
