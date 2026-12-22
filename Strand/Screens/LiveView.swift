@@ -10,7 +10,7 @@ import OuraProtocol
 
 /// Live — the connected strap in real time, in the liquid finish. Built on the shared design system
 /// (ScreenScaffold chrome + day-of-sky backdrop, StrandPalette, StrandFont) and the liquid vocabulary
-/// (MetricRing for the live BPM gauge, LiquidThread for the live HR trace, LiquidTube for the effort
+/// (LiveHeart for the live BPM, LiquidThread for the live HR trace, LiquidTube for the effort
 /// bars, frosted `card {}` surfaces, LiquidPressStyle on tappable rows) so it lines up with the Today
 /// screen instead of the old flat-card layout.
 ///
@@ -260,9 +260,9 @@ struct LiveView: View {
             .background(NoopPanelSurface(cornerRadius: 22, surfaceOpacity: cardOpacity))
     }
 
-    // MARK: - Body console (live BPM ring + live physiology)
+    // MARK: - Body console (beating heart + live physiology)
 
-    /// The console's centrepiece: a live BPM ring beside a live-physiology stack (R-R tube,
+    /// The console's centrepiece: a heart beating at the live rate beside a live-physiology stack (R-R tube,
     /// rolling RMSSD, last frame/event). Side-by-side on a wide window (Mac), stacked on a narrow one
     /// (iPhone) via ViewThatFits. Both halves are leaf views that own LiveState so the 1 Hz HR / R-R
     /// notifies re-render only them, not the whole console. The card carries the Effort tint world.
@@ -270,14 +270,14 @@ struct LiveView: View {
         card {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .center, spacing: NoopMetrics.space6) {
-                    LiveHeartReadout(activeIsWhoop: activeIsWhoop, activeIsOura: activeIsOura, hrMax: model.profile.hrMax)
+                    LiveHeartReadout(activeIsWhoop: activeIsWhoop, activeIsOura: activeIsOura)
                         .frame(minWidth: 260, maxWidth: 340)
                     Divider().overlay(StrandPalette.hairline)
                     LivePhysiology(activeIsWhoop: activeIsWhoop)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 VStack(alignment: .leading, spacing: NoopMetrics.space5) {
-                    LiveHeartReadout(activeIsWhoop: activeIsWhoop, activeIsOura: activeIsOura, hrMax: model.profile.hrMax)
+                    LiveHeartReadout(activeIsWhoop: activeIsWhoop, activeIsOura: activeIsOura)
                     Divider().overlay(StrandPalette.hairline)
                     LivePhysiology(activeIsWhoop: activeIsWhoop)
                 }
@@ -782,69 +782,62 @@ private struct LiveHeartReadout: View {
     let activeIsOura: Bool
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var live: LiveState
-    let hrMax: Int
 
     /// Smoothed, spike-filtered live HR from AppModel (median over a short window).
     private var displayHR: Int? { model.bpm }
     private var activeConnection: Bool { activeIsWhoop && live.connected && live.bonded }
 
-    /// The live HR zone for the focal readout's colour world (presentation only). 0 = below Zone 1.
+    /// The live HR zone for the heart's colour (presentation only). 0 = below Zone 1.
     private var liveZone: Int {
         guard let bpm = displayHR else { return 0 }
         return model.profile.hrZoneSet.zoneNumber(forBPM: Double(bpm))
     }
 
-    /// The focal ring / numeral colour: the live HR-zone hue when streaming, the Effort world otherwise.
-    private var hrTint: Color {
-        guard displayHR != nil else { return StrandPalette.textTertiary }
-        return liveZone >= 1 ? StrandPalette.hrZoneColor(liveZone) : StrandPalette.effortColor
-    }
-
-    /// The ring fill: HR as a fraction of the profile's max HR (nil = empty, no data yet).
-    private var hrFrac: Double? {
-        guard let bpm = displayHR, hrMax > 0 else { return nil }
-        return max(0.02, min(1, Double(bpm) / Double(hrMax)))
+    /// How far the heart rate has come through its zone.
+    private var zoneProgress: Double {
+        guard let bpm = displayHR,
+              let zone = model.profile.hrZoneSet.zones.first(where: { $0.number == liveZone }),
+              zone.upper > zone.lower else { return 0 }
+        return (Double(bpm) - zone.lower) / (zone.upper - zone.lower)
     }
 
     @State private var shown: Double = 0
 
     var body: some View {
-        let tint = hrTint
-        return VStack(alignment: .center, spacing: NoopMetrics.space2) {
-            Text("HEART RATE")
-                .font(StrandFont.overline)
-                .tracking(StrandFont.overlineTracking)
-                .foregroundStyle(StrandPalette.textSecondary)
-            ZStack {
-                MetricRing(fraction: hrFrac, ramp: ScoreRamp(tint: tint), stroke: 11)
-                    .frame(width: 210, height: 210)
-                VStack(spacing: 0) {
-                    // The big focal HR numeral counts up to the live value (the hero number); a crisp
-                    // em-dash while there's no HR yet.
-                    if displayHR != nil {
-                        CountUpNumber(value: shown, font: StrandFont.rounded(68, weight: .semibold))
-                            .foregroundStyle(tint)
-                    } else {
-                        Text("—")
-                            .font(StrandFont.rounded(68, weight: .semibold))
-                            .foregroundStyle(StrandPalette.textTertiary)
-                    }
-                    Text("bpm")
-                        .font(StrandFont.caption)
-                        .foregroundStyle(StrandPalette.textSecondary)
-                    if liveZone >= 1 {
-                        Text("ZONE \(liveZone)")
-                            .font(StrandFont.overline)
-                            .tracking(StrandFont.overlineTracking)
-                            .foregroundStyle(tint)
-                            .padding(.top, NoopMetrics.space1)
-                    }
-                }
-                .allowsHitTesting(false)
+        VStack(alignment: .center, spacing: NoopMetrics.space3) {
+            HStack {
+                Text("HEART RATE")
+                    .font(StrandFont.overline)
+                    .tracking(StrandFont.overlineTracking)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                Spacer()
+                InfoButton(title: "Your live heart", items: [
+                    .init(symbol: "heart.fill", title: "It beats with you",
+                          text: "The heart follows the beats your strap measures, a moment after they happen."),
+                    .init(symbol: "waveform.path.ecg", title: "One ring per beat",
+                          text: "The space between two rings is the time between two beats. Slightly uneven rings are normal: that is your heart rate variability."),
+                    .init(symbol: "chart.bar.fill", title: "The colour is your zone",
+                          text: "Coral is below zone 1. From there the heart takes the colour of your heart rate zone."),
+                ])
             }
-            .frame(width: 210, height: 210)
+            .zIndex(1)
+            LiveHeart(bpm: displayHR, zone: liveZone, intervals: live.rr, packet: live.rrSeq) {
+                VStack(spacing: -4) {
+                    // The number rolls to the live value; an em dash while there is no HR yet.
+                    if displayHR != nil {
+                        CountUpNumber(value: shown, font: StrandFont.rounded(64, weight: .semibold))
+                    } else {
+                        Text("—").font(StrandFont.rounded(64, weight: .semibold))
+                    }
+                    Text("bpm").font(StrandFont.captionNumber)
+                }
+            }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(displayHR.map { "Heart rate \($0) beats per minute" } ?? "Heart rate not available")
+            LiveZoneStrip(zone: liveZone, progress: zoneProgress)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(liveZone >= 1 ? Text("ZONE \(liveZone)") : Text(verbatim: ""))
+                .accessibilityHidden(liveZone < 1)
             if let summary = signalTrustSummary {
                 Text(summary)
                     .font(StrandFont.footnote)
@@ -858,7 +851,7 @@ private struct LiveHeartReadout: View {
         .onChangeCompat(of: displayHR) { rollTo($0) }
     }
 
-    /// Roll the count-up numeral to the new HR, matching the ring's fill animation.
+    /// Roll the count-up numeral to the new HR, matching the zone strip.
     private func rollTo(_ v: Int?) {
         guard let v else { shown = 0; return }
         withAnimation(.easeOut(duration: 0.6)) { shown = Double(v) }

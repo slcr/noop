@@ -61,8 +61,8 @@ struct StreakFire: View {
     }
 }
 
-/// Scrolled out of sight, the fire needs no power.
-private struct TracksVisibility: ViewModifier {
+/// Scrolled out of sight, a shader needs no power.
+struct TracksVisibility: ViewModifier {
     @Binding var visible: Bool
 
     func body(content: Content) -> some View {

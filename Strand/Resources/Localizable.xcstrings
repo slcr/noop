@@ -276959,6 +276959,412 @@
           }
         }
       }
+    },
+    "Your live heart": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Herz live"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu corazón en directo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre cœur en direct"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo cuore dal vivo"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu coração em direto"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваше сердце в реальном времени"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的实时心跳"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的即時心跳"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoje serce na żywo"
+          }
+        }
+      }
+    },
+    "It beats with you": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es schlägt mit dir"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Late contigo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il bat avec vous"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batte con te"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bate contigo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оно бьётся вместе с вами"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "与你一起跳动"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "與你一起跳動"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bije razem z tobą"
+          }
+        }
+      }
+    },
+    "The heart follows the beats your strap measures, a moment after they happen.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Herz folgt den Schlägen, die dein Band misst, einen Moment später."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El corazón sigue los latidos que mide tu banda, un momento después."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le cœur suit les battements mesurés par votre bracelet, avec un léger décalage."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il cuore segue i battiti misurati dalla fascia, un attimo dopo."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O coração segue os batimentos medidos pela tua banda, um instante depois."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сердце повторяет удары, которые измеряет ваш браслет, с небольшой задержкой."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "心形会跟随手环测得的每次心跳，略有延迟。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "心形會跟隨手環測得的每次心跳，略有延遲。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serce podąża za uderzeniami mierzonymi przez opaskę, z niewielkim opóźnieniem."
+          }
+        }
+      }
+    },
+    "One ring per beat": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Ring pro Schlag"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un anillo por latido"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un anneau par battement"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un anello per battito"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um anel por batimento"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одно кольцо на удар"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每次心跳一个圆环"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每次心跳一個圓環"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeden pierścień na uderzenie"
+          }
+        }
+      }
+    },
+    "The space between two rings is the time between two beats. Slightly uneven rings are normal: that is your heart rate variability.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Abstand zwischen zwei Ringen ist die Zeit zwischen zwei Schlägen. Leicht ungleiche Ringe sind normal: Das ist deine Herzfrequenzvariabilität."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El espacio entre dos anillos es el tiempo entre dos latidos. Es normal que sean algo desiguales: es la variabilidad de tu frecuencia cardíaca."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’espace entre deux anneaux est le temps entre deux battements. De légères irrégularités sont normales : c’est la variabilité de votre fréquence cardiaque."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo spazio tra due anelli è il tempo tra due battiti. Anelli leggermente irregolari sono normali: è la variabilità della tua frequenza cardiaca."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O espaço entre dois anéis é o tempo entre dois batimentos. Anéis ligeiramente desiguais são normais: é a variabilidade da tua frequência cardíaca."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Расстояние между кольцами — это время между ударами. Небольшая неравномерность нормальна: это вариабельность сердечного ритма."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "两个圆环的间距就是两次心跳的间隔。略微不均匀是正常的：这就是你的心率变异性。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "兩個圓環的間距就是兩次心跳的間隔。略微不均勻是正常的：這就是你的心率變異性。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odstęp między pierścieniami to czas między uderzeniami. Lekko nierówne pierścienie są normalne: to zmienność rytmu serca."
+          }
+        }
+      }
+    },
+    "The colour is your zone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Farbe ist deine Zone"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El color es tu zona"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La couleur indique votre zone"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il colore è la tua zona"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A cor é a tua zona"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цвет — это ваша зона"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "颜色代表你的区间"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顏色代表你的區間"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kolor to twoja strefa"
+          }
+        }
+      }
+    },
+    "Coral is below zone 1. From there the heart takes the colour of your heart rate zone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koralle heißt unter Zone 1. Darüber nimmt das Herz die Farbe deiner Herzfrequenzzone an."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coral es por debajo de la zona 1. A partir de ahí, el corazón toma el color de tu zona de frecuencia cardíaca."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le corail correspond à une fréquence sous la zone 1. Au-delà, le cœur prend la couleur de votre zone de fréquence cardiaque."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corallo significa sotto la zona 1. Da lì in su il cuore prende il colore della tua zona di frequenza cardiaca."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coral é abaixo da zona 1. A partir daí, o coração toma a cor da tua zona de frequência cardíaca."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Коралловый — ниже зоны 1. Дальше сердце принимает цвет вашей пульсовой зоны."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "珊瑚色表示低于区间 1。之后，心形会变为你所在心率区间的颜色。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "珊瑚色表示低於區間 1。之後，心形會變為你所在心率區間的顏色。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koralowy oznacza tętno poniżej strefy 1. Powyżej serce przyjmuje kolor twojej strefy tętna."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -618,7 +618,7 @@ enum DemoScreens {
         case "liquidtoday": return AnyView(LiquidTodayView())
         case "trends":   return AnyView(TrendsView())
         case "sleep":    return AnyView(SleepView())
-        case "live":     return AnyView(LiveView())
+        case "live":     return AnyView(LiveDemoHost())
         case "stress":   return AnyView(StressView())
         case "coupled": return AnyView(CoupledView())
         case "intelligence": return AnyView(IntelligenceView())
