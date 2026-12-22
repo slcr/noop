@@ -24,10 +24,12 @@ struct HRVSnapshotView: View {
     /// Optional dismissal hook when presented as a sheet (Live → "Take an HRV reading").
     var onClose: (() -> Void)? = nil
 
-    /// Where the live R-R is coming from, so the methodology caveat is honest (#537): a WHOOP 5/MG
-    /// derives R-R from the optical pulse signal (noisier) while a WHOOP 4 / chest strap is electrical
-    /// R-R. Defaults to `.unknown` for callers that do not pass a strap model.
-    var source: SpotHrvReading.Source = .unknown
+    /// Where the live R-R comes from, so the caveat is honest (#537): a WHOOP 5/MG derives it from the optical
+    /// pulse signal (noisier), a WHOOP 4 measures it electrically.
+    @AppStorage("selectedWhoopModel") private var strapModel = WhoopModel.whoop4.rawValue
+    private var source: SpotHrvReading.Source {
+        WhoopModel(rawValue: strapModel) == .whoop5mg ? .opticalPPG : .chestStrap
+    }
 
     // MARK: - Capture phase
 
@@ -50,6 +52,8 @@ struct HRVSnapshotView: View {
     /// Every R-R interval (ms) collected during the active capture window — uncapped on purpose; the
     /// analyzer wants the whole window.
     @State private var captureBuffer: [Int] = []
+    /// When each of them came in, in seconds since the start.
+    @State private var captureArrivals: [Double] = []
     @State private var secondsRemaining = HRVSnapshotView.captureSeconds
 
     /// Monotonic start of the active capture — the single time base for the countdown display, the
@@ -74,7 +78,9 @@ struct HRVSnapshotView: View {
     /// Earlier days with a saved reading.
     @State private var earlierReadings = 0
 
-    private let secondTimer = Timer.publish(every: 1.0, on: .main, in: .common).autoconnect()
+    /// Set only by the screenshot fixtures: they show a fixed reading and never touch the strap.
+    private var isDemo = false
+
 
     private var bonded: Bool { live.bonded }
 
@@ -95,6 +101,7 @@ struct HRVSnapshotView: View {
 
     static var demoCapture: some View {
         var screen = HRVSnapshotView()
+        screen.isDemo = true
         let rr = Array(demoBeats.prefix(38))
         screen._phase = State(initialValue: .capturing)
         screen._captureBuffer = State(initialValue: rr)
@@ -102,8 +109,6 @@ struct HRVSnapshotView: View {
         screen._runningRMSSD = State(initialValue: HRVAnalyzer.rmssdRaw(rr.map(Double.init)))
         return screen.disabled(true)
     }
-
-    private var isDemo = false
 
     /// About a minute of resting beats that speed up and slow down with the breath, plus one stray beat.
     private static let demoBeats: [Int] = (0..<63).map { i in
@@ -131,14 +136,16 @@ struct HRVSnapshotView: View {
         .onRRPackets(live) { rr in
             ingest(rr)
         }
-        // Capture countdown — only ticks while capturing.
-        .onReceive(secondTimer) { _ in
-            guard phase == .capturing else { return }
-            tick()
-        }
+        // Runs once per capture and lives with the screen. A timer stored in the view would start over each time
+        // the Live screen underneath redraws, which is about once a second.
+        .task(id: captureStart) { await countDown() }
         // Again at every phase, so a finished reading is compared with the latest history.
         .task(id: phase) { await loadUsual() }
+        // The strap sends its beats only while something asks for the live stream.
+        .onAppear { if !isDemo { model.startRealtimeHR() } }
+        .onChangeCompat(of: live.bonded) { _ in model.rearmRealtimeIfWanted() }
         .onDisappear {
+            if !isDemo { model.stopRealtimeHR() }
             ScreenIdle.keepAwake(false)
         }
     }
@@ -211,7 +218,8 @@ struct HRVSnapshotView: View {
 
                 if phase == .done, let rmssd = result?.rmssd { verdict(rmssd) }
 
-                HRVBeatTrace(beats: HRVBeatTrace.beats(from: captureBuffer), duration: traceDuration,
+                let trace = HRVBeatTrace.beats(from: captureBuffer, arrivals: captureArrivals)
+                HRVBeatTrace(beats: trace, duration: traceDuration(trace),
                              isLive: phase == .capturing)
                     .frame(height: 168)
 
@@ -290,9 +298,7 @@ struct HRVSnapshotView: View {
 
     /// Nights use the same range the Health screen shows for HRV.
     private func loadUsual() async {
-        #if DEBUG
         if isDemo { return }
-        #endif
         let today = Repository.dayString(Date())
         let readings = await model.repo.series(key: HRVSnapshot.metricKey, source: HRVSnapshot.sourceId, days: 90)
             .filter { $0.day < today }.map(\.value)
@@ -303,9 +309,9 @@ struct HRVSnapshotView: View {
     }
 
     /// The trace fills up over the capture; a finished one is as wide as the beats it holds.
-    private var traceDuration: Double {
-        let beatTime = Double(captureBuffer.reduce(0, +)) / 1000
-        return phase == .done ? beatTime : max(Double(Self.captureSeconds), beatTime)
+    private func traceDuration(_ trace: [HRVBeatTrace.Beat]) -> Double {
+        let end = trace.last?.time ?? 0
+        return phase == .done ? end : max(Double(Self.captureSeconds), end)
     }
 
     private var failed: Bool { phase == .done && result?.rmssd == nil }
@@ -382,7 +388,7 @@ struct HRVSnapshotView: View {
         switch phase {
         case .idle:      return String(localized: "Take an HRV reading")
         case .capturing: return String(localized: "Cancel")
-        case .done:      return String(localized: "Take another reading")
+        case .done:      return String(localized: "Measure again")
         }
     }
 
@@ -441,6 +447,7 @@ struct HRVSnapshotView: View {
         captureStart = ContinuousClock().now
         phase = .capturing
         captureBuffer.removeAll()
+        captureArrivals.removeAll()
         secondsRemaining = Self.captureSeconds
         runningRMSSD = nil
         result = nil
@@ -453,6 +460,7 @@ struct HRVSnapshotView: View {
         phase = .idle
         captureStart = nil
         captureBuffer.removeAll()
+        captureArrivals.removeAll()
         secondsRemaining = Self.captureSeconds
         runningRMSSD = nil
         ScreenIdle.keepAwake(false)
@@ -463,6 +471,16 @@ struct HRVSnapshotView: View {
         guard let start = captureStart else { return nil }
         let c = (ContinuousClock().now - start).components
         return Int(c.seconds) * 1000 + Int(c.attoseconds / 1_000_000_000_000_000)
+    }
+
+    /// Ticks on every full second of the capture.
+    private func countDown() async {
+        guard let start = captureStart else { return }
+        for second in 1...Self.captureSeconds {
+            try? await Task.sleep(until: start + .seconds(second), tolerance: .milliseconds(10), clock: .continuous)
+            guard !Task.isCancelled, phase == .capturing else { return }
+            tick()
+        }
     }
 
     /// Derive the countdown from the monotonic clock — a late timer fire jumps to the correct
@@ -517,6 +535,7 @@ struct HRVSnapshotView: View {
         guard phase == .capturing, !rr.isEmpty,
               let ms = captureElapsedMs(), Self.captureWindowOpen(elapsedMs: ms) else { return }
         captureBuffer.append(contentsOf: rr)
+        captureArrivals.append(contentsOf: rr.map { _ in Double(ms) / 1000 })
         runningRMSSD = HRVAnalyzer.rmssdRaw(captureBuffer.map(Double.init))
     }
 

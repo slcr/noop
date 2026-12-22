@@ -37,15 +37,6 @@ struct LiveView: View {
     @AppStorage(CardAppearancePrefs.opacityKey) private var cardOpacityPercent = CardAppearancePrefs.defaultPercent
     private var cardOpacity: Double { max(0, min(1, Double(cardOpacityPercent) / 100)) }
 
-    /// Maps the picked strap model to the HRV-reading source so the spot caveat is honest (#537): a
-    /// WHOOP 5/MG's R-R is optical PPG (noisier), a WHOOP 4 is electrical R-R.
-    private var hrvSnapshotSource: SpotHrvReading.Source {
-        switch selectedModel {
-        case .whoop5mg: return .opticalPPG
-        case .whoop4:   return .chestStrap
-        }
-    }
-
     /// Effort display scale (#268) — routes the live + saved workout Effort read-outs. Display-only.
     @AppStorage(UnitPrefs.effortScaleKey) private var effortScaleRaw = EffortScale.hundred.rawValue
     private var effortScale: EffortScale { UnitPrefs.resolveEffortScale(effortScaleRaw) }
@@ -145,6 +136,7 @@ struct LiveView: View {
                 diagnosticsSection
             }
         }
+        .environment(\.liveHeartCovered, showHRVSnapshot)
         .onAppear { refreshLiveSession(); consumeActiveWorkoutRequest() }
         .onDisappear { model.stopRealtimeHR() }
         // A fresh bond/connection re-arms the BLE stream (Apple must re-send startRealtime on a new
@@ -168,10 +160,7 @@ struct LiveView: View {
         }
         // Manual HRV snapshot (#127) — a still, seated 60s R-R reading.
         .sheet(isPresented: $showHRVSnapshot) {
-            // Tell the reading where its R-R is coming from so the caveat is honest (#537): a WHOOP 5/MG
-            // derives R-R from the optical pulse signal (noisier) while a WHOOP 4 / chest strap is
-            // electrical R-R. Driven off the picked strap model.
-            HRVSnapshotView(onClose: { showHRVSnapshot = false }, source: hrvSnapshotSource)
+            HRVSnapshotView(onClose: { showHRVSnapshot = false })
                 .environmentObject(model)
                 .environmentObject(live)
         }

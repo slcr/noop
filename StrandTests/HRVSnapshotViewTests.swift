@@ -68,6 +68,12 @@ final class HRVSnapshotViewTests: XCTestCase {
         XCTAssertEqual(beats.filter(\.isUsed).count, HRVAnalyzer.analyze(rawRR: rr.map(Double.init)).nClean)
     }
 
+    func testBeatTraceKeepsPaceWhenTheStrapSkipsBeats() {
+        // Two beats in, then nothing for five seconds. Small delays leave the real spacing alone.
+        let beats = HRVBeatTrace.beats(from: [1000, 1000, 1000, 1000], arrivals: [1, 2.4, 8, 9])
+        XCTAssertEqual(beats.map(\.time), [1, 2, 8, 9])
+    }
+
     func testBeatTraceDoesNotZoomInOnASteadyHeart() {
         XCTAssertEqual(HRVBeatTrace.halfRange([1000, 1005, 995], center: 1000), 120)
         XCTAssertEqual(HRVBeatTrace.halfRange([800, 1200], center: 1000), 220, accuracy: 1e-9)

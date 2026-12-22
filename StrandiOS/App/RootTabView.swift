@@ -413,7 +413,7 @@ struct RootTabView: View {
                     withAnimation(Self.sheetEase) { quickAction = picked }
                 }
             }
-            .presentationDetents([.height(344)])
+            .presentationDetents([.height(410)])
             .presentationDragIndicator(.hidden)
         case .live:
             quickScreen(LiveView())
@@ -421,6 +421,8 @@ struct RootTabView: View {
             quickScreen(WorkoutsView())
         case .journal:
             quickScreen(JournalScreen())
+        case .hrvReading:
+            quickScreen(HRVSnapshotView())
         case .breathe:
             quickScreen(BreathingView())
         case .hydration:
@@ -986,7 +988,7 @@ private struct MoreRow: View {
 /// The destinations the centre FAB can present. `.menu` is the action sheet itself; the rest
 /// route to existing screens. `Identifiable` so it drives `.sheet(item:)`.
 private enum QuickAction: Int, Identifiable {
-    case menu, live, workout, journal, breathe, hydration, caffeine
+    case menu, live, hrvReading, workout, journal, breathe, hydration, caffeine
     var id: Int { rawValue }
 }
 
@@ -1015,6 +1017,7 @@ private struct QuickActionSheet: View {
 
             VStack(spacing: 8) {
                 row("Live HR", icon: "waveform.path.ecg", tint: NoopVisualStyle.iconRed) { onPick(.live) }
+                row("HRV reading", icon: "heart.text.square", tint: NoopVisualStyle.iconViolet) { onPick(.hrvReading) }
                 row("Start workout", icon: "figure.run", tint: NoopVisualStyle.iconOrange) { onPick(.workout) }
                 row("Log journal", icon: "square.and.pencil", tint: NoopVisualStyle.iconBlue) { onPick(.journal) }
                 row("Breathe", icon: "wind", tint: NoopVisualStyle.iconCyan) { onPick(.breathe) }

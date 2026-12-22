@@ -44,6 +44,16 @@ struct HeartRhythm {
     }
 }
 
+/// True while a sheet covers the heart. It still shows through the sheet's edge, but need not redraw 60 times a second.
+private struct LiveHeartCoveredKey: EnvironmentKey { static let defaultValue = false }
+
+extension EnvironmentValues {
+    var liveHeartCovered: Bool {
+        get { self[LiveHeartCoveredKey.self] }
+        set { self[LiveHeartCoveredKey.self] = newValue }
+    }
+}
+
 /// A heart that beats with the wearer's own, sending out a ring per beat, with the heart rate inside it.
 struct LiveHeart<Reading: View>: View {
     let bpm: Int?
@@ -58,6 +68,7 @@ struct LiveHeart<Reading: View>: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ObservedObject private var motion = NoopMotionState.shared
+    @Environment(\.liveHeartCovered) private var covered
     @State private var visible = true
     @State private var playback = Playback()
 
@@ -67,7 +78,7 @@ struct LiveHeart<Reading: View>: View {
     var body: some View {
         ZStack {
             if #available(iOS 17, macOS 14, *) {
-                if bpm == nil || motion.poseStill(reduceMotion) || !visible {
+                if bpm == nil || motion.poseStill(reduceMotion) || !visible || covered {
                     heart(ages: [], gap: 1, time: 7)
                 } else {
                     TimelineView(.animation(minimumInterval: 1.0 / 60)) { context in

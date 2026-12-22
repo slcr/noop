@@ -18,6 +18,7 @@ struct HRVBeatTrace: View {
     let duration: Double
     var isLive = false
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// The part of the HRV ramp that stands out on the card: its deeper half in light, its brighter half in dark.
     static func ink(_ scheme: ColorScheme) -> (gradient: Gradient, tip: Color) {
@@ -27,12 +28,15 @@ struct HRVBeatTrace: View {
     }
 
     /// Uses the same cleaning as the score, so the coloured dots are exactly the beats it counted.
-    static func beats(from rr: [Int]) -> [Beat] {
+    /// `arrivals` are the seconds at which the beats came in. Where the strap skipped some, the trace moves on to
+    /// the present, so it keeps pace with the countdown.
+    static func beats(from rr: [Int], arrivals: [Double] = []) -> [Beat] {
         let raw = rr.map(Double.init)
         let used = Set(HRVAnalyzer.cleanRRGapAware(raw).sourceIndex)
         var time = 0.0
         return raw.enumerated().map { index, gap in
             time += gap / 1000
+            if index < arrivals.count, arrivals[index] - time > 1.5 { time = arrivals[index] }
             return Beat(time: time, gapMs: gap, isUsed: used.contains(index))
         }
     }
@@ -44,7 +48,34 @@ struct HRVBeatTrace: View {
     }
 
     var body: some View {
-        let hue = Self.ink(scheme)
+        let gaps = beats.filter(\.isUsed).map(\.gapMs)
+        let center = gaps.isEmpty ? 0 : gaps.reduce(0, +) / Double(gaps.count)
+        HRVBeatCanvas(beats: beats, duration: duration, isLive: isLive, hue: Self.ink(scheme),
+                      shown: Double(beats.count), center: center, half: Self.halfRange(gaps, center: center))
+            // A new beat glides in and the scale follows it, instead of the whole line jumping. The first beat
+            // sets the scale at once.
+            .animation(isLive && beats.count > 1 && !reduceMotion ? .easeOut(duration: 0.45) : nil, value: beats.count)
+            .accessibilityHidden(true)
+    }
+}
+
+private struct HRVBeatCanvas: View, Animatable {
+    let beats: [HRVBeatTrace.Beat]
+    let duration: Double
+    let isLive: Bool
+    let hue: (gradient: Gradient, tip: Color)
+    /// How many beats are drawn. Between two whole numbers the newest one is still on its way.
+    var shown: Double
+    /// The gap on the middle line and half the height of the plot, in ms.
+    var center: Double
+    var half: Double
+
+    var animatableData: AnimatablePair<Double, AnimatablePair<Double, Double>> {
+        get { .init(shown, .init(center, half)) }
+        set { (shown, center, half) = (newValue.first, newValue.second.first, newValue.second.second) }
+    }
+
+    var body: some View {
         Canvas { context, size in
             let inset: CGFloat = 6
             let middle = size.height / 2
@@ -54,21 +85,27 @@ struct HRVBeatTrace: View {
             context.stroke(baseline, with: .color(StrandPalette.textTertiary.opacity(0.45)),
                            style: StrokeStyle(lineWidth: 1, dash: [2, 5]))
 
-            let gaps = beats.filter(\.isUsed).map(\.gapMs)
-            guard !gaps.isEmpty, duration > 0 else { return }
-            let center = gaps.reduce(0, +) / Double(gaps.count)
-            let half = Self.halfRange(gaps, center: center)
-            func point(_ beat: Beat) -> CGPoint {
+            guard beats.contains(where: \.isUsed), duration > 0, half > 0 else { return }
+            func place(_ beat: HRVBeatTrace.Beat) -> CGPoint {
                 let x = min(1, beat.time / duration)
                 let y = max(-1, min(1, (beat.gapMs - center) / half))
                 return CGPoint(x: inset + (size.width - 2 * inset) * x,
                                y: middle - (middle - inset) * y)
             }
+            /// The newest beats travel from the one before them to their own place.
+            func point(_ index: Int) -> CGPoint {
+                let end = place(beats[index])
+                let progress = max(0, min(1, shown - Double(index)))
+                guard index > 0, progress < 1 else { return end }
+                let start = place(beats[index - 1])
+                return CGPoint(x: start.x + (end.x - start.x) * progress, y: start.y + (end.y - start.y) * progress)
+            }
 
             var line = Path(), area = Path(), dots = Path(), dropped = Path()
-            var previous: CGPoint?
-            for beat in beats {
-                let p = point(beat)
+            var previous: CGPoint?, tip: CGPoint?
+            for (index, beat) in beats.enumerated() where Double(index) < shown {
+                let p = point(index)
+                tip = p
                 let dot = CGRect(x: p.x - 2.5, y: p.y - 2.5, width: 5, height: 5)
                 guard beat.isUsed else {
                     dropped.addEllipse(in: dot)
@@ -96,8 +133,7 @@ struct HRVBeatTrace: View {
             context.fill(dots, with: ink)
             context.fill(dropped, with: .color(StrandPalette.textTertiary.opacity(0.7)))
 
-            if isLive, let last = beats.last {
-                let p = point(last)
+            if isLive, let p = tip {
                 func disc(_ radius: CGFloat) -> Path {
                     Path(ellipseIn: CGRect(x: p.x - radius, y: p.y - radius, width: 2 * radius, height: 2 * radius))
                 }
@@ -105,6 +141,5 @@ struct HRVBeatTrace: View {
                 context.fill(disc(5), with: .color(hue.tip))
             }
         }
-        .accessibilityHidden(true)
     }
 }
