@@ -23,4 +23,12 @@ final class VitalRangeTests: XCTestCase {
         XCTAssertEqual(VitalRangeSummary.headline([item(50), item(51), item(70)]),
                        String(localized: "\(2) in range, \(1) outside", bundle: .module))
     }
+
+    /// "All" is only said when every reading has a verdict.
+    func testHeadlineDoesNotSpeakForUnjudgedReadings() {
+        XCTAssertEqual(VitalRangeSummary.headline([item(50), item(51), item(5, nil)]),
+                       String(localized: "\(2) in range", bundle: .module))
+        XCTAssertEqual(VitalRangeSummary.headline([item(50), item(70), item(5, nil)]),
+                       String(localized: "\(1) in range, \(1) outside", bundle: .module))
+    }
 }

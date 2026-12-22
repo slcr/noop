@@ -328,6 +328,65 @@ final class VitalSourceResolutionTests: XCTestCase {
 
     // MARK: - Fixtures
 
+    // MARK: Resting HR and HRV: nights of one kind
+
+    /// `strap` nights ending 2026-06-30 after a long Apple history that runs higher, both every day.
+    private func rows(strap: Int, rhr: Int = 54, hrv: Double = 40, source: DailyMetricSource = .noopComputed) -> [SourcedDailyMetric] {
+        func night(_ day: Int, _ rhr: Int, _ hrv: Double, _ source: DailyMetricSource) -> SourcedDailyMetric {
+            SourcedDailyMetric(metric: DailyMetric(
+                day: String(format: "2026-06-%02d", day), totalSleepMin: nil, efficiency: nil, deepMin: nil, remMin: nil,
+                lightMin: nil, disturbances: nil, restingHr: rhr, avgHrv: hrv, recovery: nil, strain: nil,
+                exerciseCount: nil, spo2Pct: nil, skinTempDevC: nil, respRateBpm: nil), source: source)
+        }
+        return (1...30).map { night($0, 64 + $0 % 3, 70 + Double($0 % 5), .appleHealth) }
+            + (0..<strap).map { night(30 - $0, rhr + ($0 == 0 ? 0 : $0 % 3), hrv + ($0 == 0 ? 0 : Double($0 % 4)), source) }
+    }
+
+    private func vital(_ key: String, _ rows: [SourcedDailyMetric]) throws -> BodyVitalReading {
+        try XCTUnwrap(BodyVitalSigns.readings(sourceRows: rows, temperatureUnit: .celsius, selectedDay: "2026-06-30")
+            .first { $0.key == key })
+    }
+
+    /// A new strap after months of Apple Health: no verdict from Apple's nights or from other people.
+    func testANewStrapIsNotJudgedByAppleNights() throws {
+        for strap in [1, 4, 14] {
+            for key in ["rhr", "hrv"] {
+                let reading = try vital(key, rows(strap: strap))
+                XCTAssertEqual(reading.source, .noopComputed)
+                XCTAssertEqual(reading.banding.band, .unjudged, "\(key) \(strap)")
+                XCTAssertEqual(reading.banding.nights, strap - 1)
+                XCTAssertNil(reading.comparison)
+                XCTAssertFalse(reading.isRangeException)
+                XCTAssertEqual(reading.nightsNote, String(localized: "\(strap - 1) of \(14) nights"))
+                XCTAssertEqual(reading.rangeItem?.note, reading.nightsNote)
+            }
+        }
+    }
+
+    /// With 14 earlier strap nights the range is the strap's own, whatever its level.
+    func testStrapNightsGetTheirOwnRange() throws {
+        for (rhr, hrv) in [(54, 40.0), (47, 62.0), (70, 25.0)] {
+            for source in [DailyMetricSource.noopComputed, .whoopImport] {
+                let data = rows(strap: 15, rhr: rhr, hrv: hrv, source: source)
+                for (key, value) in [("rhr", Double(rhr)), ("hrv", hrv)] {
+                    let reading = try vital(key, data)
+                    XCTAssertEqual(reading.banding.basis, .personal)
+                    XCTAssertEqual(reading.banding.band, .inRange, "\(key) \(value)")
+                    XCTAssertEqual(try XCTUnwrap(reading.comparison).lowerBound, value, accuracy: 12)
+                    XCTAssertNil(reading.nightsNote)
+                }
+            }
+        }
+    }
+
+    /// Without a strap Apple's nights are still judged by Apple's.
+    func testAppleNightsAreJudgedByAppleNights() throws {
+        let reading = try vital("hrv", rows(strap: 0))
+        XCTAssertEqual(reading.source, .appleHealth)
+        XCTAssertEqual(reading.banding.basis, .personal)
+        XCTAssertEqual(reading.banding.band, .inRange)
+    }
+
     private func daily(
         day: String,
         totalSleepMin: Double? = nil,

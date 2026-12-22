@@ -71,6 +71,8 @@ public struct VitalsGlance: Codable, Equatable {
         public var value: Double
         public var lower: Double?
         public var upper: Double?
+        /// Why there is no range yet.
+        public var note: String?
     }
 
     /// The newest day any reading is from.

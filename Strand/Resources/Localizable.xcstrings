@@ -148395,60 +148395,66 @@
         }
       }
     },
-    "Once NOOP has 14 nights of history, in-range compares each vital to your own baseline (approximate, not medical advice); until then, typical adult ranges apply.": {
+    "Once NOOP has 14 nights of history, each vital is compared with your own usual range (approximate, not medical advice). Until then, typical adult ranges apply, but resting heart rate and HRV have no range yet.": {
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Once NOOP has 14 nights of history, each vital is compared with your own usual range (approximate, not medical advice). Until then, typical adult ranges apply, but resting heart rate and HRV have no range yet."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sobald NOOP 14 Nächte Verlauf hat, vergleicht „im Bereich“ jeden Vitalwert mit deiner eigenen Basislinie (ungefähr, kein medizinischer Rat); bis dahin gelten typische Erwachsenen-Bereiche."
+            "value": "Sobald NOOP 14 Nächte Verlauf hat, wird jeder Vitalwert mit deinem eigenen üblichen Bereich verglichen (ungefähr, kein medizinischer Rat). Bis dahin gelten typische Bereiche für Erwachsene, nur Ruheherzfrequenz und HRV haben noch keinen Bereich."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cuando NOOP tenga 14 noches de historial, «en rango» compara cada constante vital con tu propia línea base (aproximada, no es consejo médico); hasta entonces, se aplican los rangos típicos de un adulto."
+            "value": "Cuando NOOP tenga 14 noches de historial, cada constante vital se compara con tu propio rango habitual (aproximado, no es consejo médico). Hasta entonces se aplican rangos típicos de adultos, pero la frecuencia cardíaca en reposo y la VFC aún no tienen rango."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Une fois que NOOP dispose de 14 nuits d'historique, « dans la plage » compare chaque constante vitale à votre propre référence (approximative, ce n'est pas un avis médical) ; jusque-là, les plages types d'un adulte s'appliquent."
+            "value": "Dès que NOOP dispose de 14 nuits d’historique, chaque constante vitale est comparée à ta propre plage habituelle (approximative, ce n’est pas un avis médical). D’ici là, les plages types d’un adulte s’appliquent, mais la fréquence cardiaque au repos et la VFC n’ont pas encore de plage."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Una volta che NOOP ha 14 notti di cronologia, il \"nella norma\" confronta ogni parametro vitale con la tua linea di base (approssimativo, non è un parere medico); fino ad allora valgono i range tipici per adulti."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Depois de o NOOP ter 14 noites de histórico, o in-range compara cada vital com a tua linha de base (aproximado, não aconselhamento médico); até então, aplicam-se as faixas típicas para adultos."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Как только у NOOP накопится 14 ночей истории, диапазон нормы сравнивает каждый показатель с вашей собственной нормой (приблизительно, не медицинская консультация); до этого используются типичные диапазоны для взрослых."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "一旦 NOOP 拥有 14 晚的历史，「在范围内」会将每项生命体征与你自己的基线进行比较（近似值，并非医疗建议）；在那之前，采用典型成人范围。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "一旦 NOOP 擁有 14 晚的歷史，「在範圍內」會將每項生命徵象與你自己的基線進行比較（近似值，並非醫療建議）；在那之前，採用典型成人範圍。"
+            "value": "Quando NOOP ha 14 notti di cronologia, ogni parametro vitale viene confrontato con il tuo intervallo abituale (approssimativo, non è un parere medico). Fino ad allora valgono intervalli tipici per adulti, ma frequenza cardiaca a riposo e HRV non hanno ancora un intervallo."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gdy historia NOOP obejmuje 14 nocy, funkcja in-range porównuje każdy istotny stan z wartością bazową (przybliżona, a nie porada medyczna); do tego czasu obowiązują typowe zakresy dla dorosłych."
+            "value": "Gdy NOOP ma 14 nocy historii, każdy parametr jest porównywany z twoim zwykłym zakresem (w przybliżeniu, to nie porada medyczna). Do tego czasu obowiązują typowe zakresy dla dorosłych, ale tętno spoczynkowe i HRV nie mają jeszcze zakresu."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando o NOOP tiver 14 noites de histórico, cada sinal vital é comparado com o teu intervalo habitual (aproximado, não é aconselhamento médico). Até lá aplicam-se intervalos típicos de adultos, mas a frequência cardíaca em repouso e a HRV ainda não têm intervalo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Когда у NOOP накопится 14 ночей истории, каждый показатель сравнивается с вашим обычным диапазоном (приблизительно, не медицинская консультация). До этого действуют типичные диапазоны для взрослых, но у пульса в покое и ВСР диапазона пока нет."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOOP 有 14 晚的历史后，每项生命体征都会与你自己的通常范围比较（近似值，并非医疗建议）。在那之前采用典型成人范围，但静息心率和 HRV 暂无范围。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOOP 有 14 晚的歷史後，每項生命徵象都會與你自己的通常範圍比較（近似值，並非醫療建議）。在那之前採用典型成人範圍，但靜息心率和 HRV 暫無範圍。"
           }
         }
       }
@@ -310133,6 +310139,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dodaj datę urodzenia"
+          }
+        }
+      }
+    },
+    "No current range": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No current range"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein aktueller Bereich"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin rango actual"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas de plage actuelle"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun intervallo attuale"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brak aktualnego zakresu"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem intervalo atual"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет актуального диапазона"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无当前范围"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暫無目前範圍"
           }
         }
       }

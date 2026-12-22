@@ -36,7 +36,7 @@ extension BodyVitalReading {
     var rangeItem: VitalRangeItem? {
         value.map {
             VitalRangeItem(id: key, title: compactTitle, symbol: symbol, number: format($0), unit: unit,
-                           value: $0, range: comparison)
+                           value: $0, range: comparison, note: nightsNote)
         }
     }
 

@@ -1264,7 +1264,7 @@ private struct VitalsSection: View {
                         ForEach(other) { reading in
                             HealthMonitorReadingRow(reading: reading)
                         }
-                        Text("Once NOOP has 14 nights of history, in-range compares each vital to your own baseline (approximate, not medical advice); until then, typical adult ranges apply.")
+                        Text("Once NOOP has 14 nights of history, each vital is compared with your own usual range (approximate, not medical advice). Until then, typical adult ranges apply, but resting heart rate and HRV have no range yet.")
                             .font(StrandFont.footnote)
                     }
                     .padding(.top, NoopVisualStyle.itemGap)

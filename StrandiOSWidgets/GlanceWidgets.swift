@@ -236,7 +236,8 @@ struct VitalsWidgetView: View {
             var range: ClosedRange<Double>?
             if let lower = reading.lower, let upper = reading.upper, lower <= upper { range = lower...upper }
             return VitalRangeItem(id: reading.key, title: reading.title, symbol: reading.symbol,
-                                  number: reading.number, unit: reading.unit, value: reading.value, range: range)
+                                  number: reading.number, unit: reading.unit, value: reading.value, range: range,
+                                  note: reading.note)
         }
     }
 

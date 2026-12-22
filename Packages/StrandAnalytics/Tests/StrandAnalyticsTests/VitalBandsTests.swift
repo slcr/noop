@@ -107,4 +107,17 @@ final class VitalBandsTests: XCTestCase {
         let rows: [(day: String, value: Double?)] = [("not-a-date", 1.0), ("2026-06-01", 50.0)]
         XCTAssertEqual(VitalBands.calendarSeries(rows), [50.0])
     }
+
+    /// Without a population range a value stays unjudged until the personal baseline is trusted.
+    func testNoPopulationRangeMeansNoVerdictUntilTrusted() {
+        let cfg = Baselines.hrvCfg
+        for nights in [0, 3, 13] {
+            let r = VitalBands.band(value: 35, history: Array(repeating: 35.0, count: nights), populationRange: nil, cfg: cfg)
+            XCTAssertEqual(r, VitalBands.Result(band: .unjudged, basis: .population, nights: nights))
+        }
+        let trusted = VitalBands.band(value: 35, history: Array(repeating: 35.0, count: 14), populationRange: nil, cfg: cfg)
+        XCTAssertEqual(trusted.band, .inRange)
+        XCTAssertEqual(trusted.basis, .personal)
+        XCTAssertEqual(VitalBands.band(value: nil, history: [], populationRange: nil, cfg: cfg).band, .noData)
+    }
 }

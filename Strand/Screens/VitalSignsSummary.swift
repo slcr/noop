@@ -4,7 +4,7 @@ import StrandDesign
 import WhoopStore
 
 /// One resolved vital-sign tile: the latest value across the source precedence, banded against the
-/// user's own trailing baseline (population fallback until 14 trusted nights), plus the day + source
+/// user's own trailing baseline (until 14 trusted nights a population range, or no verdict), plus the day + source
 /// that supplied it so the caption can name them honestly. The view layer reads only this — all of the
 /// source resolution + banding lives in `BodyVitalSigns` so it stays pure and testable.
 struct BodyVitalReading: Identifiable {
@@ -41,6 +41,13 @@ struct BodyVitalReading: Identifiable {
         return banding.range
     }
 
+    /// How far a vital without a range yet is from having one. nil once it is judged, and after a long
+    /// gap, when there are nights enough but none recent.
+    var nightsNote: String? {
+        guard banding.band == .unjudged, banding.nights < Baselines.minNightsTrust else { return nil }
+        return String(localized: "\(banding.nights) of \(Baselines.minNightsTrust) nights")
+    }
+
     var direction: String? {
         guard isRangeException, let value, let comparison else { return nil }
         if value < comparison.lowerBound { return String(localized: "Below range") }
@@ -71,7 +78,7 @@ struct BodyVitalReading: Identifiable {
     var accent: Color {
         switch banding.band {
         case .noData:     return StrandPalette.textTertiary
-        case .inRange:    return metricColor
+        case .inRange, .unjudged: return metricColor
         case .outOfRange: return StrandPalette.statusWarning
         }
     }
@@ -106,6 +113,7 @@ struct BodyVitalReading: Identifiable {
         }
         switch (banding.band, banding.basis) {
         case (.noData, _):               return String(localized: "No data")
+        case (.unjudged, _):             return nightsNote ?? String(localized: "No current range")
         case (.inRange, .personal):      return String(localized: "In your range")
         case (.outOfRange, .personal):   return String(localized: "Off baseline")
         case (.inRange, .population):    return String(localized: "Typical range")
@@ -207,6 +215,13 @@ enum BodyVitalSigns {
                 guard let day else { return true }
                 return point.day < day
             }.map { ($0.day, Optional($0.value)) })
+        }
+
+        // Resting HR and HRV are measured differently by the strap (over the night, RMSSD) and by Apple
+        // (a higher daily figure, SDNN), so a night is only judged by nights of its own kind.
+        func ownKindHistory(before row: VitalPoint?, _ pts: [VitalPoint]) -> [Double?] {
+            guard let row else { return [] }
+            return history(before: row.day, pts.filter { ($0.source == .appleHealth) == (row.source == .appleHealth) })
         }
 
         let respPoints = points(key: "resp", \.respRateBpm)
@@ -432,8 +447,8 @@ enum BodyVitalSigns {
                 format: { String(Int($0.rounded())) },
                 banding: VitalBands.band(
                     value: rhrRow?.value,
-                    history: history(before: rhrRow?.day, rhrPoints),
-                    populationRange: 40...60,
+                    history: ownKindHistory(before: rhrRow, rhrPoints),
+                    populationRange: nil,
                     cfg: Baselines.restingHRCfg
                 ),
                 metricColor: NoopVisualStyle.iconOrange,
@@ -450,8 +465,8 @@ enum BodyVitalSigns {
                 format: { String(Int($0.rounded())) },
                 banding: VitalBands.band(
                     value: hrvRow?.value,
-                    history: history(before: hrvRow?.day, hrvPoints),
-                    populationRange: 40...120,
+                    history: ownKindHistory(before: hrvRow, hrvPoints),
+                    populationRange: nil,
                     cfg: Baselines.hrvCfg
                 ),
                 metricColor: NoopVisualStyle.iconViolet,

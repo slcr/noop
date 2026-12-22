@@ -11,9 +11,11 @@ public struct VitalRangeItem: Identifiable, Equatable {
     public let value: Double
     /// nil when the reading has no range verdict (raw or unverified): the row then shows a plain track.
     public let range: ClosedRange<Double>?
+    /// Why there is no range yet, shown in the track's place.
+    public let note: String?
 
     public init(id: String, title: String, symbol: String, number: String, unit: String,
-                value: Double, range: ClosedRange<Double>?) {
+                value: Double, range: ClosedRange<Double>?, note: String? = nil) {
         self.id = id
         self.title = title
         self.symbol = symbol
@@ -21,6 +23,7 @@ public struct VitalRangeItem: Identifiable, Equatable {
         self.unit = unit
         self.value = value
         self.range = range
+        self.note = note
     }
 
     var state: DashboardRange? { DashboardRange(value: value, range: range) }
@@ -31,7 +34,7 @@ public struct VitalRangeItem: Identifiable, Equatable {
         case .below?: return "\(reading), " + String(localized: "Below range", bundle: .module)
         case .within?: return "\(reading), " + String(localized: "In range", bundle: .module)
         case .above?: return "\(reading), " + String(localized: "Above range", bundle: .module)
-        case nil: return reading
+        case nil: return note.map { "\(reading), \($0)" } ?? reading
         }
     }
 }
@@ -48,7 +51,11 @@ public enum VitalRangeSummary {
     public static func headline(_ items: [VitalRangeItem]) -> String? {
         let (inside, outside) = counts(items)
         if inside + outside == 0 { return nil }
-        if outside == 0 { return String(localized: "All in range", bundle: .module) }
+        if outside == 0 {
+            // "All" would speak for the readings that have no verdict yet.
+            return inside == items.count ? String(localized: "All in range", bundle: .module)
+                : String(localized: "\(inside) in range", bundle: .module)
+        }
         if inside == 0 { return String(localized: "\(outside) outside range", bundle: .module) }
         return String(localized: "\(inside) in range, \(outside) outside", bundle: .module)
     }
@@ -172,7 +179,18 @@ public struct VitalRangeRow: View {
         .minimumScaleFactor(0.7)
     }
 
-    private var track: some View { VitalRangeTrack(value: item.value, range: item.range) }
+    @ViewBuilder private var track: some View {
+        if item.range == nil, let note = item.note {
+            Text(note)
+                .font(StrandFont.caption)
+                .foregroundStyle(ink.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            VitalRangeTrack(value: item.value, range: item.range)
+        }
+    }
 
     public var body: some View {
         Group {

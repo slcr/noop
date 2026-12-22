@@ -98,7 +98,8 @@ enum WidgetGlances {
         guard let day = vitals.compactMap(\.day).max().flatMap(dayNumber) else { return nil }
         return VitalsGlance(day: day, readings: vitals.compactMap(\.rangeItem).map { item in
             .init(key: item.id, title: item.title, symbol: item.symbol, number: item.number, unit: item.unit,
-                  value: item.value, lower: item.range?.lowerBound, upper: item.range?.upperBound)
+                  value: item.value, lower: item.range?.lowerBound, upper: item.range?.upperBound,
+                  note: item.note)
         })
     }
 

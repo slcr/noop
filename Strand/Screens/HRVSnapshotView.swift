@@ -303,7 +303,7 @@ struct HRVSnapshotView: View {
         let readings = await model.repo.series(key: HRVSnapshot.metricKey, source: HRVSnapshot.sourceId, days: 90)
             .filter { $0.day < today }.map(\.value)
         let nights = BodyVitalSigns.readings(sourceRows: model.repo.vitalMetricRows, temperatureUnit: .celsius)
-            .first { $0.key == "hrv" }?.banding
+            .first { $0.key == "hrv" && $0.source != .appleHealth }?.banding   // Apple's HRV is SDNN
         earlierReadings = readings.count
         usual = SpotHrvReading.usual(readings: readings, nights: nights)
     }

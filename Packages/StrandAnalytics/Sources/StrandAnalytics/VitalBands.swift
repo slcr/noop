@@ -16,7 +16,8 @@ import Foundation
 /// APPROXIMATE — informational, not a diagnosis.
 public enum VitalBands {
 
-    public enum Band: String, Equatable, Sendable { case inRange, outOfRange, noData }
+    /// `unjudged`: there is a value, but too few comparable nights and no range of other people to use instead.
+    public enum Band: String, Equatable, Sendable { case inRange, outOfRange, noData, unjudged }
 
     /// How the band was judged — drives the tile's caption wording.
     public enum Basis: String, Equatable, Sendable { case personal, population }
@@ -47,18 +48,21 @@ public enum VitalBands {
     ///   - value: today's value, or nil for no data.
     ///   - history: nightly values oldest→newest EXCLUDING the displayed day. A nil entry is
     ///     a missing night; use `calendarSeries` first to pad real wear gaps so staleness sees them.
-    ///   - populationRange: the fixed typical-adult range used as the cold-start / stale fallback.
+    ///   - populationRange: the fixed typical-adult range used as the cold-start / stale fallback. nil for
+    ///     a vital other people's values say little about: it stays `unjudged` until the baseline is trusted.
     ///   - cfg: nil disables the personal path entirely (SpO2 stays population-only — there is
     ///     no SpO2 `MetricCfg` and an absolute floor is meaningful regardless of personal history).
     public static func band(value: Double?,
                             history: [Double?],
-                            populationRange: ClosedRange<Double>,
+                            populationRange: ClosedRange<Double>?,
                             cfg: MetricCfg?) -> Result {
         guard let value else { return Result(band: .noData, basis: .population, nights: 0) }
-        guard let cfg else {
+        func againstPopulation(nights: Int) -> Result {
+            guard let populationRange else { return Result(band: .unjudged, basis: .population, nights: nights) }
             return Result(band: populationRange.contains(value) ? .inRange : .outOfRange,
-                          basis: .population, nights: 0, range: populationRange)
+                          basis: .population, nights: nights, range: populationRange)
         }
+        guard let cfg else { return againstPopulation(nights: 0) }
         let state = Baselines.foldHistory(history, cfg: cfg)
         // Absolute-plausibility outer guard: a value outside the physiological bounds is
         // out-of-range no matter how wide the personal spread happens to be.
@@ -73,8 +77,7 @@ public enum VitalBands {
             return Result(band: abs(z) <= sigmaK ? .inRange : .outOfRange,
                           basis: .personal, nights: state.nValid, range: lower <= upper ? lower...upper : nil)
         }
-        return Result(band: populationRange.contains(value) ? .inRange : .outOfRange,
-                      basis: .population, nights: state.nValid, range: populationRange)
+        return againstPopulation(nights: state.nValid)
     }
 
     // MARK: - Skin temp (mixed semantics: absolute °C from CSV import vs ±°C on-device deviation)
