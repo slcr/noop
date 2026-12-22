@@ -57,7 +57,6 @@ struct CoachSettingsView: View {
             CoachMemoryCard()
             systemPromptBar
             morningBriefBar
-            CoachPrivacyNote()
         }
         // Opening this screen is the moment a stale catalogue is worth refreshing: a key exists here by
         // definition, and the picker above is about to be read. Rate-limited and silent on failure.
@@ -175,6 +174,13 @@ struct CoachSettingsView: View {
         }
     }
 
+    /// Names what a session carries: the sport, how long, how far and how hard, per workout.
+    private var coachConsentInfo: [LocalizedStringKey] {
+        ["On: your charge, rest, HRV and workouts are sent to the provider, each workout with its sport, duration, distance and heart rate.",
+         "Your equipment, saved programs and recent sets go along too, so it can write workouts that fit.",
+         "Off: the coach answers generally and sends none of your metrics."] + coach.privacyTexts
+    }
+
     private var consentRow: some View {
         HStack(spacing: 12) {
             Image(icon: coach.dataConsent ? "lock.open.fill" : "lock.fill")
@@ -184,21 +190,15 @@ struct CoachSettingsView: View {
                 .background((coach.dataConsent ? StrandPalette.accent : StrandPalette.textTertiary).opacity(0.12), in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Let the coach use my data")
-                    .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                // The ON line NAMES what a session carries rather than saying "workouts" and
-                // leaving the reader to guess how much that is: the sport, how long, how far and how
-                // hard, per session. This toggle is the only place someone is asked to agree to it.
-                Text(coach.dataConsent
-                     ? "On: your charge, rest, HRV and workouts are sent to the provider, each workout with its sport, duration, distance and heart rate."
-                     : "Off: the coach answers generally and sends none of your metrics.")
+                HStack(spacing: NoopMetrics.space2) {
+                    Text("Let the coach use my data")
+                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                    InfoButton("Let the coach use my data", coachConsentInfo)
+                }
+                // This toggle is the only place someone is asked to agree, so what goes out stays in view.
+                Text("Sends your scores, workouts and equipment to your AI provider.")
                     .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
-                if coach.dataConsent {
-                    Text("Your equipment, saved programs and recent sets go along too, so it can write workouts that fit.")
-                        .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
             }
             Spacer(minLength: 8)
             Toggle("", isOn: $coach.dataConsent)
@@ -218,13 +218,12 @@ struct CoachSettingsView: View {
                 .background((coach.includeOnDeviceSignals ? StrandPalette.accent : StrandPalette.textTertiary).opacity(0.12), in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Also share my patterns & Lab Book")
-                    .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                Text(coach.includeOnDeviceSignals
-                     ? "On: a short summary of your strongest patterns and logged health numbers is added. Summaries only, never raw readings."
-                     : "Off: only your core metrics are shared, not your patterns or Lab Book.")
-                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: NoopMetrics.space2) {
+                    Text("Also share my patterns & Lab Book")
+                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                    InfoButton("Also share my patterns & Lab Book", ["On: a short summary of your strongest patterns and logged health numbers is added. Summaries only, never raw readings.",
+                         "Off: only your core metrics are shared, not your patterns or Lab Book."])
+                }
             }
             Spacer(minLength: 8)
             Toggle("", isOn: $coach.includeOnDeviceSignals)
@@ -243,13 +242,12 @@ struct CoachSettingsView: View {
                 .background((coach.automaticNotes ? StrandPalette.accent : StrandPalette.textTertiary).opacity(0.12), in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Write page notes by itself")
-                    .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                Text(coach.automaticNotes
-                     ? "On: Sleep, Recovery, Stress, Fitness and Body Age send your summary once a day when you open them."
-                     : "Off: a page asks the coach only when you tap. Fitness and Body Age also send those values.")
-                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: NoopMetrics.space2) {
+                    Text("Write page notes by itself")
+                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                    InfoButton("Write page notes by itself", ["On: Sleep, Recovery, Stress, Fitness and Body Age send your summary once a day when you open them.",
+                         "Off: a page asks the coach only when you tap. Fitness and Body Age also send those values."])
+                }
             }
             Spacer(minLength: 8)
             Toggle("", isOn: $coach.automaticNotes)
@@ -269,13 +267,12 @@ struct CoachSettingsView: View {
                 .background((coach.multimodalChartEnabled ? StrandPalette.accent : StrandPalette.textTertiary).opacity(0.12), in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Send chart image to Gemini")
-                    .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                Text(coach.multimodalChartEnabled
-                     ? "On: a chart snapshot of your trends is sent with each question. Gemini can analyze the visual."
-                     : "Off: only text is sent. Enable to let Gemini see your charts.")
-                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: NoopMetrics.space2) {
+                    Text("Send chart image to Gemini")
+                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                    InfoButton("Send chart image to Gemini", ["On: a chart snapshot of your trends is sent with each question. Gemini can analyze the visual.",
+                         "Off: only text is sent. Enable to let Gemini see your charts."])
+                }
             }
             Spacer(minLength: 8)
             Toggle("", isOn: $coach.multimodalChartEnabled)
@@ -303,15 +300,8 @@ struct CoachSettingsView: View {
                             .frame(width: 30, height: 30)
                             .background((coach.hasCustomSystemPrompt ? StrandPalette.accent : StrandPalette.textTertiary).opacity(0.12), in: Circle())
                             .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text("Coach instructions")
-                                .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                            Text(coach.hasCustomSystemPrompt
-                                 ? "Customised. Your edited instructions frame every reply."
-                                 : "Edit how the coach thinks and talks. Takes effect on your next message.")
-                                .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
+                        Text("Coach instructions")
+                            .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
                         Spacer(minLength: 8)
                         Image(systemName: promptExpanded ? "chevron.up" : "chevron.down")
                             .font(StrandFont.glyph(12, weight: .semibold))
@@ -323,6 +313,11 @@ struct CoachSettingsView: View {
                 .accessibilityLabel(promptExpanded ? "Collapse coach instructions" : "Edit coach instructions")
 
                 if promptExpanded {
+                    Text(coach.hasCustomSystemPrompt
+                         ? "Customised. Your edited instructions frame every reply."
+                         : "Edit how the coach thinks and talks. Takes effect on your next message.")
+                        .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
                     TextEditor(text: $promptDraft)
                         .font(StrandFont.body)
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -369,14 +364,12 @@ struct CoachSettingsView: View {
                         .frame(width: 30, height: 30)
                         .background((briefEnabled ? StrandPalette.accent : StrandPalette.textTertiary).opacity(0.12), in: Circle())
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text("Morning brief").font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                        Text(briefEnabled
-                             ? "A local notification with today's readiness + training plan, generated on-device each morning."
-                             : "Off: nothing is generated or sent on a schedule.")
-                            .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                    Text("Morning brief").font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                    InfoButton("Morning brief", [
+                        "A local notification with today's readiness + training plan, generated on-device each morning.",
+                        "At \(Platform.deviceNounPhrase == "Mac" ? "this time" : "or soon after"), NOOP will use your key to generate today's brief. Best-effort: \(Platform.deviceNounPhrase) decides exactly when a backgrounded app wakes.",
+                        "Off: nothing is generated or sent on a schedule."
+                    ])
                     Spacer(minLength: 8)
                     Toggle("", isOn: $briefEnabled)
                         .labelsHidden().toggleStyle(.switch).tint(StrandPalette.accent)
@@ -400,9 +393,6 @@ struct CoachSettingsView: View {
                             .labelsHidden()
                             .accessibilityLabel("Morning brief time")
                     }
-                    Text("At \(Platform.deviceNounPhrase == "Mac" ? "this time" : "or soon after"), NOOP will use your key to generate today's brief. Best-effort: \(Platform.deviceNounPhrase) decides exactly when a backgrounded app wakes.")
-                        .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
-                        .fixedSize(horizontal: false, vertical: true)
                     NoopButton(briefGenerating ? "Generating…" : "Generate now", systemImage: "sparkles", kind: .secondary) {
                         generateBriefNow()
                     }

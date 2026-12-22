@@ -316,13 +316,11 @@ struct AutomationsView: View {
     /// A label/help row with a native −[value]+ stepper, clamped to `range` and moved by `step`.
     private func stepperRow(label: String, help: String, value: Binding<Int>,
                             suffix: String, range: ClosedRange<Int>, step: Int) -> some View {
-        HStack(alignment: .center, spacing: 16) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(label).font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
-                Text(help).font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer()
+        HStack(alignment: .center, spacing: NoopMetrics.space2) {
+            Text(label).font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+            InfoButton("\(label)", ["\(help)"])
+            Spacer(minLength: NoopMetrics.space2)
             Text("\(value.wrappedValue) \(suffix)")
                 .font(StrandFont.bodyNumber).foregroundStyle(StrandPalette.textPrimary)
             Stepper("", value: value, in: range, step: step).labelsHidden()
@@ -537,13 +535,11 @@ struct AutomationsView: View {
     }
 
     private func shortcutFieldRow(_ label: String, help: String, text: Binding<String>) -> some View {
-        HStack(alignment: .center, spacing: 16) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(label).font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
-                Text(help).font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer()
+        HStack(alignment: .center, spacing: NoopMetrics.space2) {
+            Text(label).font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+            InfoButton("\(label)", ["\(help)"])
+            Spacer(minLength: NoopMetrics.space2)
             shortcutField(String(localized: "Shortcut name"), text: text)
         }
         .frame(minHeight: 42).padding(.vertical, 4)
@@ -587,6 +583,7 @@ private struct Section2<Content: View>: View {
                                     in: Circle())
                         .accessibilityHidden(true)
                     Text(title).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
+                    if let blurb { InfoButton("\(title)", ["\(blurb)"]) }
                     Spacer(minLength: 8)
                     if active {
                         Text("ON")
@@ -598,10 +595,6 @@ private struct Section2<Content: View>: View {
                             .background(StrandPalette.accent.opacity(0.12), in: Capsule())
                     }
                 }
-                if let blurb {
-                    Text(blurb).font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
                 content()
             }
         }
@@ -611,13 +604,11 @@ private struct Section2<Content: View>: View {
 private struct ToggleRow: View {
     let label: String; let help: String; @Binding var isOn: Bool
     var body: some View {
-        HStack(alignment: .center, spacing: 16) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(label).font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
-                Text(help).font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer()
+        HStack(alignment: .center, spacing: NoopMetrics.space2) {
+            Text(label).font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+            InfoButton("\(label)", ["\(help)"])
+            Spacer(minLength: NoopMetrics.space2)
             Toggle("", isOn: $isOn).labelsHidden().toggleStyle(.switch).tint(StrandPalette.accent)
                 .accessibilityLabel(label)
         }

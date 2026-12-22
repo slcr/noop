@@ -316,12 +316,7 @@ private struct AlertSection<Content: View>: View {
                     Text(title)
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
-                }
-                if let blurb {
-                    Text(blurb)
-                        .font(StrandFont.footnote)
-                        .foregroundStyle(StrandPalette.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    if let blurb { InfoButton("\(title)", ["\(blurb)"]) }
                 }
                 content()
             }
@@ -337,16 +332,13 @@ private struct FormToggleRow: View {
     @Binding var isOn: Bool
 
     var body: some View {
-        HStack(alignment: .center, spacing: 16) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(label)
-                    .font(StrandFont.body)
-                    .foregroundStyle(StrandPalette.textPrimary)
-                Text(help)
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textTertiary)
-            }
-            Spacer()
+        HStack(alignment: .center, spacing: NoopMetrics.space2) {
+            Text(label)
+                .font(StrandFont.body)
+                .foregroundStyle(StrandPalette.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+            InfoButton("\(label)", ["\(help)"])
+            Spacer(minLength: NoopMetrics.space2)
             Toggle("", isOn: $isOn)
                 .labelsHidden()
                 .toggleStyle(.switch)

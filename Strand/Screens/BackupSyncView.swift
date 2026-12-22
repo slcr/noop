@@ -76,13 +76,12 @@ struct BackupSyncView: View {
                         .accessibilityHidden(true)
                     Text("Backup folder")
                         .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
+                    InfoButton("Backup folder", ["Tip: choose a folder in iCloud Drive and your backups sync to all your Apple devices automatically, no account setup needed.",
+                                                 "These backups are unencrypted too. If this folder syncs to Drive, Dropbox or iCloud, the readable file goes there as well — only point it at a service you trust."])
                 }
                 Text(folderLabel.map { String(localized: "Saving to: \($0)") }
                      ?? String(localized: "No folder chosen yet. Pick one your cloud app already syncs, or any local folder."))
                     .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text("Tip: choose a folder in iCloud Drive and your backups sync to all your Apple devices automatically, no account setup needed.")
-                    .font(StrandFont.caption).foregroundStyle(StrandPalette.accent)
                     .fixedSize(horizontal: false, vertical: true)
                 // #644: these .noopbak snapshots are a plain, unencrypted ZIP — pointing this folder at
                 // a cloud sync app (per the tip above) also uploads that readable file there. Say so
@@ -92,7 +91,7 @@ struct BackupSyncView: View {
                         .foregroundStyle(StrandPalette.statusWarning)
                         .font(StrandFont.glyph(12))
                         .accessibilityHidden(true)
-                    Text("These backups are unencrypted too. If this folder syncs to Drive, Dropbox or iCloud, the readable file goes there as well — only point it at a service you trust.")
+                    Text("The file is not encrypted. Keep it somewhere you trust.")
                         .font(StrandFont.caption).foregroundStyle(StrandPalette.statusWarning)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -116,12 +115,10 @@ struct BackupSyncView: View {
         NoopCard {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .center, spacing: 16) {
-                    VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: NoopMetrics.space2) {
                         Text("Daily auto-backup")
                             .font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
-                        Text("Backs up to your folder about once a day and keeps the latest \(keep). On this platform it runs when you next open NOOP.")
-                            .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-                            .fixedSize(horizontal: false, vertical: true)
+                        InfoButton("Daily auto-backup", ["Backs up to your folder about once a day and keeps the latest \(keep). On this platform it runs when you next open NOOP."])
                     }
                     Spacer(minLength: 0)
                     Toggle("Daily auto-backup", isOn: $auto)
@@ -133,12 +130,10 @@ struct BackupSyncView: View {
                 // Retention: how many dated snapshots to keep. Wired to FolderBackup.keepCount; the next
                 // backup prunes the oldest beyond this count (BackupSync.snapshotsToPrune, unchanged).
                 HStack(alignment: .center, spacing: 16) {
-                    VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: NoopMetrics.space2) {
                         Text("Keep last snapshots")
                             .font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
-                        Text("Older backups beyond this many are pruned, oldest first (≈ that many days). If data ever corrupts, restore the newest.")
-                            .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-                            .fixedSize(horizontal: false, vertical: true)
+                        InfoButton("Keep last snapshots", ["Older backups beyond this many are pruned, oldest first (≈ that many days). If data ever corrupts, restore the newest."])
                     }
                     Spacer(minLength: 0)
                     Picker("Keep last snapshots", selection: $keep) {

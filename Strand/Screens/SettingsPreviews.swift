@@ -13,14 +13,18 @@ struct PreviewChoice<Value: Hashable, Preview: View>: View {
     @Binding var selection: Value
     var minTileWidth: CGFloat = 88
     var tileHeight: CGFloat = 76
+    var info: InfoButton? = nil
     @ViewBuilder let preview: (Value) -> Preview
 
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-            Text(title)
-                .font(StrandFont.body)
-                .foregroundStyle(StrandPalette.textPrimary)
-                .accessibilityAddTraits(.isHeader)
+            HStack(spacing: NoopMetrics.space2) {
+                Text(title)
+                    .font(StrandFont.body)
+                    .foregroundStyle(StrandPalette.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
+                info
+            }
             LazyVGrid(columns: [GridItem(.adaptive(minimum: minTileWidth, maximum: 200),
                                          spacing: NoopMetrics.space2, alignment: .top)],
                       alignment: .leading, spacing: NoopMetrics.space3) {

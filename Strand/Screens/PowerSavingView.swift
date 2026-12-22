@@ -27,20 +27,10 @@ struct PowerSavingView: View {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
                 NoopCard(padding: 0) {
                     VStack(alignment: .leading, spacing: 0) {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Toggle(isOn: $powerSavingEnabled) {
-                                Text("Power saving mode")
-                                    .font(StrandFont.body)
-                                    .foregroundStyle(StrandPalette.textPrimary)
-                            }
-                            .toggleStyle(.switch)
-                            .tint(StrandPalette.accent)
+                        InfoToggle(title: "Power saving mode", isOn: $powerSavingEnabled,
+                                   info: ["Slows background strap-sync (every 45 min instead of 15) while your strap's battery is low. No data loss — the strap banks everything, so sync just batches into larger, less frequent pulls.",
+                                          "The strap keeps banking data on its own, so nothing is lost — NOOP just talks to it less often to help it last until you can charge it."])
                             .onChangeCompat(of: powerSavingEnabled) { _ in model.applyPowerSaving() }
-                            Text("Slows background strap-sync (every 45 min instead of 15) while your strap's battery is low. No data loss — the strap banks everything, so sync just batches into larger, less frequent pulls.")
-                                .font(StrandFont.caption)
-                                .foregroundStyle(StrandPalette.textTertiary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
                         .padding(NoopMetrics.cardPadding)
 
                         if powerSavingEnabled {
@@ -69,48 +59,21 @@ struct PowerSavingView: View {
 
                             rowDivider
                             // HRV pause: a sub-option, ON by default when the master is on (stored inverted).
-                            VStack(alignment: .leading, spacing: 6) {
-                                Toggle(isOn: Binding(get: { !pauseHrvDisabled }, set: { pauseHrvDisabled = !$0 })) {
-                                    Text("Pause HRV capture")
-                                        .font(StrandFont.body)
-                                        .foregroundStyle(StrandPalette.textPrimary)
-                                }
-                                .toggleStyle(.switch)
-                                .tint(StrandPalette.accent)
+                            InfoToggle(title: "Pause HRV capture", isOn: Binding(get: { !pauseHrvDisabled }, set: { pauseHrvDisabled = !$0 }),
+                                       info: ["While your strap's battery is low, stop the always-on background HRV stream — the biggest continuous drain on the strap. A Live screen still shows heart rate, and it re-arms automatically once the strap is charged."])
                                 .onChangeCompat(of: pauseHrvDisabled) { _ in model.applyPowerSaving() }
-                                Text("While your strap's battery is low, stop the always-on background HRV stream — the biggest continuous drain on the strap. A Live screen still shows heart rate, and it re-arms automatically once the strap is charged.")
-                                    .font(StrandFont.caption)
-                                    .foregroundStyle(StrandPalette.textTertiary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
                             .padding(NoopMetrics.cardPadding)
 
                             rowDivider
                             // Low refresh: a sub-option that applies at ANY charge, not just below the threshold.
-                            VStack(alignment: .leading, spacing: 6) {
-                                Toggle(isOn: $lowRefreshEnabled) {
-                                    Text("Low refresh")
-                                        .font(StrandFont.body)
-                                        .foregroundStyle(StrandPalette.textPrimary)
-                                }
-                                .toggleStyle(.switch)
-                                .tint(StrandPalette.accent)
+                            InfoToggle(title: "Low refresh", isOn: $lowRefreshEnabled,
+                                       info: ["Sync in the background every hour instead of every 15 minutes, whatever the strap's charge — fewer reconnections is the biggest saving on a WHOOP 4.0. Nothing is lost: the strap banks everything and hands it over in larger batches. Pull to sync still runs straight away, and live heart rate is untouched."])
                                 .onChangeCompat(of: lowRefreshEnabled) { _ in model.applyPowerSaving() }
-                                Text("Sync in the background every hour instead of every 15 minutes, whatever the strap's charge — fewer reconnections is the biggest saving on a WHOOP 4.0. Nothing is lost: the strap banks everything and hands it over in larger batches. Pull to sync still runs straight away, and live heart rate is untouched.")
-                                    .font(StrandFont.caption)
-                                    .foregroundStyle(StrandPalette.textTertiary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
                             .padding(NoopMetrics.cardPadding)
                         }
                     }
                 }
 
-                Text("The strap keeps banking data on its own, so nothing is lost — NOOP just talks to it less often to help it last until you can charge it.")
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 4)
             }
         }
     }

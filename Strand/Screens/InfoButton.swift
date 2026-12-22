@@ -13,6 +13,8 @@ struct InfoButton: View {
 
     let title: LocalizedStringKey
     let items: [Item]
+    /// Plain text under the title, for a sheet about one thing.
+    var paragraphs: [LocalizedStringKey] = []
     @State private var shown = false
 
     var body: some View {
@@ -28,18 +30,56 @@ struct InfoButton: View {
         .padding(-12)
         .accessibilityLabel(Text("About"))
         .accessibilityHint(Text(title))
-        .sheet(isPresented: $shown) { InfoSheet(title: title, items: items) }
+        .sheet(isPresented: $shown) { InfoSheet(title: title, items: items, paragraphs: paragraphs) }
+    }
+}
+
+extension InfoButton {
+    /// For a sheet about one thing: its title and what there is to know.
+    init(_ title: LocalizedStringKey, _ paragraphs: [LocalizedStringKey]) {
+        self.init(title: title, items: [], paragraphs: paragraphs)
+    }
+}
+
+/// A switch with its explanation behind the "i", so a page of switches stays short.
+struct InfoToggle: View {
+    let title: LocalizedStringKey
+    @Binding var isOn: Bool
+    /// False greys out the switch only. The explanation stays reachable.
+    var enabled = true
+    var info: [LocalizedStringKey] = []
+
+    var body: some View {
+        HStack(spacing: NoopMetrics.space2) {
+            Text(title)
+                .font(StrandFont.body)
+                .foregroundStyle(enabled ? StrandPalette.textPrimary : StrandPalette.textTertiary)
+                .fixedSize(horizontal: false, vertical: true)
+            if !info.isEmpty { InfoButton(title, info) }
+            Spacer(minLength: NoopMetrics.space2)
+            Toggle(title, isOn: $isOn)
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .tint(StrandPalette.accent)
+                .disabled(!enabled)
+        }
+        .frame(minHeight: NoopButtonMetrics.minHitTarget)
     }
 }
 
 private struct InfoSheet: View {
     let title: LocalizedStringKey
     let items: [InfoButton.Item]
+    let paragraphs: [LocalizedStringKey]
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         ScreenScaffold(title: title, isSheet: true, onClose: { dismiss() }) {
             VStack(alignment: .leading, spacing: NoopMetrics.space5) {
+                ForEach(paragraphs.indices, id: \.self) { index in
+                    Text(paragraphs[index]).font(StrandFont.body).foregroundStyle(StrandPalette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 ForEach(items) { item in
                     HStack(alignment: .top, spacing: NoopMetrics.space4) {
                         Image(icon: item.symbol)

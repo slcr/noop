@@ -10583,64 +10583,6 @@
         }
       }
     },
-    "How NOOP behaves while it pulls stored history from your strap.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wie sich NOOP verhält, während es gespeicherte Daten von deinem Strap abruft."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cómo se comporta NOOP mientras descarga el historial guardado de tu pulsera."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le comportement de NOOP pendant qu'il récupère l'historique enregistré de votre bracelet."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Come si comporta NOOP mentre scarica la cronologia salvata dalla fascia."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Como o NOOP se comporta enquanto transfere o histórico guardado da sua pulseira."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Как ведёт себя NOOP, пока загружает сохранённую историю с браслета."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "NOOP 从手环读取已存储的历史数据时的行为。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "NOOP 從手環讀取已儲存的歷史資料時的行為。"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jak NOOP działa podczas pobierania zapisanej historii z paska."
-          }
-        }
-      }
-    },
     "Keep screen on while syncing": {
       "localizations": {
         "de": {
@@ -10869,64 +10811,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pobierz teraz do NOOP zapisaną historię z paska WHOOP."
-          }
-        }
-      }
-    },
-    "Stops the screen locking while your strap's history syncs": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verhindert, dass sich der Bildschirm sperrt, während der Verlauf deines Straps synchronisiert wird"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Evita que la pantalla se bloquee mientras se sincroniza el historial de tu pulsera"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Empêche l'écran de se verrouiller pendant la synchronisation de l'historique de votre bracelet"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impedisce il blocco dello schermo mentre si sincronizza la cronologia della fascia"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impede o bloqueio do ecrã enquanto o histórico da pulseira é sincronizado"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не даёт экрану заблокироваться, пока синхронизируется история браслета"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "手环历史数据同步期间防止屏幕锁定"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "手環歷史資料同步期間防止螢幕鎖定"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zapobiega blokadzie ekranu podczas synchronizacji historii paska"
           }
         }
       }
@@ -56875,64 +56759,6 @@
         }
       }
     },
-    "Adds a water-log card to your dashboard": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fügt deinem Dashboard eine Wasserprotokoll-Karte hinzu"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Añade una tarjeta de registro de agua a tu panel"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ajoute une carte de suivi de l'eau à votre tableau de bord"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aggiunge una scheda registro acqua alla tua dashboard"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adiciona um cartão de registo de água ao teu painel"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Добавляет карточку журнала воды на панель"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在你的仪表盘上添加一张水分记录卡"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在你的儀表板上新增一張水分記錄卡"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dodaje kartę rejestrującą wodę do pulpitu nawigacyjnego"
-          }
-        }
-      }
-    },
     "Adjust amount": {
       "localizations": {
         "de": {
@@ -75988,64 +75814,6 @@
         }
       }
     },
-    "Charge, Effort and Rest (and how they differ from WHOOP).": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Energie, Belastung und Erholung (und wie sie sich von WHOOP unterscheiden)."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Carga, Esfuerzo y Descanso (y en qué se diferencian de WHOOP)."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Charge, Effort et Repos (et en quoi ils diffèrent de WHOOP)."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Carica, sforzo e riposo, e in che cosa differiscono da WHOOP."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Carga, Esforço e Descanso (e como diferem do WHOOP)."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Заряд, Усилие и Отдых (и чем они отличаются от WHOOP)."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "能量、消耗和休息，以及它们与 WHOOP 的区别。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "能量、消耗和休息，以及它們與 WHOOP 的區別。"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Energia, Wysiłek i Odpoczynek (oraz czym różnią się od WHOOP)."
-          }
-        }
-      }
-    },
     "Charge, Effort and Rest are scored on your own device from your strap data. Charge needs about four nights of sleep to learn your baseline (that's \"Calibrating\", counted as nights of 4 on the ring), and keeps sharpening over your first couple of weeks. On a WHOOP 5 or MG the strap banks little history, so that count can sit at 0 of 4 until you have worn it across a few nights. That's the strap's sync limit, not a fault. Before there's a number, NOOP shows what it can without faking one.": {
       "localizations": {
         "de": {
@@ -89354,64 +89122,6 @@
         }
       }
     },
-    "Device, iOS build, Data Protection and sideload status, for bug reports.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gerät, iOS-Build, Data-Protection- und Sideload-Status, für Fehlerberichte."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dispositivo, versión de iOS, Protección de datos y estado de sideload, para informes de errores."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Appareil, build iOS, état de la protection des données et du sideload, pour les rapports de bug."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dispositivo, build iOS, protezione dati e stato di sideload, per le segnalazioni di bug."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dispositivo, versão do iOS, proteção de dados e estado do sideload, para relatórios de erros."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Устройство, сборка iOS, статус защиты данных и способ установки приложения — для отчётов об ошибках."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "设备、iOS 构建版本、数据保护和旁加载状态，用于错误报告。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "裝置、iOS 建置版本、資料保護和側載狀態，用於錯誤報告。"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Urządzenie, kompilacja iOS, ochrona danych i stan ładowania bocznego, aby uzyskać raporty o błędach."
-          }
-        }
-      }
-    },
     "Device-config read probe (#103 RE)": {
       "localizations": {
         "de": {
@@ -101821,64 +101531,6 @@
         }
       }
     },
-    "For a WHOOP 4.0, which sends no step count: NOOP estimates steps from motion, calibrated to your phone. Tap to see how close it is and adjust it.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Für ein WHOOP 4.0, das keine Schrittzahl sendet: NOOP schätzt Schritte aus Bewegung, kalibriert an deinem Telefon. Tippe, um zu sehen, wie nah es dran ist, und passe es an."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Para una WHOOP 4.0, que no envía recuento de pasos: NOOP estima los pasos a partir del movimiento, calibrado con tu teléfono. Toca para ver qué tan preciso es y ajustarlo."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pour un WHOOP 4.0, qui n'envoie pas de nombre de pas : NOOP estime les pas à partir du mouvement, calibré sur votre téléphone. Touchez pour voir à quel point c'est proche et l'ajuster."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Per un WHOOP 4.0, che non invia il conteggio dei passi: NOOP stima i passi dal movimento, calibrato sul tuo telefono. Tocca per vedere quanto è preciso e regolarlo."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Para um WHOOP 4.0, que não envia contagem de passos: o NOOP estima os passos do movimento, calibrados para o teu telemóvel. Toque para ver o quão próximo está e ajuste-o."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Для WHOOP 4.0, который не передаёт количество шагов: NOOP оценивает шаги по данным движения, откалиброванным по вашему телефону. Нажмите, чтобы увидеть точность и настроить её."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "对于不发送步数的 WHOOP 4.0：NOOP 会根据运动来估算步数，并以你的手机进行校准。点击查看它有多接近，并进行调整。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "對於不發送步數的 WHOOP 4.0：NOOP 會根據運動來估算步數，並以你的手機進行校準。點擊查看它有多接近，並進行調整。"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "W przypadku WHOOP 4.0, który nie wysyła liczby kroków: NOOP szacuje kroki na podstawie ruchu, skalibrowanego do Twojego telefonu. Kliknij, aby zobaczyć, jak blisko jest, i dostosuj go."
-          }
-        }
-      }
-    },
     "Force-quit the official WHOOP app first, or pairing may fail.": {
       "localizations": {
         "de": {
@@ -103525,64 +103177,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Przygotowanie urządzeń"
-          }
-        }
-      }
-    },
-    "GitHub: code, releases and issues.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "GitHub: Code, Releases und Issues."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "GitHub: código, versiones e issues."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "GitHub : code, versions et tickets."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "GitHub, codice, release e issue."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "GitHub: código, releases e problemas."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "GitHub: код, релизы и обращения."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "GitHub，代码、发布和 issue。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "GitHub，程式碼、發布和 issue。"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "GitHub: kod, wydania i problemy."
           }
         }
       }
@@ -145982,64 +145576,6 @@
         }
       }
     },
-    "Offers to save a workout when it spots sustained elevated heart rate": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bietet an, ein Workout zu speichern, wenn anhaltend erhöhte Herzfrequenz erkannt wird"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ofrece guardar un entrenamiento cuando detecta frecuencia cardíaca elevada sostenida"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Propose d'enregistrer un entraînement lorsqu'il détecte une fréquence cardiaque élevée soutenue"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Propone di salvare un allenamento quando rileva una frequenza cardiaca elevata e prolungata"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oferece-se para guardar um treino quando deteta frequência cardíaca elevada sustentada"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Предлагает сохранить тренировку при устойчиво повышенном пульсе"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "当它发现持续升高的心率时，会建议保存一次锻炼"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "當它發現持續升高的心率時，會建議保存一次鍛鍊"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oferuje zapisanie treningu, gdy wykryje utrzymujące się podwyższone tętno"
-          }
-        }
-      }
-    },
     "Offline": {
       "localizations": {
         "de": {
@@ -166387,64 +165923,6 @@
         }
       }
     },
-    "Restarts the roughly 4-night build-up for Charge and your HRV baseline from tonight. Use it if a bad first week set your baseline off. Your history stays.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Startet den etwa 4-nächtigen Aufbau für Energie und deine HRV-Basislinie ab heute Nacht neu. Nutze es, wenn eine schlechte erste Woche deine Basislinie verzerrt hat. Dein Verlauf bleibt."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reinicia desde esta noche la acumulación de unas 4 noches para la Carga y tu línea base de VFC. Úsalo si una mala primera semana desajustó tu línea base. Tu historial se conserva."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Relance la montée en charge d'environ 4 nuits pour la Charge et votre ligne de base de VFC à partir de cette nuit. Utilisez cette option si une mauvaise première semaine a faussé votre ligne de base. Votre historique reste intact."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Riavvia da stanotte la costruzione di circa 4 notti per la carica e la tua linea di base HRV. Usalo se una prima settimana storta ha sballato la tua linea di base. La tua cronologia resta."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reinicia a acumulação de aproximadamente 4 noites para Carga e a tua linha de base de HRV a partir desta noite. Usa-o se uma má primeira semana prejudicar a tua linha de base. A tua histórico permanece."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Перезапускает примерно 4-дневное накопление данных для Заряда и вашей нормы ВСР начиная с сегодняшней ночи. Используйте, если неудачная первая неделя сбила вашу норму. История сохраняется."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "从今晚起，重新开始能量和你 HRV 基线大约 4 晚的构建过程。如果糟糕的第一周使你的基线出现偏差，可以使用它。你的历史会保留。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "從今晚起，重新開始能量和你 HRV 基線大約 4 晚的建立過程。如果糟糕的第一週使你的基線出現偏差，可以使用它。你的歷史會保留。"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uruchamia ponownie około 4-dniowe tworzenie Energia i linii bazowej HRV z dzisiejszego wieczoru. Użyj go, jeśli zły pierwszy tydzień zaburzy Twoją linię bazową. Twoja historia zostaje."
-          }
-        }
-      }
-    },
     "Resting HR": {
       "localizations": {
         "de": {
@@ -178539,64 +178017,6 @@
         }
       }
     },
-    "Sleep sorting, scores, recording, and where your numbers come from.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schlaf-Einsortierung, Werte, Aufzeichnung und woher deine Zahlen kommen."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clasificación del sueño, puntuaciones, registro y de dónde vienen tus números."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Classement du sommeil, scores, enregistrement, et d'où viennent vos chiffres."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ordinamento del sonno, punteggi, registrazione e da dove vengono i tuoi numeri."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Classificação do sono, pontuações, gravação e de onde vêm os teus números."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сортировка сна, оценки, запись и то, откуда берутся ваши данные."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "睡眠分类、评分、录制，以及你的数字来自何处。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "睡眠分類、評分、錄製，以及你的數字來自何處。"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sortowanie snu, wyniki, nagrywanie i skąd pochodzą Twoje liczby."
-          }
-        }
-      }
-    },
     "Sleep stage breakdown: deep %lld percent, light %lld percent, REM %lld percent, awake %lld percent": {
       "localizations": {
         "de": {
@@ -183759,64 +183179,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Przestaje odczytywać fazę cyklu na podstawie nocnej temperatury. W każdej chwili możesz włączyć tę funkcję ponownie tutaj."
-          }
-        }
-      }
-    },
-    "Stops the screen dimming while a workout is recording": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verhindert das Abdunkeln des Bildschirms, während ein Workout aufgezeichnet wird"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Evita que la pantalla se atenúe mientras se registra un entrenamiento"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Empêche l'écran de s'assombrir pendant l'enregistrement d'un entraînement"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impedisce l'attenuazione dello schermo mentre un allenamento è in registrazione"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Interrompe o escurecimento do ecrã enquanto um treino está a ser gravado"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не даёт экрану гаснуть во время записи тренировки"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在锻炼录制期间阻止屏幕变暗"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在鍛鍊錄製期間阻止螢幕變暗"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zatrzymuje przyciemnianie ekranu podczas nagrywania treningu"
           }
         }
       }
@@ -200965,64 +200327,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Używać"
-          }
-        }
-      }
-    },
-    "Use NOOP with just an Apple Watch. What it's great at, and where it's lighter than a strap.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nutze NOOP nur mit einer Apple Watch. Worin sie großartig ist und wo sie leichter ist als ein Strap."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usa NOOP solo con un Apple Watch. En qué destaca y dónde es más limitado que una pulsera."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Utilisez NOOP avec seulement une Apple Watch. Ce en quoi elle excelle, et où elle est plus légère qu'un bracelet."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usa NOOP solo con un Apple Watch. In cosa è eccellente, e dove è più debole rispetto a una fascia."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Utilize o NOOP com apenas um Apple Watch. Em que é ótimo e em que é mais leve que uma bracelete."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Используйте NOOP только с Apple Watch. В чём они хороши, а где уступают браслету."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "仅用一块 Apple Watch 使用 NOOP。它擅长什么，以及在哪些方面比手环更薄弱。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "僅用一塊 Apple Watch 使用 NOOP。它擅長什麼，以及在哪些方面比手環更薄弱。"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Używaj NOOP tylko z Apple Watch. W czym jest świetny, a w czym jest lżejszy od paska."
           }
         }
       }
@@ -262191,64 +261495,6 @@
         }
       }
     },
-    "Choose when your strap records HRV and which part of the night counts.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lege fest, wann dein Strap HRV aufzeichnet und welcher Teil der Nacht zählt."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Elige cuándo registra la HRV tu pulsera y qué parte de la noche cuenta."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choisissez quand votre bracelet enregistre la HRV et quelle partie de la nuit compte."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scegli quando la fascia registra l'HRV e quale parte della notte conta."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escolhe quando a pulseira regista a HRV e que parte da noite conta."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Выберите, когда браслет записывает HRV и какая часть ночи учитывается."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "选择手环何时记录 HRV，以及计算夜间的哪一段。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "選擇手環何時記錄 HRV，以及計算夜間的哪一段。"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wybierz, kiedy pasek zapisuje HRV i która część nocy się liczy."
-          }
-        }
-      }
-    },
     "Live Sessions": {
       "localizations": {
         "de": {
@@ -262535,64 +261781,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wibracje paska przy połączeniach"
-          }
-        }
-      }
-    },
-    "Buzzes your strap while a call is ringing": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dein Strap vibriert, solange ein Anruf klingelt"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu pulsera vibra mientras suena una llamada"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Votre bracelet vibre tant qu'un appel sonne"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La fascia vibra mentre squilla una chiamata"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A pulseira vibra enquanto uma chamada toca"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Браслет вибрирует, пока звонит телефон"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "来电响铃时手环会振动"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "來電響鈴時手環會振動"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pasek wibruje, gdy dzwoni telefon"
           }
         }
       }
@@ -263293,64 +262481,6 @@
         }
       }
     },
-    "Tap a tile to try it. The app changes right away.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tippe auf eine Kachel, um sie auszuprobieren. Die App ändert sich sofort."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toca una opción para probarla. La app cambia al instante."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Touchez une vignette pour l’essayer. L’app change aussitôt."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tocca un riquadro per provarlo. L’app cambia subito."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toca num mosaico para o experimentar. A app muda de imediato."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Нажмите на плитку, чтобы попробовать. Приложение изменится сразу."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "轻点一个选项即可试用，应用会立即改变。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "點一下選項即可試用，App 會立即改變。"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stuknij kafelek, aby go wypróbować. Aplikacja zmieni się od razu."
-          }
-        }
-      }
-    },
     "Only the drawing changes. Your numbers stay the same.": {
       "localizations": {
         "de": {
@@ -263695,64 +262825,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dodaje do ekranu Dzisiaj przycisk startu treningów z prowadzeniem. Pasek wibruje tylko wtedy, gdy tętno wyjdzie poza zakres odpowiedni do dzisiejszej Energii."
-          }
-        }
-      }
-    },
-    "Turn on what you use. The sample below each switch shows what it adds.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schalte ein, was du nutzt. Darunter siehst du, was jeweils dazukommt."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Activa lo que uses. Debajo verás qué añade cada opción."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Activez ce que vous utilisez. Un aperçu montre ce que chaque option ajoute."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Attiva ciò che usi. Sotto vedi cosa aggiunge ogni opzione."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ativa o que usas. Por baixo vês o que cada opção acrescenta."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Включите то, чем пользуетесь. Ниже показано, что добавляет каждый пункт."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "打开你需要的功能，下方会显示各项添加的内容。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "開啟你需要的功能，下方會顯示各項新增的內容。"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Włącz to, z czego korzystasz. Poniżej widać, co dodaje każda opcja."
           }
         }
       }
@@ -283518,6 +282590,180 @@
           "stringUnit": {
             "state": "translated",
             "value": "也會用於「今天」頁面的問候語。僅當教練可以使用你的資料時，才會傳送給你的 AI 供應商，並且不會包含在備份中。"
+          }
+        }
+      }
+    },
+    "Custom background": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigener Hintergrund"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fondo personalizado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrière-plan personnalisé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sfondo personalizzato"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Własne tło"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fundo personalizado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Свой фон"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自定义背景"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自訂背景"
+          }
+        }
+      }
+    },
+    "The file is not encrypted. Keep it somewhere you trust.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Datei ist nicht verschlüsselt. Bewahre sie an einem Ort auf, dem du vertraust."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El archivo no está cifrado. Guárdalo en un lugar de confianza."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le fichier n’est pas chiffré. Garde-le dans un endroit de confiance."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il file non è cifrato. Conservalo in un posto di cui ti fidi."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plik nie jest zaszyfrowany. Przechowuj go w miejscu, któremu ufasz."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O ficheiro não está encriptado. Guarda-o num local em que confies."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл не зашифрован. Храните его в надёжном месте."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文件未加密。请将它保存在你信任的地方。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "檔案未加密。請將它存放在你信任的地方。"
+          }
+        }
+      }
+    },
+    "Sends your scores, workouts and equipment to your AI provider.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schickt deine Werte, Workouts und Trainingsgeräte an deinen KI-Anbieter."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envía tus puntuaciones, entrenamientos y equipamiento a tu proveedor de IA."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoie tes scores, tes séances et ton équipement à ton fournisseur d’IA."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invia punteggi, allenamenti e attrezzatura al tuo fornitore di IA."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wysyła twoje wyniki, treningi i sprzęt do dostawcy AI."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envia as tuas pontuações, treinos e equipamento ao teu fornecedor de IA."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправляет ваши показатели, тренировки и список оборудования поставщику ИИ."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会将你的评分、训练和器材信息发送给你的 AI 提供商。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "會將你的評分、訓練和器材資訊傳送給你的 AI 供應商。"
           }
         }
       }

@@ -194,6 +194,18 @@ struct ChatBubbleShape: Shape {
     }
 }
 
+extension AICoachEngine {
+    /// Where a question goes and when.
+    var privacyTexts: [LocalizedStringKey] {
+        [provider == .custom
+            ? "Coach talks only to the server URL you set. Point it at a local model (Ollama, LM Studio, llama.cpp) to keep everything on your own machine."
+            : "This is the only feature that leaves \(Platform.deviceNounPhrase). It sends a summary of your metrics to \(provider.displayName) using your own key.",
+         automaticNotes
+            ? "Nothing is sent until you ask. If you let the coach use your data, some pages also ask for a short note once a day. You can turn that off in the coach’s settings."
+            : "Nothing is sent until you ask."]
+    }
+}
+
 /// What leaves the device, and when.
 struct CoachPrivacyNote: View {
     @EnvironmentObject private var coach: AICoachEngine
@@ -201,12 +213,7 @@ struct CoachPrivacyNote: View {
     var body: some View {
         Label {
             VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-                Text(coach.provider == .custom
-                     ? "Coach talks only to the server URL you set. Point it at a local model (Ollama, LM Studio, llama.cpp) to keep everything on your own machine."
-                     : "This is the only feature that leaves \(Platform.deviceNounPhrase). It sends a summary of your metrics to \(coach.provider.displayName) using your own key.")
-                Text(coach.automaticNotes
-                     ? "Nothing is sent until you ask. If you let the coach use your data, some pages also ask for a short note once a day. You can turn that off in the coach’s settings."
-                     : "Nothing is sent until you ask.")
+                ForEach(coach.privacyTexts.indices, id: \.self) { Text(coach.privacyTexts[$0]) }
             }
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
