@@ -1253,8 +1253,9 @@ public final class BLEManager: NSObject, ObservableObject {
         // #1539: the bond-loop pause suppresses this by default, but the paused paths deliberately opt in —
         // a parked, timeout-free connect is what lets that pause end without the user.
         guard whilePausedForBondLoop || !autoReconnectPausedForBondLoop else { return }
-        guard central.state == .poweredOn else {
-            log("Standing reconnect deferred — Bluetooth not powered on (state=\(central.state.rawValue))")
+        // No central under tests (`TestHost`).
+        guard central?.state == .poweredOn else {
+            log("Standing reconnect deferred — Bluetooth not powered on (state=\(central?.state.rawValue ?? 0))")
             return
         }
         // Resolve the target: the held peripheral if it's the pinned strap, else retrieve the pinned UUID.
@@ -1445,11 +1446,11 @@ public final class BLEManager: NSObject, ObservableObject {
         // iOS background state preservation/restoration: the restore identifier is what makes
         // CoreBluetooth relaunch the app into the background and deliver willRestoreState after
         // a suspend-then-jettison. Without it, willRestoreState is never called.
-        central = CBCentralManager(delegate: self, queue: .main,
+        central = TestHost.central(delegate: self, queue: .main,
                                    options: [CBCentralManagerOptionRestoreIdentifierKey: BLEManager.restoreID])
         #else
         // Strand (macOS desktop): no state-restoration identifier (iOS background feature).
-        central = CBCentralManager(delegate: self, queue: .main)
+        central = TestHost.central(delegate: self, queue: .main)
         #endif
         // Strap-as-clock: an incoming EVENT packet kicks a rate-limited catch-up sync.
         router.onSyncTrigger = { [weak self] in
@@ -1684,11 +1685,11 @@ public final class BLEManager: NSObject, ObservableObject {
         // Restore identifier + background-capable central (mirrors the production initializer
         // so a restored manager matches by identifier; only exercised by tests/previews).
         #if os(iOS)
-        central = CBCentralManager(delegate: self, queue: .main,
+        central = TestHost.central(delegate: self, queue: .main,
                                    options: [CBCentralManagerOptionRestoreIdentifierKey: BLEManager.restoreID])
         #else
         // Strand (macOS desktop): no state-restoration identifier (iOS background feature).
-        central = CBCentralManager(delegate: self, queue: .main)
+        central = TestHost.central(delegate: self, queue: .main)
         #endif
         // Strap-as-clock: an incoming EVENT packet kicks a rate-limited catch-up sync.
         router.onSyncTrigger = { [weak self] in

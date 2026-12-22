@@ -1468,14 +1468,14 @@ public final class OuraLiveSource: NSObject, ObservableObject {
         // (feedsLive == false, deviceId "scan-preview") must NOT restore, and two centrals may never share one
         // restore identifier, so it is deliberately excluded. Mirrors the WHOOP central in BLEManager.
         if feedsLive && !deviceId.isEmpty {
-            self.central = CBCentralManager(delegate: self, queue: nil,
+            self.central = TestHost.central(delegate: self, queue: nil,
                                             options: [CBCentralManagerOptionRestoreIdentifierKey: Self.restoreID])
         } else {
-            self.central = CBCentralManager(delegate: self, queue: nil)
+            self.central = TestHost.central(delegate: self, queue: nil)
         }
         #else
         // Strand (macOS desktop): no state-restoration identifier (iOS background feature).
-        self.central = CBCentralManager(delegate: self, queue: nil)
+        self.central = TestHost.central(delegate: self, queue: nil)
         #endif
         installScreenStateObservers()
         seedScreenOffFromLaunchState()

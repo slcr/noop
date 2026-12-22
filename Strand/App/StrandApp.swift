@@ -2,7 +2,24 @@ import SwiftUI
 import StrandDesign
 import UserNotifications
 
+/// Under `xcodebuild test` the app is only the process the tests run in, so it starts without a window, a Dock icon,
+/// a menu-bar item or the strap connection.
 @main
+enum Launcher {
+    static func main() {
+        if TestHost.isActive {
+            TestHostApp.main()
+        } else {
+            StrandApp.main()
+        }
+    }
+}
+
+private struct TestHostApp: App {
+    init() { NSApplication.shared.setActivationPolicy(.prohibited) }
+    var body: some Scene { Settings { EmptyView() } }
+}
+
 struct StrandApp: App {
     init() {
         // #1008: pin the pre-change Overnight-only default for existing installs before

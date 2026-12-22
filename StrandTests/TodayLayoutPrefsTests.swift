@@ -97,7 +97,7 @@ final class TodayLayoutPrefsTests: XCTestCase {
         // Pin the exact wire strings.
         XCTAssertEqual(
             raws,
-            ["hero", "liveSession", "synthesis", "keyMetrics", "workouts", "heartRate", "recoveryVitals", "yourCards", "menstrualCycle", "journal", "addedCards"]
+            ["hero", "liveSession", "synthesis", "keyMetrics", "workouts", "heartRate", "recoveryVitals", "yourCards", "menstrualCycle", "journal", "streak", "addedCards"]
         )
     }
 

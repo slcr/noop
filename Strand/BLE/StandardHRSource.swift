@@ -157,7 +157,7 @@ public final class StandardHRSource: NSObject, ObservableObject {
         self.polarDebug = polarDebug
         super.init()
         // Dedicated queue-less central → callbacks arrive on the main queue, matching @MainActor.
-        self.central = CBCentralManager(delegate: self, queue: nil)
+        self.central = TestHost.central(delegate: self, queue: nil)
     }
 
     // MARK: - Scanning

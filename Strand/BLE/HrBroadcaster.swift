@@ -88,6 +88,7 @@ public final class HrBroadcaster: NSObject, ObservableObject {
     public func start() {
         wantAdvertising = true
         statusNote = nil
+        guard !TestHost.isActive else { return }
         if manager == nil {
             // Queue-less manager → delegate callbacks arrive on the main queue, matching @MainActor.
             manager = CBPeripheralManager(delegate: self, queue: nil)

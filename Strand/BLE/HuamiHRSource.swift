@@ -101,7 +101,7 @@ public final class HuamiHRSource: NSObject, ObservableObject {
         self.onBattery = onBattery
         self.feedsLive = feedsLive
         super.init()
-        self.central = CBCentralManager(delegate: self, queue: nil)
+        self.central = TestHost.central(delegate: self, queue: nil)
     }
 
     // MARK: - Scanning
