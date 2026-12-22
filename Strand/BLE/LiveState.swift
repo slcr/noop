@@ -783,12 +783,29 @@ public final class LiveState: ObservableObject {
         batterySamples.removeAll()
     }
 
+    /// The two ways a WHOOP delivers its live beats.
+    public enum LiveRRChannel: Sendable { case standard, realtime }
+
+    /// Longer than a few missed beats, so a gap on the standard profile does not let the delayed copy in.
+    static let standardRRSilence: Duration = .seconds(10)
+    private var lastStandardRRAt: ContinuousClock.Instant?
+
     /// Single funnel for R-R intervals from EITHER source (the standard 0x2A37 profile in BLEManager,
     /// the REALTIME_DATA frame in FrameRouter). Updates the fresh-packet `rr` AND appends the valid
     /// intervals onto the bounded `rrRecent` rolling buffer so the Live console can show a moving
     /// strip. Non-positive sentinels (a strap "no interval this beat" placeholder) are dropped from the
     /// rolling buffer. `recentLimit` caps the buffer; the oldest intervals fall off first.
-    public func setRRIntervals(_ intervals: [Int], recentLimit: Int = 60) {
+    ///
+    /// A WHOOP 5 streaming realtime sends every beat on BOTH, the realtime copy about a second later. Only one
+    /// may feed the live beats, or a reading counts each beat twice: the standard profile, with realtime
+    /// stepping in once that one has been silent for `standardRRSilence`.
+    public func setRRIntervals(_ intervals: [Int], from channel: LiveRRChannel = .standard,
+                               recentLimit: Int = 60, at now: ContinuousClock.Instant = .now) {
+        switch channel {
+        case .standard: lastStandardRRAt = now
+        case .realtime:
+            if let last = lastStandardRRAt, now - last < Self.standardRRSilence { return }
+        }
         rr = intervals
         rrSeq += 1
         let valid = intervals.filter { $0 > 0 }
