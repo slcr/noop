@@ -3,12 +3,13 @@ import StrandDesign
 import StrandAnalytics
 import WhoopStore
 
-// A month at a glance: every day's Charge, Effort and Rest as rings, which days had a workout and which are
-// planned, and the personal goals above it.
+// A month at a glance: every day coloured by one score (Charge, Effort or Rest), which days had a workout and
+// which are planned, and the personal goals above it. Opening a day shows all three scores.
 
 struct CalendarView: View {
     @EnvironmentObject private var repo: Repository
 
+    @AppStorage("calendar.score") private var score = CalendarScore.charge
     @State private var month = CalendarMonth.start(of: Date())
     @State private var rest: [String: Double] = [:]
     @State private var workouts: [String: [WorkoutRow]] = [:]
@@ -28,7 +29,6 @@ struct CalendarView: View {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 GoalsCard(goals: goals) { editingGoals = true }
                 monthCard(byDay)
-                legend
             }
         }
         .task(id: repo.refreshSeq) { await load() }
@@ -45,7 +45,7 @@ struct CalendarView: View {
     private func monthCard(_ byDay: [String: DailyMetric]) -> some View {
         let today = CalendarMonth.calendar.startOfDay(for: Date())
         return NoopCard {
-            VStack(spacing: 14) {
+            VStack(spacing: 16) {
                 HStack {
                     step("chevron.left", by: -1, label: "Previous month")
                     Spacer()
@@ -55,7 +55,8 @@ struct CalendarView: View {
                     Spacer()
                     step("chevron.right", by: 1, label: "Next month")
                 }
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 7), spacing: 8) {
+                SegmentedPillControl(CalendarScore.allCases, selection: $score, fillsAvailableWidth: true) { $0.label }
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 7), spacing: 6) {
                     ForEach(PlanWeekdays.ordered(), id: \.self) { day in
                         Text(PlanWeekdays.letter(day))
                             .font(StrandFont.caption)
@@ -70,6 +71,7 @@ struct CalendarView: View {
                         }
                     }
                 }
+                legend
             }
         }
     }
@@ -93,28 +95,37 @@ struct CalendarView: View {
         let isToday = date == today
         let trained = !(workouts[key] ?? []).isEmpty
         let isPlanned = !planned(on: date).isEmpty
+        let level = score.value(metric, rest: rest[key]).map(score.level)
+        let ink = date > today || (level == nil && !isToday) ? StrandPalette.textTertiary
+            : level.map(score.steps.ink) ?? StrandPalette.textPrimary
+        let tile = RoundedRectangle(cornerRadius: 12, style: .continuous)
         return Button { opened = OpenedDay(date: date) } label: {
-            VStack(spacing: 4) {
-                ZStack {
-                    if date <= today {
-                        DayRings(charge: metric?.recovery, effort: metric?.strain, rest: rest[key])
-                    }
-                    Text(verbatim: "\(CalendarMonth.calendar.component(.day, from: date))")
-                        .font(StrandFont.caption.weight(isToday ? .bold : .regular))
-                        .monospacedDigit()
-                        .foregroundStyle(isToday ? StrandPalette.accent
-                                         : date > today ? StrandPalette.textTertiary : StrandPalette.textPrimary)
+            ZStack {
+                Color.clear   // keeps a future day, which has no tile, as large as the others
+                if date <= today {
+                    tile.fill(level.map(score.steps.fill) ?? StrandPalette.surfaceInset)
                 }
-                .frame(width: 42, height: 42)
-                ZStack {
-                    if trained {
-                        Circle().fill(StrandPalette.effortColor)
-                    } else if isPlanned {
-                        Circle().strokeBorder(StrandPalette.effortColor, lineWidth: 1.5)
-                    }
+                if isToday {
+                    tile.inset(by: -2.5).strokeBorder(StrandPalette.textPrimary, lineWidth: 1.5)
                 }
-                .frame(width: 7, height: 7)
+                Text(verbatim: "\(CalendarMonth.calendar.component(.day, from: date))")
+                    .font(StrandFont.caption.weight(isToday ? .bold : .medium))
+                    .monospacedDigit()
+                    .foregroundStyle(ink)
             }
+            .overlay(alignment: .bottom) {
+                Group {
+                    if trained {
+                        Circle().fill(ink)
+                    } else if isPlanned {
+                        Circle().strokeBorder(date > today ? StrandPalette.effortColor : ink, lineWidth: 1.5)
+                    }
+                }
+                .frame(width: 5, height: 5)
+                .padding(.bottom, 5)
+            }
+            .aspectRatio(1, contentMode: .fit)
+            .frame(maxWidth: 52)
             .frame(maxWidth: .infinity)
             .contentShape(Rectangle())
         }
@@ -136,20 +147,48 @@ struct CalendarView: View {
     }
 
     private var legend: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 12, alignment: .leading)],
-                  alignment: .leading, spacing: 8) {
-            key("Charge", Circle().strokeBorder(ScoreRamp.recovery.tip, lineWidth: 2.5))
-            key("Effort", Circle().strokeBorder(ScoreRamp.effort.tip, lineWidth: 2.5))
-            key("Rest", Circle().strokeBorder(ScoreRamp.rest.tip, lineWidth: 2.5))
-            key("Workout", Circle().fill(StrandPalette.effortColor))
-            key("Workout planned", Circle().strokeBorder(StrandPalette.effortColor, lineWidth: 1.5))
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                scale
+                Spacer(minLength: 0)
+                marks
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                scale
+                marks
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .font(StrandFont.caption)
+        .foregroundStyle(StrandPalette.textSecondary)
+        .accessibilityHidden(true)
+    }
+
+    private var scale: some View {
+        HStack(spacing: 4) {
+            Text("Low").padding(.trailing, 2)
+            ForEach(0..<4, id: \.self) { level in
+                RoundedRectangle(cornerRadius: 3.5, style: .continuous)
+                    .fill(score.steps.fill(level))
+                    .frame(width: 12, height: 12)
+            }
+            Text("High").padding(.leading, 2)
+        }
+        .fixedSize()
+    }
+
+    private var marks: some View {
+        HStack(spacing: 12) {
+            key("Workout", Circle().fill(StrandPalette.textPrimary))
+            key("Planned", Circle().strokeBorder(StrandPalette.effortColor, lineWidth: 1.5))
+        }
+        .fixedSize()
     }
 
     private func key(_ label: LocalizedStringKey, _ mark: some View) -> some View {
-        HStack(spacing: 6) {
-            mark.frame(width: 10, height: 10)
-            Text(label).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+        HStack(spacing: 5) {
+            mark.frame(width: 6, height: 6)
+            Text(label)
         }
     }
 
@@ -172,6 +211,47 @@ struct CalendarView: View {
             programs = (try? await store.liftPrograms(deviceId: repo.deviceId)) ?? []
         }
         goals = await snapshot.goals
+    }
+}
+
+/// The score that colours the month, in four steps from low to high.
+enum CalendarScore: String, CaseIterable {
+    case charge, effort, rest
+
+    var label: String {
+        switch self {
+        case .charge: return String(localized: "Charge")
+        case .effort: return String(localized: "Effort")
+        case .rest: return String(localized: "Rest")
+        }
+    }
+
+    func value(_ metric: DailyMetric?, rest: Double?) -> Double? {
+        switch self {
+        case .charge: return metric?.recovery
+        case .effort: return metric?.strain
+        case .rest: return rest
+        }
+    }
+
+    /// 0 (low) to 3 (high). Charge steps where its ring changes colour. Rest sits high on most nights, so its
+    /// steps do too.
+    func level(_ value: Double) -> Int {
+        let steps: [Double]
+        switch self {
+        case .charge: steps = [ScoreRamp.lowChargeThreshold, 50, ScoreRamp.highChargeThreshold]
+        case .effort: steps = [25, 50, 75]
+        case .rest: steps = [60, 75, 90]
+        }
+        return steps.filter { value >= $0 }.count
+    }
+
+    var steps: ScoreSteps {
+        switch self {
+        case .charge: return .charge
+        case .effort: return .effort
+        case .rest: return .rest
+        }
     }
 }
 
@@ -198,13 +278,14 @@ struct DayRings: View {
     let charge: Double?
     let effort: Double?
     let rest: Double?
-    var stroke: CGFloat = 3
+    private let stroke: CGFloat = 9
+    private let gap: CGFloat = 5
 
     var body: some View {
         ZStack {
             MetricRing(fraction: charge.map { $0 / 100 }, ramp: .recovery, stroke: stroke)
-            MetricRing(fraction: effort.map { $0 / 100 }, ramp: .effort, stroke: stroke).padding(stroke + 1)
-            MetricRing(fraction: rest.map { $0 / 100 }, ramp: .rest, stroke: stroke).padding((stroke + 1) * 2)
+            MetricRing(fraction: effort.map { $0 / 100 }, ramp: .effort, stroke: stroke).padding(stroke + gap)
+            MetricRing(fraction: rest.map { $0 / 100 }, ramp: .rest, stroke: stroke).padding((stroke + gap) * 2)
         }
     }
 }
@@ -226,7 +307,7 @@ struct CalendarDaySheet: View {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 NoopCard {
                     HStack(spacing: 20) {
-                        DayRings(charge: metric?.recovery, effort: metric?.strain, rest: rest, stroke: 10)
+                        DayRings(charge: metric?.recovery, effort: metric?.strain, rest: rest)
                             .frame(width: 120, height: 120)
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 10) {

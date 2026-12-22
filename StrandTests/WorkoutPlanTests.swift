@@ -159,4 +159,10 @@ final class WorkoutPlanTests: XCTestCase {
         XCTAssertTrue(LiveRecordingAlertPolicy.shouldRearm(armedAt: now.addingTimeInterval(-60), now: now))
         XCTAssertTrue(LiveRecordingAlertPolicy.shouldRearm(armedAt: now.addingTimeInterval(500), now: now), "clock set back")
     }
+
+    func testCalendarScoreLevels() {
+        XCTAssertEqual([0, 24.9, 25, 50, 69.9, 70, 100].map(CalendarScore.charge.level), [0, 0, 1, 2, 2, 3, 3])
+        XCTAssertEqual([0, 25, 50, 75, 100].map(CalendarScore.effort.level), [0, 1, 2, 3, 3])
+        XCTAssertEqual([0, 60, 75, 90, 100].map(CalendarScore.rest.level), [0, 1, 2, 3, 3])
+    }
 }

@@ -24,4 +24,23 @@ final class OKLCHTests: XCTestCase {
     func testAGreyStaysGrey() {
         XCTAssertLessThan(OKLCH(red: 0.4, green: 0.4, blue: 0.4).rampStart.c, 0.006)
     }
+
+    func testScoreStepsStayInGamutAndKeepTheirInkReadable() {
+        for ramp in [ScoreSteps.charge, .effort, .rest] {
+            XCTAssertEqual(ramp.steps.count, 4)
+            for colour in ramp.steps.flatMap({ [$0.light, $0.dark] }) {
+                XCTAssertTrue(colour.linearRGB.allSatisfy { (-0.002...1.002).contains($0) }, "\(colour)")
+                XCTAssertGreaterThanOrEqual(colour.contrast(with: colour.ink), 4.5, "\(colour)")
+            }
+        }
+    }
+
+    func testEffortAndRestStepEvenlyInLightness() {
+        for ramp in [ScoreSteps.effort, .rest] {
+            for (from, to) in zip(ramp.steps, ramp.steps.dropFirst()) {
+                XCTAssertEqual(from.light.l - to.light.l, 0.105, accuracy: 0.03)
+                XCTAssertEqual(to.dark.l - from.dark.l, 0.12, accuracy: 0.02)
+            }
+        }
+    }
 }
