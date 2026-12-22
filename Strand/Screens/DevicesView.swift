@@ -25,7 +25,9 @@ struct DevicesView: View {
                        subtitle: "Pair and manage the bands NOOP reads from.",
                        // The day-of-sky liquid backdrop, matching Today / Health / Sleep / Trends: a fixed,
                        // full-bleed time-of-day sky behind the scroll content (it does not scroll).
-                       topBackground: liquidScaffoldSky()) {
+                       topBackground: liquidScaffoldSky(), trailing: {
+                           InfoButton("Which bands work with NOOP", ["WHOOP is NOOP's primary, fully-supported band. Other heart-rate straps are an early, in-development addition: they stream live heart rate and HRV, but not WHOOP's deeper sleep and recovery data."], symbol: "applewatch", tint: NoopVisualStyle.iconCyan)
+                       }) {
             if let registry = model.deviceRegistry {
                 DevicesContent(registry: registry)
             } else {
@@ -289,8 +291,6 @@ private struct DevicesContent: View {
             if let strapCompare { compareCard(strapCompare) }
 
             if !removedDevices.isEmpty { removedSection }
-
-            whoopFirstFooter
         }
         // Add a device — guided, branching wizard (asks the device TYPE first, then runs the right
         // scan/register path: WHOOP present-scan for WHOOP families, StandardHRSource for HR straps).
@@ -459,18 +459,6 @@ private struct DevicesContent: View {
         }
     }
 
-    private var whoopFirstFooter: some View {
-        HStack(alignment: .top, spacing: 10) {
-            Image(icon: "info.circle")
-                .foregroundStyle(StrandPalette.textTertiary)
-                .accessibilityHidden(true)
-            Text("WHOOP is NOOP's primary, fully-supported band. Other heart-rate straps are an early, in-development addition: they stream live heart rate and HRV, but not WHOOP's deeper sleep and recovery data.")
-                .font(StrandFont.footnote)
-                .foregroundStyle(StrandPalette.textTertiary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
     /// UPPERCASE overline section header with tracking + a muted trailing note, matching the liquid Today's
     /// `sectionHead`. Keeps every page's section chrome identical.
     // #1300 tier 2: the computed two-strap comparison for the compare card. nil until loaded / when there
@@ -541,9 +529,6 @@ private struct DevicesContent: View {
     // Copy held in LocalizedStringKey vars (like `metricLabel`) — still localizable, but not scanned as an
     // inline Text literal by the i18n gate.
     private var compareTitle: LocalizedStringKey { "HOW YOUR STRAPS COMPARE" }
-    private var compareFootnote: LocalizedStringKey {
-        "A read-only look at your last shared day — not a combined score. Different devices read a little differently, so a difference isn't necessarily wrong."
-    }
 
     @ViewBuilder private func agreementPill(_ a: AgreementState) -> some View {
         switch a {
@@ -557,7 +542,10 @@ private struct DevicesContent: View {
     @ViewBuilder private func compareCard(_ c: StrapCompareData) -> some View {
         StrandCard(padding: 18, tint: StrandPalette.accent) {
             VStack(alignment: .leading, spacing: 12) {
-                Text(compareTitle).strandOverline()
+                HStack(spacing: NoopMetrics.space2) {
+                    Text(compareTitle).strandOverline()
+                    InfoButton("How your straps compare", ["A read-only look at your last shared day — not a combined score. Different devices read a little differently, so a difference isn't necessarily wrong."], symbol: "applewatch", tint: NoopVisualStyle.iconCyan)
+                }
                 HStack {
                     Text(c.aName).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                     Spacer()
@@ -573,9 +561,6 @@ private struct DevicesContent: View {
                         agreementPill(row.agreement)
                     }
                 }
-                Text(compareFootnote)
-                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -594,14 +579,15 @@ private struct DevicesContent: View {
                         .lineLimit(1)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 7)
-                        .background(isActive ? StrandPalette.accent.opacity(0.18) : Color.clear,
+                        .background(isActive ? StrandPalette.surfaceRaised : Color.clear,
                                     in: Capsule(style: .continuous))
                         .overlay(Capsule(style: .continuous).strokeBorder(
                             isActive ? StrandPalette.accent.opacity(0.45) : StrandPalette.hairline, lineWidth: 1))
-                        .foregroundStyle(isActive ? StrandPalette.accent : StrandPalette.textSecondary)
+                        .foregroundStyle(isActive ? StrandPalette.accent : StrandPalette.textPrimary)
                 }
                 .buttonStyle(.plain)
-                .disabled(isActive)
+                // Not `.disabled`: that would grey out the strap in use.
+                .allowsHitTesting(!isActive)
             }
         }
         .padding(.horizontal, 2)

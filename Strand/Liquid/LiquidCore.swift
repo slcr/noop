@@ -41,22 +41,6 @@ extension Color {
         #endif
         return (1, 1, 1, 1)
     }
-    func liquidMix(_ other: Color, _ t: Double) -> Color {
-        let a = liquidComponents(), b = other.liquidComponents()
-        let f = max(0, min(1, t))
-        return Color(.sRGB,
-                     red: a.r + (b.r - a.r) * f,
-                     green: a.g + (b.g - a.g) * f,
-                     blue: a.b + (b.b - a.b) * f,
-                     opacity: 1)
-    }
-    /// Multiply toward black by `t` (the mock's `shade`).
-    func liquidDarker(_ t: Double) -> Color {
-        let c = liquidComponents()
-        let f = max(0, min(1, t))
-        return Color(.sRGB, red: c.r * (1 - f), green: c.g * (1 - f), blue: c.b * (1 - f), opacity: 1)
-    }
-    func liquidLighter(_ t: Double) -> Color { liquidMix(.white, t) }
 }
 
 // MARK: - Motion: a single shared tilt source (no per-frame publishing)

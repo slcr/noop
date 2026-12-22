@@ -219,10 +219,7 @@ struct LiftSessionView: View {
                         // Belt and braces with the entry cap: the sets are what this screen is for,
                         // and a note must never be able to push them off it.
                         .lineLimit(4)
-                        .padding(10)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(StrandPalette.metricAmber.opacity(0.12),
-                                    in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 }
 
                 columnHeadings(isTimed: item.isTimed)
@@ -671,17 +668,17 @@ struct LiftSessionView: View {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 NoopCard {
                     VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-                        Text("How hard was the whole session? (1–10)").strandOverline()
+                        HStack(spacing: NoopMetrics.space2) {
+                            Text("How hard was the whole session? (1–10)").strandOverline()
+                            InfoButton("How hard was the whole session? (1–10)", ["This is session RPE. Multiplied by the session's length it gives session load — the one figure that compares across completely different training."],
+                                       symbol: "gauge.medium", tint: StrandPalette.effortColor)
+                        }
                         TextField("7", text: $sessionRpeText)
                             .textFieldStyle(.plain)
                             .font(StrandFont.bodyNumber)
                             .foregroundStyle(StrandPalette.textPrimary)
                             .numericKeyboard()
                             .focused($focused, equals: .sessionRpe)
-                        Text("This is session RPE. Multiplied by the session's length it gives session load — the one figure that compares across completely different training.")
-                            .font(StrandFont.footnote)
-                            .foregroundStyle(StrandPalette.textTertiary)
-                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 if unfinished > 0 { unfinishedCard(count: unfinished) }

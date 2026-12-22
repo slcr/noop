@@ -95,8 +95,6 @@ private struct VitalRail: View {
         Canvas { context, size in
             let x = size.width / 2
             let length = size.height - 20
-            context.fill(Path(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: x),
-                         with: .color(ink.secondary.opacity(0.085)))
             guard let state = DashboardRange(value: value, range: range), let value, let range else {
                 context.fill(Path(roundedRect: CGRect(x: x - 4, y: 10, width: 8, height: length), cornerRadius: 4),
                              with: .color(ink.secondary.opacity(0.13)))

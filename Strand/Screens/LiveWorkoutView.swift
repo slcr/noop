@@ -142,10 +142,6 @@ struct LiveWorkoutView: View {
                 .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                 .foregroundStyle(StrandPalette.metricRose)
             }
-            .padding(.horizontal, NoopMetrics.space2)
-            .padding(.vertical, NoopMetrics.space1)
-            .background(NoopPanelSurface(tint: StrandPalette.metricRose, cornerRadius: 14))
-            .clipShape(Capsule())
             Spacer(minLength: 0)
         }
         .accessibilityElement(children: .combine)
@@ -249,9 +245,7 @@ struct LiveWorkoutView: View {
                     .font(StrandFont.captionNumber)
                     .foregroundStyle(tint)
                     .multilineTextAlignment(.trailing)
-                    .padding(.horizontal, NoopMetrics.space2)
-                    .padding(.vertical, NoopMetrics.space1)
-                    .background(tint.opacity(0.12), in: Capsule())
+                    .badgeCapsule(tint, horizontal: NoopMetrics.space2, vertical: NoopMetrics.space1)
             }
             HStack(spacing: 6) {
                 ForEach(1...5, id: \.self) { z in

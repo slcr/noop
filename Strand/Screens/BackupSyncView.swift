@@ -69,10 +69,9 @@ struct BackupSyncView: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 10) {
                     Image(icon: "folder")
-                        .font(StrandFont.glyph(16, weight: .semibold))
+                        .font(StrandFont.glyph(20, weight: .semibold))
                         .foregroundStyle(NoopVisualStyle.iconBlue)
-                        .frame(width: 32, height: 32)
-                        .background(NoopVisualStyle.iconBlue.opacity(0.12), in: Circle())
+                        .frame(width: NoopMetrics.rowIconWidth, height: NoopMetrics.rowIconWidth)
                         .accessibilityHidden(true)
                     Text("Backup folder")
                         .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
@@ -174,10 +173,9 @@ struct BackupSyncView: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 10) {
                     Image(icon: "arrow.uturn.backward")
-                        .font(StrandFont.glyph(16, weight: .semibold))
+                        .font(StrandFont.glyph(20, weight: .semibold))
                         .foregroundStyle(NoopVisualStyle.iconOrange)
-                        .frame(width: 32, height: 32)
-                        .background(NoopVisualStyle.iconOrange.opacity(0.12), in: Circle())
+                        .frame(width: NoopMetrics.rowIconWidth, height: NoopMetrics.rowIconWidth)
                         .accessibilityHidden(true)
                     Text("Restore")
                         .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)

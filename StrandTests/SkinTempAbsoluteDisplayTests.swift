@@ -6,7 +6,7 @@ import WhoopStore
 
 /// #1636: the skin-temp tile leads with the night's ABSOLUTE, with the deviation in the caption beneath.
 ///
-/// A deviation with no anchor cannot be read — the reporter's flu night was "+0.94 Δ°F", which looks like
+/// A deviation with no anchor cannot be read — the reporter's flu night was "+0.94 °F", which looks like
 /// nothing, against 96.4 °F on a 94.4 °F mean, which reads as a fever. Both numbers are needed and
 /// neither is sufficient.
 ///
@@ -23,8 +23,8 @@ final class SkinTempAbsoluteDisplayTests: XCTestCase {
     }
 
     func testTheSecondaryLeadsTheCaptionSoItSitsUnderTheValue() {
-        let caption = reading(secondary: "+0.9 Δ°F").stateCaption
-        XCTAssertTrue(caption.hasPrefix("+0.9 Δ°F · "),
+        let caption = reading(secondary: "+0.9 °F").stateCaption
+        XCTAssertTrue(caption.hasPrefix("+0.9 °F · "),
                       "the deviation must come first, directly under the headline — got \(caption)")
         XCTAssertTrue(caption.contains(BodyVitalSigns.dayFormatter.string(from: BodyVitalSigns.dayParser.date(from: "2026-08-25")!)),
                       "the day must still be there — got \(caption)")
@@ -40,8 +40,8 @@ final class SkinTempAbsoluteDisplayTests: XCTestCase {
     func testTheSecondaryIsIndependentOfTheCaveat() {
         // `caveat` says the reading is unreliable; `secondary` says what it means. A tile may carry
         // both, and they must not be confused for one another.
-        let caption = reading(secondary: "+0.9 Δ°F", caveat: "unverified").stateCaption
-        XCTAssertTrue(caption.hasPrefix("+0.9 Δ°F · "))
+        let caption = reading(secondary: "+0.9 °F", caveat: "unverified").stateCaption
+        XCTAssertTrue(caption.hasPrefix("+0.9 °F · "))
         XCTAssertTrue(caption.hasSuffix("unverified"))
     }
 
@@ -74,20 +74,20 @@ final class SkinTempAbsoluteDisplayTests: XCTestCase {
         let tile = try skinTile([day(dayKey(0), abs: 34.6, dev: 0.52)])
         XCTAssertEqual(try XCTUnwrap(tile.value), 34.6, accuracy: 0.001)
         XCTAssertEqual(tile.unit, "°C")
-        XCTAssertEqual(tile.secondary, "+0.5 Δ°C")
+        XCTAssertEqual(tile.secondary, "+0.5 °C")
     }
 
     func testTheAbsoluteAndItsNoteFollowTheTemperatureSetting() throws {
         let tile = try skinTile([day(dayKey(0), abs: 34.6, dev: 0.52)], .fahrenheit)
         XCTAssertEqual(tile.unit, "°F")
-        XCTAssertEqual(tile.secondary, "+0.9 Δ°F")
+        XCTAssertEqual(tile.secondary, "+0.9 °F")
     }
 
     /// A night predating the column keeps exactly the tile that shipped before.
     func testADeviationOnlyNightIsUnchanged() throws {
         let tile = try skinTile([day(dayKey(0), dev: 0.52)])
         XCTAssertEqual(try XCTUnwrap(tile.value), 0.52, accuracy: 0.001)
-        XCTAssertEqual(tile.unit, "Δ°C")
+        XCTAssertEqual(tile.unit, "°C")
         XCTAssertNil(tile.secondary, "a deviation-led tile would only repeat its own headline")
     }
 
@@ -120,7 +120,7 @@ final class SkinTempAbsoluteDisplayTests: XCTestCase {
             day(dayKey(1), abs: 33.9, dev: -0.40),
             day(dayKey(0), abs: 34.6, dev: 0.52),
         ])
-        XCTAssertEqual(tile.secondary, "+0.5 Δ°C", "the note must not come from the previous night")
+        XCTAssertEqual(tile.secondary, "+0.5 °C", "the note must not come from the previous night")
     }
 
     /// The formatting the tile's secondary carries.
@@ -129,11 +129,11 @@ final class SkinTempAbsoluteDisplayTests: XCTestCase {
             let n = SkinTempDisplay.numberString(c, kind: .deviation, fahrenheit: fahrenheit, decimals: 1)
             return "\(n) \(SkinTempDisplay.unitSymbol(kind: .deviation, fahrenheit: fahrenheit))"
         }
-        XCTAssertEqual(note(0.52, fahrenheit: false), "+0.5 Δ°C")
-        XCTAssertEqual(note(0.52, fahrenheit: true), "+0.9 Δ°F")
-        XCTAssertEqual(note(-0.5, fahrenheit: false), "-0.5 Δ°C")
-        XCTAssertEqual(note(-0.5, fahrenheit: true), "-0.9 Δ°F")
+        XCTAssertEqual(note(0.52, fahrenheit: false), "+0.5 °C")
+        XCTAssertEqual(note(0.52, fahrenheit: true), "+0.9 °F")
+        XCTAssertEqual(note(-0.5, fahrenheit: false), "-0.5 °C")
+        XCTAssertEqual(note(-0.5, fahrenheit: true), "-0.9 °F")
         // A whole degree of DEVIATION is 1.8 °F, never 33.8 — no +32 offset on a difference.
-        XCTAssertEqual(note(1.0, fahrenheit: true), "+1.8 Δ°F")
+        XCTAssertEqual(note(1.0, fahrenheit: true), "+1.8 °F")
     }
 }

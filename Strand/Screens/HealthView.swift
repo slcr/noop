@@ -52,23 +52,23 @@ private struct HealthSectionsStack: View {
                 SyncStatusSection()
             }
             if !repo.days.isEmpty {
-                NoopCard {
-                    VStack(spacing: NoopVisualStyle.itemGap) {
-                        DisclosureGroup("Recovery contributors") { RecoveryContributorsSection() }
-                        Divider()
-                        DisclosureGroup("Fitness Age & Vitality") {
-                            FitnessAgeSection()
-                            VitalitySection()
-                        }
-                        Divider()
-                        DisclosureGroup("Skin temperature") { SkinTempSection() }
+                VStack(spacing: NoopVisualStyle.itemGap) {
+                    DisclosureGroup("Recovery contributors") { RecoveryContributorsSection() }
+                    Divider()
+                    DisclosureGroup("Fitness Age & Vitality") {
+                        FitnessAgeSection()
+                        VitalitySection()
                     }
-                    .font(StrandFont.headline)
-                    .tint(NoopVisualStyle.secondaryText)
+                    Divider()
+                    DisclosureGroup("Skin temperature") { SkinTempSection() }
                 }
+                .font(StrandFont.headline)
+                .tint(NoopVisualStyle.secondaryText)
                 HealthHubLinksSection()
             }
         }
+        // The page itself is the surface: rows sit on it, separated by hairlines.
+        .environment(\.isInsideCard, true)
     }
 }
 
@@ -79,6 +79,7 @@ private struct HealthHeadsUp: View {
     var body: some View {
         if let illness = model.illnessSignal, illness.level != .quiet {
             HeadsUpCard(result: illness, distance: model.illnessDistance)
+                .environment(\.isInsideCard, false)
         }
     }
 }
@@ -896,10 +897,8 @@ private struct FitnessAgeSection: View {
                 ? "How accurate is this? Hide the data behind your Fitness Age"
                 : "How accurate is this? Show the data behind your Fitness Age")
         }
-        .padding(NoopMetrics.space5)
+        .padding(.vertical, NoopMetrics.space3)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background { NoopPanelSurface() }
-        .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
     }
 
     /// Load the latest weekly Fitness Age (+ optional VO₂max) from the strap's metricSeries. Uses the
@@ -965,6 +964,7 @@ private struct ReadinessChecklistCard: View {
             VStack(alignment: .leading, spacing: NoopMetrics.space4) {
                 HStack(spacing: NoopMetrics.rowSpacing) {
                     confidencePill
+                    InfoButton("Fitness Age", ["Built from published methods (Nes/HUNT) on \(Platform.deviceNounPhrase). It's a fitness comparison against an average peer your age, not a biological or medical age."], symbol: "figure.run", tint: NoopVisualStyle.iconGreen)
                     Spacer(minLength: 0)
                     // Force-recompute affordance: NOOP scores Fitness Age weekly, so this applies it NOW
                     // from stored data. Spinner while it runs.
@@ -990,10 +990,6 @@ private struct ReadinessChecklistCard: View {
                 }
                 group(title: "Drives your Fitness Age", items: drivesAge)
                 group(title: "Sharpens your VO₂max", items: unlocksVO2)
-                Text("Built from published methods (Nes/HUNT) on \(Platform.deviceNounPhrase). It's a fitness comparison against an average peer your age, not a biological or medical age.")
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -1160,10 +1156,8 @@ private struct VitalitySection: View {
             Text("A wellness estimate from your habits, not a clinical biological age.")
                 .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
         }
-        .padding(NoopMetrics.space5)
+        .padding(.vertical, NoopMetrics.space3)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background { NoopPanelSurface() }
-        .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
     }
 
     private func load() async {
@@ -1251,37 +1245,34 @@ private struct VitalsSection: View {
                     Label("\(flagged.count) outside range", icon: "exclamationmark.circle.fill")
                         .font(StrandFont.footnote)
                         .foregroundStyle(NoopVisualStyle.primaryText)
-                        .padding(.horizontal, 10).padding(.vertical, 6)
-                        .background(NoopVisualStyle.iconOrange.opacity(0.14), in: Capsule())
+                        .badgeCapsule(NoopVisualStyle.iconOrange, horizontal: 10, vertical: 6)
                 } else if !measured.isEmpty && measured.allSatisfy({ $0.comparison != nil }) {
                     Label("All in range", systemImage: "checkmark.circle.fill")
                         .font(StrandFont.footnote).foregroundStyle(NoopVisualStyle.mint)
                 }
             }
-            NoopCard {
-                VStack(alignment: .leading, spacing: NoopVisualStyle.itemGap) {
-                    if measured.isEmpty {
-                        Text("No vital signs available yet").font(StrandFont.subhead)
-                    }
-                    ForEach(measured) { reading in
-                        HealthMonitorReadingRow(reading: reading)
-                        Divider()
-                    }
-                    DisclosureGroup("Missing readings & raw data") {
-                        VStack(alignment: .leading, spacing: NoopVisualStyle.itemGap) {
-                            ForEach(other) { reading in
-                                HealthMonitorReadingRow(reading: reading)
-                            }
-                            Text("Once NOOP has 14 nights of history, in-range compares each vital to your own baseline (approximate, not medical advice); until then, typical adult ranges apply.")
-                                .font(StrandFont.footnote)
-                        }
-                        .padding(.top, NoopVisualStyle.itemGap)
-                    }
-                    .font(StrandFont.subhead)
-                    .foregroundStyle(NoopVisualStyle.secondaryText)
+            VStack(alignment: .leading, spacing: NoopVisualStyle.itemGap) {
+                if measured.isEmpty {
+                    Text("No vital signs available yet").font(StrandFont.subhead)
                 }
-                .tint(NoopVisualStyle.secondaryText)
+                ForEach(measured) { reading in
+                    HealthMonitorReadingRow(reading: reading)
+                    Divider()
+                }
+                DisclosureGroup("Missing readings & raw data") {
+                    VStack(alignment: .leading, spacing: NoopVisualStyle.itemGap) {
+                        ForEach(other) { reading in
+                            HealthMonitorReadingRow(reading: reading)
+                        }
+                        Text("Once NOOP has 14 nights of history, in-range compares each vital to your own baseline (approximate, not medical advice); until then, typical adult ranges apply.")
+                            .font(StrandFont.footnote)
+                    }
+                    .padding(.top, NoopVisualStyle.itemGap)
+                }
+                .font(StrandFont.subhead)
+                .foregroundStyle(NoopVisualStyle.secondaryText)
             }
+            .tint(NoopVisualStyle.secondaryText)
         }
     }
 }
@@ -1337,10 +1328,9 @@ private struct HealthMonitorReadingRow: View {
             } label: {
                 HStack(spacing: 10) {
                     Image(icon: reading.symbol)
-                        .font(StrandFont.glyph(17, weight: .semibold))
+                        .font(StrandFont.glyph(20, weight: .semibold))
                         .foregroundStyle(reading.metricColor)
-                        .frame(width: 35, height: 35)
-                        .background(reading.metricColor.opacity(0.12), in: Circle())
+                        .frame(width: NoopMetrics.rowIconWidth, height: NoopMetrics.rowIconWidth)
                     VStack(alignment: .leading, spacing: 5) {
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
                             Text(reading.label).font(StrandFont.subhead.weight(.semibold))
@@ -1466,6 +1456,7 @@ private struct HealthHubLinksSection: View {
             linkRow(title: String(localized: "Lab Book"),
                     subtitle: String(localized: "Keep your bloods, BP and body numbers private, on \(Platform.deviceNounPhrase)."),
                     symbol: "books.vertical.fill", tint: NoopVisualStyle.iconBlue) { router.openLabBook() }
+            Divider()
             linkRow(title: String(localized: "Your Data, Fused"),
                     subtitle: String(localized: "The best-sourced number per metric across every band you use."),
                     symbol: "square.stack.3d.up.fill", tint: StrandPalette.accent) { router.openFusedRecord() }
@@ -1478,10 +1469,9 @@ private struct HealthHubLinksSection: View {
             NoopCard {
                 HStack(spacing: 12) {
                     Image(icon: symbol)
-                        .font(StrandFont.glyph(16, weight: .semibold))
+                        .font(StrandFont.glyph(20, weight: .semibold))
                         .foregroundStyle(tint)
-                        .frame(width: 30, height: 30)
-                        .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                        .frame(width: NoopMetrics.rowIconWidth, height: NoopMetrics.rowIconWidth)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(title).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)

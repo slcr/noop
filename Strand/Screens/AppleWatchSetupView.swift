@@ -143,10 +143,9 @@ struct AppleWatchSetupView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 10) {
                         Image(icon: "applewatch")
-                            .font(StrandFont.glyph(17, weight: .semibold))
+                            .font(StrandFont.glyph(20, weight: .semibold))
                             .foregroundStyle(StrandPalette.accent)
-                            .frame(width: 34, height: 34)
-                            .background(StrandPalette.accent.opacity(0.12), in: Circle())
+                            .frame(width: NoopMetrics.rowIconWidth, height: NoopMetrics.rowIconWidth)
                             .accessibilityHidden(true)
                         Text("Your watch, NOOP's brain")
                             .font(StrandFont.headline)

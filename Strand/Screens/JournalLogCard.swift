@@ -217,11 +217,8 @@ struct JournalLogCard: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 8)
-            .background(selected ? StrandPalette.restColor : StrandPalette.surfaceInset,
+            .background(selected ? StrandPalette.restColor : .clear,
                         in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .stroke(offset == 0 && !selected ? StrandPalette.restColor.opacity(0.5) : StrandPalette.hairline,
-                        lineWidth: 1))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

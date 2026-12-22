@@ -71,7 +71,7 @@ private func metricAccent(_ m: MetricDescriptor) -> Color {
         switch m.source {
         case "apple-health": return StrandPalette.metricCyan
         case "xiaomi-band":  return StrandPalette.metricAmber
-        default:             return StrandPalette.textPrimary
+        default:             return metricDomain(m) == .stress ? StrandPalette.metricRose : metricDomain(m).color
         }
     }
 }
@@ -80,7 +80,7 @@ private func metricGradient(_ m: MetricDescriptor) -> Gradient {
     if let ramp = trendRamp(m) { return ramp.gradient }
     if m.category == "Effort" { return ScoreRamp.effort.gradient }
     let c = metricAccent(m)
-    return Gradient(colors: [c.opacity(0.55), c])
+    return ScoreRamp(tint: c).gradient
 }
 
 /// The Bevel colour world a metric's detail hero belongs to — the catalog's category
@@ -598,14 +598,10 @@ struct MetricExplorerView: View {
     private var deepTimelineRow: some View {
         NoopCard {
             HStack(spacing: 14) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 11, style: .continuous)
-                        .fill(StrandPalette.metricRose.opacity(0.16))
-                    Image(icon: "waveform.path.ecg")
-                        .font(StrandFont.glyph(18, weight: .semibold))
-                        .foregroundStyle(StrandPalette.metricRose)
-                }
-                .frame(width: 42, height: 42)
+                Image(icon: "waveform.path.ecg")
+                    .font(StrandFont.glyph(20, weight: .semibold))
+                    .foregroundStyle(StrandPalette.metricRose)
+                    .frame(width: NoopMetrics.rowIconWidth, height: NoopMetrics.rowIconWidth)
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Deep Timeline")
@@ -673,14 +669,10 @@ private struct MetricRow: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .fill(StrandPalette.surfaceInset)
-                Image(icon: metric.icon)
-                    .font(StrandFont.glyph(15, weight: .medium))
-                    .foregroundStyle(metricAccent(metric))
-            }
-            .frame(width: 34, height: 34)
+            Image(icon: metric.icon)
+                .font(StrandFont.glyph(20, weight: .medium))
+                .foregroundStyle(metricAccent(metric))
+                .frame(width: NoopMetrics.rowIconWidth, height: NoopMetrics.rowIconWidth)
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(metric.title)
@@ -1644,7 +1636,7 @@ struct MetricDetailView: View {
                          accent: StrandPalette.textPrimary)
                 StatTile(label: "Max", value: fmt(s.max),
                          accent: StrandPalette.textPrimary)
-                StatTile(label: "Δ vs prev", value: deltaText ?? "—",
+                StatTile(label: "Vs previous", value: deltaText ?? "—",
                          caption: deltaCaption, accent: StrandPalette.textPrimary,
                          delta: cmp.pctChange.map { "\($0 >= 0 ? "+" : "")\(String(format: "%.1f", $0))%" },
                          deltaColor: deltaColor)
@@ -1672,7 +1664,7 @@ struct MetricDetailView: View {
                      accent: StrandPalette.textPrimary)
             StatTile(label: "Latest", value: latestPoint.map { fmt($0.value) } ?? "—",
                      caption: latestCaption(windowed: windowed, effectiveRange: effectiveRange), accent: accent)
-            StatTile(label: "Δ vs prev", value: deltaText ?? "—",
+            StatTile(label: "Vs previous", value: deltaText ?? "—",
                      caption: deltaCaption, accent: StrandPalette.textPrimary,
                      delta: cmp.pctChange.map { "\($0 >= 0 ? "+" : "")\(String(format: "%.1f", $0))%" },
                      deltaColor: deltaColor)
@@ -1905,8 +1897,7 @@ struct MetricDetailView: View {
     }
 
     private func correlationColor(_ r: Double) -> Color {
-        let base = r >= 0 ? StrandPalette.statusPositive : StrandPalette.statusCritical
-        return base.opacity(0.55 + 0.45 * min(abs(r), 1.0))
+        StrandPalette.correlationColor(r)
     }
 }
 

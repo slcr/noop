@@ -438,7 +438,7 @@ enum FusionFormat {
             // the live BLE pipeline a signed DEVIATION from baseline. Fusion is the one screen that can
             // show both at once, side by side, so the conversion cannot be assumed: +32 belongs only to
             // the absolute reading, and applying it to a −4.2 deviation is what once printed "24.4 °F".
-            // SkinTempDisplay picks the conversion AND the chip ("°F" vs "Δ°F") from the value itself.
+            // SkinTempDisplay picks the conversion AND the sign from the value itself.
             return SkinTempDisplay.format(v, fahrenheit: temperature == .fahrenheit)
         case .steps:
             return integerGrouped(v)

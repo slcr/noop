@@ -91,7 +91,7 @@ public struct OverviewHRChart: View {
         workouts: [WorkoutSpan] = [],
         recovery: EdgeMarker? = nil,
         effort: EdgeMarker? = nil,
-        gradient: Gradient = Gradient(colors: [StrandPalette.metricRose.opacity(0.55), StrandPalette.metricRose]),
+        gradient: Gradient = ScoreRamp(tint: StrandPalette.metricRose).gradient,
         valueRange: ClosedRange<Double> = 40...120,
         xRange: ClosedRange<Date>? = nil,
         height: CGFloat = 220,

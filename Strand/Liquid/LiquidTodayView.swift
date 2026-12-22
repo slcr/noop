@@ -142,8 +142,6 @@ struct LiquidTodayView: View {
     @State private var pullHaptic = 0
     private let pullThreshold: CGFloat = 80
 
-    /// Mock Vitality purple (#9b7bff) has no exact StrandPalette token in this theme.
-    private let liquidPurple = Color(.sRGB, red: 0x9b / 255, green: 0x7b / 255, blue: 0xff / 255, opacity: 1)
     /// The liquid heart pink shared with the sync indicator and LiquidThread.
     private let liquidHeart = StrandPalette.liquidHeart
     /// Hero / session-start chrome uses theme-aware `NoopPanelSurface` (design-system surfaces that
@@ -863,7 +861,7 @@ struct LiquidTodayView: View {
                      value: unitText(vo2max, card.unit), tint: StrandPalette.chargeColor, frac: 0.5)
         case .vitality:
             cardLink(.metric("vitality"), title: card.title, sub: card.subtitle,
-                     value: intText(vitality), tint: liquidPurple, frac: frac(vitality))
+                     value: intText(vitality), tint: StrandPalette.metricPurple, frac: frac(vitality))
         case .hrv: vitalLink(.hrv)
         case .restingHr: vitalLink(.restingHr)
         case .respiratory: vitalLink(.respiratory)
@@ -1194,10 +1192,9 @@ struct LiquidTodayView: View {
         card {
             HStack(spacing: NoopMetrics.space3) {
                 Image(icon: sportSymbol(w.classifiedSport))
-                    .font(StrandFont.glyph(18, weight: .semibold))
+                    .font(StrandFont.glyph(20, weight: .semibold))
                     .foregroundStyle(NoopVisualStyle.activityRing)
-                    .frame(width: 38, height: 38)
-                    .background(NoopVisualStyle.activityRing.opacity(0.11), in: Circle())
+                    .frame(width: NoopMetrics.rowIconWidth, height: NoopMetrics.rowIconWidth)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                     Text(WorkoutSource.sportTitle(w.classifiedSport)).font(StrandFont.headline)

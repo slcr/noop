@@ -266,7 +266,6 @@ struct ExerciseDetailSheet: View {
                                 .font(StrandFont.captionNumber)
                                 .foregroundStyle(StrandPalette.effortColor)
                                 .frame(width: 26, height: 26)
-                                .background(Circle().fill(StrandPalette.effortColor.opacity(0.14)))
                             Text(step.text(ExerciseLanguage.current))
                                 .font(StrandFont.body)
                                 .foregroundStyle(StrandPalette.textPrimary)

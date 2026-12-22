@@ -313,6 +313,8 @@ struct LiquidSkyStatic: View {
                          with: .linearGradient(Gradient(colors: [settle.opacity(0), settle.opacity(settleStrength)]),
                                                startPoint: CGPoint(x: 0, y: hh * 0.45), endPoint: CGPoint(x: 0, y: hh)))
             }
+            // The lights of Today, held still, so every tab opens under the same sky.
+            OrbitSky(hour: h, ready: false)
             AtmosphericGrainOverlay()
         }
     }

@@ -128,12 +128,7 @@ struct CoachSettingsView: View {
                                 .font(StrandFont.caption)
                                 .foregroundStyle(StrandPalette.textTertiary)
                         }
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 9)
-                        .background(StrandPalette.surfaceInset,
-                                    in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .strokeBorder(StrandPalette.hairline, lineWidth: 1))
+                        .frame(minHeight: NoopButtonMetrics.minHitTarget)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -175,7 +170,7 @@ struct CoachSettingsView: View {
     }
 
     /// Names what a session carries: the sport, how long, how far and how hard, per workout.
-    private var coachConsentInfo: [LocalizedStringKey] {
+    private var coachConsentInfo: [LocalizedStringResource] {
         ["On: your charge, rest, HRV and workouts are sent to the provider, each workout with its sport, duration, distance and heart rate.",
          "Your equipment, saved programs and recent sets go along too, so it can write workouts that fit.",
          "Off: the coach answers generally and sends none of your metrics."] + coach.privacyTexts
@@ -184,10 +179,9 @@ struct CoachSettingsView: View {
     private var consentRow: some View {
         HStack(spacing: 12) {
             Image(icon: coach.dataConsent ? "lock.open.fill" : "lock.fill")
-                .font(StrandFont.glyph(15, weight: .semibold))
+                .font(StrandFont.glyph(20, weight: .semibold))
                 .foregroundStyle(coach.dataConsent ? StrandPalette.accent : StrandPalette.textTertiary)
-                .frame(width: 30, height: 30)
-                .background((coach.dataConsent ? StrandPalette.accent : StrandPalette.textTertiary).opacity(0.12), in: Circle())
+                .frame(width: NoopMetrics.rowIconWidth, height: NoopMetrics.rowIconWidth)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: NoopMetrics.space2) {
@@ -212,10 +206,9 @@ struct CoachSettingsView: View {
     private var onDeviceSignalsRow: some View {
         HStack(spacing: 12) {
             Image(icon: coach.includeOnDeviceSignals ? "checklist.checked" : "checklist")
-                .font(StrandFont.glyph(15, weight: .semibold))
+                .font(StrandFont.glyph(20, weight: .semibold))
                 .foregroundStyle(coach.includeOnDeviceSignals ? StrandPalette.accent : StrandPalette.textTertiary)
-                .frame(width: 30, height: 30)
-                .background((coach.includeOnDeviceSignals ? StrandPalette.accent : StrandPalette.textTertiary).opacity(0.12), in: Circle())
+                .frame(width: NoopMetrics.rowIconWidth, height: NoopMetrics.rowIconWidth)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: NoopMetrics.space2) {
@@ -236,10 +229,9 @@ struct CoachSettingsView: View {
     private var automaticNotesRow: some View {
         HStack(spacing: 12) {
             Image(icon: "text.bubble")
-                .font(StrandFont.glyph(15, weight: .semibold))
+                .font(StrandFont.glyph(20, weight: .semibold))
                 .foregroundStyle(coach.automaticNotes ? StrandPalette.accent : StrandPalette.textTertiary)
-                .frame(width: 30, height: 30)
-                .background((coach.automaticNotes ? StrandPalette.accent : StrandPalette.textTertiary).opacity(0.12), in: Circle())
+                .frame(width: NoopMetrics.rowIconWidth, height: NoopMetrics.rowIconWidth)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: NoopMetrics.space2) {
@@ -261,10 +253,9 @@ struct CoachSettingsView: View {
     private var multimodalChartRow: some View {
         HStack(spacing: 12) {
             Image(systemName: coach.multimodalChartEnabled ? "photo.badge.checkmark" : "photo")
-                .font(StrandFont.glyph(15, weight: .semibold))
+                .font(StrandFont.glyph(20, weight: .semibold))
                 .foregroundStyle(coach.multimodalChartEnabled ? StrandPalette.accent : StrandPalette.textTertiary)
-                .frame(width: 30, height: 30)
-                .background((coach.multimodalChartEnabled ? StrandPalette.accent : StrandPalette.textTertiary).opacity(0.12), in: Circle())
+                .frame(width: NoopMetrics.rowIconWidth, height: NoopMetrics.rowIconWidth)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: NoopMetrics.space2) {
@@ -295,10 +286,9 @@ struct CoachSettingsView: View {
                 } label: {
                     HStack(spacing: 12) {
                         Image(icon: "square.and.pencil")
-                            .font(StrandFont.glyph(15, weight: .semibold))
+                            .font(StrandFont.glyph(20, weight: .semibold))
                             .foregroundStyle(coach.hasCustomSystemPrompt ? StrandPalette.accent : StrandPalette.textTertiary)
-                            .frame(width: 30, height: 30)
-                            .background((coach.hasCustomSystemPrompt ? StrandPalette.accent : StrandPalette.textTertiary).opacity(0.12), in: Circle())
+                            .frame(width: NoopMetrics.rowIconWidth, height: NoopMetrics.rowIconWidth)
                             .accessibilityHidden(true)
                         Text("Coach instructions")
                             .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
@@ -359,10 +349,9 @@ struct CoachSettingsView: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 12) {
                     Image(icon: briefEnabled ? "sunrise.fill" : "sunrise")
-                        .font(StrandFont.glyph(15, weight: .semibold))
+                        .font(StrandFont.glyph(20, weight: .semibold))
                         .foregroundStyle(briefEnabled ? StrandPalette.accent : StrandPalette.textTertiary)
-                        .frame(width: 30, height: 30)
-                        .background((briefEnabled ? StrandPalette.accent : StrandPalette.textTertiary).opacity(0.12), in: Circle())
+                        .frame(width: NoopMetrics.rowIconWidth, height: NoopMetrics.rowIconWidth)
                         .accessibilityHidden(true)
                     Text("Morning brief").font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
                     InfoButton("Morning brief", [

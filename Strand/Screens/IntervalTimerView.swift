@@ -262,9 +262,7 @@ struct IntervalTimerView: View {
                 .tracking(1.4)
                 .foregroundStyle(phaseColor)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 6)
-        .background(phaseColor.opacity(0.14), in: Capsule(style: .continuous))
+        .badgeCapsule(phaseColor, horizontal: 12, vertical: 6)
     }
 
     private var roundChip: some View {

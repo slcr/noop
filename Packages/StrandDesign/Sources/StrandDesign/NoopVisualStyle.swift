@@ -147,11 +147,15 @@ public struct ScoreRamp {
 
 /// Shared card/panel treatment: a solid surface on iOS, gradient and soft elevation elsewhere.
 /// `tint` is intentionally faint so metric identity never turns the whole card into a coloured tile.
+///
+/// Inside a card it draws nothing, so a box can never sit in a box. An `elevated` panel floats above the
+/// content, like a chart callout, and always keeps its surface.
 public struct NoopPanelSurface: View {
     public var tint: Color?
     public var cornerRadius: CGFloat
     public var elevated: Bool
     public var surfaceOpacity: Double
+    @Environment(\.isInsideCard) private var isInsideCard
     #if !os(iOS)
     @Environment(\.colorScheme) private var scheme
     #endif
@@ -168,18 +172,22 @@ public struct NoopPanelSurface: View {
         self.surfaceOpacity = surfaceOpacity
     }
 
-    public var body: some View {
+    @ViewBuilder public var body: some View {
+        if elevated || !isInsideCard { panel }
+    }
+
+    private var panel: some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         #if os(iOS)
         // Same hairline + layered soft lift as `softLift(in:)`, so cards, tiles and controls share one edge.
-        ZStack {
+        return ZStack {
             SoftLiftShadow(shape: shape, elevated: elevated)
             shape.fill(NoopVisualStyle.surface)
         }
         .overlay(shape.strokeBorder(NoopVisualStyle.liftHairline, lineWidth: NoopVisualStyle.liftHairlineWidth))
         .opacity(surfaceOpacity)
         #else
-        shape
+        return shape
             .fill(
                 LinearGradient(
                     colors: [NoopVisualStyle.surfaceTop, NoopVisualStyle.surfaceBottom],
@@ -245,7 +253,7 @@ public extension View {
         elevated: Bool = false,
         surfaceOpacity: Double = 1
     ) -> some View {
-        background {
+        environment(\.isInsideCard, true).background {
             NoopPanelSurface(
                 tint: tint,
                 cornerRadius: cornerRadius,

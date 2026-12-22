@@ -29,7 +29,7 @@ public enum SkinTempDisplay {
     /// re-derived for each — but a min, max, mean or window-over-window delta drawn across both is
     /// arithmetic on two different scales, and it looks plausible: a handful of ~34 °C readings lift a
     /// should-be-near-zero deviation average past a full degree, and the mean is then itself below 20
-    /// so it gets labelled Δ°C.
+    /// so it gets shown as a signed deviation.
     ///
     /// The newest entry decides, matching what `VitalSignsSummary` already does for its sparkline —
     /// the reading the user is actually looking at sets the scale, and older entries of the other kind
@@ -54,7 +54,7 @@ public enum SkinTempDisplay {
     ///
     /// The absolute wins whenever the night measured one, because a deviation with no anchor cannot be
     /// read — "+0.9" is a fever or a warm bedroom and nothing on a card says which. The deviation is the
-    /// fallback, not the default, and keeps its Δ unit so it is never mistaken for a wrist temperature
+    /// fallback, not the default, and keeps its sign so it is never mistaken for a wrist temperature
     /// (#622).
     ///
     /// Two shapes make this more than a preference, both real rows:
@@ -85,10 +85,9 @@ public enum SkinTempDisplay {
         return "\(n) \(unitSymbol(kind: reading.kind, fahrenheit: fahrenheit))"
     }
 
-    /// Trailing unit chip: `"°C"` / `"°F"` for absolute, `"Δ°C"` / `"Δ°F"` for deviation.
+    /// Trailing unit: `"°C"` / `"°F"` on both scales. A deviation is told apart by its sign and its label.
     public static func unitSymbol(kind: Kind, fahrenheit: Bool) -> String {
-        let base = fahrenheit ? "°F" : "°C"
-        return kind == .absolute ? base : "Δ\(base)"
+        fahrenheit ? "°F" : "°C"
     }
 
     /// Format the **number only** (no unit suffix). Deviations are always signed (`+0.1` / `-0.1`);
@@ -113,14 +112,14 @@ public enum SkinTempDisplay {
         }
         let signed = String(format: "%+.\(decimals)f", display)
         // #1842: a deviation that ROUNDS to zero must not keep its sign. `%+` prints "-0.0" for anything
-        // in (-0.05, 0), and "-0.0 Δ°C" on a card reads as a fault rather than as "no change from your
+        // in (-0.05, 0), and "-0.0 °C" on a card reads as a fault rather than as "no change from your
         // baseline" — which is what it means. Drop the sign only when the rounded value is zero; a real
         // -0.1 keeps it.
         if Double(signed.dropFirst()) == 0 { return String(signed.dropFirst()) }
         return signed
     }
 
-    /// Full `"34.2 °C"` / `"+0.1 Δ°C"` string for one-shot call sites (Today cards, explorers).
+    /// Full `"34.2 °C"` / `"+0.1 °C"` string for one-shot call sites (Today cards, explorers).
     public static func format(
         _ value: Double,
         fahrenheit: Bool,

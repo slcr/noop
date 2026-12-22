@@ -20,7 +20,9 @@ struct StorageView: View {
     var body: some View {
         ScreenScaffold(title: "Storage",
                        subtitle: "Where NOOP's on-device space is going, and a one-tap clean-up.",
-                       topBackground: liquidScaffoldSky()) {
+                       topBackground: liquidScaffoldSky(), trailing: {
+                           InfoButton("Why does this grow?", ["When you import an Apple Health or WHOOP export, iOS hands NOOP a private copy of the file. NOOP reads it, saves your data into the health database, then deletes the copy. Older builds didn't delete every copy. This screen reclaims any that were left behind."], symbol: "externaldrive.fill", tint: NoopVisualStyle.iconCyan)
+                       }) {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
                 if loading && report == nil {
                     StatePill("Measuring…", tone: .accent, pulsing: true)
@@ -32,7 +34,6 @@ struct StorageView: View {
                                     message: "Couldn't read the local store right now. Try again in a moment.",
                                     symbol: "internaldrive")
                 }
-                explainerCard
             }
         }
         .task { await load() }
@@ -53,13 +54,13 @@ struct StorageView: View {
                         label: "Health database",
                         bytes: r.db,
                         tint: NoopVisualStyle.iconBlue)
-                    Divider().overlay(StrandPalette.hairline).padding(.leading, 58)
+                    Divider().overlay(StrandPalette.hairline).padding(.leading, NoopMetrics.space4 + NoopMetrics.rowIconWidth + NoopMetrics.space3)
                     row(icon: "tray.full",
                         label: "Leftover import copies",
                         bytes: r.inbox,
                         tint: r.inbox > 0 ? StrandPalette.statusWarning : StrandPalette.textTertiary,
                         note: r.inbox > 0 ? "Reclaimable" : nil)
-                    Divider().overlay(StrandPalette.hairline).padding(.leading, 58)
+                    Divider().overlay(StrandPalette.hairline).padding(.leading, NoopMetrics.space4 + NoopMetrics.rowIconWidth + NoopMetrics.space3)
                     row(icon: "clock.arrow.circlepath",
                         label: "Import temp files",
                         bytes: r.importTemp,
@@ -105,31 +106,15 @@ struct StorageView: View {
         }
     }
 
-    private var explainerCard: some View {
-        NoopCard {
-            DisclosureGroup("Why does this grow?") {
-                Text("When you import an Apple Health or WHOOP export, iOS hands NOOP a private copy of the file. NOOP reads it, saves your data into the health database, then deletes the copy. Older builds didn't delete every copy. This screen reclaims any that were left behind.")
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 8)
-            }
-            .font(StrandFont.subhead.weight(.medium))
-            .foregroundStyle(StrandPalette.textSecondary)
-            .tint(StrandPalette.textSecondary)
-        }
-    }
-
     // MARK: - Row
 
     private func row(icon: String, label: LocalizedStringKey, bytes: Int64?,
                      tint: Color, note: LocalizedStringKey? = nil) -> some View {
         HStack(spacing: NoopMetrics.space3) {
             Image(icon: icon)
-                .font(StrandFont.glyph(15, weight: .semibold))
+                .font(StrandFont.glyph(20, weight: .semibold))
                 .foregroundStyle(tint)
-                .frame(width: 30, height: 30)
-                .background(tint.opacity(0.12), in: Circle())
+                .frame(width: NoopMetrics.rowIconWidth, height: NoopMetrics.rowIconWidth)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(label)

@@ -319,7 +319,7 @@ enum UnitFormatter {
     ///
     /// #111/#622: the field is BIMODAL. An imported night carries an ABSOLUTE wrist °C, a live one a
     /// signed DEVIATION from baseline, and they share a column — so the +32 offset belongs to only one
-    /// of them, and the chip is "°F" for one and "Δ°F" for the other. Both come from `SkinTempDisplay`,
+    /// of them, and a deviation is always signed. Both come from `SkinTempDisplay`,
     /// the same authority the Today and Health tiles use.
     ///
     /// The NUMBER is formatted here rather than by `SkinTempDisplay.format` purely so it can honour

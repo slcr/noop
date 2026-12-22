@@ -18,7 +18,8 @@ public extension View {
         cornerRadius: CGFloat = NoopVisualStyle.cardRadius,
         washStrength: Double = 1.0
     ) -> some View {
-        background(FrostedCardSurface(tint: tint, cornerRadius: cornerRadius, washStrength: washStrength))
+        environment(\.isInsideCard, true)
+            .background(FrostedCardSurface(tint: tint, cornerRadius: cornerRadius, washStrength: washStrength))
     }
 }
 
@@ -63,6 +64,7 @@ public struct StrandCard<Content: View>: View {
     public var cornerRadius: CGFloat
     public var tint: Color?
     @ViewBuilder public var content: () -> Content
+    @Environment(\.isInsideCard) private var isNested
 
     public init(
         padding: CGFloat = 16,
@@ -78,7 +80,7 @@ public struct StrandCard<Content: View>: View {
 
     public var body: some View {
         content()
-            .padding(padding)
+            .padding(isNested ? 0 : padding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .frostedCardSurface(tint: tint, cornerRadius: cornerRadius)
             .strandCardHover(cornerRadius: cornerRadius)
@@ -93,6 +95,7 @@ public struct StrandCardHover: ViewModifier {
     public var cornerRadius: CGFloat
     @State private var hovering = false
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.isInsideCard) private var isNested
 
     public init(cornerRadius: CGFloat = NoopVisualStyle.cardRadius) {
         self.cornerRadius = cornerRadius
@@ -120,7 +123,7 @@ public struct StrandCardHover: ViewModifier {
             .animation(StrandMotion.interactive, value: hovering)
             // .onHover is unavailable on watchOS (no pointer); the watch never hovers a card.
             #if !os(watchOS)
-            .onHover { hovering = $0 }
+            .onHover { hovering = $0 && !isNested }
             #endif
     }
 }

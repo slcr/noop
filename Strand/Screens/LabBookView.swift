@@ -89,7 +89,13 @@ struct LabBookView: View {
                              onDelete: { id in await delete(id) })
         }
         .sheet(isPresented: $showingDisclaimer) {
-            LabBookDisclaimerView()
+            InfoSheet(title: "About Lab Book", symbol: "book.closed", tint: StrandPalette.metricCyan, items: [
+                .init(symbol: "square.and.pencil", text: "NOOP stores and lines up the numbers you enter yourself. It does not test you, read your results, give medical advice, or diagnose anything.", tint: NoopVisualStyle.iconBlue),
+                .init(symbol: "link", text: "Anything you see here (including any side-by-side trend) is your own information shown back to you. It's an association, never a cause, and never a medical finding.", tint: NoopVisualStyle.iconViolet),
+                .init(symbol: "chart.bar.fill", text: "NOOP never decides whether a value is \"normal,\" \"high,\" or \"low.\" Any reference range shown is exactly what you typed from your own report.", tint: NoopVisualStyle.iconOrange),
+                .init(symbol: "lock.fill", text: "Your records never leave \(Platform.deviceNounPhrase). There's no account, no cloud, no NOOP server. Because NOOP is an independent app you run yourself (not a healthcare provider), it isn't \"HIPAA-covered,\" and that protection doesn't apply here; the safety comes from the data being local-only and yours.", tint: NoopVisualStyle.iconGreen),
+                .init(symbol: "stethoscope", text: "Always rely on your doctor, pharmacist, or a qualified professional to interpret results and make decisions. If a number worries you, talk to them, not to an app.", tint: NoopVisualStyle.iconRed),
+            ], paragraphs: ["A private notebook, not a medical service."])
         }
         // macOS picker for the markers CSV; iOS goes through DocumentPicker (see
         // presentCsvImporter) for the iCloud download-on-pick behaviour (#179).
@@ -112,10 +118,9 @@ struct LabBookView: View {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 12) {
                     Image(icon: "books.vertical.fill")
-                        .font(StrandFont.glyph(17, weight: .semibold))
+                        .font(StrandFont.glyph(20, weight: .semibold))
                         .foregroundStyle(NoopVisualStyle.iconBlue)
-                        .frame(width: 34, height: 34)
-                        .background(NoopVisualStyle.iconBlue.opacity(0.12), in: Circle())
+                        .frame(width: NoopMetrics.rowIconWidth, height: NoopMetrics.rowIconWidth)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(countLine).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
@@ -365,7 +370,7 @@ struct LabBookView: View {
                     }
                     Spacer(minLength: 8)
                     if numeric.count > 1 {
-                        Sparkline(values: numeric, gradient: Gradient(colors: [StrandPalette.metricCyan.opacity(0.5), StrandPalette.metricCyan]),
+                        Sparkline(values: numeric, gradient: ScoreRamp(tint: StrandPalette.metricCyan).gradient,
                                   showsHover: false)
                             .frame(width: 64, height: 28)
                             .accessibilityHidden(true)
@@ -392,7 +397,7 @@ struct LabBookView: View {
 
     private var disclaimerNote: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Lab Book is a private notebook, not a medical service. NOOP stores and lines up the numbers you enter. It doesn't test, read, diagnose, or advise. Your records never leave \(Platform.deviceNounPhrase); there's no account or cloud, so it isn't \"HIPAA-covered.\" Always rely on your doctor or pharmacist to interpret results.")
+            Text("A private notebook, not a medical service.")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -639,7 +644,7 @@ private struct MarkerDetailView: View {
                     let nums = numericReadings.compactMap { $0.value }
                     if nums.count > 1 {
                         Sparkline(values: nums,
-                                  gradient: Gradient(colors: [StrandPalette.metricCyan.opacity(0.5), StrandPalette.metricCyan]),
+                                  gradient: ScoreRamp(tint: StrandPalette.metricCyan).gradient,
                                   valueFormat: { "\(LabBookFormat.value($0, key: markerKey)) \(unit)" })
                             .frame(height: 64)
                     }
@@ -975,49 +980,7 @@ enum LabBookSignals {
     }
 
     static func correlationColor(_ r: Double) -> Color {
-        let base = r >= 0 ? StrandPalette.statusPositive : StrandPalette.statusCritical
-        return base.opacity(0.55 + 0.45 * min(abs(r), 1.0))
-    }
-}
-
-// MARK: - First-use / linked disclaimer
-
-private struct LabBookDisclaimerView: View {
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        ScreenScaffold(title: "About Lab Book", subtitle: "A private notebook, not a medical service.", isSheet: true) {
-            VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-                bullet(String(localized: "NOOP stores and lines up the numbers you enter yourself. It does not test you, read your results, give medical advice, or diagnose anything."))
-                bullet(String(localized: "Anything you see here (including any side-by-side trend) is your own information shown back to you. It's an association, never a cause, and never a medical finding."))
-                bullet(String(localized: "NOOP never decides whether a value is \"normal,\" \"high,\" or \"low.\" Any reference range shown is exactly what you typed from your own report."))
-                bullet(String(localized: "Your records never leave \(Platform.deviceNounPhrase). There's no account, no cloud, no NOOP server. Because NOOP is an independent app you run yourself (not a healthcare provider), it isn't \"HIPAA-covered,\" and that protection doesn't apply here; the safety comes from the data being local-only and yours."))
-                bullet(String(localized: "Always rely on your doctor, pharmacist, or a qualified professional to interpret results and make decisions. If a number worries you, talk to them, not to an app."))
-                Button("Got it") { dismiss() }
-                    .buttonStyle(.noopPrimary)
-                    .padding(.top, 4)
-            }
-        }
-        #if os(iOS)
-        .presentationDragIndicator(.visible)
-        #else
-        .frame(width: 480, height: 560)
-        #endif
-        .background(StrandPalette.surfaceBase)
-    }
-
-    private func bullet(_ text: String) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            Circle().fill(StrandPalette.metricCyan)
-                .frame(width: 6, height: 6)
-                .padding(.top, 7)
-                .accessibilityHidden(true)
-            Text(text)
-                .font(StrandFont.subhead)
-                .foregroundStyle(StrandPalette.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        StrandPalette.correlationColor(r)
     }
 }
 

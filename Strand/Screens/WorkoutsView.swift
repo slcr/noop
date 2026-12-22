@@ -396,7 +396,9 @@ struct WorkoutsView: View {
                 SectionHeader("Recovery Trend", overline: "Heart-rate recovery · \(recoveryTrendCaption)",
                               trailing: recoveryTrend.count == 1
                                 ? String(localized: "1 workout")
-                                : String(localized: "\(recoveryTrend.count) workouts"))
+                                                : String(localized: "\(recoveryTrend.count) workouts")) {
+                                    InfoButton("Recovery Trend", ["Each line shows how many beats per minute your heart rate changed after exercise. Only high-intensity workouts with recorded post-workout heart rate are included."], symbol: "heart.fill", tint: StrandPalette.metricRose)
+                                }
                 NoopCard(tint: StrandPalette.metricRose) {
                     VStack(alignment: .leading, spacing: 12) {
                         WorkoutRecoveryTrendChart(points: recoveryTrend)
@@ -406,11 +408,6 @@ struct WorkoutsView: View {
                             recoveryLegend("2 min", color: StrandPalette.recoveryIntervals[1])
                             recoveryLegend("5 min", color: StrandPalette.recoveryIntervals[2])
                         }
-                        Divider().overlay(StrandPalette.hairline)
-                        Text("Each line shows how many beats per minute your heart rate changed after exercise. Only high-intensity workouts with recorded post-workout heart rate are included.")
-                            .font(StrandFont.footnote)
-                            .foregroundStyle(StrandPalette.textTertiary)
-                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
@@ -997,14 +994,11 @@ struct WorkoutsView: View {
         }
     }
 
-    /// Level (0 = no data, 1...4 by intensity) → the amber calorie ramp.
+    /// Level (0 = no data, 1...4 by intensity) → the Effort ramp.
     private func heatColor(_ level: Int) -> Color {
         switch level {
         case 0: return StrandPalette.surfaceInset
-        case 1: return StrandPalette.metricAmber.opacity(0.28)
-        case 2: return StrandPalette.metricAmber.opacity(0.52)
-        case 3: return StrandPalette.metricAmber.opacity(0.78)
-        default: return StrandPalette.metricAmber
+        default: return StrandPalette.sample(stops: ScoreRamp.effort.gradient.stops, at: Double(level - 1) / 3)
         }
     }
 

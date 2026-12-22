@@ -2131,7 +2131,7 @@ final class AppModel: ObservableObject {
         if let r = latest.skinTempDevC, r > 0 {
             // The value is STORED in °C but must be SHOWN in the reader's unit: this label welded "°C"
             // into the translated string, so a Fahrenheit user got "+0.7 °C" from the banner while every
-            // other surface rendered the same night as "+1.3 Δ°F".
+            // other surface rendered the same night as "+1.3 °F".
             //
             // #111/#622: skinTempDevC is BIMODAL — an imported night is an ABSOLUTE wrist °C, a live one
             // a signed DEVIATION — so neither the conversion nor the unit chip may be assumed. Kind and

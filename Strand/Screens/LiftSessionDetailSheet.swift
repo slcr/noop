@@ -339,7 +339,10 @@ struct LiftSessionDetailSheet: View {
         let counts = LiftMetrics.muscleCounts(performed)
         let ordered = LiftMuscle.ordered.filter { (counts.fractional[$0] ?? 0) > 0 }
         return VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Sets per muscle", overline: "This session · estimated")
+            SectionHeader("Sets per muscle", overline: "This session · estimated") {
+                InfoButton("Sets per muscle", ["Counted from the muscles you assigned each exercise: direct sets count once, indirect ones count as a half — the method the reference figures were derived under. An estimate from your own labels, not something measured off your body."],
+                           symbol: "dumbbell.fill", tint: StrandPalette.effortColor)
+            }
             if ordered.isEmpty {
                 NoopCard {
                     Text("None of these exercises has a muscle group yet. Add one on the exercise and every future session counts toward it.")
@@ -364,11 +367,6 @@ struct LiftSessionDetailSheet: View {
                                     .foregroundStyle(StrandPalette.textTertiary)
                             }
                         }
-                        Text("Counted from the muscles you assigned each exercise: direct sets count once, indirect ones count as a half — the method the reference figures were derived under. An estimate from your own labels, not something measured off your body.")
-                            .font(StrandFont.footnote)
-                            .foregroundStyle(StrandPalette.textTertiary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.top, 4)
                     }
                 }
             }

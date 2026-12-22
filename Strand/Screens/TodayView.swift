@@ -2391,10 +2391,7 @@ struct TodayView: View {
                 .font(StrandFont.overline)
                 .tracking(StrandFont.overlineTracking)
                 .foregroundStyle(readinessColor(readiness.level))
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .background(Capsule(style: .continuous).fill(readinessColor(readiness.level).opacity(0.12)))
-                .overlay(Capsule(style: .continuous).stroke(readinessColor(readiness.level).opacity(0.32), lineWidth: 1))
+                .badgeCapsule(readinessColor(readiness.level), horizontal: 10, vertical: 5)
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -2721,7 +2718,7 @@ struct TodayView: View {
             // one not to honour. `SkinTempDisplay` is the shared resolver every other surface already uses
             // (Liquid Today, VitalSignsSummary, MetricCatalog): it tells the two kinds apart, signs only the
             // deviation, and converts a DELTA by the scale factor alone rather than the absolute formula.
-            // The card's own unit is deliberately empty — the value carries "°C" / "Δ°F" itself.
+            // The card's own unit is deliberately empty — the value carries "°C" / "°F" itself.
             // Same per-field carry as Blood Oxygen; both are sparse enough that an old reading is honest.
             // #1844: lead with the night's measured ABSOLUTE when it has one (the #1665 rule, applied
             // here too) — a deviation with no anchor cannot be read. Deviation-only nights are unchanged.
@@ -3566,7 +3563,7 @@ struct TodayView: View {
                         workouts: workoutSpans,
                         recovery: recoveryMarker,
                         effort: effortMarker,
-                        gradient: Gradient(colors: [StrandPalette.metricRose.opacity(0.55), StrandPalette.metricRose]),
+                        gradient: ScoreRamp(tint: StrandPalette.metricRose).gradient,
                         valueRange: hrRange(v),
                         xRange: hrAxis,
                         height: NoopMetrics.chartHeight,

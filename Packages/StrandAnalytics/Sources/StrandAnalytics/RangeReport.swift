@@ -350,13 +350,13 @@ public enum RangeReportEngine {
     /// The unit suffix for a metric under the user's settings — `ReportMetric.unit` for everything
     /// that has no display preference (#1637).
     ///
-    /// Two metrics differ from the static suffix. Skin temp carries the `Δ` the whole app shows,
-    /// because the row is a deviation and a bare "°C" reads as an absolute wrist temperature. Effort
+    /// Two metrics differ from the static suffix. Skin temp follows the temperature unit; its label says
+    /// that the row is a difference, not a wrist temperature. Effort
     /// is unitless on its native 0–100 axis (unchanged), but names its denominator once rescaled —
     /// a bare "12.4" where the reader expects 0–100 is the one thing a rescale must not produce.
     public static func displayUnit(_ metric: ReportMetric, units: ReportDisplayUnits) -> String {
         switch metric {
-        case .skinTempDev: return units.fahrenheit ? "Δ°F" : "Δ°C"
+        case .skinTempDev: return units.fahrenheit ? "°F" : "°C"
         case .strain:      return units.effortFactor == 1.0 ? "" : "/ 21"
         default:           return metric.unit
         }

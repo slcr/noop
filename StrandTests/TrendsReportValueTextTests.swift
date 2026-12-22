@@ -23,18 +23,18 @@ final class TrendsReportValueTextTests: XCTestCase {
     }
 
     func testSkinTempRowCarriesTheChosenUnit() {
-        // The reporter's Aug 14: 0.52 °C stored. The app showed Δ°F; the PDF showed °C.
-        XCTAssertEqual(page(celsius).valueText(0.52, .skinTempDev), "+0.5 Δ°C")
-        XCTAssertEqual(page(fahrenheit).valueText(0.52, .skinTempDev), "+0.9 Δ°F")
+        // The reporter's Aug 14: 0.52 °C stored. The app showed °F; the PDF showed °C.
+        XCTAssertEqual(page(celsius).valueText(0.52, .skinTempDev), "+0.5 °C")
+        XCTAssertEqual(page(fahrenheit).valueText(0.52, .skinTempDev), "+0.9 °F")
         // Their Aug 19 minimum.
-        XCTAssertEqual(page(celsius).valueText(-0.5, .skinTempDev), "-0.5 Δ°C")
-        XCTAssertEqual(page(fahrenheit).valueText(-0.5, .skinTempDev), "-0.9 Δ°F")
+        XCTAssertEqual(page(celsius).valueText(-0.5, .skinTempDev), "-0.5 °C")
+        XCTAssertEqual(page(fahrenheit).valueText(-0.5, .skinTempDev), "-0.9 °F")
     }
 
     func testOnlyPositiveDeviationsGetAnExplicitSign() {
-        XCTAssertEqual(page(celsius).valueText(0.0, .skinTempDev), "0.0 Δ°C")
-        XCTAssertEqual(page(celsius).valueText(0.1, .skinTempDev), "+0.1 Δ°C")
-        XCTAssertEqual(page(celsius).valueText(-0.1, .skinTempDev), "-0.1 Δ°C")
+        XCTAssertEqual(page(celsius).valueText(0.0, .skinTempDev), "0.0 °C")
+        XCTAssertEqual(page(celsius).valueText(0.1, .skinTempDev), "+0.1 °C")
+        XCTAssertEqual(page(celsius).valueText(-0.1, .skinTempDev), "-0.1 °C")
     }
 
     func testEffortRowFollowsTheChosenAxis() {
@@ -82,6 +82,6 @@ final class TrendsReportValueTextTests: XCTestCase {
 
     /// A negative tie must reach the SKIN TEMP row, not just the formatter.
     func testANegativeTieRendersInTheRowItself() {
-        XCTAssertEqual(page(celsius).valueText(-0.25, .skinTempDev), "-0.3 Δ°C")
+        XCTAssertEqual(page(celsius).valueText(-0.25, .skinTempDev), "-0.3 °C")
     }
 }

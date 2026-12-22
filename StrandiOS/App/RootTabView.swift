@@ -729,8 +729,7 @@ private struct MoreShortcut: View {
                 Image(icon: route.item.icon)
                     .font(StrandFont.glyph(22, weight: .semibold))
                     .foregroundStyle(route.tint)
-                    .frame(width: 40, height: 40)
-                    .background(route.tint.opacity(0.12), in: Circle())
+                    .frame(width: NoopMetrics.rowIconWidth, height: NoopMetrics.rowIconWidth)
                 Spacer()
                 Image(systemName: "arrow.up.right")
                     .font(StrandFont.glyph(13, weight: .semibold))
@@ -966,8 +965,7 @@ private struct MoreRow: View {
             Image(icon: route.item.icon)
                 .font(.system(size: 17, weight: .regular))
                 .foregroundStyle(route.tint)
-                .frame(width: 32, height: 32)
-                .background(route.tint.opacity(0.11), in: RoundedRectangle(cornerRadius: 10))
+                .frame(width: NoopMetrics.rowIconWidth, height: NoopMetrics.rowIconWidth)
             Text(route.item.title)
                 .font(StrandFont.body)
                 .foregroundStyle(StrandPalette.textPrimary)
@@ -1038,15 +1036,14 @@ private struct QuickActionSheet: View {
         )
     }
 
-    /// One flat action row: hued line-icon tile + title, inset surface, hairline border.
+    /// One flat action row: hued line icon and title.
     private func row(_ title: LocalizedStringKey, icon: String, tint: Color, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 13) {
                 Image(icon: icon)
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(StrandFont.glyph(20, weight: .semibold))
                     .foregroundStyle(tint)
-                    .frame(width: 38, height: 38)
-                    .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(StrandPalette.surfaceInset))
+                    .frame(width: NoopMetrics.rowIconWidth, height: 38)
                 Text(title)
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)

@@ -148,7 +148,7 @@ enum HostedCard: String, CaseIterable, Identifiable {
     var customizationTint: Color {
         switch self {
         case .sleepMarks, .asleepDuration, .stagesVsTypical, .nightDetail, .sleepDebt, .stages, .hoursVsNeeded, .consistency: return StrandPalette.restColor
-        case .stressToday: return StrandPalette.stressColor
+        case .stressToday: return StrandPalette.stressBright
         case .trendHRV: return StrandPalette.metricPurple
         case .trendRestingHR: return StrandPalette.metricRose
         case .trendEffort: return StrandPalette.effortColor

@@ -36,13 +36,13 @@ struct HomeAssistantSettingsView: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 12) {
                     Image(icon: "house.fill")
-                        .font(StrandFont.glyph(16, weight: .semibold))
+                        .font(StrandFont.glyph(20, weight: .semibold))
                         .foregroundStyle(NoopVisualStyle.iconCyan)
-                        .frame(width: 32, height: 32)
-                        .background(NoopVisualStyle.iconCyan.opacity(0.12), in: Circle())
+                        .frame(width: NoopMetrics.rowIconWidth, height: NoopMetrics.rowIconWidth)
                         .accessibilityHidden(true)
                     Text("Connection")
                         .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
+                    InfoButton("Connection", ["Create a Home Assistant long-lived access token in your HA profile. The token stays in iOS Keychain (accessible after first unlock for background sync). NOOP only writes sensor states; it never reads data or commands from Home Assistant."], symbol: "key.fill", tint: NoopVisualStyle.iconCyan)
                 }
                 TextField("https://homeassistant.example.com", text: $endpoint)
                     .textInputAutocapitalization(.never)
@@ -88,9 +88,6 @@ struct HomeAssistantSettingsView: View {
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.statusCritical)
                 }
-                Text("Create a Home Assistant long-lived access token in your HA profile. The token stays in iOS Keychain (accessible after first unlock for background sync). NOOP only writes sensor states; it never reads data or commands from Home Assistant.")
-                    .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
                 if let status {
                     Text(status).font(StrandFont.caption)
                         .foregroundStyle(statusIsError ? StrandPalette.statusCritical : StrandPalette.statusPositive)
@@ -105,13 +102,15 @@ struct HomeAssistantSettingsView: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 12) {
                     Image(icon: "waveform.path.ecg")
-                        .font(StrandFont.glyph(16, weight: .semibold))
+                        .font(StrandFont.glyph(20, weight: .semibold))
                         .foregroundStyle(NoopVisualStyle.iconGreen)
-                        .frame(width: 32, height: 32)
-                        .background(NoopVisualStyle.iconGreen.opacity(0.12), in: Circle())
+                        .frame(width: NoopMetrics.rowIconWidth, height: NoopMetrics.rowIconWidth)
                         .accessibilityHidden(true)
                     Text("NOOP sensors")
                         .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
+                    InfoButton(title: "NOOP sensors", symbol: "waveform.path.ecg", tint: NoopVisualStyle.iconGreen, items: [
+                        .init(symbol: "house.fill", text: "Home Assistant's REST state API creates entities such as sensor.\(sanitizedPrefix)_recovery with device_class and state_class metadata — zero HA YAML required.", tint: NoopVisualStyle.iconCyan),
+                    ], paragraphs: ["Publishes live heart rate, recovery, strain, sleep duration & stages (deep/REM/light/start/end), HRV (with SDNN attribute), resting HR, steps, active calories, SpO₂, respiration, skin temperature, and strap battery. Pushes automatically in the background after strap offloads, periodic refreshes, and iOS background wakes."])
                 }
                 Toggle(isOn: $automaticExport) {
                     Text("Automatically push in background & after sync")
@@ -124,9 +123,6 @@ struct HomeAssistantSettingsView: View {
                         HealthWritebackBackgroundScheduler.schedule()
                     }
                 }
-                Text("Publishes live heart rate, recovery, strain, sleep duration & stages (deep/REM/light/start/end), HRV (with SDNN attribute), resting HR, steps, active calories, SpO₂, respiration, skin temperature, and strap battery. Pushes automatically in the background after strap offloads, periodic refreshes, and iOS background wakes.")
-                    .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
                 if lastExportTs > 0 {
                     let date = Date(timeIntervalSince1970: lastExportTs)
                     Text("Last push: \(date.formatted(date: .abbreviated, time: .shortened))\(lastExportStatus.isEmpty ? "" : " — \(lastExportStatus)")")
@@ -145,9 +141,6 @@ struct HomeAssistantSettingsView: View {
                 }
                 .buttonStyle(NoopButtonStyle(.primary, fullWidth: true))
                 .disabled(isWorking || !hasSavedToken || endpoint.isEmpty)
-                Text("Home Assistant's REST state API creates entities such as sensor.\(sanitizedPrefix)_recovery with device_class and state_class metadata — zero HA YAML required.")
-                    .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }

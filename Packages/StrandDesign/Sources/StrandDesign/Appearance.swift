@@ -75,7 +75,7 @@ public enum AccentColor: String, CaseIterable, Identifiable, Sendable {
     public var accent: Color {
         switch self {
         case .mint:      return NoopVisualStyle.mint
-        case .whoopBlue: return Color(light: "#234F9E", dark: "#60A0E0")
+        case .whoopBlue: return NoopVisualStyle.iconBlue
         case .custom:    return Color(hex: StrandPalette.customAccentHex)
         }
     }
@@ -84,7 +84,7 @@ public enum AccentColor: String, CaseIterable, Identifiable, Sendable {
     public var accentHover: Color {
         switch self {
         case .mint:      return NoopVisualStyle.mintGlow
-        case .whoopBlue: return Color(light: "#3A6FC0", dark: "#8FBEEC")
+        case .whoopBlue: return NoopVisualStyle.iconBlue.rampStart
         case .custom:    return AccentColor.lighten(StrandPalette.customAccentHex)
         }
     }
@@ -94,7 +94,7 @@ public enum AccentColor: String, CaseIterable, Identifiable, Sendable {
     public var accentMuted: Color {
         switch self {
         case .mint:      return NoopVisualStyle.mintDeep.opacity(0.18)
-        case .whoopBlue: return Color(light: "#234F9E", dark: "#60A0E0").opacity(0.18)
+        case .whoopBlue: return NoopVisualStyle.iconBlue.opacity(0.18)
         case .custom:    return Color(hex: StrandPalette.customAccentHex).opacity(0.18)
         }
     }

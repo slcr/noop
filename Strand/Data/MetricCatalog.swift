@@ -67,7 +67,7 @@ struct MetricDescriptor: Identifiable, Hashable {
         case "kg":  return UnitFormatter.massFromKilograms(v, system: system)
         case "°C":
             // #111 / #622: skin_temp is bimodal — absolute (import) vs ±deviation (live). Use
-            // SkinTempDisplay so deviation units read "Δ°C" / "Δ°F" and stay signed.
+            // SkinTempDisplay so deviations stay signed.
             if isSkinTemp {
                 return SkinTempDisplay.format(v, fahrenheit: temperature == .fahrenheit, decimals: decimals)
             }

@@ -185,7 +185,13 @@ struct LiftProgramItemSheet: View {
 
     private var targetsSection: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Targets", overline: "What you're aiming for")
+            SectionHeader("Targets", overline: "What you're aiming for") {
+                InfoButton(title: "Targets", symbol: "flag.fill", tint: StrandPalette.effortColor, items: [
+                    .init(symbol: "gauge.medium", title: "Max RPE (1–10)",
+                          text: "Max RPE is a ceiling: the hardest a set should feel, where 10 means nothing left. It shows grey during the session, and a set you leave unrated saves it as its rating.", tint: StrandPalette.effortColor),
+                    .init(symbol: "pencil", text: "Every target is optional — this is the plan, not the record. What you actually lift is entered set by set during the session.", tint: NoopVisualStyle.iconBlue),
+                ])
+            }
             NoopCard {
                 VStack(alignment: .leading, spacing: 14) {
                     SegmentedPillControl([false, true], selection: $isTimed,
@@ -223,14 +229,6 @@ struct LiftProgramItemSheet: View {
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.statusWarning)
                     }
-                    Text("Max RPE is a ceiling: the hardest a set should feel, where 10 means nothing left. It shows grey during the session, and a set you leave unrated saves it as its rating.")
-                        .font(StrandFont.footnote)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text("Every target is optional — this is the plan, not the record. What you actually lift is entered set by set during the session.")
-                        .font(StrandFont.footnote)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }

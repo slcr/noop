@@ -150,8 +150,7 @@ struct NoopLimitationsView: View {
         Image(icon: state.glyph)
             .font(StrandFont.glyph(12, weight: .bold))
             .foregroundStyle(state.tint)
-            .frame(width: 24, height: 24)
-            .background(state.tint.opacity(0.12), in: Circle())
+            .frame(width: NoopMetrics.rowIconWidth, height: NoopMetrics.rowIconWidth)
             .frame(width: 52)
             .accessibilityHidden(true)
     }

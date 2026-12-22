@@ -261,7 +261,10 @@ struct LiftLogView: View {
     private var weekSection: some View {
         let ordered = LiftMuscle.ordered.filter { (weekCounts[$0] ?? 0) > 0 }
         return VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Sets per muscle", overline: "Last 7 days · estimated")
+            SectionHeader("Sets per muscle", overline: "Last 7 days · estimated") {
+                InfoButton("Sets per muscle", ["Counted from the muscles you assigned each exercise: direct sets count once, indirect ones half. The tick is about 4 sets a week — below that, studies across GROUPS of people stop reliably detecting growth. It is a research reference, not a target for you, and above it gains continue with strongly diminishing returns and no clear ceiling, so the bar has no \"full\"."],
+                           symbol: "dumbbell.fill", tint: StrandPalette.effortColor)
+            }
             if ordered.isEmpty {
                 NoopCard {
                     Text("Once you've logged a session, this shows how many sets each muscle got this week, against what the research associates with growth.")
@@ -275,19 +278,6 @@ struct LiftLogView: View {
                         ForEach(ordered, id: \.self) { muscle in
                             muscleBar(muscle, sets: weekCounts[muscle] ?? 0)
                         }
-                        // The band is named and sourced, never phrased as a target NOOP sets for
-                        // anyone: this is not a medical device and does not prescribe.
-                        DisclosureGroup("About") {
-                            Text("Counted from the muscles you assigned each exercise: direct sets count once, indirect ones half. The tick is about 4 sets a week — below that, studies across GROUPS of people stop reliably detecting growth. It is a research reference, not a target for you, and above it gains continue with strongly diminishing returns and no clear ceiling, so the bar has no \"full\".")
-                                .font(StrandFont.footnote)
-                                .foregroundStyle(StrandPalette.textTertiary)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .padding(.top, 6)
-                        }
-                        .font(StrandFont.footnote.weight(.medium))
-                        .foregroundStyle(StrandPalette.textSecondary)
-                        .tint(StrandPalette.textSecondary)
-                        .padding(.top, 4)
                     }
                 }
             }

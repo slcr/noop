@@ -256,8 +256,8 @@ public enum StrandPalette {
     public static let hrZones = [zone1, zone1, zone2, zone3, zone4, zone5]
 
     // MARK: Status
-    public static let statusPositive = Color(light: "#0F8C48", dark: "#03E095")
-    public static let statusWarning = Color(light: "#CC7200", dark: "#FFAB2E")
+    public static let statusPositive = NoopVisualStyle.mint
+    public static let statusWarning = Color(light: "#E05A00", dark: "#FFAB2E")
     public static let statusCritical = Color(light: "#E5262F", dark: "#FF5C5C")
 
     // MARK: Per-metric accents — HRV / SpO₂ / energy / risk.
@@ -298,12 +298,18 @@ public enum StrandPalette {
     public static let breathingDeep = NoopVisualStyle.mintDeep
     public static let recoveryIntervals = [ScoreRamp.effort.tip, NoopVisualStyle.iconBlue, ScoreRamp.rest.tip]
 
-    public static let stressColor = Color(light: "#CB8902", dark: "#FFB52E")
-    public static let stressDeep = Color(light: "#2F75FF", dark: "#5D94FF")
-    public static let stressBright = Color(light: "#E5262F", dark: "#FF5C5C")
-    public static let stressGlow = Color(light: "#CB8902", dark: "#FFB52E")
-    /// 3-stop gauge ramp: calm → balanced → high.
-    public static var stressGradient: Gradient { Gradient(colors: [stressDeep, stressColor, stressBright]) }
+    /// Calm blue, balanced green, high orange: the bands Today's stress scale shows.
+    public static let stressDeep = NoopVisualStyle.iconBlue
+    public static let stressColor = NoopVisualStyle.iconGreen
+    public static let stressBright = NoopVisualStyle.iconOrange
+    public static let stressGlow = stressBright
+    /// Passes through teal and yellow. A straight blend of the three bands turns grey and olive on the way.
+    public static let stressStops: [Gradient.Stop] = [
+        .init(color: stressDeep, location: 0), .init(color: NoopVisualStyle.movement, location: 0.27),
+        .init(color: stressColor, location: 0.5), .init(color: signalYellow, location: 0.74),
+        .init(color: stressBright, location: 1)
+    ]
+    public static let stressGradient = Gradient(stops: stressStops)
 
     public static let scenicCenter = NoopVisualStyle.surfaceTop
     public static let scenicEdge = NoopVisualStyle.canvas
@@ -331,6 +337,12 @@ public enum StrandPalette {
         case ..<88:  return String(localized: "PRIMED", bundle: .module)
         default:     return String(localized: "PEAK", bundle: .module)
         }
+    }
+
+    /// A correlation's colour: green together, red apart, neutral when there is no link to speak of.
+    /// Always solid. A faded red or green reads as a washed-out pink or grey.
+    public static func correlationColor(_ r: Double) -> Color {
+        abs(r) < 0.1 ? textSecondary : r > 0 ? statusPositive : statusCritical
     }
 
     /// HR-zone color for a 0...5 zone index (clamped).

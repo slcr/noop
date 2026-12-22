@@ -81,7 +81,9 @@ struct StressView: View {
                        // The day-of-sky liquid backdrop, matching Today / Health / Live / Sleep / Trends: a
                        // fixed, full-bleed time-of-day sky behind the scroll content (does not scroll), so the
                        // Stress screen sits in the same liquid atmosphere as every other tab.
-                       topBackground: liquidScaffoldSky()) {
+                       topBackground: liquidScaffoldSky(), trailing: {
+                           if let model { methodInfo(model) }
+                       }) {
             if let model {
                 content(model)
             } else if !loaded {
@@ -248,7 +250,6 @@ struct StressView: View {
             if hasAdvancedReadouts {
                 DisclosureGroup("Advanced HRV") { advancedReadoutsCard() }
             }
-            DisclosureGroup("How stress is calculated") { methodologyCard(model) }
         }
         // The sustained-stress suggestion opens the existing Breathe trainer in a sheet —
         // in-app and passive (no alert / notification), inheriting the app environment.
@@ -293,7 +294,9 @@ struct StressView: View {
     private func daytimeSection(_ day: DaytimeStress.Result) -> some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             SectionHeader("Today's Timeline", overline: "Intraday",
-                          trailing: timelineTrailing(day))
+                          trailing: timelineTrailing(day)) {
+                InfoButton("Today's Timeline", [daytimeTimelineCaption], symbol: "clock.fill", tint: StressRamp.steady)
+            }
 
             NoopCard(tint: StressRamp.calm) {
                 VStack(alignment: .leading, spacing: NoopMetrics.cardInnerSpacing) {
@@ -340,10 +343,6 @@ struct StressView: View {
                     // bar split by how many waking hours sat in each band, with durations.
                     StressTotalsBar(totals: StressTotals(hours: day.hours))
 
-                    Text(daytimeTimelineCaption)
-                        .font(StrandFont.footnote)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                        .fixedSize(horizontal: false, vertical: true)
                     if let maskedCaption = stressActivityMaskedHoursCaption(day.activityMaskedHours) {
                         Text(maskedCaption)
                             .font(StrandFont.footnote)
@@ -367,9 +366,9 @@ struct StressView: View {
 
     /// The timeline's explanatory line, honest about WHICH reference each hour was scored against —
     /// the personal cross-day baseline (`.baselineRelative`) or the day's own calm hours (`.dayRelative`).
-    /// Explicit `LocalizedStringKey` so BOTH variants stay in the string catalog (a ternary inside
+    /// Explicit `LocalizedStringResource` so BOTH variants stay in the string catalog (a ternary inside
     /// `Text(_:)` would resolve to the verbatim, non-localized `String` overload).
-    private var daytimeTimelineCaption: LocalizedStringKey {
+    private var daytimeTimelineCaption: LocalizedStringResource {
         daytimeUsesPersonalBaseline
             ? "The line is each waking hour's 0-3 proxy, scored against your personal daytime baseline (how your own days usually run). The bar below splits your day into calm, moderate and high stress time."
             : "The line is each waking hour's 0-3 proxy, scored against your own calm hours today. The bar below splits your day into calm, moderate and high stress time."
@@ -459,6 +458,8 @@ struct StressView: View {
             VStack(alignment: .leading, spacing: NoopMetrics.cardInnerSpacing) {
                 HStack {
                     Text("Advanced HRV").strandOverline()
+                    InfoButton("Advanced HRV", ["These are extra, on-demand HRV lenses computed from today's R-R intervals. They are informational and do not change the stress score above."],
+                               symbol: "waveform.path.ecg", tint: StressRamp.tense)
                     Spacer()
                     Text("on demand · today's R-R")
                         .font(StrandFont.footnote)
@@ -500,11 +501,6 @@ struct StressView: View {
                         }
                     }
                 }
-
-                Text("These are extra, on-demand HRV lenses computed from today's R-R intervals. They are informational and do not change the stress score above.")
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -649,40 +645,19 @@ struct StressView: View {
         return slice.count >= 2 ? slice : all
     }
 
-    // MARK: 4 · Methodology (transparency)
+    // MARK: 4 · Method, behind the "i" beside the page title
 
-    private func methodologyCard(_ model: StressModel) -> some View {
-        NoopCard(tint: StressRamp.calm) {
-            VStack(alignment: .leading, spacing: NoopMetrics.cardInnerSpacing) {
-                Text("How this is computed").strandOverline()
-                Text(model.usingStored
-                     ? "Today's value is your recorded daily stress score (0-3)."
-                     : "Stress is derived from two autonomic signals.")
-                    .font(StrandFont.body)
-                    .foregroundStyle(StrandPalette.textPrimary)
-                Text("We compare today's resting heart rate and HRV to your own 30-day baseline. A higher-than-usual resting HR and a lower-than-usual HRV both push the score up, classic signs the body is activated. The combined shift is mapped onto a 0-3 scale: 0 is calm, 1.5 sits at your baseline, 3 is highly activated.")
-                    .font(StrandFont.subhead)
-                    .foregroundStyle(StrandPalette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Divider().overlay(StrandPalette.hairline)
-                HStack(spacing: 0) {
-                    bandLegend("0-1", String(localized: "LOW"), StressRamp.calm)
-                    bandLegend("1-2", String(localized: "MEDIUM"), StressRamp.steady)
-                    bandLegend("2-3", String(localized: "HIGH"), StressRamp.tense)
-                }
-            }
-        }
-    }
-
-    private func bandLegend(_ range: String, _ label: String, _ color: Color) -> some View {
-        HStack(spacing: 7) {
-            Circle().fill(color).frame(width: 8, height: 8)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(label).font(StrandFont.captionNumber).foregroundStyle(StrandPalette.textPrimary)
-                Text(range).font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
+    private func methodInfo(_ model: StressModel) -> some View {
+        InfoButton(title: "How stress is calculated", symbol: "bolt.fill", tint: StressRamp.steady, items: [
+            .init(symbol: "heart.fill", title: "Resting heart rate",
+                  text: "Higher than your 30-day usual pushes the score up.", tint: NoopVisualStyle.iconRed),
+            .init(symbol: "waveform.path.ecg", title: "HRV",
+                  text: "Lower than your 30-day usual pushes the score up.", tint: NoopVisualStyle.iconViolet),
+            .init(symbol: "gauge.medium", title: "The scale",
+                  text: "0 to 1 is low, 1 to 2 medium, 2 to 3 high. Your usual level sits at 1.5.", tint: StressRamp.steady),
+        ], paragraphs: [model.usingStored
+                        ? "Today's value is your recorded daily stress score (0-3)."
+                        : "Stress is derived from two autonomic signals."])
     }
 
     // MARK: Empty state
@@ -763,22 +738,12 @@ enum StressBand {
 // the screen. Never the gold or red→green recovery ramp.
 
 enum StressRamp {
-    /// Band anchors, lifted from the shared palette (no hard-coded hex). These are the
-    /// blue / green / amber the totals legend and band dots use, kept in lock-step with
-    /// the gauge gradient below.
-    static let calm    = StrandPalette.accent         // #60A0E0 — calm WHOOP blue
-    static let steady  = StrandPalette.statusPositive // #03E095 — balanced WHOOP green
-    static let tense   = StrandPalette.statusWarning  // #F0A020 — high WHOOP amber
-
-    /// The 3-stop gauge ramp, evenly spaced (blue → green → amber).
-    static let stops: [Gradient.Stop] = [
-        .init(color: calm,   location: 0.00),
-        .init(color: steady, location: 0.50),
-        .init(color: tense,  location: 1.00),
-    ]
-
-    /// The blue→green→amber gauge gradient, built from the WHOOP band anchors above.
-    static let gradient = Gradient(stops: stops)
+    /// The bands of the totals legend and the band dots, in lock-step with the gradient below.
+    static let calm = StrandPalette.stressDeep
+    static let steady = StrandPalette.stressColor
+    static let tense = StrandPalette.stressBright
+    static let stops = StrandPalette.stressStops
+    static let gradient = StrandPalette.stressGradient
 
     /// Sample the ramp at a 0–3 stress score.
     static func color(_ score: Double) -> Color {

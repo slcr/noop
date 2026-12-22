@@ -60771,64 +60771,6 @@
         }
       }
     },
-    "An HRV reading needs the live R-R stream. Open the Live screen and connect your strap, then come back.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eine HRV-Messung braucht den Live-R-R-Stream. Öffne den Live-Bildschirm und verbinde deinen Strap, dann komm zurück."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Una lectura de VFC necesita el flujo R-R en vivo. Abre la pantalla En vivo y conecta tu pulsera, luego vuelve."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Une lecture de VFC nécessite le flux R-R en direct. Ouvrez l'écran En direct et connectez votre bracelet, puis revenez."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Una lettura HRV richiede lo stream R-R in diretta. Apri la schermata In diretta e connetti la tua fascia, poi torna qui."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uma leitura HRV precisa da transmissão RR em direto. Abra o ecrã em direto, ligue a tua bracelete e volte."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Для показания ВСР нужен живой поток R-R. Откройте экран «Прямой эфир», подключите браслет и вернитесь сюда."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "HRV 读数需要实时 R-R 数据流。请打开「实时」界面并连接你的手环，然后再返回。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "HRV 讀數需要即時 R-R 資料流。請打開「即時」畫面並連接你的手環，然後再返回。"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Odczyt HRV wymaga strumienia R-R na żywo. Otwórz ekran Na żywo i podłącz pasek, a następnie wróć."
-          }
-        }
-      }
-    },
     "An estimated VO2max from the Nes / HUNT Fitness Study model (resting heart rate, age and activity), read against population norms to express it as a fitness age.": {
       "localizations": {
         "de": {
@@ -67670,7 +67612,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bije"
+            "value": "Uderzenia"
           }
         }
       }
@@ -77420,122 +77362,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Trend Energii"
-          }
-        }
-      }
-    },
-    "Charge weighs your HRV against your personal baseline (~55%%), resting heart rate (~20%%), rest quality (~15%%), respiration (~5%%) and skin-temperature deviation (~5%%). Effort is a 0-%lld cardiovascular load from time in heart-rate zones. Rest is staged from movement and heart rate. Everything is computed here from the strap's raw data. It works for any day NOOP collected raw streams.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Energie gewichtet deine HRV gegenüber deiner persönlichen Basislinie (~55%%), Ruheherzfrequenz (~20%%), Erholungsqualität (~15%%), Atmung (~5%%) und Hauttemperaturabweichung (~5%%). Belastung ist eine kardiovaskuläre Belastung von 0–%lld aus der Zeit in Herzfrequenzzonen. Erholung wird aus Bewegung und Herzfrequenz in Schlafphasen eingeteilt. Alles wird hier aus den Rohdaten des Straps berechnet."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La carga pesa su HRV contra su base personal (~55%%), la frecuencia cardíaca en reposo (~20%%), la calidad de reposo (~15%%), la respiración (~5%%) y la desviación de la temperatura de la piel (~5%%). El Esfuerzo es una carga cardiovascular de 0 a %lld calculada a partir del tiempo pasado en las zonas de frecuencia cardíaca. El Descanso se determina a partir del movimiento y la frecuencia cardíaca. Todo está calculado aquí desde los datos brutos de la correa. Funciona para cualquier día en que NOOP haya recogido flujos brutos."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La Charge évalue votre VFC par rapport à votre valeur de référence personnelle (~55%%), votre fréquence cardiaque au repos (~20%%), la qualité de votre repos (~15%%), votre respiration (~5%%) et l'écart de température cutanée (~5%%). L'Effort est une charge cardiovasculaire de 0 à %lld calculée à partir du temps passé dans les zones de fréquence cardiaque. Le Repos est déterminé selon le mouvement et la fréquence cardiaque. Tout est calculé ici à partir des données brutes du bracelet. Cela fonctionne pour chaque jour où NOOP a collecté des flux bruts."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Carica pesa la tua HRV rispetto alla tua linea di base personale (~55%%), la frequenza cardiaca a riposo (~20%%), la qualità del riposo (~15%%), la respirazione (~5%%) e la deviazione della temperatura della pelle (~5%%). Sforzo è un carico cardiovascolare su scala 0-%lld basato sul tempo trascorso nelle zone di frequenza cardiaca. Riposo viene suddiviso in fasi in base a movimento e frequenza cardiaca. Tutto viene calcolato qui dai dati grezzi della fascia. Funziona per ogni giorno in cui NOOP ha raccolto flussi grezzi."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Carga pondera a tua VFC em relação à sua linha de base pessoal (~55%%), frequência cardíaca em repouso (~20%%), qualidade do descanso (~15%%), respiração (~5%%) e desvio da temperatura da pele (~5%%). O esforço é uma carga cardiovascular de 0-%lld de tempo em zonas de frequência cardíaca. O descanso baseia-se no movimento e na frequência cardíaca. Tudo é calculado aqui a partir dos dados brutos da bracelete. Funciona para qualquer dia em que o NOOP tenha recolhido streams em bruto."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Energia porównuje Twój HRV z Twoim osobistym poziomem bazowym (~55%%), tętnem spoczynkowym (~20%%), jakością odpoczynku (~15%%), oddychaniem (~5%%) i odchyleniem temperatury skóry (~5%%). Wysiłek to obciążenie układu krążenia 0-%lld od czasu w strefach tętna. Odpoczynek jest inscenizowany na podstawie ruchu i tętna. Wszystko jest tutaj obliczane na podstawie surowych danych paska. Działa każdego dnia NOOP zbiera surowe strumienie."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Заряд сопоставляет вашу ВСР с личной нормой (~55%%), пульс в покое (~20%%), качество отдыха (~15%%), дыхание (~5%%) и отклонение температуры кожи (~5%%). Усилие — это сердечно-сосудистая нагрузка 0–%lld по времени в зонах пульса. Отдых размечается по движению и пульсу. Всё вычисляется здесь по сырым данным браслета. Работает для любого дня, за который NOOP собрал сырые потоки."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "能量将你的 HRV 与个人基线（约 55%%）、静息心率（约 20%%）、休息质量（约 15%%）、呼吸（约 5%%）和皮肤温度偏差（约 5%%）加权计算。消耗是根据心率区间时长得出的 0-%lld 心血管负荷。休息由体动和心率分期得出。一切都在本地依据手环的原始数据计算。只要 NOOP 采集到原始数据流，任何一天都适用。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "能量將你的 HRV 與個人基線（約 55%%）、靜息心率（約 20%%）、休息品質（約 15%%）、呼吸（約 5%%）和皮膚溫度偏差（約 5%%）加權計算。消耗是根據心率區間時長得出的 0-%lld 心血管負荷。休息由體動和心率分期得出。一切都在本機依據手環的原始資料計算。只要 NOOP 採集到原始資料流，任何一天都適用。"
-          }
-        }
-      }
-    },
-    "Charge weighs your HRV against your personal baseline (~55%%), resting heart rate (~20%%), rest quality (~15%%), respiration (~5%%) and skin-temperature deviation (~5%%). Effort is a 0–%@ cardiovascular load from time in heart-rate zones. Rest is staged from movement and heart rate. Everything is computed here from the strap's raw data. It works for any day NOOP collected raw streams.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Energie gewichtet deine HRV gegenüber deiner persönlichen Basislinie (~55%%), Ruheherzfrequenz (~20%%), Erholungsqualität (~15%%), Atmung (~5%%) und Hauttemperatur-Abweichung (~5%%). Belastung ist eine kardiovaskuläre Last von 0–%@ aus der Zeit in Herzfrequenzzonen. Erholung wird aus Bewegung und Herzfrequenz in Schlafphasen eingeteilt. Alles wird hier aus den Rohdaten des Straps berechnet. Es funktioniert für jeden Tag, an dem NOOP Roh-Streams gesammelt hat."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Carga compara tu VFC con tu línea base personal (~55%%), la frecuencia cardíaca en reposo (~20%%), la calidad del descanso (~15%%), la respiración (~5%%) y la desviación de la temperatura de la piel (~5%%). Esfuerzo es una carga cardiovascular de 0 a %@ según el tiempo en zonas de frecuencia cardíaca. Descanso se clasifica por fases a partir del movimiento y la frecuencia cardíaca. Todo se calcula aquí con los datos crudos de la pulsera. Funciona para cualquier día en que NOOP recopiló datos crudos."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La charge pondère votre VFC par rapport à votre référence personnelle (~55%%), votre fréquence cardiaque au repos (~20%%), la qualité du repos (~15%%), la respiration (~5%%) et l'écart de température cutanée (~5%%). L'effort est une charge cardiovasculaire de 0 à %@ basée sur le temps passé dans les zones de fréquence cardiaque. Le repos est réparti en phases à partir du mouvement et de la fréquence cardiaque. Tout est calculé ici à partir des données brutes du bracelet. Cela fonctionne pour tout jour où NOOP a collecté des flux bruts."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La carica pondera la tua HRV rispetto alla tua linea di base personale (~55%%), la frequenza cardiaca a riposo (~20%%), la qualità del riposo (~15%%), la respirazione (~5%%) e la deviazione della temperatura cutanea (~5%%). Lo sforzo è un carico cardiovascolare da 0 a %@ basato sul tempo nelle zone di frequenza cardiaca. Il riposo è suddiviso in fasi a partire dal movimento e dalla frequenza cardiaca. Tutto viene calcolato qui dai dati grezzi della fascia, funziona per qualsiasi giorno in cui NOOP ha raccolto i flussi grezzi."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Carga pondera a tua VFC em relação à sua linha de base pessoal (~55%%), frequência cardíaca em repouso (~20%%), qualidade do descanso (~15%%), respiração (~5%%) e desvio da temperatura da pele (~5%%). O esforço é uma carga cardiovascular de 0–%@ proveniente do tempo nas zonas de frequência cardíaca. O descanso baseia-se no movimento e na frequência cardíaca. Tudo é calculado aqui a partir dos dados brutos da bracelete. Funciona para qualquer dia em que o NOOP tenha recolhido streams em bruto."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Заряд учитывает вашу ВСР относительно личной нормы (~55%%), пульс в покое (~20%%), качество отдыха (~15%%), дыхание (~5%%) и отклонение температуры кожи (~5%%). Усилие — это нагрузка от 0 до %@ на основе времени в зонах пульса. Отдых оценивается по движению и пульсу. Всё вычисляется здесь же из необработанных данных браслета. Это работает для любого дня, для которого NOOP собрал необработанные потоки данных."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "能量会将你的 HRV 与你的个人基线（约 55%%）、静息心率（约 20%%）、休息质量（约 15%%）、呼吸（约 5%%）和皮肤温度偏差（约 5%%）进行加权。消耗是根据在各心率区间的时间得出的 0–%@ 心血管负荷。休息则根据体动和心率分期。一切都在这里根据手环的原始数据计算，只要 NOOP 采集到原始数据流的任何一天都适用。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "能量會將你的 HRV 與你的個人基線（約 55%%）、靜息心率（約 20%%）、休息品質（約 15%%）、呼吸（約 5%%）和皮膚溫度偏差（約 5%%）進行加權。消耗是根據在各心率區間的時間得出的 0–%@ 心血管負荷。休息則根據體動和心率分期。一切都在這裡根據手環的原始資料計算，只要 NOOP 採集到原始資料流的任何一天都適用。"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Energia porównuje Twój HRV z Twoim osobistym poziomem bazowym (~55%%), tętnem spoczynkowym (~20%%), jakością odpoczynku (~15%%), oddychaniem (~5%%) i odchyleniem temperatury skóry (~5%%). Wysiłek to obciążenie układu krążenia od 0 do %@ od czasu w strefach tętna. Odpoczynek jest inscenizowany na podstawie ruchu i tętna. Wszystko jest tutaj obliczane na podstawie surowych danych paska. Działa każdego dnia NOOP zbiera surowe strumienie."
           }
         }
       }
@@ -117686,129 +117512,6 @@
         }
       }
     },
-    "Importing overwrites everything currently on %@. Your old data is kept in a side file just in case. NOOP needs a relaunch for an import to take effect. Export CSV writes a WHOOP-format zip of your days, sleeps, workouts and journal that re-imports into NOOP on Mac or iPhone. On-device computed rows are marked APPROXIMATE in its Source column; the full backup stays the lossless restore path.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Import überschreibt alles, was derzeit auf %@ ist. Deine alten Daten werden vorsichtshalber in einer Nebendatei behalten. NOOP braucht einen Neustart, damit ein Import wirkt. „CSV exportieren“ schreibt eine Zip im WHOOP-Format mit deinen Tagen, Schlafphasen, Workouts und deinem Tagebuch, die sich auf Mac oder iPhone wieder in NOOP importieren lässt. Auf dem Gerät berechnete Zeilen sind in der Spalte „Source“ als APPROXIMATE markiert; die vollständige Sicherung bleibt der verlustfreie Wiederherstellungsweg."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importar sobrescribe todo lo que hay actualmente en %@. Tus datos antiguos se guardan en un archivo aparte por si acaso. NOOP necesita reiniciarse para que una importación surta efecto. Exportar CSV genera un zip en formato WHOOP con tus días, sueños, entrenamientos y diario que se puede reimportar en NOOP en Mac o iPhone. Las filas calculadas en el dispositivo se marcan como APPROXIMATE en su columna Source; la copia de seguridad completa sigue siendo la vía de restauración sin pérdidas."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L'importation écrase tout ce qui se trouve actuellement sur %@. Vos anciennes données sont conservées dans un fichier annexe, juste au cas où. NOOP a besoin d'être relancé pour qu'une importation prenne effet. Exporter en CSV écrit un zip au format WHOOP de vos jours, sommeils, entraînements et journal, qui se réimporte dans NOOP sur Mac ou iPhone. Les lignes calculées sur l'appareil sont marquées APPROXIMATE dans leur colonne Source ; la sauvegarde complète reste le chemin de restauration sans perte."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L'importazione sovrascrive tutto ciò che è attualmente su %@. I tuoi vecchi dati vengono conservati in un file separato per sicurezza. NOOP deve essere riavviato perché un'importazione abbia effetto. Esporta CSV scrive uno zip in formato WHOOP dei tuoi giorni, sonni, allenamenti e diario che si reimporta in NOOP su Mac o iPhone, le righe calcolate sul dispositivo sono contrassegnate come APPROSSIMATIVE nella sua colonna Sorgente; il backup completo resta il percorso di ripristino senza perdite."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A importação substitui tudo o que está atualmente em %@. Os teus dados antigos são mantidos num ficheiro secundário, apenas para garantir. O NOOP precisa de ser reiniciado para que uma importação entre em vigor. O Export CSV grava um zip em formato WHOOP dos teus dias, sono, treinos e diário que reimporta para NOOP no Mac ou iPhone. As linhas computadas no dispositivo são marcadas como APPROXIMATE na coluna Origem; o cópia de segurança completo permanece no caminho de restauro sem perdas."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Импорт перезаписывает всё, что сейчас есть на %@. Ваши старые данные сохраняются в отдельном файле на всякий случай. Для вступления импорта в силу NOOP нужно перезапустить. Экспорт CSV создаёт zip в формате WHOOP с вашими днями, снами, тренировками и журналом, который можно повторно импортировать в NOOP на Mac или iPhone. Строки, рассчитанные на устройстве, помечены как ПРИБЛИЗИТЕЛЬНО в столбце «Источник»; полная резервная копия остаётся способом восстановления без потерь."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "导入会覆盖 %@ 上当前的所有内容。以防万一，你的旧数据会保存在一个备用文件中。导入生效需要重新启动 NOOP。导出 CSV 会写出一个 WHOOP 格式的 zip，包含你的每日数据、睡眠、锻炼和日志，可重新导入到 Mac 或 iPhone 上的 NOOP 中，设备端计算的行会在其「来源」列中标为 APPROXIMATE（近似）；完整备份仍是无损的还原路径。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "匯入會覆蓋 %@ 上目前的所有內容。以防萬一，你的舊資料會保存在一個備用檔案中。匯入生效需要重新啟動 NOOP。匯出 CSV 會寫出一個 WHOOP 格式的 zip，包含你的每日資料、睡眠、鍛鍊和日誌，可重新匯入到 Mac 或 iPhone 上的 NOOP 中，裝置端計算的列會在其「來源」欄中標為 APPROXIMATE（近似）；完整備份仍是無損的還原路徑。"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importowanie nadpisuje wszystko, co aktualnie znajduje się na %@. Twoje stare dane są na wszelki wypadek przechowywane w pliku bocznym. NOOP wymaga ponownego uruchomienia, aby import zaczął obowiązywać. Eksportuj CSV zapisuje Twoje dni, sen, treningi i dziennik w formacie WHOOP zip, który jest ponownie importowany do NOOP na komputerze Mac lub iPhone. Wiersze obliczone na urządzeniu są oznaczone jako PRZYBLIŻONE w kolumnie Źródło; pełna kopia zapasowa pozostaje ścieżką bezstratnego przywracania."
-          }
-        }
-      }
-    },
-    "Importing overwrites everything currently on this Mac. Your old data is kept in a side file just in case. NOOP needs a relaunch for an import to take effect.": {
-      "extractionState": "stale",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Import überschreibt alles, was sich derzeit auf diesem Mac befindet. Deine alten Daten werden sicherheitshalber in einer separaten Datei aufbewahrt. NOOP muss neu gestartet werden, damit ein Import wirksam wird."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importing overwrites everything currently on this Mac. Your old data is kept in a side file just in case. NOOP needs a relaunch for an import to take effect."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importar sobrescribe todo lo que hay actualmente en este Mac. Tus datos antiguos se guardan en un archivo aparte por si acaso. NOOP necesita reiniciarse para que una importación tenga efecto."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L'importation écrase tout ce qui se trouve actuellement sur ce Mac. Vos anciennes données sont conservées dans un fichier annexe au cas où. NOOP doit être relancé pour qu'une importation prenne effet."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L'importazione sovrascrive tutto ciò che è attualmente su questo Mac. I tuoi vecchi dati vengono conservati in un file a parte per sicurezza. NOOP deve essere riavviato perché l'importazione abbia effetto."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A importação substitui tudo o que está atualmente neste Mac. Os teus dados antigos são mantidos num ficheiro secundário, por precaução. O NOOP precisa de ser reiniciado para que uma importação entre em vigor."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "При импорте все текущие данные на этом Mac будут перезаписаны. Старые данные на всякий случай сохранятся в отдельном файле. Чтобы импорт вступил в силу, перезапустите NOOP."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "导入会覆盖这台 Mac 上当前的所有内容。以防万一，你的旧数据会保存在一个备用文件中。导入生效需要重新启动 NOOP。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "匯入會覆蓋這台 Mac 上目前的所有內容。以防萬一，你的舊資料會保存在一個備用檔案中。匯入生效需要重新啟動 NOOP。"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importowanie zastępuje wszystko, co aktualnie znajduje się na tym komputerze Mac. Twoje stare dane są na wszelki wypadek przechowywane w pliku bocznym. NOOP wymaga ponownego uruchomienia, aby import zaczął obowiązywać."
-          }
-        }
-      }
-    },
     "Importing…": {
       "localizations": {
         "de": {
@@ -121457,64 +121160,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Książka Laboratorium"
-          }
-        }
-      }
-    },
-    "Lab Book is a private notebook, not a medical service. NOOP stores and lines up the numbers you enter. It doesn't test, read, diagnose, or advise. Your records never leave %@; there's no account or cloud, so it isn't \"HIPAA-covered.\" Always rely on your doctor or pharmacist to interpret results.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das Laborbuch ist ein privates Notizbuch, kein medizinischer Dienst. NOOP speichert die Zahlen, die du eingibst, und stellt sie nebeneinander. Es testet, liest, diagnostiziert und berät nicht. Deine Aufzeichnungen bleiben immer auf %@; es gibt kein Konto und keine Cloud, es ist also nicht „HIPAA-abgedeckt“. Verlass dich bei der Interpretation von Ergebnissen immer auf Arzt oder Apotheke."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El Cuaderno de laboratorio es un cuaderno privado, no un servicio médico. NOOP almacena y alinea los números que introduces. No analiza, interpreta, diagnostica ni aconseja. Tus registros nunca salen de %@; no hay cuenta ni nube, así que no está \"cubierto por HIPAA\". Confía siempre en tu médico o farmacéutico para interpretar los resultados."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le Carnet de laboratoire est un carnet privé, pas un service médical. NOOP stocke et aligne les chiffres que vous saisissez. Il ne les analyse, ne les lit, ne les diagnostique ni ne les conseille. Vos enregistrements ne quittent jamais %@ ; il n'y a ni compte ni cloud, ce n'est donc pas « couvert par la loi HIPAA ». Fiez-vous toujours à votre médecin ou pharmacien pour interpréter les résultats."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il Quaderno di laboratorio è un taccuino privato, non un servizio medico. NOOP memorizza e allinea i numeri che inserisci, non li analizza, legge, diagnostica o consiglia. I tuoi record non lasciano mai %@; non c'è account né cloud, quindi non è \"coperto da HIPAA\". Affidati sempre al tuo medico o farmacista per interpretare i risultati."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O Lab Book é um caderno privado, não um serviço médico. O NOOP armazena e alinha os números introduzidos. Não testa, lê, diagnostica ou aconselha. Os teus registos nunca saem de %@; não há conta ou cloud, pelo que não é \"coberto pela HIPAA\". Confie sempre no teu médico ou farmacêutico para interpretar os resultados."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Лабораторный журнал» — это личный блокнот, а не медицинский сервис. NOOP сохраняет и сопоставляет числа, которые вы вводите. Он их не анализирует, не считывает, не диагностирует и не даёт рекомендаций. Ваши записи никогда не покидают %@; нет ни аккаунта, ни облака, поэтому это не «подпадает под HIPAA». Всегда полагайтесь на врача или фармацевта для интерпретации результатов."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "实验手记是一个私密的笔记本，而非医疗服务。NOOP 存储并排列对齐你录入的数字，它不检测、不解读、不诊断、也不建议。你的记录绝不会离开 %@；没有账户或云端，因此它不受「HIPAA 保护」。请始终依靠你的医生或药剂师来解读结果。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "實驗手記是一個私密的筆記本，而非醫療服務。NOOP 儲存並排列對齊你錄入的數字，它不檢測、不解讀、不診斷、也不建議。你的記錄絕不會離開 %@；沒有帳戶或雲端，因此它不受「HIPAA 保護」。請始終依靠你的醫生或藥劑師來解讀結果。"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lab Book to prywatny notatnik, a nie usługa medyczna. NOOP przechowuje i ustawia w linii wprowadzone liczby. Nie testuje, nie czyta, nie diagnozuje ani nie doradza. Twoje dane nigdy nie opuszczają %@; nie ma konta ani chmury, więc nie jest „objęte ustawą HIPAA”. Zawsze należy polegać na interpretacji wyników przez lekarza lub farmaceutę."
           }
         }
       }
@@ -129182,64 +128827,6 @@
         }
       }
     },
-    "Low confidence staging. This night scored high efficiency but very little deep or REM, more likely an estimate miss than a real restorative shortfall.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Einteilung mit geringer Konfidenz. Diese Nacht hatte hohe Effizienz, aber sehr wenig Tiefschlaf oder REM – eher ein Schätzfehler als ein echtes Erholungsdefizit."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clasificación de fases con confianza baja. Esta noche puntuó alta eficiencia pero muy poco sueño profundo o REM; es más probable un fallo de estimación que un déficit reparador real."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Répartition des stades à confiance faible. Cette nuit a obtenu une efficacité élevée mais très peu de sommeil profond ou paradoxal, plus probablement une erreur d'estimation qu'un véritable déficit réparateur."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Suddivisione delle fasi a bassa affidabilità. Questa notte ha ottenuto un'alta efficienza ma pochissimo sonno profondo o REM, più probabilmente un errore di stima che una reale carenza di recupero."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Encenação de baixa confiança. Esta noite teve alta eficiência, mas muito pouco profundo ou REM, mais provavelmente uma estimativa errada do que um défice restaurador real."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Низкая уверенность в стадиях сна. Эта ночь получила высокую эффективность, но очень мало глубокого или быстрого сна — вероятнее ошибка оценки, чем реальный недостаток восстановления."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "低置信度分期。这一晚的效率评分很高，但深睡或 REM 极少，更可能是估算失误，而非真正的修复不足。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "低信賴度分期。這一晚的效率評分很高，但深睡或 REM 極少，更可能是估算失誤，而非真正的修復不足。"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inscenizacja o niskim stopniu pewności. Tej nocy uzyskano wysoką wydajność, ale bardzo małą głębokość lub fazę REM, co jest raczej błędem w szacunkach niż rzeczywistym niedoborem regenerującym."
-          }
-        }
-      }
-    },
     "Luteal": {
       "localizations": {
         "de": {
@@ -134288,129 +133875,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Przesuń %@ w górę"
-          }
-        }
-      }
-    },
-    "Move all your NOOP data to another machine. Export saves everything (history, sleeps, workouts, settings) to a single file you can copy across; import replaces %@'s data with a backup.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zieh alle deine NOOP-Daten auf einen anderen Rechner um. Export sichert alles (Verlauf, Schlafphasen, Workouts, Einstellungen) in eine einzige Datei zum Rüberkopieren; Import ersetzt die Daten auf %@ durch eine Sicherung."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mueve todos tus datos de NOOP a otra máquina. Exportar guarda todo (historial, sueños, entrenamientos, ajustes) en un solo archivo que puedes copiar; importar reemplaza los datos de %@ con una copia de seguridad."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Déplacez toutes vos données NOOP vers une autre machine. Exporter sauvegarde tout (historique, sommeils, entraînements, paramètres) dans un seul fichier que vous pouvez copier ; importer remplace les données de %@ par une sauvegarde."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sposta tutti i tuoi dati NOOP su un altro dispositivo. L'esportazione salva tutto, cronologia, sonni, allenamenti, impostazioni, in un unico file che puoi copiare; l'importazione sostituisce i dati di %@ con un backup."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mova todos os teus dados NOOP para outra máquina. A exportação guarda tudo (histórico, sono, treinos, definições) num único ficheiro que pode copiar; import substitui os dados de %@ por um cópia de segurança."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Перенесите все данные NOOP на другое устройство. Экспорт сохраняет всё (историю, сны, тренировки, настройки) в один файл, который можно перенести; импорт заменяет данные %@ резервной копией."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "将你所有的 NOOP 数据迁移到另一台机器。导出会把一切，历史、睡眠、锻炼、设置，保存到一个可供复制的单一文件中；导入则用备份替换 %@ 的数据。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "將你所有的 NOOP 資料遷移到另一台機器。匯出會把一切，歷史、睡眠、鍛鍊、設定，保存到一個可供複製的單一檔案中；匯入則用備份替換 %@ 的資料。"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Przenieś wszystkie dane NOOP na inną maszynę. Eksport zapisuje wszystko (historię, sen, treningi, ustawienia) do jednego pliku, który możesz skopiować; import zastępuje dane %@ kopią zapasową."
-          }
-        }
-      }
-    },
-    "Move all your NOOP data to another machine. Export saves everything, history, sleeps, workouts, settings, to a single file you can copy across; import replaces this Mac's data with a backup.": {
-      "extractionState": "stale",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Übertrage alle deine NOOP-Daten auf einen anderen Rechner. Der Export speichert alles, Historie, Schlafphasen, Workouts, Einstellungen, in einer einzelnen Datei, die du kopieren kannst; der Import ersetzt die Daten dieses Macs durch eine Sicherung."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Move all your NOOP data to another machine. Export saves everything, history, sleeps, workouts, settings, to a single file you can copy across; import replaces this Mac's data with a backup."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mueve todos tus datos de NOOP a otra máquina. La exportación guarda todo, historial, sueños, entrenamientos, ajustes, en un único archivo que puedes copiar; la importación reemplaza los datos de este Mac con una copia de seguridad."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Transférez toutes vos données NOOP vers une autre machine. L'export sauvegarde tout, historique, nuits, entraînements, paramètres, dans un seul fichier à copier ; l'import remplace les données de ce Mac par une sauvegarde."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sposta tutti i tuoi dati NOOP su un altro computer. L'esportazione salva tutto, cronologia, sonni, allenamenti, impostazioni, in un unico file che puoi copiare; l'importazione sostituisce i dati di questo Mac con un backup."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mova todos os teus dados NOOP para outra máquina. A exportação guarda tudo, histórico, sono, treinos, definições, num único ficheiro que pode copiar; a importação substitui os dados deste Mac por um cópia de segurança."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Перенесите все данные NOOP на другой компьютер. Экспорт сохраняет всё, историю, данные о сне, тренировки и настройки, в один файл, который можно скопировать на другое устройство. При импорте данные на этом Mac заменяются данными из резервной копии."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "将你所有的 NOOP 数据迁移到另一台机器。导出会把一切，，历史、睡眠、锻炼、设置，，保存到一个可供复制的单一文件中；导入则用备份替换这台 Mac 的数据。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "將你所有的 NOOP 資料遷移到另一台機器。匯出會把一切，，歷史、睡眠、鍛鍊、設定，，保存到一個可供複製的單一檔案中；匯入則用備份替換這台 Mac 的資料。"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Przenieś wszystkie dane NOOP na inną maszynę. Eksport zapisuje wszystko, historię, sen, treningi, ustawienia, do jednego pliku, który możesz skopiować; import zastępuje dane tego komputera Mac kopią zapasową."
           }
         }
       }
@@ -159870,64 +159334,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Liczy się tylko surowy — wymaga importu"
-          }
-        }
-      }
-    },
-    "Raw on-device stages. This split is the ring's raw on-device classification read over Bluetooth, not the adjusted stages the Oura app shows. Expect more awake and less deep or REM here than in the Oura app for the same night.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rohe Phasen vom Gerät. Diese Aufteilung ist die rohe, auf dem Gerät erstellte Klassifizierung des Rings, ausgelesen über Bluetooth – nicht die angepassten Phasen, die die Oura-App anzeigt. Erwarte hier mehr Wachzeit und weniger Tiefschlaf oder REM als in der Oura-App für dieselbe Nacht."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fases sin procesar del dispositivo. Este desglose es la clasificación sin procesar del anillo, hecha en el dispositivo y leída por Bluetooth, no las fases ajustadas que muestra la app de Oura. Aquí verás más tiempo despierto y menos sueño profundo o REM que en la app de Oura para la misma noche."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stades bruts sur l'appareil. Cette répartition est la classification brute de l'anneau, effectuée sur l'appareil et lue via Bluetooth, et non les stades ajustés qu'affiche l'app Oura. Attendez-vous ici à plus d'éveil et moins de sommeil profond ou paradoxal que dans l'app Oura pour la même nuit."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fasi grezze sul dispositivo. Questa suddivisione è la classificazione grezza dell'anello, eseguita sul dispositivo e letta via Bluetooth, non le fasi corrette mostrate dall'app Oura. Aspettati qui più veglia e meno sonno profondo o REM che nell'app Oura per la stessa notte."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fases em bruto no dispositivo. Esta divisão é a classificação em bruto do anel, feita no dispositivo e lida por Bluetooth, não as fases ajustadas que a app da Oura mostra. Espera aqui mais tempo acordado e menos sono profundo ou REM do que na app da Oura para a mesma noite."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Необработанные стадии с устройства. Эта разбивка — необработанная классификация кольца, выполненная на устройстве и считанная по Bluetooth, а не скорректированные стадии, которые показывает приложение Oura. Здесь ожидайте больше бодрствования и меньше глубокого или быстрого сна, чем в приложении Oura за ту же ночь."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "设备端原始分期. 此分期是戒指在设备端读取（通过蓝牙）的原始分类，而非 Oura 应用显示的调整后阶段。相比 Oura 应用，同一晚这里的清醒会更多、深睡或 REM 会更少。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "裝置端原始分期. 此分期是戒指在裝置端讀取（透過藍牙）的原始分類，而非 Oura 應用程式顯示的調整後階段。相比 Oura 應用程式，同一晚這裡的清醒會更多、深睡或 REM 會更少。"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Surowe etapy na urządzeniu. Ten podział to surowa klasyfikacja pierścienia na urządzeniu odczytana z Bluetooth, a nie skorygowane etapy wyświetlane w aplikacji Oura. Spodziewaj się tutaj więcej przebudzenia i mniej głębokiej fazy REM niż w aplikacji Oura tej samej nocy."
           }
         }
       }
@@ -195912,70 +195318,6 @@
         }
       }
     },
-    "This is a plain, unencrypted archive — anyone who gets the file can open it with any zip tool. Store it somewhere you trust.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das ist ein einfaches, unverschlüsseltes Archiv — wer die Datei bekommt, kann sie mit jedem Zip-Programm öffnen. Bewahre sie an einem Ort auf, dem du vertraust."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This is a plain, unencrypted archive — anyone who gets the file can open it with any zip tool. Store it somewhere you trust."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Es un archivo sencillo y sin cifrar: cualquiera que consiga el archivo puede abrirlo con cualquier herramienta zip. Guárdelo en un lugar de confianza."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "C'est une archive simple, non chiffrée : quiconque récupère le fichier peut l'ouvrir avec n'importe quel outil zip. Conservez-le dans un endroit de confiance."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Questo è un archivio semplice, non cifrato — chiunque ottenga il file può aprirlo con qualsiasi strumento zip. Conservalo in un posto di cui ti fidi."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "É um arquivo simples, não encriptado — quem tiver o ficheiro pode abri-lo com qualquer ferramenta zip. Guarda-o num sítio de confiança."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Это обычный незашифрованный архив — любой, у кого есть файл, может открыть его любым zip-инструментом. Храните его в надёжном месте."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "这是一个未加密的普通压缩包——任何拿到文件的人都能用任意压缩工具打开它。请把它存放在你信任的地方。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "這是一個未加密的普通壓縮檔——任何拿到檔案的人都能用任意壓縮工具開啟它。請把它存放在你信任的地方。"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jest to zwykłe, niezaszyfrowane archiwum — każdy, kto otrzyma plik, może go otworzyć za pomocą dowolnego narzędzia zip. Przechowuj go w zaufanym miejscu."
-          }
-        }
-      }
-    },
     "This is a sideloaded build, installed outside the App Store. It needs re-signing periodically: roughly every 7 days on a free Apple ID, about a year on a paid developer account.": {
       "localizations": {
         "de": {
@@ -207730,128 +207072,6 @@
         }
       }
     },
-    "We compare today's resting heart rate and HRV to your own 30-day baseline. A higher-than-usual resting HR and a lower-than-usual HRV both push the score up, classic signs the body is activated. The combined shift is mapped onto a 0-3 scale: 0 is calm, 1.5 sits at your baseline, 3 is highly activated.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wir vergleichen die heutige Ruheherzfrequenz und HRV mit deiner eigenen 30-Tage-Basislinie. Eine höhere Ruhe-HF als üblich und eine niedrigere HRV als üblich treiben den Wert beide nach oben, klassische Zeichen dafür, dass der Körper aktiviert ist. Die kombinierte Verschiebung wird auf eine Skala von 0–3 abgebildet: 0 ist ruhig, 1,5 liegt auf deiner Basislinie, 3 ist hoch aktiviert."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Comparamos la frecuencia cardíaca de reposo de hoy y el HRV a su propia base de 30 días. Un RRHHH de reposo superior a lo habitual y un HRV inferior a lo habitual empujan la puntuación hacia arriba, signos clásicos que el cuerpo está activado. El cambio combinado se mapea en una escala 0-3: 0 es calma, 1,5 se sienta en su base, 3 está altamente activado."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nous comparons votre fréquence cardiaque au repos et votre VFC du jour à votre propre référence sur 30 jours. Une FC au repos plus élevée que d'habitude et une VFC plus basse que d'habitude font toutes deux monter le score, des signes classiques d'un corps activé. Le changement combiné est reporté sur une échelle de 0 à 3 : 0 est calme, 1,5 correspond à votre référence, 3 est très activé."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Confrontiamo la FC a riposo e la HRV di oggi con la tua linea di base personale a 30 giorni. Una FC a riposo più alta del solito e una HRV più bassa del solito fanno entrambe salire il punteggio, segni classici di un corpo attivato. Lo spostamento combinato viene riportato su una scala 0-3: 0 è calmo, 1,5 corrisponde alla tua linea di base, 3 è molto attivato."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Comparámos a frequência cardíaca em repouso e a VFC de hoje com a tua linha de base de 30 dias. Uma FC em repouso acima do normal e uma VFC abaixo do normal aumentam a pontuação, sinais clássicos de que o corpo está ativado. A mudança combinada é mapeada numa escala de 0 a 3: 0 é calmo, 1,5 fica na linha de base, 3 é altamente ativado."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porównujemy dzisiejsze tętno spoczynkowe i HRV z Twoją własną wartością bazową z 30 dni. Wyższe niż zwykle tętno spoczynkowe i niższe niż zwykle HRV podnoszą wynik, co jest klasycznym sygnałem, że organizm jest pobudzony. Połączone przesunięcie jest odwzorowywane na skali 0-3: 0 oznacza spokój, 1,5 znajduje się na poziomie podstawowym, 3 jest wysoce aktywowany."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Мы сравниваем сегодняшние пульс в покое и ВСР с вашей собственной 30-дневной нормой. Более высокий, чем обычно, пульс в покое и более низкая, чем обычно, ВСР — оба повышают оценку: классические признаки активации организма. Совокупный сдвиг отображается на шкалу 0–3: 0 — спокойствие, 1,5 — ваша норма, 3 — сильная активация."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "我们将你今天的静息心率和 HRV 与你自己的 30 天基线比较。高于平常的静息心率和低于平常的 HRV 都会推高该分数，这是身体被激活的典型迹象。二者的综合偏移被映射到 0-3 量表：0 表示平静，1.5 位于你的基线，3 表示高度激活。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "我們將你今天的靜息心率和 HRV 與你自己的 30 天基線比較。高於平常的靜息心率和低於平常的 HRV 都會推高該分數，這是身體被啟動的典型跡象。二者的綜合偏移被映射到 0-3 量表：0 表示平靜，1.5 位於你的基線，3 表示高度啟動。"
-          }
-        }
-      }
-    },
-    "We compare today's resting heart rate and HRV to your own 30-day baseline. A higher-than-usual resting HR and a lower-than-usual HRV both push the score up, classic signs the body is activated. The combined shift is mapped onto a 0–3 scale: 0 is calm, 1.5 sits at your baseline, 3 is highly activated.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wir vergleichen die heutige Ruheherzfrequenz und HRV mit deiner eigenen 30-Tage-Basislinie. Eine höhere Ruhe-HF als üblich und eine niedrigere HRV als üblich treiben den Wert beide nach oben, klassische Zeichen dafür, dass der Körper aktiviert ist. Die kombinierte Verschiebung wird auf eine Skala von 0–3 abgebildet: 0 ist ruhig, 1,5 liegt auf deiner Basislinie, 3 ist hoch aktiviert."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "We compare today's resting heart rate and HRV to your own 30-day baseline. A higher-than-usual resting HR and a lower-than-usual HRV both push the score up, classic signs the body is activated. The combined shift is mapped onto a 0–3 scale: 0 is calm, 1.5 sits at your baseline, 3 is highly activated."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Comparamos la frecuencia cardíaca en reposo y la VFC de hoy con tu propia línea base de 30 días. Una FC en reposo más alta de lo habitual y una VFC más baja de lo habitual empujan la puntuación hacia arriba: signos clásicos de que el cuerpo está activado. El cambio combinado se mapea en una escala de 0–3: 0 es calma, 1,5 se sitúa en tu línea base, 3 es muy activado."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nous comparons votre fréquence cardiaque au repos et votre VFC du jour à votre propre référence sur 30 jours. Une FC au repos plus élevée que d'habitude et une VFC plus basse que d'habitude font toutes deux monter le score, des signes classiques d'un corps activé. Le changement combiné est reporté sur une échelle de 0 à 3 : 0 est calme, 1,5 correspond à votre référence, 3 est très activé."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Confrontiamo la frequenza cardiaca a riposo e l'HRV di oggi con la tua linea di base di 30 giorni. Una FC a riposo più alta del solito e un HRV più basso del solito spingono entrambi il punteggio verso l'alto, segni classici di un corpo attivato. Lo scostamento combinato viene mappato su una scala da 0 a 3: 0 è calmo, 1,5 corrisponde alla tua linea di base, 3 è altamente attivato."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Comparámos a frequência cardíaca em repouso e a VFC de hoje com a tua linha de base de 30 dias. Uma FC em repouso acima do normal e uma VFC abaixo do normal aumentam a pontuação, sinais clássicos de que o corpo está ativado. A mudança combinada é mapeada numa escala de 0 a 3: 0 é calmo, 1,5 está na linha de base, 3 é altamente ativado."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Мы сравниваем сегодняшний пульс в покое и ВСР с вашей личной нормой за 30 дней. Пульс в покое выше обычного и ВСР ниже обычного повышают оценку, это классические признаки активации организма. Итоговое отклонение переводится в шкалу от 0 до 3: 0, спокойное состояние, 1,5, ваша норма, 3, высокая активация."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "我们将今天的静息心率和 HRV 与你自己的 30 天基线进行比较。高于平常的静息心率和低于平常的 HRV 都会推高评分，这是身体被激活的典型迹象。综合的偏移被映射到 0–3 的量表上：0 表示平静，1.5 处于你的基线，3 表示高度激活。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "我們將今天的靜息心率和 HRV 與你自己的 30 天基線進行比較。高於平常的靜息心率和低於平常的 HRV 都會推高評分，這是身體被激活的典型跡象。綜合的偏移被映射到 0–3 的量表上：0 表示平靜，1.5 處於你的基線，3 表示高度激活。"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porównujemy dzisiejsze tętno spoczynkowe i HRV z Twoją własną wartością bazową z 30 dni. Wyższe niż zwykle tętno spoczynkowe i niższe niż zwykle HRV podnoszą wynik, co jest klasycznym sygnałem, że organizm jest pobudzony. Połączone przesunięcie jest odwzorowywane na skali 0–3: 0 oznacza spokój, 1,5 znajduje się na poziomie podstawowym, 3 jest wysoce aktywowany."
-          }
-        }
-      }
-    },
     "We could not take over this ring.": {
       "localizations": {
         "de": {
@@ -213556,64 +212776,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "TWOJE DZIENNE WYNIKI"
-          }
-        }
-      }
-    },
-    "YOUR READING": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "DEINE MESSUNG"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "TU LECTURA"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "VOTRE MESURE"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "LA TUA LETTURA"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A SUA LEITURA"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ВАШЕ ПОКАЗАНИЕ"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你的读数"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你的讀數"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "TWOJE CZYTANIE"
           }
         }
       }
@@ -231787,128 +230949,6 @@
         }
       }
     },
-    "Δ": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Δ"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Δ"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Δ"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Δ"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Δ"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Δ"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Δ"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Δ"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Δ"
-          }
-        }
-      }
-    },
-    "Δ vs prev": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Δ vs. vorher"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Δ vs prev"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Δ vs ant."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Δ vs préc."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Δ vs prec"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Δ vs anterior"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Δ к пред."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Δ 较上次"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Δ 較上次"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Δ vs. poprzednie"
-          }
-        }
-      }
-    },
     "–": {
       "localizations": {
         "de": {
@@ -236693,70 +235733,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nie ma jeszcze nocnej temperatury skóry — potrzeba ~4 przepracowanych nocy (lub zaimportuj WHOOP CSV)"
-          }
-        }
-      }
-    },
-    "Skin Temp Δ": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skin Temp Δ"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hauttemperatur Δ"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Temp. de piel Δ"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Temp. cutanée Δ"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Temp. pelle Δ"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Temperatura da pele Δ"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Темп. кожи Δ"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "皮肤温度 Δ"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "皮膚溫度 Δ"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Temperatura skóry Δ"
           }
         }
       }
@@ -292964,64 +291940,6 @@
         }
       }
     },
-    "Charge weighs your HRV against your personal baseline (~55%%), resting heart rate (~20%%), rest quality (~15%%), respiration (~5%%) and skin-temperature deviation (~5%%). Effort is a 0-%@ cardiovascular load from time in heart-rate zones. Rest is staged from movement and heart rate. Everything is computed here from the strap's raw data. It works for any day NOOP collected raw streams.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Energie gewichtet deine HRV gegenüber deiner persönlichen Basislinie (~55%%), Ruheherzfrequenz (~20%%), Erholungsqualität (~15%%), Atmung (~5%%) und Hauttemperatur-Abweichung (~5%%). Belastung ist eine kardiovaskuläre Last von 0–%@ aus der Zeit in Herzfrequenzzonen. Erholung wird aus Bewegung und Herzfrequenz in Schlafphasen eingeteilt. Alles wird hier aus den Rohdaten des Straps berechnet. Es funktioniert für jeden Tag, an dem NOOP Roh-Streams gesammelt hat."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Carga compara tu VFC con tu línea base personal (~55%%), la frecuencia cardíaca en reposo (~20%%), la calidad del descanso (~15%%), la respiración (~5%%) y la desviación de la temperatura de la piel (~5%%). Esfuerzo es una carga cardiovascular de 0 a %@ según el tiempo en zonas de frecuencia cardíaca. Descanso se clasifica por fases a partir del movimiento y la frecuencia cardíaca. Todo se calcula aquí con los datos crudos de la pulsera. Funciona para cualquier día en que NOOP recopiló datos crudos."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La charge pondère votre VFC par rapport à votre référence personnelle (~55%%), votre fréquence cardiaque au repos (~20%%), la qualité du repos (~15%%), la respiration (~5%%) et l'écart de température cutanée (~5%%). L'effort est une charge cardiovasculaire de 0 à %@ basée sur le temps passé dans les zones de fréquence cardiaque. Le repos est réparti en phases à partir du mouvement et de la fréquence cardiaque. Tout est calculé ici à partir des données brutes du bracelet. Cela fonctionne pour tout jour où NOOP a collecté des flux bruts."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La carica pondera la tua HRV rispetto alla tua linea di base personale (~55%%), la frequenza cardiaca a riposo (~20%%), la qualità del riposo (~15%%), la respirazione (~5%%) e la deviazione della temperatura cutanea (~5%%). Lo sforzo è un carico cardiovascolare da 0 a %@ basato sul tempo nelle zone di frequenza cardiaca. Il riposo è suddiviso in fasi a partire dal movimento e dalla frequenza cardiaca. Tutto viene calcolato qui dai dati grezzi della fascia, funziona per qualsiasi giorno in cui NOOP ha raccolto i flussi grezzi."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Energia porównuje Twój HRV z Twoim osobistym poziomem bazowym (~55%%), tętnem spoczynkowym (~20%%), jakością odpoczynku (~15%%), oddychaniem (~5%%) i odchyleniem temperatury skóry (~5%%). Wysiłek to obciążenie układu krążenia od 0 do %@ od czasu w strefach tętna. Odpoczynek jest inscenizowany na podstawie ruchu i tętna. Wszystko jest tutaj obliczane na podstawie surowych danych paska. Działa każdego dnia NOOP zbiera surowe strumienie."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Carga pondera a tua VFC em relação à sua linha de base pessoal (~55%%), frequência cardíaca em repouso (~20%%), qualidade do descanso (~15%%), respiração (~5%%) e desvio da temperatura da pele (~5%%). O esforço é uma carga cardiovascular de 0–%@ proveniente do tempo nas zonas de frequência cardíaca. O descanso baseia-se no movimento e na frequência cardíaca. Tudo é calculado aqui a partir dos dados brutos da bracelete. Funciona para qualquer dia em que o NOOP tenha recolhido streams em bruto."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Заряд учитывает вашу ВСР относительно личной нормы (~55%%), пульс в покое (~20%%), качество отдыха (~15%%), дыхание (~5%%) и отклонение температуры кожи (~5%%). Усилие — это нагрузка от 0 до %@ на основе времени в зонах пульса. Отдых оценивается по движению и пульсу. Всё вычисляется здесь же из необработанных данных браслета. Это работает для любого дня, для которого NOOP собрал необработанные потоки данных."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "能量会将你的 HRV 与你的个人基线（约 55%%）、静息心率（约 20%%）、休息质量（约 15%%）、呼吸（约 5%%）和皮肤温度偏差（约 5%%）进行加权。消耗是根据在各心率区间的时间得出的 0–%@ 心血管负荷。休息则根据体动和心率分期。一切都在这里根据手环的原始数据计算，只要 NOOP 采集到原始数据流的任何一天都适用。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "能量會將你的 HRV 與你的個人基線（約 55%%）、靜息心率（約 20%%）、休息品質（約 15%%）、呼吸（約 5%%）和皮膚溫度偏差（約 5%%）進行加權。消耗是根據在各心率區間的時間得出的 0–%@ 心血管負荷。休息則根據體動和心率分期。一切都在這裡根據手環的原始資料計算，只要 NOOP 採集到原始資料流的任何一天都適用。"
-          }
-        }
-      }
-    },
     "0-%@ scale": {
       "localizations": {
         "de": {
@@ -307924,6 +306842,2253 @@
           "stringUnit": {
             "state": "translated",
             "value": "Energia, wysiłek i odpoczynek jako pierścienie."
+          }
+        }
+      }
+    },
+    "0 to 1 is low, 1 to 2 medium, 2 to 3 high. Your usual level sits at 1.5.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0 to 1 is low, 1 to 2 medium, 2 to 3 high. Your usual level sits at 1.5."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0 bis 1 ist niedrig, 1 bis 2 mittel, 2 bis 3 hoch. Dein üblicher Wert liegt bei 1,5."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De 0 a 1 es bajo, de 1 a 2 medio, de 2 a 3 alto. Tu nivel habitual está en 1,5."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De 0 à 1, c’est faible, de 1 à 2 moyen, de 2 à 3 élevé. Ton niveau habituel se situe à 1,5."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da 0 a 1 è basso, da 1 a 2 medio, da 2 a 3 alto. Il tuo livello abituale è 1,5."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De 0 a 1 é baixo, de 1 a 2 médio, de 2 a 3 alto. O teu nível habitual fica em 1,5."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Od 0 do 1 to niski poziom, od 1 do 2 średni, od 2 do 3 wysoki. Twój zwykły poziom to 1,5."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "От 0 до 1 — низкий, от 1 до 2 — средний, от 2 до 3 — высокий. Ваш обычный уровень — 1,5."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0 到 1 为低，1 到 2 为中，2 到 3 为高。你的平常水平在 1.5。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0 到 1 為低，1 到 2 為中，2 到 3 為高。你的平常水準在 1.5。"
+          }
+        }
+      }
+    },
+    "A gentle buzz just below your heart rate, to relax toward.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A gentle buzz just below your heart rate, to relax toward."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein sanftes Vibrieren knapp unter deinem Puls, das dich zur Ruhe bringt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una vibración suave justo por debajo de tu pulso, para relajarte."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une vibration douce juste sous ton pouls, pour te détendre."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una vibrazione leggera appena sotto il tuo battito, per rilassarti."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma vibração suave logo abaixo do teu pulso, para relaxares."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delikatne wibracje tuż poniżej twojego tętna, które pomagają się odprężyć."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мягкая вибрация чуть ниже вашего пульса, чтобы расслабиться."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "略低于你心率的轻柔振动，帮助你放松。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "略低於你心率的輕柔震動，幫助你放鬆。"
+          }
+        }
+      }
+    },
+    "A single workout from any brand, with its route.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A single workout from any brand, with its route."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein einzelnes Training von jeder Marke, mit Strecke."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un solo entrenamiento de cualquier marca, con su ruta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une séance de n’importe quelle marque, avec son parcours."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un singolo allenamento di qualsiasi marca, con il percorso."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um único treino de qualquer marca, com o percurso."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pojedynczy trening dowolnej marki, wraz z trasą."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одна тренировка любого бренда вместе с маршрутом."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任意品牌的单次训练，包含路线。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任意品牌的單次訓練，包含路線。"
+          }
+        }
+      }
+    },
+    "Cardiovascular load from your time in heart-rate zones, from 0 to %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cardiovascular load from your time in heart-rate zones, from 0 to %@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herz-Kreislauf-Belastung aus deiner Zeit in den Herzfrequenzzonen, von 0 bis %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carga cardiovascular según tu tiempo en zonas de frecuencia cardíaca, de 0 a %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charge cardiovasculaire selon ton temps dans les zones de fréquence cardiaque, de 0 à %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carico cardiovascolare in base al tempo nelle zone di frequenza cardiaca, da 0 a %@."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carga cardiovascular a partir do teu tempo nas zonas de frequência cardíaca, de 0 a %@."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obciążenie układu krążenia na podstawie czasu w strefach tętna, od 0 do %@."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нагрузка на сердце по времени в пульсовых зонах, от 0 до %@."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "根据你在各心率区间的时间计算的心血管负荷，范围 0 到 %@。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "根據你在各心率區間的時間計算的心血管負荷，範圍 0 到 %@。"
+          }
+        }
+      }
+    },
+    "Daily calories and macros from Cronometer, MacroFactor and others.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily calories and macros from Cronometer, MacroFactor and others."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tägliche Kalorien und Nährwerte aus Cronometer, MacroFactor und anderen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calorías y macros diarios de Cronometer, MacroFactor y otros."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calories et macros du jour depuis Cronometer, MacroFactor et d’autres."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calorie e macro giornalieri da Cronometer, MacroFactor e altri."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calorias e macros diários do Cronometer, MacroFactor e outros."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dzienne kalorie i makroskładniki z Cronometer, MacroFactor i innych."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Калории и БЖУ за день из Cronometer, MacroFactor и других."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "来自 Cronometer、MacroFactor 等应用的每日热量和营养素。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "來自 Cronometer、MacroFactor 等 App 的每日熱量和營養素。"
+          }
+        }
+      }
+    },
+    "Diff.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diff."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diff."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dif."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diff."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diff."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dif."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Różn."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разн."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "差值"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "差值"
+          }
+        }
+      }
+    },
+    "Everything is computed here from the strap's raw data.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything is computed here from the strap's raw data."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles wird hier aus den Rohdaten des Straps berechnet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo se calcula aquí a partir de los datos brutos de la pulsera."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout est calculé ici à partir des données brutes du bracelet."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutto viene calcolato qui dai dati grezzi della fascia."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tudo é calculado aqui a partir dos dados em bruto da pulseira."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wszystko jest obliczane tutaj z surowych danych opaski."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всё рассчитывается здесь по исходным данным браслета."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一切都在本机根据手环的原始数据计算。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一切都在本機根據手環的原始資料計算。"
+          }
+        }
+      }
+    },
+    "Gym machines and apps nearby can read your heart rate.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gym machines and apps nearby can read your heart rate."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fitnessgeräte und Apps in der Nähe können deine Herzfrequenz lesen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las máquinas y apps cercanas pueden leer tu frecuencia cardíaca."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les appareils de sport et apps à proximité peuvent lire ta fréquence cardiaque."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attrezzi e app nelle vicinanze possono leggere la tua frequenza cardiaca."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As máquinas de ginásio e apps próximas podem ler a tua frequência cardíaca."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Urządzenia na siłowni i aplikacje w pobliżu mogą odczytać twoje tętno."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тренажёры и приложения рядом могут считывать ваш пульс."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "附近的健身器材和应用可以读取你的心率。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "附近的健身器材和 App 可以讀取你的心率。"
+          }
+        }
+      }
+    },
+    "Higher than your 30-day usual pushes the score up.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Higher than your 30-day usual pushes the score up."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Höher als dein Schnitt der letzten 30 Tage lässt den Wert steigen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si está por encima de lo habitual en 30 días, la puntuación sube."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Au-dessus de ton niveau habituel sur 30 jours, le score monte."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se è sopra il tuo solito degli ultimi 30 giorni, il punteggio sale."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acima do teu habitual de 30 dias, a pontuação sobe."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wyższe niż zwykle w ostatnich 30 dniach podnosi wynik."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Если выше вашей нормы за 30 дней, показатель растёт."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高于你近 30 天的平常水平时，分数会上升。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高於你近 30 天的平常水準時，分數會上升。"
+          }
+        }
+      }
+    },
+    "Lower than your 30-day usual pushes the score up.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lower than your 30-day usual pushes the score up."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niedriger als dein Schnitt der letzten 30 Tage lässt den Wert steigen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si está por debajo de lo habitual en 30 días, la puntuación sube."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En dessous de ton niveau habituel sur 30 jours, le score monte."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se è sotto il tuo solito degli ultimi 30 giorni, il punteggio sale."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abaixo do teu habitual de 30 dias, a pontuação sobe."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niższe niż zwykle w ostatnich 30 dniach podnosi wynik."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Если ниже вашей нормы за 30 дней, показатель растёт."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "低于你近 30 天的平常水平时，分数会上升。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "低於你近 30 天的平常水準時，分數會上升。"
+          }
+        }
+      }
+    },
+    "How your straps compare": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How your straps compare"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Straps im Vergleich"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparación de tus pulseras"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tes bracelets comparés"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le tue fasce a confronto"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As tuas pulseiras em comparação"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porównanie twoich opasek"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сравнение ваших браслетов"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的手环对比"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的手環比較"
+          }
+        }
+      }
+    },
+    "On your device": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On your device"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf deinem Gerät"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En tu dispositivo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur ton appareil"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sul tuo dispositivo"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No teu dispositivo"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na twoim urządzeniu"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На вашем устройстве"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在你的设备上"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在你的裝置上"
+          }
+        }
+      }
+    },
+    "Reads your Apple Health data and writes your strap data back. Everything stays on %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reads your Apple Health data and writes your strap data back. Everything stays on %@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liest deine Apple-Health-Daten und schreibt die Daten deines Straps zurück. Alles bleibt auf %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lee tus datos de Apple Health y escribe los de tu pulsera. Todo se queda en %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lit tes données Apple Santé et y écrit celles de ton bracelet. Tout reste sur %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legge i tuoi dati di Apple Health e scrive quelli della fascia. Tutto resta su %@."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lê os teus dados da Apple Health e escreve os da pulseira. Tudo fica em %@."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odczytuje dane z Apple Health i zapisuje dane z opaski. Wszystko zostaje na: %@."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Читает данные Apple Health и записывает туда данные браслета. Всё остаётся на %@."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "读取你的 Apple 健康数据，并写回手环数据。一切都保留在%@上。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "讀取你的 Apple 健康資料，並寫回手環資料。一切都保留在%@上。"
+          }
+        }
+      }
+    },
+    "Recovery, strain, sleep and workouts from your WHOOP account.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recovery, strain, sleep and workouts from your WHOOP account."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erholung, Belastung, Schlaf und Trainings aus deinem WHOOP-Konto."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recuperación, esfuerzo, sueño y entrenamientos de tu cuenta de WHOOP."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Récupération, effort, sommeil et séances de ton compte WHOOP."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recupero, sforzo, sonno e allenamenti dal tuo account WHOOP."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recuperação, esforço, sono e treinos da tua conta WHOOP."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regeneracja, obciążenie, sen i treningi z twojego konta WHOOP."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Восстановление, нагрузка, сон и тренировки из вашего аккаунта WHOOP."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "来自你 WHOOP 账户的恢复、负荷、睡眠和训练。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "來自你 WHOOP 帳號的恢復、負荷、睡眠和訓練。"
+          }
+        }
+      }
+    },
+    "Skin temp vs usual": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skin temp vs usual"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hauttemp. ggü. üblich"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temp. de piel vs. habitual"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temp. cutanée vs habituel"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temp. pelle vs solito"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temp. da pele vs. habitual"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temp. skóry wzgl. normy"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Темп. кожи к норме"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "皮肤温度较平常"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "皮膚溫度較平常"
+          }
+        }
+      }
+    },
+    "Sleep, heart rate, HRV and steps from another tracker.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleep, heart rate, HRV and steps from another tracker."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlaf, Herzfrequenz, HRV und Schritte von einem anderen Tracker."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sueño, frecuencia cardíaca, HRV y pasos de otro dispositivo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sommeil, fréquence cardiaque, HRV et pas d’un autre appareil."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonno, frequenza cardiaca, HRV e passi da un altro tracker."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sono, frequência cardíaca, HRV e passos de outro dispositivo."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sen, tętno, HRV i kroki z innego urządzenia."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сон, пульс, HRV и шаги с другого трекера."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "来自其他设备的睡眠、心率、HRV 和步数。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "來自其他裝置的睡眠、心率、HRV 和步數。"
+          }
+        }
+      }
+    },
+    "Staged from your movement and heart rate.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Staged from your movement and heart rate."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus deiner Bewegung und Herzfrequenz in Schlafphasen eingeteilt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fases calculadas a partir de tu movimiento y frecuencia cardíaca."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phases déduites de tes mouvements et de ta fréquence cardiaque."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fasi ricavate dai tuoi movimenti e dalla frequenza cardiaca."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fases obtidas a partir do teu movimento e frequência cardíaca."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fazy wyznaczane na podstawie ruchu i tętna."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фазы определяются по движению и пульсу."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "根据你的动作和心率划分睡眠阶段。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "根據你的動作和心率劃分睡眠階段。"
+          }
+        }
+      }
+    },
+    "Steps, heart rate and sleep from the Mi Fitness app.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steps, heart rate and sleep from the Mi Fitness app."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schritte, Herzfrequenz und Schlaf aus der Mi-Fitness-App."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasos, frecuencia cardíaca y sueño de la app Mi Fitness."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas, fréquence cardiaque et sommeil depuis l’app Mi Fitness."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passi, frequenza cardiaca e sonno dall’app Mi Fitness."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passos, frequência cardíaca e sono da app Mi Fitness."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kroki, tętno i sen z aplikacji Mi Fitness."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шаги, пульс и сон из приложения Mi Fitness."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "来自小米运动健康应用的步数、心率和睡眠。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "來自 Mi Fitness App 的步數、心率和睡眠。"
+          }
+        }
+      }
+    },
+    "Strength workouts from Hevy or Liftosaur.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strength workouts from Hevy or Liftosaur."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Krafttrainings aus Hevy oder Liftosaur."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrenamientos de fuerza de Hevy o Liftosaur."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Séances de musculation depuis Hevy ou Liftosaur."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allenamenti di forza da Hevy o Liftosaur."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treinos de força do Hevy ou Liftosaur."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treningi siłowe z Hevy lub Liftosaur."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Силовые тренировки из Hevy или Liftosaur."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "来自 Hevy 或 Liftosaur 的力量训练。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "來自 Hevy 或 Liftosaur 的肌力訓練。"
+          }
+        }
+      }
+    },
+    "The breathing pace that calms your heart rhythm most.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The breathing pace that calms your heart rhythm most."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Atemtempo, das deinen Herzrhythmus am meisten beruhigt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El ritmo de respiración que más calma tu ritmo cardíaco."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le rythme de respiration qui apaise le plus ton cœur."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il ritmo di respiro che calma di più il tuo battito."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O ritmo de respiração que mais acalma o teu coração."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempo oddechu, które najbardziej uspokaja rytm serca."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Темп дыхания, который лучше всего успокаивает ритм сердца."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最能让你心律平静的呼吸节奏。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最能讓你心律平靜的呼吸節奏。"
+          }
+        }
+      }
+    },
+    "The scale": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The scale"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Skala"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La escala"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’échelle"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La scala"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A escala"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skala"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шкала"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "评分范围"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "評分範圍"
+          }
+        }
+      }
+    },
+    "Vs previous": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vs previous"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ggü. vorher"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vs. anterior"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vs précédent"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vs precedente"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vs. anterior"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wzgl. poprz."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "К предыдущ."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "较上期"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "較上期"
+          }
+        }
+      }
+    },
+    "Weighs your HRV, resting heart rate, rest quality, respiration and skin temperature against your own baseline.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weighs your HRV, resting heart rate, rest quality, respiration and skin temperature against your own baseline."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gewichtet HRV, Ruheherzfrequenz, Schlafqualität, Atmung und Hauttemperatur im Vergleich zu deinem eigenen Normalwert."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compara tu HRV, frecuencia cardíaca en reposo, calidad del descanso, respiración y temperatura de la piel con tu propia referencia."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compare ton HRV, ta fréquence cardiaque au repos, la qualité de ton repos, ta respiration et ta température cutanée à ta propre référence."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confronta HRV, frequenza cardiaca a riposo, qualità del riposo, respirazione e temperatura della pelle con il tuo valore di riferimento."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compara a tua HRV, frequência cardíaca em repouso, qualidade do descanso, respiração e temperatura da pele com a tua própria referência."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porównuje HRV, tętno spoczynkowe, jakość odpoczynku, oddech i temperaturę skóry z twoją własną normą."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сравнивает HRV, пульс в покое, качество отдыха, дыхание и температуру кожи с вашей собственной нормой."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将你的 HRV、静息心率、休息质量、呼吸和皮肤温度与你自己的基线比较。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將你的 HRV、靜息心率、休息品質、呼吸和皮膚溫度與你自己的基準比較。"
+          }
+        }
+      }
+    },
+    "Which bands work with NOOP": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Which bands work with NOOP"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welche Straps mit NOOP funktionieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qué pulseras funcionan con NOOP"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quels bracelets fonctionnent avec NOOP"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quali fasce funzionano con NOOP"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Que pulseiras funcionam com o NOOP"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Które opaski działają z NOOP"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Какие браслеты работают с NOOP"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "哪些手环可与 NOOP 配合使用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "哪些手環可與 NOOP 搭配使用"
+          }
+        }
+      }
+    },
+    "Years of heart rate, sleep and steps from the Health app.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Years of heart rate, sleep and steps from the Health app."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jahre an Herzfrequenz, Schlaf und Schritten aus der Health-App."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Años de frecuencia cardíaca, sueño y pasos de la app Salud."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des années de fréquence cardiaque, sommeil et pas depuis l’app Santé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anni di frequenza cardiaca, sonno e passi dall’app Salute."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anos de frequência cardíaca, sono e passos da app Saúde."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lata tętna, snu i kroków z aplikacji Zdrowie."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Годы данных о пульсе, сне и шагах из приложения «Здоровье»."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "来自“健康”应用的多年心率、睡眠和步数。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "來自「健康」App 的多年心率、睡眠和步數。"
+          }
+        }
+      }
+    },
+    "Move all your NOOP data to another machine.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move all your NOOP data to another machine."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übertrage alle deine NOOP-Daten auf ein anderes Gerät."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lleva todos tus datos de NOOP a otro dispositivo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transfère toutes tes données NOOP vers un autre appareil."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sposta tutti i tuoi dati NOOP su un altro dispositivo."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passa todos os teus dados NOOP para outro dispositivo."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przenieś wszystkie dane NOOP na inne urządzenie."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перенесите все данные NOOP на другое устройство."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将你的所有 NOOP 数据迁移到另一台设备。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將你的所有 NOOP 資料移到另一台裝置。"
+          }
+        }
+      }
+    },
+    "Saves everything to one file: history, sleep, workouts and settings.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saves everything to one file: history, sleep, workouts and settings."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sichert alles in einer Datei: Verlauf, Schlaf, Trainings und Einstellungen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda todo en un archivo: historial, sueño, entrenamientos y ajustes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistre tout dans un fichier : historique, sommeil, séances et réglages."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salva tutto in un file: cronologia, sonno, allenamenti e impostazioni."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda tudo num ficheiro: histórico, sono, treinos e definições."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapisuje wszystko w jednym pliku: historię, sen, treningi i ustawienia."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохраняет всё в один файл: историю, сон, тренировки и настройки."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将所有内容保存到一个文件：历史、睡眠、训练和设置。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將所有內容儲存到一個檔案：歷史、睡眠、訓練和設定。"
+          }
+        }
+      }
+    },
+    "Replaces the data on %@. Your old data is kept in a side file. Relaunch NOOP afterwards.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replaces the data on %@. Your old data is kept in a side file. Relaunch NOOP afterwards."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ersetzt die Daten auf %@. Deine alten Daten bleiben in einer Nebendatei erhalten. Starte NOOP danach neu."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reemplaza los datos en %@. Tus datos anteriores se guardan en un archivo aparte. Después, reinicia NOOP."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remplace les données sur %@. Tes anciennes données sont gardées dans un fichier à part. Relance ensuite NOOP."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sostituisce i dati su %@. I vecchi dati restano in un file a parte. Poi riavvia NOOP."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Substitui os dados em %@. Os dados antigos ficam num ficheiro à parte. Depois, reinicia o NOOP."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zastępuje dane na: %@. Poprzednie dane zostają w osobnym pliku. Potem uruchom NOOP ponownie."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заменяет данные на %@. Старые данные сохраняются в отдельном файле. Затем перезапустите NOOP."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "替换%@上的数据。旧数据会保留在另一个文件中。完成后请重新启动 NOOP。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取代%@上的資料。舊資料會保留在另一個檔案中。完成後請重新啟動 NOOP。"
+          }
+        }
+      }
+    },
+    "A WHOOP-format zip of your days, sleep, workouts and journal that NOOP can read again. Values NOOP computed are marked APPROXIMATE.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A WHOOP-format zip of your days, sleep, workouts and journal that NOOP can read again. Values NOOP computed are marked APPROXIMATE."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Zip im WHOOP-Format mit Tagen, Schlaf, Trainings und Journal, das NOOP wieder einlesen kann. Von NOOP berechnete Werte sind mit APPROXIMATE markiert."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un zip en formato WHOOP con tus días, sueño, entrenamientos y diario, que NOOP puede volver a leer. Los valores calculados por NOOP llevan la marca APPROXIMATE."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un zip au format WHOOP avec tes jours, ton sommeil, tes séances et ton journal, que NOOP peut relire. Les valeurs calculées par NOOP sont marquées APPROXIMATE."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uno zip in formato WHOOP con giorni, sonno, allenamenti e diario, che NOOP può rileggere. I valori calcolati da NOOP sono contrassegnati APPROXIMATE."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um zip em formato WHOOP com os teus dias, sono, treinos e diário, que o NOOP pode voltar a ler. Os valores calculados pelo NOOP têm a marca APPROXIMATE."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plik zip w formacie WHOOP z dniami, snem, treningami i dziennikiem, który NOOP może ponownie odczytać. Wartości obliczone przez NOOP są oznaczone APPROXIMATE."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zip в формате WHOOP с днями, сном, тренировками и дневником, который NOOP может прочитать снова. Значения, рассчитанные NOOP, помечены APPROXIMATE."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WHOOP 格式的 zip，包含你的每日数据、睡眠、训练和日志，NOOP 可再次读取。由 NOOP 计算的数值标记为 APPROXIMATE。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WHOOP 格式的 zip，包含你的每日資料、睡眠、訓練和日誌，NOOP 可再次讀取。由 NOOP 計算的數值標記為 APPROXIMATE。"
+          }
+        }
+      }
+    },
+    "Not encrypted": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not encrypted"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht verschlüsselt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin cifrar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non chiffré"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non crittografato"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não encriptado"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bez szyfrowania"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не зашифровано"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未加密"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未加密"
+          }
+        }
+      }
+    },
+    "Anyone who gets the file can open it. Store it somewhere you trust.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anyone who gets the file can open it. Store it somewhere you trust."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wer die Datei hat, kann sie öffnen. Bewahre sie an einem sicheren Ort auf."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quien tenga el archivo puede abrirlo. Guárdalo en un lugar de confianza."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toute personne qui a le fichier peut l’ouvrir. Garde-le en lieu sûr."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chi ha il file può aprirlo. Conservalo in un posto sicuro."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quem tiver o ficheiro pode abri-lo. Guarda-o num local de confiança."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Każdy, kto ma plik, może go otworzyć. Przechowuj go w zaufanym miejscu."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Любой, у кого есть файл, может его открыть. Храните его в надёжном месте."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任何拿到该文件的人都能打开它。请存放在你信任的地方。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任何拿到該檔案的人都能打開它。請存放在你信任的地方。"
+          }
+        }
+      }
+    },
+    "Export CSV": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export CSV"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CSV exportieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar CSV"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporter en CSV"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esporta CSV"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar CSV"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eksportuj CSV"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Экспорт CSV"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出 CSV"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匯出 CSV"
+          }
+        }
+      }
+    },
+    "Each dot is a heartbeat. The more they bounce, the higher your HRV.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeder Punkt ist ein Herzschlag. Je stärker sie auf und ab springen, desto höher ist deine HRV."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada punto es un latido. Cuanto más suben y bajan, mayor es tu HRV."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque point est un battement. Plus ils montent et descendent, plus votre HRV est élevée."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ogni punto è un battito. Più salgono e scendono, più alta è la tua HRV."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada ponto é um batimento. Quanto mais sobem e descem, maior é a tua HRV."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Każda kropka to uderzenie serca. Im mocniej skaczą, tym wyższe HRV."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Каждая точка — удар сердца. Чем сильнее они скачут, тем выше HRV."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每个点代表一次心跳。上下跳动越大，HRV 越高。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每個點代表一次心跳。上下跳動越大，HRV 越高。"
+          }
+        }
+      }
+    },
+    "A dot's height is the time since the beat before it. Grey dots are beats that were left out, such as an extra or a missed one.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Höhe eines Punkts zeigt die Zeit seit dem vorigen Schlag. Graue Punkte sind Schläge, die nicht mitzählen, etwa ein zusätzlicher oder ein verpasster."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La altura de un punto es el tiempo desde el latido anterior. Los puntos grises son latidos que no cuentan, como uno adicional o uno perdido."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La hauteur d’un point indique le temps écoulé depuis le battement précédent. Les points gris sont des battements écartés, par exemple un battement en trop ou manqué."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’altezza di un punto è il tempo trascorso dal battito precedente. I punti grigi sono battiti esclusi, ad esempio uno in più o uno mancato."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A altura de um ponto é o tempo desde o batimento anterior. Os pontos cinzentos são batimentos excluídos, como um a mais ou um em falta."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wysokość kropki to czas od poprzedniego uderzenia. Szare kropki to pominięte uderzenia, na przykład dodatkowe lub zgubione."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Высота точки — время от предыдущего удара. Серые точки — удары, которые не учтены, например лишний или пропущенный."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点的高度表示与上一次心跳的间隔。灰点是未计入的心跳，例如多出或漏掉的一次。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點的高度表示與上一次心跳的間隔。灰點是未計入的心跳，例如多出或漏掉的一次。"
+          }
+        }
+      }
+    },
+    "seconds": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sekunden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "segundos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "secondes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "secondi"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "segundos"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sekund"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "секунд"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "秒"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "秒"
           }
         }
       }

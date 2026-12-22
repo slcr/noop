@@ -87,7 +87,7 @@ struct CycleAwarenessCard: View {
 
                 if !curve.isEmpty, curve.count > 1 {
                     Sparkline(values: curve,
-                              gradient: Gradient(colors: [hue.opacity(0.4), StrandPalette.restBright]),
+                              gradient: ScoreRamp(tint: hue).gradient,
                               showsHover: false)
                         .frame(height: 30)
                         .accessibilityHidden(true)
@@ -550,8 +550,7 @@ struct CycleTrackerView: View {
                 }
                 if curve.count > 1 {
                     Sparkline(values: curve,
-                              gradient: Gradient(colors: [StrandPalette.restColor.opacity(0.4),
-                                                          StrandPalette.restBright]),
+                              gradient: ScoreRamp.rest.gradient,
                               showsHover: false)
                         .frame(height: NoopMetrics.space10)
                         .accessibilityHidden(true)
@@ -813,10 +812,9 @@ struct HeadsUpCard: View {
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                 HStack(alignment: .top, spacing: 12) {
                     Image(icon: glyph)
-                        .font(StrandFont.glyph(15, weight: .semibold))
+                        .font(StrandFont.glyph(20, weight: .semibold))
                         .foregroundStyle(hue)
-                        .frame(width: 30, height: 30)
-                        .background(hue.opacity(0.16), in: Circle())
+                        .frame(width: NoopMetrics.rowIconWidth, height: NoopMetrics.rowIconWidth)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(title)
@@ -946,8 +944,7 @@ private struct FlowChips: View {
             Text(v)
                 .font(StrandFont.captionNumber)
                 .foregroundStyle(tint)
-                .padding(.horizontal, 7).padding(.vertical, 2)
-                .background(tint.opacity(0.14), in: Capsule(style: .continuous))
+                .badgeCapsule(tint, horizontal: 7, vertical: 2)
         }
     }
 }

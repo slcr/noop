@@ -213,10 +213,9 @@ struct IconTile: View {
 
     var body: some View {
         Image(icon: symbol)
-            .font(StrandFont.headline)
+            .font(StrandFont.glyph(20, weight: .semibold))
             .foregroundStyle(tint)
-            .frame(width: NoopMetrics.compactControlSize, height: NoopMetrics.compactControlSize)
-            .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+            .frame(width: NoopMetrics.rowIconWidth, height: NoopMetrics.rowIconWidth)
             .accessibilityHidden(true)
     }
 }

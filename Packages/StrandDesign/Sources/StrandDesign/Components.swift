@@ -76,6 +76,8 @@ public enum NoopMetrics {
     public static let cardInnerSpacing: CGFloat = 12
     /// Vertical gap between rows in a list-style card.
     public static let rowSpacing: CGFloat = 10
+    /// Column for the plain icon that leads a row, so titles line up whatever the glyph's own width.
+    public static let rowIconWidth: CGFloat = 28
     /// Standard interactive-control height (buttons, fields, segmented controls).
     public static let controlHeight: CGFloat = 48
     /// Standard one-pixel edge used by cards and compact controls.
@@ -129,10 +131,13 @@ public extension View {
 /// The one card surface — now the Bevel frosted card. PUBLIC API is unchanged
 /// (padding + content); an optional `tint` was ADDED (defaulted) so callers can opt
 /// into a per-domain accent wash without breaking existing call sites.
+///
+/// Inside another card it draws no surface and adds no padding: see `isInsideCard`.
 public struct NoopCard<Content: View>: View {
     private let padding: CGFloat
     private let tint: Color?
     @ViewBuilder private let content: () -> Content
+    @Environment(\.isInsideCard) private var isNested
     #if os(macOS)
     @State private var hover = false
     #endif
@@ -141,7 +146,8 @@ public struct NoopCard<Content: View>: View {
     }
     public var body: some View {
         content()
-            .padding(padding)
+            .environment(\.isInsideCard, true)
+            .padding(isNested ? 0 : padding)
             .frame(maxWidth: .infinity, alignment: .leading)
             // Hover chrome (fill + border + shadow) lives in the background so its animation is
             // scoped to the card surface ONLY. It must never animate the content() subtree, or a
@@ -161,7 +167,7 @@ public struct NoopCard<Content: View>: View {
         #if os(macOS)
         FrostedCardSurface(tint: tint, cornerRadius: NoopMetrics.cardRadius)
             .overlay(
-                shape.strokeBorder(StrandPalette.hairlineStrong, lineWidth: 1).opacity(hover ? 1 : 0)
+                shape.strokeBorder(StrandPalette.hairlineStrong, lineWidth: 1).opacity(hover && !isNested ? 1 : 0)
             )
             .animation(.easeOut(duration: 0.16), value: hover)
         #else
@@ -172,22 +178,34 @@ public struct NoopCard<Content: View>: View {
 
 // MARK: - Section header
 
-public struct SectionHeader: View {
+public struct SectionHeader<Accessory: View>: View {
     let overline: LocalizedStringKey?; let title: LocalizedStringKey; let trailing: String?
-    public init(_ title: LocalizedStringKey, overline: LocalizedStringKey? = nil, trailing: String? = nil) {
-        self.title = title; self.overline = overline; self.trailing = trailing
+    /// Sits right after the title, such as the "i" that explains the section.
+    let accessory: Accessory
+    public init(_ title: LocalizedStringKey, overline: LocalizedStringKey? = nil, trailing: String? = nil,
+                @ViewBuilder accessory: () -> Accessory) {
+        self.title = title; self.overline = overline; self.trailing = trailing; self.accessory = accessory()
     }
     public var body: some View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 2) {
                 if let overline { Text(overline).strandOverline() }
-                Text(title).font(StrandFont.title2).foregroundStyle(StrandPalette.textPrimary)
+                HStack(spacing: NoopMetrics.space2) {
+                    Text(title).font(StrandFont.title2).foregroundStyle(StrandPalette.textPrimary)
+                    accessory
+                }
             }
             Spacer()
             if let trailing {
                 Text(trailing).font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
             }
         }
+    }
+}
+
+public extension SectionHeader where Accessory == EmptyView {
+    init(_ title: LocalizedStringKey, overline: LocalizedStringKey? = nil, trailing: String? = nil) {
+        self.init(title, overline: overline, trailing: trailing) { EmptyView() }
     }
 }
 
@@ -205,6 +223,7 @@ public struct StatTile<Accessory: View>: View {
     /// ⓘ that opens a scoring guide). Inline placement — not a corner overlay — so it can never sit on
     /// top of the value, sparkline or trend chip on a narrow tile (#495). Defaults to nothing.
     @ViewBuilder var accessory: () -> Accessory
+    @Environment(\.isInsideCard) private var isNested
 
     public init(label: LocalizedStringKey, value: String, caption: String? = nil,
                 accent: Color = StrandPalette.textPrimary, delta: String? = nil,
@@ -228,18 +247,21 @@ public struct StatTile<Accessory: View>: View {
                     Spacer(minLength: 0)
                     accessory()
                 }
-                Spacer(minLength: 4)
+                // Without its own surface the tile hugs its content, so label and value stay together.
+                if isNested { Color.clear.frame(height: 4) } else { Spacer(minLength: 4) }
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(value).font(StrandFont.number(26)).foregroundStyle(accent).lineLimit(1).minimumScaleFactor(0.6)
-                    Spacer(minLength: 0)
+                    // Without a surface around the tile, a far-off delta would read as the neighbour's.
+                    if !isNested { Spacer(minLength: 0) }
                     // Trend chip — the delta as a tinted pill with a direction arrow.
                     if let delta { TrendChip(text: delta, color: deltaColor) }
+                    if isNested { Spacer(minLength: 0) }
                 }
                 // Sparkline isn't available on watchOS (it relies on chart-hover helpers); the watch
                 // doesn't use StatTile, but guard the reference so the file still compiles there.
                 #if !os(watchOS)
                 if let sparkline, sparkline.count > 1 {
-                    Sparkline(values: sparkline, gradient: Gradient(colors: [sparkColor.opacity(0.5), sparkColor]))
+                    Sparkline(values: sparkline, gradient: ScoreRamp(tint: sparkColor).gradient)
                         .frame(height: 22).padding(.top, 4)
                         .accessibilityHidden(true)
                 }
@@ -256,7 +278,7 @@ public struct StatTile<Accessory: View>: View {
         // stretch it to fill; in an unbounded parent it resolves to the content's own height, unchanged.
         // Note: inside a LazyVGrid the cell only offers content height, so equal heights come from the
         // caller pinning a fixed height, not from maxHeight: .infinity alone.
-        .frame(minHeight: NoopMetrics.tileHeight, maxHeight: .infinity)
+        .frame(minHeight: isNested ? nil : NoopMetrics.tileHeight, maxHeight: isNested ? nil : .infinity)
         // One VoiceOver stop per tile (label, value, caption, delta) instead of up
         // to four fragmented stops; the decorative sparkline is hidden above.
         .accessibilityElement(children: .combine)
@@ -303,8 +325,7 @@ public struct TrendChip: View {
             Text(text).font(StrandFont.captionNumber).lineLimit(1)
         }
         .foregroundStyle(color)
-        .padding(.horizontal, 6).padding(.vertical, 2)
-        .background(color.opacity(0.14), in: Capsule(style: .continuous))
+        .badgeCapsule(color, horizontal: 6, vertical: 2)
         .accessibilityHidden(true)
     }
 }
@@ -516,10 +537,9 @@ public struct SourceBadge: View {
         // one is matched to this, not the reverse.
         Text(text).textCase(.uppercase).font(.system(size: 10, weight: .semibold, design: .rounded)).tracking(0.5)
             .lineLimit(1).minimumScaleFactor(0.75)
-            .padding(.horizontal, 9).frame(height: NoopMetrics.sourceBadgeHeight)
-            .background(tint.opacity(0.16), in: Capsule(style: .continuous))
+            .frame(height: NoopMetrics.sourceBadgeHeight)
             .foregroundStyle(tint)
-            .overlay(Capsule(style: .continuous).strokeBorder(tint.opacity(0.34), lineWidth: 1))
+            .badgeCapsule(tint, horizontal: 9, vertical: 0)
     }
 }
 
@@ -640,9 +660,7 @@ public struct ScoreStatePill: View {
                 .tracking(0.4)
                 .foregroundStyle(hue)
         }
-        .padding(.horizontal, 10).padding(.vertical, 5)
-        .background(Capsule(style: .continuous).fill(hue.opacity(0.12)))
-        .overlay(Capsule(style: .continuous).stroke(hue.opacity(0.32), lineWidth: 1))
+        .badgeCapsule(hue)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(text ?? state.label)
     }

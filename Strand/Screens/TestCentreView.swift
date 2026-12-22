@@ -255,23 +255,17 @@ struct TestCentreView: View {
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
 
-                Toggle("Protocol probes", isOn: $puffinExperiments)
-                    .toggleStyle(.switch).tint(StrandPalette.accent)
-                Text("Sends experimental protocol queries and records replies in the strap log. Also enables the experimental 5/MG strap alarm.")
-                    .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
+                InfoToggle(title: "Protocol probes", isOn: $puffinExperiments, symbol: "flask.fill",
+                           info: ["Sends experimental protocol queries and records replies in the strap log. Also enables the experimental 5/MG strap alarm."])
 
                 Divider().overlay(StrandPalette.hairline)
-                Toggle("Broadcast heart rate from the strap", isOn: $broadcastHrEnabled)
-                    .toggleStyle(.switch).tint(StrandPalette.accent)
+                InfoToggle(title: "Broadcast heart rate from the strap", isOn: $broadcastHrEnabled,
+                           symbol: "dot.radiowaves.left.and.right", info: ["Writes the reversible 5/MG advertising flag for Garmin, Zwift, and compatible gym equipment."])
                     .onChangeCompat(of: broadcastHrEnabled) { model.ble.setBroadcastHr($0) }
-                Text("Writes the reversible 5/MG advertising flag for Garmin, Zwift, and compatible gym equipment.")
-                    .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
 
                 Divider().overlay(StrandPalette.hairline)
-                Toggle("Legacy R22 feature-flag experiment", isOn: $deepDataEnabled)
-                    .toggleStyle(.switch).tint(StrandPalette.accent)
-                Text("The strap accepts these writes, but NOOP has not observed them enabling a separate live stream. This is not the Raw Data Collector.")
-                    .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
+                InfoToggle(title: "Legacy R22 feature-flag experiment", isOn: $deepDataEnabled, symbol: "flask.fill",
+                           info: ["The strap accepts these writes, but NOOP has not observed them enabling a separate live stream. This is not the Raw Data Collector."])
                 if deepDataEnabled {
                     NoopButton("Send legacy R22 enable sequence", systemImage: "bolt.badge.automatic", kind: .secondary) {
                         model.ble.enableWhoop5DeepData()
@@ -308,11 +302,8 @@ struct TestCentreView: View {
                 }
 
                 Divider().overlay(StrandPalette.hairline)
-                Toggle("Passive history/protocol trace", isOn: $puffinCapture)
-                    .toggleStyle(.switch).tint(StrandPalette.accent)
-                Text("Records frames that already arrive. It does not start sensors and can create large files. Use the export section below to save the trace with its strap log.")
-                    .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
+                InfoToggle(title: "Passive history/protocol trace", isOn: $puffinCapture, symbol: "flask.fill",
+                           info: ["Records frames that already arrive. It does not start sensors and can create large files. Use the export section below to save the trace with its strap log."])
             }
         }
     }
@@ -410,27 +401,13 @@ struct TestCentreView: View {
                     .foregroundStyle(StrandPalette.textSecondary)
 
                 // #1284 residual 3: experimental Oura onset keying.
-                Toggle(isOn: $ouraOnsetKeying) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Oura onset keying (experimental)").font(StrandFont.body)
-                        Text("Keys each Oura sleep night on its stable 0x49 onset and suppresses duplicate re-serves at the source, instead of the shipped end-anchored persist (#1284). Off by default — a hardware-validation toggle. Watch the strap log for \u{201C}onset-key(#1284)\u{201D} lines.")
-                            .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                .tint(StrandPalette.accent)
+                InfoToggle(title: "Oura onset keying (experimental)", isOn: $ouraOnsetKeying, symbol: "flask.fill",
+                           info: ["Keys each Oura sleep night on its stable 0x49 onset and suppresses duplicate re-serves at the source, instead of the shipped end-anchored persist (#1284). Off by default — a hardware-validation toggle. Watch the strap log for \u{201C}onset-key(#1284)\u{201D} lines."])
 
                 // Packed-notification A/B (OURA_PROTOCOL.md s2.3). Takes effect at the NEXT connect only;
                 // nothing is written until then and nothing persists on the ring.
-                Toggle(isOn: $ouraNotifyMaskFull) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Oura notification mask ff (experimental)").font(StrandFont.body)
-                        Text("Sends the official app\u{2019}s SetNotification mask (1c 01 ff) instead of NOOP\u{2019}s 3f at the next connect. The ring packs ~10 packets per notification for the official app and one for NOOP (9\u{00D7} slower drains); this is the first candidate switch. Off by default; the next connect after turning it off is back on 3f. Watch the strap log for \u{201C}-> notify_all(ff)\u{201D} and compare notification sizes in the raw capture.")
-                            .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                .tint(StrandPalette.accent)
+                InfoToggle(title: "Oura notification mask ff (experimental)", isOn: $ouraNotifyMaskFull, symbol: "flask.fill",
+                           info: ["Sends the official app\u{2019}s SetNotification mask (1c 01 ff) instead of NOOP\u{2019}s 3f at the next connect. The ring packs ~10 packets per notification for the official app and one for NOOP (9\u{00D7} slower drains); this is the first candidate switch. Off by default; the next connect after turning it off is back on 3f. Watch the strap log for \u{201C}-> notify_all(ff)\u{201D} and compare notification sizes in the raw capture."])
 
                 Divider().overlay(StrandPalette.hairline)
                 ouraUserInfoWriteBlock
@@ -451,10 +428,10 @@ struct TestCentreView: View {
     @ViewBuilder
     private var ouraUserInfoWriteBlock: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Oura user-info write (experimental)").font(StrandFont.body)
-            Text("Writes one 0x20 user-info field to the ring and logs what comes back. The ring reports 0x5c as firmware defaults (40 y, 75 kg, sex unset, 176 cm) even though your Oura app profile is correct, and the Oura app never writes it. Whether 0x20 lands in 0x5c is UNKNOWN, and so is the value encoding: try 175 for cm, then 1750 for mm. Age has no setter, only date-of-birth, whose 9-byte layout is unknown, so it is raw hex only. Tested only on Gen 3 so far — Gen 5 validation is open.")
-                .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
-                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: NoopMetrics.space2) {
+                Text("Oura user-info write (experimental)").font(StrandFont.body)
+                InfoButton("Oura user-info write (experimental)", ["Writes one 0x20 user-info field to the ring and logs what comes back. The ring reports 0x5c as firmware defaults (40 y, 75 kg, sex unset, 176 cm) even though your Oura app profile is correct, and the Oura app never writes it. Whether 0x20 lands in 0x5c is UNKNOWN, and so is the value encoding: try 175 for cm, then 1750 for mm. Age has no setter, only date-of-birth, whose 9-byte layout is unknown, so it is raw hex only. Tested only on Gen 3 so far — Gen 5 validation is open."], symbol: "pencil")
+            }
 
             Picker("Field", selection: $userInfoField) {
                 Text("Height").tag(OuraUserInfoField.height)
@@ -520,10 +497,10 @@ struct TestCentreView: View {
     @ViewBuilder
     private var ouraEnableFeatureBlock: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Oura feature enable (experimental)").font(StrandFont.body)
-            Text("Enables or disables SpO2, real-steps, exercise HR, or the CVA PPG sampler directly via SetFeatureMode, then re-reads the feature's status. Unvalidated on NOOP's own hardware (OURA_PROTOCOL.md \u{00A7}7.5) — a third-party report is what these buttons exist to test. Daytime HR and resting HR are deliberately not offered here: daytime HR has its own dedicated live-HR path, and resting HR has no app-level toggle at all.")
-                .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
-                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: NoopMetrics.space2) {
+                Text("Oura feature enable (experimental)").font(StrandFont.body)
+                InfoButton("Oura feature enable (experimental)", ["Enables or disables SpO2, real-steps, exercise HR, or the CVA PPG sampler directly via SetFeatureMode, then re-reads the feature's status. Unvalidated on NOOP's own hardware (OURA_PROTOCOL.md \u{00A7}7.5) — a third-party report is what these buttons exist to test. Daytime HR and resting HR are deliberately not offered here: daytime HR has its own dedicated live-HR path, and resting HR has no app-level toggle at all."], symbol: "flask.fill")
+            }
 
             ouraFeatureEnableRow(label: "SpO2", feature: OuraCommands.featureSpO2)
             ouraFeatureEnableRow(label: "Real steps", feature: OuraCommands.featureRealSteps)

@@ -178,7 +178,9 @@ struct WorkoutDetailView: View {
         if let recovery = heartRateRecovery {
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                 SectionHeader("Heart Rate Recovery", overline: "After high-intensity effort",
-                              trailing: String(localized: "Peak \(recovery.endHR) bpm"))
+                                            trailing: String(localized: "Peak \(recovery.endHR) bpm")) {
+                                  InfoButton("Heart Rate Recovery", ["The change from your heart rate at the end of exercise. Positive values mean your heart rate fell; a dash means the strap did not record enough data around that minute."], symbol: "heart.fill", tint: StrandPalette.metricRose)
+                              }
                 NoopCard(tint: StrandPalette.metricRose) {
                     VStack(alignment: .leading, spacing: 14) {
                         HStack(spacing: 0) {
@@ -186,11 +188,6 @@ struct WorkoutDetailView: View {
                             recoveryStat(String(localized: "2 min"), value: recovery.after2Minutes)
                             recoveryStat(String(localized: "5 min"), value: recovery.after5Minutes)
                         }
-                        Divider().overlay(StrandPalette.hairline)
-                        Text("The change from your heart rate at the end of exercise. Positive values mean your heart rate fell; a dash means the strap did not record enough data around that minute.")
-                            .font(StrandFont.footnote)
-                            .foregroundStyle(StrandPalette.textTertiary)
-                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }

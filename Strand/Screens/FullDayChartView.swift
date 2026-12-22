@@ -486,17 +486,17 @@ struct FullDayChartView: View {
     private func gradientFor(_ m: Repository.TimelineMetric) -> Gradient {
         switch m {
         case .hr:
-            return Gradient(colors: [StrandPalette.metricRose.opacity(0.55), StrandPalette.metricRose])
+            return ScoreRamp(tint: StrandPalette.metricRose).gradient
         case .skinTemp:
-            return Gradient(colors: [StrandPalette.metricAmber.opacity(0.55), StrandPalette.metricAmber])
+            return ScoreRamp(tint: StrandPalette.metricAmber).gradient
         case .hrv: return ScoreRamp.hrv.gradient
         case .spo2:
-            return Gradient(colors: [StrandPalette.sleepLight.opacity(0.55), StrandPalette.sleepLight])
+            return ScoreRamp(tint: StrandPalette.sleepLight).gradient
         case .respiration, .motion, .ouraMovement:
             return Gradient(colors: [StrandPalette.textSecondary.opacity(0.5), StrandPalette.textSecondary])
         // #175: the band-state track uses the deep-sleep hue so it reads as a distinct sleep track.
         case .bandSleepState:
-            return Gradient(colors: [StrandPalette.sleepDeep.opacity(0.55), StrandPalette.sleepDeep])
+            return ScoreRamp(tint: StrandPalette.sleepDeep).gradient
         }
     }
 

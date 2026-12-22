@@ -219,7 +219,6 @@ struct WorkoutSelectionCard: View {
             HStack(alignment: .center, spacing: NoopMetrics.space4) {
                 WorkoutTypeIcon(workoutType: sport.name, size: 42, weight: .medium, color: accent)
                     .frame(width: 52, height: 52)
-                    .background(accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
 
                 VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                     Text(sport.title)

@@ -136,10 +136,8 @@ struct CaffeineLogCard: View {
             }
             .frame(maxWidth: .infinity, minHeight: 74)
             .padding(.horizontal, 4)
-            .background(count > 0 ? StrandPalette.accent.opacity(0.10) : StrandPalette.surfaceInset,
+            .background(StrandPalette.accent.opacity(count > 0 ? 0.12 : 0),
                         in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .stroke(count > 0 ? StrandPalette.accent.opacity(0.45) : StrandPalette.hairline, lineWidth: 1))
             .overlay(alignment: .topTrailing) {
                 if count > 0 {
                     Text(verbatim: "\(count)×")
@@ -216,9 +214,6 @@ struct CaffeineLogCard: View {
                     .foregroundStyle(StrandPalette.statusWarning)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(10)
-            .background(StrandPalette.statusWarning.opacity(0.10),
-                        in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             .accessibilityElement(children: .combine)
         }
     }

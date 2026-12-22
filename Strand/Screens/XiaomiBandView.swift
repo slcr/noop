@@ -457,13 +457,13 @@ struct XiaomiBandView: View {
         Gradient(colors: [StrandPalette.statusWarning, StrandPalette.statusCritical])
     }
     private var cyanGradient: Gradient {
-        Gradient(colors: [StrandPalette.metricCyan.opacity(0.55), StrandPalette.metricCyan])
+        ScoreRamp(tint: StrandPalette.metricCyan).gradient
     }
     private var amberGradient: Gradient {
-        Gradient(colors: [StrandPalette.metricAmber.opacity(0.55), StrandPalette.metricAmber])
+        ScoreRamp(tint: StrandPalette.metricAmber).gradient
     }
     private var purpleGradient: Gradient {
-        Gradient(colors: [StrandPalette.metricPurple.opacity(0.55), StrandPalette.metricPurple])
+        ScoreRamp(tint: StrandPalette.metricPurple).gradient
     }
 
     // MARK: - Series helpers (sparse-data fallback to ALL)

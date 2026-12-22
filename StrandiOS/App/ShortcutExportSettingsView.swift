@@ -22,14 +22,15 @@ struct ShortcutExportSettingsView: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 12) {
                     Image(icon: "square.and.arrow.up.on.square.fill")
-                        .font(StrandFont.glyph(16, weight: .semibold))
+                        .font(StrandFont.glyph(20, weight: .semibold))
                         .foregroundStyle(NoopVisualStyle.iconGreen)
-                        .frame(width: 32, height: 32)
-                        .background(NoopVisualStyle.iconGreen.opacity(0.12), in: Circle())
+                        .frame(width: NoopMetrics.rowIconWidth, height: NoopMetrics.rowIconWidth)
                         .accessibilityHidden(true)
                     Text("Shortcuts file export")
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
+                    InfoButton("Shortcuts file export", ["When this is on, NOOP rewrites a plain-text file (On My iPhone › NOOP › noop_sync.txt) each time you leave the app: one line per 15 minutes of heart rate, HRV and steps, read straight from your strap. Pair it with the Siri Shortcut that reads the file and logs everything into Apple Health (no HealthKit entitlement needed), so it works on sideloaded installs. The setup guide and the pre-built Shortcut live in the project wiki on GitHub."],
+                               symbol: "square.and.arrow.up.on.square.fill", tint: NoopVisualStyle.iconGreen)
                 }
                 Toggle(isOn: $enabled) {
                     Text("Export for Shortcuts (Apple Health)")
@@ -38,10 +39,6 @@ struct ShortcutExportSettingsView: View {
                 }
                 .toggleStyle(.switch)
                 .tint(StrandPalette.accent)
-                Text("When this is on, NOOP rewrites a plain-text file (On My iPhone › NOOP › noop_sync.txt) each time you leave the app: one line per 15 minutes of heart rate, HRV and steps, read straight from your strap. Pair it with the Siri Shortcut that reads the file and logs everything into Apple Health (no HealthKit entitlement needed), so it works on sideloaded installs. The setup guide and the pre-built Shortcut live in the project wiki on GitHub.")
-                    .font(StrandFont.caption)
-                    .foregroundStyle(StrandPalette.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }

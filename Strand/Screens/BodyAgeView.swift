@@ -397,6 +397,7 @@ struct BodyAgePage: View {
             VStack(alignment: .leading, spacing: NoopMetrics.space4) {
                 HStack(alignment: .firstTextBaseline) {
                     Text("What if").strandOverline()
+                    InfoButton("What if", ["Each slider changes one of this week's values and prices it with the same model. Your stored Body Age stays as it is."], symbol: "slider.horizontal.3", tint: NoopVisualStyle.iconGreen)
                     Spacer()
                     // Always laid out, so the card does not jump when the first bar moves.
                     Button("Reset") { withAnimation(.easeOut(duration: 0.2)) { overrides = [:] } }
@@ -418,9 +419,6 @@ struct BodyAgePage: View {
                 ForEach(BodyAgeWhatIf.keys(latest), id: \.self) { key in
                     whatIfRow(key, change: changes[key])
                 }
-                Text("Each slider changes one of this week's values and prices it with the same model. Your stored Body Age stays as it is.")
-                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }

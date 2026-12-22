@@ -29,7 +29,7 @@ public enum AgeTone: Sendable {
     /// (older .620 .155 48, younger .560 .105 166) so it stays legible on white.
     public var text: Color {
         switch self {
-        case .older:   return Color(light: "#CE631F", dark: "#FFB624")
+        case .older:   return Color(light: "#E05A00", dark: "#FFB624")
         case .younger: return Color(light: "#228866", dark: "#49E9B8")
         case .neutral: return StrandPalette.textSecondary
         }

@@ -114,14 +114,15 @@ enum LiquidRender {
         return p
     }
 
-    /// Harsh semantic gradient — tight stops so dark/light bands read clearly on the arc.
+    /// Light and full bands of the tint's own hue. Mixing it with black or white turns the arc muddy.
     private static func progressGradient(_ tint: Color) -> Gradient {
-        Gradient(stops: [
-            .init(color: tint.liquidDarker(0.48), location: 0.00),
-            .init(color: tint.liquidLighter(0.38), location: 0.34),
-            .init(color: tint.liquidDarker(0.22), location: 0.58),
-            .init(color: tint.liquidLighter(0.28), location: 0.82),
-            .init(color: tint.liquidDarker(0.35), location: 1.00)
+        let light = ScoreRamp(tint: tint).colors[0]
+        return Gradient(stops: [
+            .init(color: tint, location: 0.00),
+            .init(color: light, location: 0.34),
+            .init(color: tint, location: 0.58),
+            .init(color: light, location: 0.82),
+            .init(color: tint, location: 1.00)
         ])
     }
 
@@ -152,11 +153,11 @@ enum LiquidRender {
         p.closeSubpath()
         let fillGradient = usesCleanFill
             ? progressGradient(tint)
-            : Gradient(colors: [tint.opacity(0.84), tint.liquidDarker(0.28).opacity(0.86)])
+            : ScoreRamp(tint: tint).gradient
         clip.fill(p, with: .linearGradient(
             fillGradient,
-            startPoint: CGPoint(x: 0, y: usesCleanFill ? h / 2 : 0),
-            endPoint: CGPoint(x: usesCleanFill ? w : 0, y: usesCleanFill ? h / 2 : h)
+            startPoint: CGPoint(x: 0, y: h / 2),
+            endPoint: CGPoint(x: usesCleanFill ? w : max(edge, 1), y: h / 2)
         ))
         if showsHighlight {
             clip.fill(Path(CGRect(x: 2, y: 1.2, width: max(0, edge - r * 0.6), height: 1)),
@@ -657,7 +658,7 @@ struct LiquidThread: View {
     var segments: [String]? = nil
     /// Optional normalized low/high streamgraph band + median drawn behind the curve.
     var band: LiquidRender.HRStreamBand? = nil
-    var tint: Color = Color(.sRGB, red: 1, green: 107/255, blue: 129/255, opacity: 1)
+    var tint: Color = StrandPalette.liquidHeart
     var height: CGFloat = 96
     var animated: Bool = true
 

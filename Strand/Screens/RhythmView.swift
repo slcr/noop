@@ -348,7 +348,6 @@ struct RhythmView: View {
                 statsCard
             }
 
-            methodologyCard
             RhythmDisclaimerNote()
         }
     }
@@ -379,10 +378,7 @@ struct RhythmView: View {
         }
         .font(StrandFont.subhead)
         .foregroundStyle(StrandPalette.restBright)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 7)
-        .background(StrandPalette.restColor.opacity(0.16), in: Capsule(style: .continuous))
-        .overlay(Capsule(style: .continuous).strokeBorder(StrandPalette.restColor.opacity(0.34), lineWidth: 1))
+        .badgeCapsule(StrandPalette.restColor, horizontal: 12, vertical: 7)
     }
 
     /// The SHORT neutral status word inside the chip (the sentence-length `headlineDetail` reads below).
@@ -471,7 +467,12 @@ struct RhythmView: View {
     private var plotCard: some View {
         StrandCard(padding: 18, tint: StrandPalette.restColor) {
             VStack(alignment: .leading, spacing: 12) {
-                Text("BEAT-TO-BEAT SCATTER").strandOverline()
+                HStack(spacing: NoopMetrics.space2) {
+                    Text("BEAT-TO-BEAT SCATTER").strandOverline()
+                    InfoButton(title: "How this is measured", symbol: "waveform.path.ecg", tint: StrandPalette.restColor, items: [
+                        .init(symbol: "circle.grid.3x3.fill", text: "Each dot pairs one heartbeat interval with the next. A tight line along the diagonal means a steady beat; a rounder, more spread-out cloud means the timing varied more.", tint: StrandPalette.restColor),
+                    ], paragraphs: ["During quiet, still, resting windows, NOOP looks at the timing between your heartbeats (R-R intervals) and draws their Poincaré scatter. From the cloud it computes its short and long axes (SD1, SD2) and a few plain regularity numbers. Movement and noisy windows are skipped, not shown. These are transparent, published descriptive statistics: a picture of your timing, never a clinical measurement."])
+                }
                 ZStack {
                     ScenicHeroBackground(domain: .rest, starCount: 36)
                         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -479,11 +480,6 @@ struct RhythmView: View {
                         .padding(8)
                 }
                 .frame(height: NoopMetrics.chartHeight + 24)
-
-                Text("Each dot pairs one heartbeat interval with the next. A tight line along the diagonal means a steady beat; a rounder, more spread-out cloud means the timing varied more.")
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -567,23 +563,6 @@ struct RhythmView: View {
             message = "Rhythm only looks during quiet, still, resting windows, so it needs a calm night's worth of steady beats. Once there's a clean window, the scatter and its description show here."
         }
         return DataPendingNote(title: title, message: message, symbol: "waveform.path")
-    }
-
-    // MARK: Methodology
-
-    private var methodologyCard: some View {
-        NoopCard {
-            DisclosureGroup("How this is measured") {
-                Text("During quiet, still, resting windows, NOOP looks at the timing between your heartbeats (R-R intervals) and draws their Poincaré scatter. From the cloud it computes its short and long axes (SD1, SD2) and a few plain regularity numbers. Movement and noisy windows are skipped, not shown. These are transparent, published descriptive statistics: a picture of your timing, never a clinical measurement.")
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 8)
-            }
-            .font(StrandFont.subhead.weight(.medium))
-            .foregroundStyle(StrandPalette.textSecondary)
-            .tint(StrandPalette.textSecondary)
-        }
     }
 
     // MARK: - Copy mapping (neutral, non-clinical — NO verdict, NO condition name)

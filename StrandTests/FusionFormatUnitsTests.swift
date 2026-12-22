@@ -14,21 +14,21 @@ final class FusionFormatUnitsTests: XCTestCase {
         XCTAssertEqual(FusionFormat.value(34.1, metricKey: "skin_temp", temperature: .fahrenheit), "93.4 °F")
     }
 
-    /// A DEVIATION (the live BLE pipeline) scales by 9/5 with NO offset and is chipped "Δ". This is the
+    /// A DEVIATION (the live BLE pipeline) scales by 9/5 with NO offset and is shown signed. This is the
     /// half a naive `temperatureFromCelsius` call gets wrong: it would render +0.7 as "33.3 °F".
-    func testDeviationSkinTempKeepsItsDeltaChipAndSkipsTheOffset() {
-        XCTAssertEqual(FusionFormat.value(0.7, metricKey: "skin_temp", temperature: .celsius), "+0.7 Δ°C")
+    func testDeviationSkinTempIsSignedAndSkipsTheOffset() {
+        XCTAssertEqual(FusionFormat.value(0.7, metricKey: "skin_temp", temperature: .celsius), "+0.7 °C")
         // 0.7 × 9/5 = 1.26 — NOT 33.3
-        XCTAssertEqual(FusionFormat.value(0.7, metricKey: "skin_temp", temperature: .fahrenheit), "+1.3 Δ°F")
+        XCTAssertEqual(FusionFormat.value(0.7, metricKey: "skin_temp", temperature: .fahrenheit), "+1.3 °F")
         // The regression #111/#622 names by number: the absolute formula turned this into "24.4 °F".
-        XCTAssertEqual(FusionFormat.value(-4.2, metricKey: "skin_temp", temperature: .fahrenheit), "-7.6 Δ°F")
+        XCTAssertEqual(FusionFormat.value(-4.2, metricKey: "skin_temp", temperature: .fahrenheit), "-7.6 °F")
     }
 
     /// Fusion is the screen that can show both modes side by side, so the split must come from the value
     /// and land either side of VitalBands' 20 °C boundary.
     func testTheModeIsDecidedByTheValueNotTheCaller() {
-        XCTAssertTrue(FusionFormat.value(19.9, metricKey: "skin_temp", temperature: .celsius).contains("Δ"))
-        XCTAssertFalse(FusionFormat.value(20.0, metricKey: "skin_temp", temperature: .celsius).contains("Δ"))
+        XCTAssertTrue(FusionFormat.value(19.9, metricKey: "skin_temp", temperature: .celsius).hasPrefix("+"))
+        XCTAssertFalse(FusionFormat.value(20.0, metricKey: "skin_temp", temperature: .celsius).hasPrefix("+"))
     }
 
     /// The unit must reach ONLY the temperature branch: every other metric formats identically either

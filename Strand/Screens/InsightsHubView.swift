@@ -44,14 +44,15 @@ struct InsightsHubView: View {
                        // alignment/spacing/header). The content is one inner eager VStack, so the staggered
                        // mover reveal is unchanged; this only defers building that stack until it scrolls in.
                        lazy: true,
-                       topBackground: liquidScaffoldSky()) {
+                       topBackground: liquidScaffoldSky(), trailing: {
+                           InfoButton("How to read this", ["Everything here is a pattern in your own logged days: an association with an effect size and confidence, never a cause or a diagnosis. Population patterns are shown as \u{201C}typical\u{201D} and are always overridden by your own data once you have enough of it. Approximations, not WHOOP\u{2019}s scores; not a medical device."], symbol: "wand.and.sparkles")
+                       }) {
             if !model.loaded {
                 ComingSoon(what: "Reading your journal and outcomes…")
             } else {
                 VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
                     moversSection
                     doseSection
-                    methodNote
                 }
             }
         }
@@ -128,7 +129,7 @@ struct InsightsHubView: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 // With / without means as uniform StatTiles.
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 168), spacing: NoopMetrics.gap)],
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: NoopMetrics.gap), GridItem(.flexible())],
                           alignment: .leading, spacing: NoopMetrics.gap) {
                     StatTile(label: "With",
                              value: outcome.format(e.meanWith),
@@ -182,20 +183,6 @@ struct InsightsHubView: View {
                     DoseResponseCardView(card: card)
                         .staggeredAppear(index: index)
                 }
-            }
-        }
-    }
-
-    // MARK: - Method / honesty note
-
-    private var methodNote: some View {
-        NoopCard {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("How to read this").strandOverline()
-                Text(String(localized: "Everything here is a pattern in your own logged days: an association with an effect size and confidence, never a cause or a diagnosis. Population patterns are shown as \u{201C}typical\u{201D} and are always overridden by your own data once you have enough of it. Approximations, not WHOOP\u{2019}s scores; not a medical device."))
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -387,9 +374,7 @@ private struct DoseResponseCardView: View {
                 .foregroundStyle(StrandPalette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(NoopMetrics.space3)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(NoopPanelSurface(cornerRadius: 8))
     }
 
     private func signed(_ v: Double, suffix: String) -> String {

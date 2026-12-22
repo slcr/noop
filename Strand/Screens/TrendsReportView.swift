@@ -163,7 +163,7 @@ private extension ReportMetric {
         case .sleepHours: return .rest
         case .hrv: return .hrv
         case .restingHr: return .restingHeart
-        case .stress: return ScoreRamp(tint: StrandPalette.stressColor)
+        case .stress: return ScoreRamp(tint: StrandPalette.stressBright)
         case .respRate: return .recovery
         case .skinTempDev: return ScoreRamp(tint: StrandPalette.metricRose)
         }

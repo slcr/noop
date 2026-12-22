@@ -160,10 +160,9 @@ private struct BodyAgeInvite: View {
         Button(action: action) {
             NoopCard {
                 HStack(spacing: NoopMetrics.space3) {
-                    Image(icon: symbol).font(StrandFont.glyph(17, weight: .semibold))
+                    Image(icon: symbol).font(StrandFont.glyph(20, weight: .semibold))
                         .foregroundStyle(ramp.tip)
-                        .frame(width: 42, height: 42)
-                        .background(ramp.tip.opacity(0.14), in: Circle())
+                        .frame(width: NoopMetrics.rowIconWidth, height: NoopMetrics.rowIconWidth)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(title).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)

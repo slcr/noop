@@ -1416,7 +1416,7 @@ private struct LiveRow: View {
 private struct LiveRowDivider: View {
     var body: some View {
         Divider().overlay(StrandPalette.hairline)
-            .padding(.leading, NoopMetrics.space4 + NoopMetrics.compactControlSize + NoopMetrics.space3)
+            .padding(.leading, NoopMetrics.space4 + NoopMetrics.rowIconWidth + NoopMetrics.space3)
     }
 }
 

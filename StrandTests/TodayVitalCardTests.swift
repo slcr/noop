@@ -29,14 +29,14 @@ final class TodayVitalCardTests: XCTestCase {
 
     /// A live deviation keeps its sign — that is the whole point of the ± presentation — and says so.
     func testDeviationKeepsItsSignAndIsLabelled() {
-        XCTAssertEqual(TodayView.skinTempCardValue(-0.1, fahrenheit: false), "-0.1 Δ°C")
-        XCTAssertEqual(TodayView.skinTempCardValue(0.3, fahrenheit: false), "+0.3 Δ°C")
+        XCTAssertEqual(TodayView.skinTempCardValue(-0.1, fahrenheit: false), "-0.1 °C")
+        XCTAssertEqual(TodayView.skinTempCardValue(0.3, fahrenheit: false), "+0.3 °C")
     }
 
     /// °F was ignored on this screen alone. A DELTA converts by the scale factor only: +1.0 °C of
     /// deviation is +1.8 °F, never 33.8 — the offset belongs to absolute readings.
     func testFahrenheitConvertsDeviationAndAbsoluteDifferently() {
-        XCTAssertEqual(TodayView.skinTempCardValue(1.0, fahrenheit: true), "+1.8 Δ°F")
+        XCTAssertEqual(TodayView.skinTempCardValue(1.0, fahrenheit: true), "+1.8 °F")
         XCTAssertEqual(TodayView.skinTempCardValue(33.4, fahrenheit: true), "92.1 °F")
     }
 

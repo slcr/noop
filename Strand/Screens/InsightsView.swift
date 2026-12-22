@@ -306,10 +306,9 @@ struct InsightsView: View {
             NoopCard(tint: StrandPalette.chargeColor) {
                 HStack(spacing: 12) {
                     Image(icon: "wand.and.sparkles")
-                        .font(StrandFont.glyph(16, weight: .semibold))
+                        .font(StrandFont.glyph(20, weight: .semibold))
                         .foregroundStyle(StrandPalette.accent)
-                        .frame(width: 30, height: 30)
-                        .background(StrandPalette.accent.opacity(0.14), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                        .frame(width: NoopMetrics.rowIconWidth, height: NoopMetrics.rowIconWidth)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 4) {
                         // WHOOP tappable-card title: UPPERCASE tracked white + trailing "›" chevron
@@ -560,13 +559,12 @@ struct InsightsView: View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Run a clean personal test")
-                        .font(StrandFont.headline)
-                        .foregroundStyle(StrandPalette.textPrimary)
-                    Text("Pick one behaviour you log, one outcome, and a short window. NOOP compares the days you log the behaviour against your behaviour-free days before the start.")
-                        .font(StrandFont.subhead)
-                        .foregroundStyle(StrandPalette.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    HStack(spacing: NoopMetrics.space2) {
+                        Text("Run a clean personal test")
+                            .font(StrandFont.headline)
+                            .foregroundStyle(StrandPalette.textPrimary)
+                        InfoButton("Run a clean personal test", ["Pick one behaviour you log, one outcome, and a short window. NOOP compares the days you log the behaviour against your behaviour-free days before the start."], symbol: "flask.fill", tint: NoopVisualStyle.iconViolet)
+                    }
                 }
                 Spacer(minLength: 12)
                 StatePill("LOCAL ONLY", tone: .neutral, showsDot: false)
@@ -708,9 +706,7 @@ struct InsightsView: View {
             content()
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(NoopMetrics.space3)
-        .frame(maxWidth: .infinity, minHeight: 82, alignment: .topLeading)
-        .background(NoopPanelSurface(cornerRadius: 8))
+        .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 
     private func experimentMeasure(_ label: LocalizedStringKey,
@@ -733,9 +729,7 @@ struct InsightsView: View {
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(NoopMetrics.space3)
-        .frame(maxWidth: .infinity, minHeight: 92, alignment: .topLeading)
-        .background(NoopPanelSurface(tint: tint, cornerRadius: 8))
+        .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 
     /// Behaviours the user actually has data for: distinct logged journal questions
@@ -1087,7 +1081,7 @@ struct InsightsView: View {
 
                 // With / without means as uniform StatTiles.
                 LazyVGrid(
-                    columns: [GridItem(.adaptive(minimum: 168), spacing: NoopMetrics.gap)],
+                    columns: [GridItem(.flexible(), spacing: NoopMetrics.gap), GridItem(.flexible())],
                     alignment: .leading,
                     spacing: NoopMetrics.gap
                 ) {
@@ -1385,8 +1379,7 @@ struct InsightsView: View {
     }
 
     private func correlationColor(_ r: Double) -> Color {
-        let scale = Gradient(colors: [StrandPalette.statusCritical, StrandPalette.textTertiary, StrandPalette.statusPositive])
-        return StrandPalette.sample(stops: scale.stops, at: (r + 1) / 2)
+        StrandPalette.correlationColor(r)
     }
 
     private func relationshipSentence(_ rel: Relationship) -> String {

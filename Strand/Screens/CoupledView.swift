@@ -229,9 +229,7 @@ struct CoupledView: View {
             .font(StrandFont.overline)
             .tracking(StrandFont.overlineTracking)
             .foregroundStyle(tint)
-            .padding(.horizontal, 12).padding(.vertical, 5)
-            .background(Capsule(style: .continuous).fill(tint.opacity(0.12)))
-            .overlay(Capsule(style: .continuous).stroke(tint.opacity(0.32), lineWidth: 1))
+            .badgeCapsule(tint, horizontal: 12, vertical: 5)
             .accessibilityLabel("Readiness: \(word)")
     }
 

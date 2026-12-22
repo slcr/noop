@@ -578,21 +578,17 @@ private struct Section2<Content: View>: View {
                     Image(icon: icon)
                         .font(StrandFont.glyph(16, weight: .semibold))
                         .foregroundStyle(active ? StrandPalette.accent : StrandPalette.textSecondary)
-                        .frame(width: 32, height: 32)
-                        .background((active ? StrandPalette.accent : StrandPalette.textSecondary).opacity(0.12),
-                                    in: Circle())
+                        .frame(width: NoopMetrics.rowIconWidth, height: NoopMetrics.rowIconWidth)
                         .accessibilityHidden(true)
                     Text(title).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
-                    if let blurb { InfoButton("\(title)", ["\(blurb)"]) }
+                    if let blurb { InfoButton("\(title)", ["\(blurb)"], symbol: icon) }
                     Spacer(minLength: 8)
                     if active {
                         Text("ON")
                             .font(StrandFont.overline)
                             .tracking(StrandFont.overlineTracking)
                             .foregroundStyle(StrandPalette.accent)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 3)
-                            .background(StrandPalette.accent.opacity(0.12), in: Capsule())
+                            .badgeCapsule(StrandPalette.accent, horizontal: 8, vertical: 3)
                     }
                 }
                 content()

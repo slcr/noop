@@ -655,8 +655,7 @@ struct CompareView: View {
     }
 
     private func correlationColor(_ r: Double) -> Color {
-        let base = r >= 0 ? StrandPalette.statusPositive : StrandPalette.statusCritical
-        return base.opacity(0.55 + 0.45 * min(abs(r), 1.0))
+        StrandPalette.correlationColor(r)
     }
 }
 

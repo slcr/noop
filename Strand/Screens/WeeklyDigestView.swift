@@ -392,9 +392,7 @@ struct WeeklyDigestContent: View {
                 .font(StrandFont.captionNumber)
         }
         .foregroundStyle(tone)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 3)
-        .background(tone.opacity(0.12), in: Capsule())
+        .badgeCapsule(tone, horizontal: 8, vertical: 3)
     }
 
     // MARK: Footer (full screen only)

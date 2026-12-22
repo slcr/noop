@@ -50,16 +50,7 @@ public struct StatePill: View {
                 .tracking(0.4)
                 .foregroundStyle(tone.color)
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 5)
-        .background(
-            Capsule(style: .continuous)
-                .fill(tone.color.opacity(0.12))
-        )
-        .overlay(
-            Capsule(style: .continuous)
-                .stroke(tone.color.opacity(0.28), lineWidth: 1)
-        )
+        .badgeCapsule(tone.color)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
     }

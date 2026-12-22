@@ -84,11 +84,7 @@ struct NotificationSettingsView: View {
                 .foregroundStyle(StrandPalette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(NoopMetrics.space3)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(NoopPanelSurface(tint: StrandPalette.accent, cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
-            .stroke(StrandPalette.accent.opacity(0.22), lineWidth: 1))
     }
 
     /// Strap status — mirrors SettingsView's three-state mapping so the pill, its tone and its
@@ -308,15 +304,14 @@ private struct AlertSection<Content: View>: View {
             VStack(alignment: .leading, spacing: NoopMetrics.space4) {
                 HStack(spacing: 12) {
                     Image(icon: icon)
-                        .font(StrandFont.glyph(16, weight: .semibold))
+                        .font(StrandFont.glyph(20, weight: .semibold))
                         .foregroundStyle(StrandPalette.accent)
-                        .frame(width: 32, height: 32)
-                        .background(StrandPalette.accent.opacity(0.12), in: Circle())
+                        .frame(width: NoopMetrics.rowIconWidth, height: NoopMetrics.rowIconWidth)
                         .accessibilityHidden(true)
                     Text(title)
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
-                    if let blurb { InfoButton("\(title)", ["\(blurb)"]) }
+                    if let blurb { InfoButton("\(title)", ["\(blurb)"], symbol: icon) }
                 }
                 content()
             }

@@ -15,10 +15,9 @@ struct HealthAlertBanner: View {
             NoopCard(padding: 14, tint: StrandPalette.statusWarning) {
                 HStack(alignment: .top, spacing: 12) {
                     Image(icon: "exclamationmark.triangle.fill")
-                        .font(StrandFont.glyph(15, weight: .semibold))
+                        .font(StrandFont.glyph(20, weight: .semibold))
                         .foregroundStyle(StrandPalette.statusWarning)
-                        .frame(width: 30, height: 30)
-                        .background(StrandPalette.statusWarning.opacity(0.16), in: Circle())
+                        .frame(width: NoopMetrics.rowIconWidth, height: NoopMetrics.rowIconWidth)
                         .accessibilityHidden(true)
                     Text(copy)
                         .font(StrandFont.subhead)

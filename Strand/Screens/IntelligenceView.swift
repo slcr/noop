@@ -142,7 +142,10 @@ struct IntelligenceView: View {
     private func forecastCard(_ f: RecoveryForecast) -> some View {
         let frac = min(max(f.charge / 100.0, 0), 1)
         return VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Tomorrow's Charge", overline: "Evening forecast", trailing: String(localized: "Estimate"))
+            SectionHeader("Tomorrow's Charge", overline: "Evening forecast", trailing: String(localized: "Estimate")) {
+                InfoButton("Tomorrow's Charge", ["Estimate from today's effort, your typical sleep and your \(f.nights)-night recovery baseline, not a measurement. Your real Charge is scored from tomorrow's HRV when you wake."],
+                           symbol: "moon.stars.fill", tint: StrandPalette.chargeColor)
+            }
             NoopCard(padding: 20, tint: StrandPalette.chargeColor) {
                 VStack(spacing: 14) {
                     VStack(spacing: NoopMetrics.space2) {
@@ -160,10 +163,6 @@ struct IntelligenceView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("You'll likely wake around \(Int(f.charge.rounded())) ± \(Int(f.band.rounded())) Charge if you sleep about \(sleepHoursLabel(f.plannedSleepHours)) tonight.")
                             .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        Text("Estimate from today's effort, your typical sleep and your \(f.nights)-night recovery baseline, not a measurement. Your real Charge is scored from tomorrow's HRV when you wake.")
-                            .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
@@ -187,10 +186,18 @@ struct IntelligenceView: View {
                     Image(icon: "brain.head.profile").foregroundStyle(StrandPalette.chargeColor)
                         .accessibilityHidden(true)
                     Text("How this works").font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
+                    InfoButton(title: "How this works", symbol: "brain.head.profile", tint: StrandPalette.chargeColor, items: [
+                        .init(symbol: "bolt.heart.fill", title: "Charge",
+                              text: "Weighs your HRV, resting heart rate, rest quality, respiration and skin temperature against your own baseline.",
+                              tint: StrandPalette.chargeColor),
+                        .init(symbol: "flame.fill", title: "Effort",
+                              text: "Cardiovascular load from your time in heart-rate zones, from 0 to \(UnitFormatter.effortScaleMax(effortScale)).",
+                              tint: StrandPalette.effortColor),
+                        .init(symbol: "moon.fill", title: "Rest", text: "Staged from your movement and heart rate.", tint: StrandPalette.restColor),
+                        .init(symbol: "lock.fill", title: "On your device",
+                              text: "Everything is computed here from the strap's raw data.", tint: NoopVisualStyle.iconBlue),
+                    ])
                 }
-                Text("Charge weighs your HRV against your personal baseline (~55%), resting heart rate (~20%), rest quality (~15%), respiration (~5%) and skin-temperature deviation (~5%). Effort is a 0-\(UnitFormatter.effortScaleMax(effortScale)) cardiovascular load from time in heart-rate zones. Rest is staged from movement and heart rate. Everything is computed here from the strap's raw data. It works for any day NOOP collected raw streams.")
-                    .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
                 // The Charge model made concrete — the five weighted inputs, each its own metric accent.
                 VStack(alignment: .leading, spacing: NoopMetrics.cardInnerSpacing) {
                     Text("Charge model").strandOverline()

@@ -26,7 +26,7 @@ final class RangeReportDisplayUnitsTests: XCTestCase {
     // MARK: - Skin temp: a DEVIATION scales ×9/5 with no +32 offset
 
     func testSkinTempDeviationScalesWithoutTheOffset() {
-        // The reporter's night: 0.52 °C stored, rendered 0.9 Δ°F (NOT 32.9).
+        // The reporter's night: 0.52 °C stored, rendered 0.9 °F (NOT 32.9).
         XCTAssertEqual(RangeReportEngine.displayValue(0.52, metric: .skinTempDev, units: fahrenheit),
                        0.9359999999999999, accuracy: 1e-12)
         XCTAssertEqual(RangeReportEngine.displayValue(-0.5, metric: .skinTempDev, units: fahrenheit),
@@ -41,11 +41,11 @@ final class RangeReportDisplayUnitsTests: XCTestCase {
                        0.52, accuracy: 1e-12)
     }
 
-    func testSkinTempCarriesTheDeltaSymbolTheAppShows() {
-        XCTAssertEqual(RangeReportEngine.displayUnit(.skinTempDev, units: celsius), "Δ°C")
-        XCTAssertEqual(RangeReportEngine.displayUnit(.skinTempDev, units: fahrenheit), "Δ°F")
+    func testSkinTempFollowsTheTemperatureUnit() {
+        XCTAssertEqual(RangeReportEngine.displayUnit(.skinTempDev, units: celsius), "°C")
+        XCTAssertEqual(RangeReportEngine.displayUnit(.skinTempDev, units: fahrenheit), "°F")
         // The Effort axis has no bearing on the temperature unit.
-        XCTAssertEqual(RangeReportEngine.displayUnit(.skinTempDev, units: whoopAxis), "Δ°C")
+        XCTAssertEqual(RangeReportEngine.displayUnit(.skinTempDev, units: whoopAxis), "°C")
     }
 
     // MARK: - Effort: the 0–100 ↔ 0–21 axis
@@ -86,9 +86,9 @@ final class RangeReportDisplayUnitsTests: XCTestCase {
             firstHalfMean: -0.2, secondHalfMean: 0.52,
             trend: .rising, latest: DayValue(day: "2026-08-25", value: 0.3))
         XCTAssertEqual(RangeReportEngine.headline(stat, units: celsius),
-                       "Skin temp is trending up (avg -0.2 Δ°C → 0.5 Δ°C).")
+                       "Skin temp is trending up (avg -0.2 °C → 0.5 °C).")
         XCTAssertEqual(RangeReportEngine.headline(stat, units: fahrenheit),
-                       "Skin temp is trending up (avg -0.4 Δ°F → 0.9 Δ°F).")
+                       "Skin temp is trending up (avg -0.4 °F → 0.9 °F).")
     }
 
     func testHeadlineRendersEffortOnTheChosenAxis() {
@@ -137,8 +137,8 @@ final class RangeReportDisplayUnitsTests: XCTestCase {
         XCTAssertEqual(shown.stat(.skinTempDev)?.max.value, 0.52)
         // Only the rendered sentence differs.
         XCTAssertNotEqual(stored.headlines, shown.headlines)
-        XCTAssertTrue(shown.headlines[0].contains("Δ°F"))
-        XCTAssertTrue(stored.headlines[0].contains("Δ°C"))
+        XCTAssertTrue(shown.headlines[0].contains("°F"))
+        XCTAssertTrue(stored.headlines[0].contains("°C"))
     }
 
     func testDefaultBuildIsUnchangedByThisFeature() {

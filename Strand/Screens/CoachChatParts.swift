@@ -196,7 +196,7 @@ struct ChatBubbleShape: Shape {
 
 extension AICoachEngine {
     /// Where a question goes and when.
-    var privacyTexts: [LocalizedStringKey] {
+    var privacyTexts: [LocalizedStringResource] {
         [provider == .custom
             ? "Coach talks only to the server URL you set. Point it at a local model (Ollama, LM Studio, llama.cpp) to keep everything on your own machine."
             : "This is the only feature that leaves \(Platform.deviceNounPhrase). It sends a summary of your metrics to \(provider.displayName) using your own key.",

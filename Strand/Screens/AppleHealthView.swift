@@ -375,14 +375,16 @@ struct AppleHealthView: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 10) {
                     Image(icon: "heart.text.square.fill")
-                        .font(StrandFont.glyph(16, weight: .semibold))
+                        .font(StrandFont.glyph(20, weight: .semibold))
                         .foregroundStyle(StrandPalette.metricCyan)
-                        .frame(width: 30, height: 30)
-                        .background(StrandPalette.metricCyan.opacity(0.14), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                        .frame(width: NoopMetrics.rowIconWidth, height: NoopMetrics.rowIconWidth)
                         .accessibilityHidden(true)
                     Text("Apple Health (Live)")
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
+                        if health.auth != .entitlementMissing && health.auth != .unavailable {
+                            InfoButton("Apple Health (Live)", ["Read your heart rate, HRV, blood oxygen, respiratory rate, sleep, steps and energy straight from Apple Health, and write NOOP's strap data back: sleep with full stages, continuous heart rate, workouts, and nightly vitals. Everything stays on \(Platform.deviceNounPhrase)."], symbol: "heart.text.square.fill", tint: StrandPalette.metricCyan)
+                        }
                     Spacer()
                     if health.auth == .authorized {
                         StatePill(health.syncing ? "Syncing" : "Connected",
@@ -413,7 +415,7 @@ struct AppleHealthView: View {
                         .fixedSize(horizontal: false, vertical: true)
 
                 case .unknown, .denied:
-                    Text("Read your heart rate, HRV, blood oxygen, respiratory rate, sleep, steps and energy straight from Apple Health, and write NOOP's strap data back: sleep with full stages, continuous heart rate, workouts, and nightly vitals. Everything stays on \(Platform.deviceNounPhrase).")
+                    Text("Reads your Apple Health data and writes your strap data back. Everything stays on \(Platform.deviceNounPhrase).")
                         .font(StrandFont.caption)
                         .foregroundStyle(StrandPalette.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -692,13 +694,13 @@ struct AppleHealthView: View {
         Gradient(colors: [StrandPalette.accentMuted, StrandPalette.accent, StrandPalette.accentHover])
     }
     private var cyanGradient: Gradient {
-        Gradient(colors: [StrandPalette.metricCyan.opacity(0.55), StrandPalette.metricCyan])
+        ScoreRamp(tint: StrandPalette.metricCyan).gradient
     }
     private var amberGradient: Gradient {
-        Gradient(colors: [StrandPalette.metricAmber.opacity(0.55), StrandPalette.metricAmber])
+        ScoreRamp(tint: StrandPalette.metricAmber).gradient
     }
     private var purpleGradient: Gradient {
-        Gradient(colors: [StrandPalette.metricPurple.opacity(0.55), StrandPalette.metricPurple])
+        ScoreRamp(tint: StrandPalette.metricPurple).gradient
     }
 
     // MARK: - Series helpers (sparse-data fallback to ALL)

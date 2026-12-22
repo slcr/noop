@@ -313,13 +313,13 @@ enum BodyVitalSigns {
         }
 
         // Resolve the skin-temp label + unit once (#622). Absolute → "Skin Temp" / "°C";
-        // deviation → "Skin Temp Δ" / "Δ°C" so −0.1 is never read as a broken thermometer.
+        // deviation → "Skin temp vs usual", signed, so −0.1 is never read as a broken thermometer.
         let skinKind: SkinTempDisplay.Kind = skinIsAbsolute ? .absolute : .deviation
         let fahrenheit = temperatureUnit == .fahrenheit
         let skinUnitLabel = SkinTempDisplay.unitSymbol(kind: skinKind, fahrenheit: fahrenheit)
         let skinTitle = skinIsAbsolute
             ? String(localized: "Skin Temp")
-            : String(localized: "Skin Temp Δ")
+            : String(localized: "Skin temp vs usual")
         let skinFormat: (Double) -> String = { c in
             SkinTempDisplay.numberString(c, kind: skinKind, fahrenheit: fahrenheit, decimals: 1)
                 .replacingOccurrences(of: ".", with: Locale.current.decimalSeparator ?? ".")

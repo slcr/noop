@@ -241,6 +241,8 @@ struct CardsPreview: View {
         .padding(.horizontal, NoopMetrics.space4)
         .frame(maxWidth: .infinity, minHeight: 60)
         .background(NoopPanelSurface(surfaceOpacity: cardOpacity))
+        // This one shows what cards look like, so it keeps them inside the settings card.
+        .environment(\.isInsideCard, false)
     }
 }
 
@@ -415,8 +417,6 @@ struct TabBarPreview: View {
         .background(StrandPalette.surfaceRaised, in: Capsule())
         .overlay(Capsule().strokeBorder(StrandPalette.hairline, lineWidth: 1))
         .frame(maxWidth: .infinity, alignment: shrinks ? .leading : .center)
-        .padding(NoopMetrics.space3)
-        .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .accessibilityHidden(true)
     }
 }
@@ -448,8 +448,6 @@ struct SampleCard<Extra: View>: View {
                 extra()
             }
         }
-        .padding(NoopMetrics.space3)
-        .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .saturation(isOn ? 1 : 0)
         .opacity(isOn ? 1 : 0.45)
         .accessibilityHidden(true)

@@ -14,8 +14,8 @@ final class SkinTempDisplayTests: XCTestCase {
     func testUnitSymbolMarksDeviation() {
         XCTAssertEqual(SkinTempDisplay.unitSymbol(kind: .absolute, fahrenheit: false), "°C")
         XCTAssertEqual(SkinTempDisplay.unitSymbol(kind: .absolute, fahrenheit: true), "°F")
-        XCTAssertEqual(SkinTempDisplay.unitSymbol(kind: .deviation, fahrenheit: false), "Δ°C")
-        XCTAssertEqual(SkinTempDisplay.unitSymbol(kind: .deviation, fahrenheit: true), "Δ°F")
+        XCTAssertEqual(SkinTempDisplay.unitSymbol(kind: .deviation, fahrenheit: false), "°C")
+        XCTAssertEqual(SkinTempDisplay.unitSymbol(kind: .deviation, fahrenheit: true), "°F")
     }
 
     func testNumberStringAbsoluteUnsigned() {
@@ -42,7 +42,7 @@ final class SkinTempDisplayTests: XCTestCase {
             SkinTempDisplay.numberString(0, kind: .absolute, fahrenheit: true, decimals: 0),
             "32"
         )
-        // 1 °C deviation → 1.8 Δ°F (no +32)
+        // 1 °C deviation → 1.8 °F (no +32)
         XCTAssertEqual(
             SkinTempDisplay.numberString(1.0, kind: .deviation, fahrenheit: true),
             "+1.8"
@@ -52,7 +52,7 @@ final class SkinTempDisplayTests: XCTestCase {
     func testFormatCombinesNumberAndUnit() {
         XCTAssertEqual(
             SkinTempDisplay.format(-0.1, fahrenheit: false),
-            "-0.1 Δ°C"
+            "-0.1 °C"
         )
         XCTAssertEqual(
             SkinTempDisplay.format(34.2, fahrenheit: false),
@@ -92,7 +92,7 @@ final class SkinTempDisplayTests: XCTestCase {
         XCTAssertEqual(kept, [-0.24, 0.21, 0.01, 0.11, 0.0])
         XCTAssertTrue(kept.allSatisfy { SkinTempDisplay.kind(of: $0) == keep })
         // The defect: unfiltered, the mean of a should-be-near-zero deviation window clears a degree
-        // and then reads BELOW 20, so it gets labelled Δ°C — plausible-looking and wrong.
+        // and then reads BELOW 20, so it gets labelled °C — plausible-looking and wrong.
         let unfilteredMean = mixed.reduce(0, +) / Double(mixed.count)
         XCTAssertGreaterThan(unfilteredMean, 1.0)
         XCTAssertEqual(SkinTempDisplay.kind(of: unfilteredMean), .deviation)
@@ -101,7 +101,7 @@ final class SkinTempDisplayTests: XCTestCase {
     }
 
     /// #1842: a deviation that rounds to zero must not carry a sign. `%+` prints "-0.0" for anything in
-    /// (-0.05, 0), and the Today card showed "-0.0 Δ°C" — which reads as a fault rather than as "no
+    /// (-0.05, 0), and the Today card showed "-0.0 °C" — which reads as a fault rather than as "no
     /// change from your baseline". A real -0.1 must still keep its sign.
     func testADeviationRoundingToZeroLosesItsSign() {
         XCTAssertEqual(SkinTempDisplay.numberString(-0.04, kind: .deviation, fahrenheit: false), "0.0")

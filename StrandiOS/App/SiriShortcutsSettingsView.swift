@@ -30,10 +30,9 @@ struct SiriShortcutsSettingsView: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 12) {
                     Image(icon: "mic.fill")
-                        .font(StrandFont.glyph(16, weight: .semibold))
+                        .font(StrandFont.glyph(20, weight: .semibold))
                         .foregroundStyle(NoopVisualStyle.iconPink)
-                        .frame(width: 32, height: 32)
-                        .background(NoopVisualStyle.iconPink.opacity(0.12), in: Circle())
+                        .frame(width: NoopMetrics.rowIconWidth, height: NoopMetrics.rowIconWidth)
                         .accessibilityHidden(true)
                     Text("Ready-made actions")
                         .font(StrandFont.headline)
@@ -58,10 +57,9 @@ struct SiriShortcutsSettingsView: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 12) {
                     Image(icon: "square.stack.3d.up.fill")
-                        .font(StrandFont.glyph(16, weight: .semibold))
+                        .font(StrandFont.glyph(20, weight: .semibold))
                         .foregroundStyle(NoopVisualStyle.iconBlue)
-                        .frame(width: 32, height: 32)
-                        .background(NoopVisualStyle.iconBlue.opacity(0.12), in: Circle())
+                        .frame(width: NoopMetrics.rowIconWidth, height: NoopMetrics.rowIconWidth)
                         .accessibilityHidden(true)
                     Text("Build your own")
                         .font(StrandFont.headline)
