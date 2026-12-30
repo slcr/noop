@@ -82,6 +82,13 @@ enum LiftFormat {
         isTimed ? duration(reps) : String(reps)
     }
 
+    /// Whether a typed count or number of seconds can be used: blank, or a whole number that is not
+    /// negative. "1,5" typed as a rest used to be dropped without a word and the default rest used instead.
+    static func isWholeNumberOrBlank(_ text: String) -> Bool {
+        let cleaned = text.trimmingCharacters(in: .whitespaces)
+        return cleaned.isEmpty || (Int(cleaned) ?? -1) >= 0
+    }
+
     // MARK: - Durations
 
     /// A rest period as "2:00" / "45s" — minutes and seconds, which is how rest is spoken about: a program
