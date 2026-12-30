@@ -1,5 +1,7 @@
 import XCTest
 import CoreBluetooth
+import WhoopProtocol
+import WhoopStore
 @testable import Strand
 
 /// A strap that has stopped syncing for hours gets one notice, folded into the stale-battery path (#2556).
@@ -129,5 +131,30 @@ final class BatteryNotifierStaleSyncTests: XCTestCase {
                                        connected: true, enabled: true,
                                        lastBankedRow: Date(timeIntervalSince1970: TimeInterval(now - 7 * 3600)))
         XCTAssertNil(d.object(forKey: key))
+    }
+
+    /// A background wake asks before the repository has followed the registry to the active strap. The
+    /// default id still holds rows from before the strap was paired; those must not read as "last data".
+    @MainActor
+    func testNewestDataIsTheActiveStrapsBeforeTheRepositoryAdoptsIt() async throws {
+        let store = try await WhoopStore.inMemory()
+        let registry = DeviceRegistryStore(dbQueue: store.registryWriter)
+        try registry.add(PairedDevice(id: "my-whoop", brand: "WHOOP", model: "WHOOP", sourceKind: .liveBLE,
+            capabilities: [.hr], status: .paired, addedAt: 1, lastSeenAt: 1))
+        try registry.add(PairedDevice(id: "whoop-new", brand: "WHOOP", model: "5.0", sourceKind: .liveBLE,
+            capabilities: [.hr], status: .active, addedAt: 2, lastSeenAt: 2))
+        let now = 1_790_000_000, old = now - 12 * 86_400
+        for (id, ts, soc) in [("my-whoop", old, 9.0), ("whoop-new", now - 180, 80.0)] {
+            _ = try await store.insert(Streams(hr: [HRSample(ts: ts, bpm: 60)],
+                battery: [BatterySample(ts: ts, soc: soc, mv: nil, charging: nil)]), deviceId: id)
+        }
+        let repo = Repository(deviceId: "my-whoop")
+        repo.setStoreForTesting(store)
+        let newest = await repo.latestBankedRowTs()
+        let battery = await repo.latestBattery()
+        let active = await repo.persistedActiveDevice()
+        XCTAssertEqual(newest, now - 180)
+        XCTAssertEqual(battery?.ts, now - 180)
+        XCTAssertEqual(active?.id, "whoop-new")
     }
 }

@@ -1248,13 +1248,22 @@ final class Repository: ObservableObject {
         return byTs.values.sorted { $0.ts < $1.ts }
     }
 
+    /// The active device as the registry has it on disk. `deviceId` only follows the registry some time
+    /// after launch (`adoptActiveDeviceId`), so a background wake that reads it straight away still sees the
+    /// default id and that id's old rows.
+    func persistedActiveDevice() async -> PairedDevice? {
+        guard let store = await ensureStore() else { return nil }
+        return try? DeviceRegistryStore(dbQueue: store.registryWriter).all().first { $0.status == .active }
+    }
+
     /// The most recent banked battery reading, for the stale-battery warning (#2556).
     ///
     /// Reads the ACTIVE device id rather than the union: a battery reading belongs to the strap that sent
     /// it, and warning about one strap's charge using another's reading is the #1706 mistake.
     func latestBattery() async -> (ts: Int, soc: Double?, charging: Bool?)? {
         guard let store = await ensureStore() else { return nil }
-        return try? await store.latestBattery(deviceId: deviceId)
+        let id = await persistedActiveDevice()?.id ?? deviceId
+        return try? await store.latestBattery(deviceId: id)
     }
 
     /// The newest banked row of the ACTIVE strap, for the sync-stalled notice.
@@ -1263,7 +1272,8 @@ final class Repository: ObservableObject {
     /// strap" fact. Active device only, for the same #1706 reason as `latestBattery`.
     func latestBankedRowTs() async -> Int? {
         guard let store = await ensureStore() else { return nil }
-        return (try? await store.latestHRSampleTs(deviceId: deviceId)) ?? nil
+        let id = await persistedActiveDevice()?.id ?? deviceId
+        return (try? await store.latestHRSampleTs(deviceId: id)) ?? nil
     }
 
     /// The HR fingerprint over the UNION `hrSamples(from:to:limit:)` reads, as one opaque string.

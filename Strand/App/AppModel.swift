@@ -1747,7 +1747,8 @@ final class AppModel: ObservableObject {
         let lastBankedTs = await repo.latestBankedRowTs()
         guard battery != nil || lastBankedTs != nil else { return }
         // Another brand banks on its own schedule, so the no-new-data notice stays quiet for it.
-        let activeDevice = deviceRegistry.flatMap { reg in reg.devices.first { $0.id == reg.activeDeviceId } }
+        // Read from disk: this can run on a background wake before `deviceRegistry` is wired.
+        let activeDevice = await repo.persistedActiveDevice()
         let isWhoop = activeDevice.map { DeviceFamily.forRegistryDevice(model: $0.model, brand: $0.brand) != nil } ?? true
         BatteryNotifier.onStrapNotSeen(
             lastSocPct: battery?.soc.map { Int($0.rounded()) },
