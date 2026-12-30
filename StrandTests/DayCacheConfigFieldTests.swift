@@ -35,14 +35,14 @@ final class DayCacheConfigFieldTests: XCTestCase {
             "rhrBaseline"
         )
         XCTAssertEqual(
-            IntelligenceEngine.changedConfigField(previous: fullSig(), current: fullSig { $0[17] = "moved" }),
+            IntelligenceEngine.changedConfigField(previous: fullSig(), current: fullSig { $0[18] = "moved" }),
             "dayCycleMode"
         )
     }
 
     /// Several at once happens on a settings change that touches more than one knob.
     func testSeveralMoversAreAllNamed() {
-        let after = fullSig { $0[0] = "a"; $0[16] = "b" }
+        let after = fullSig { $0[0] = "a"; $0[17] = "b" }
         XCTAssertEqual(IntelligenceEngine.changedConfigField(previous: fullSig(), current: after),
                        "hrvBaseline+effortMethod")
     }
@@ -72,7 +72,7 @@ final class DayCacheConfigFieldTests: XCTestCase {
         XCTAssertEqual(IntelligenceEngine.dayCacheConfigFields, [
             "hrvBaseline", "rhrBaseline", "age", "sex", "stepTicksPerStep", "weightKg", "heightCm",
             "maxHROverride", "tzOffset", "sleepNeedHours", "sleepConsistency", "habitualMidsleep",
-            "experimentalSleepV2", "motionAwareWake", "deepHrvWindow", "spo2CandidateDisplay",
+            "experimentalSleepV2", "motionAwareWake", "bandSleepOnset", "deepHrvWindow", "spo2CandidateDisplay",
             "effortMethod", "dayCycleMode",
         ])
     }

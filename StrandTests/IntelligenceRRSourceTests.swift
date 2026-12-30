@@ -23,6 +23,7 @@ final class IntelligenceRRSourceTests: XCTestCase {
             RescoreBackgroundScheduler.owedKey, RescoreBackgroundScheduler.owedTokenKey,
             RescoreBackgroundScheduler.lastPassSecondsKey, DayCycleMode.storageKey,
             PuffinExperiment.experimentalSleepV2Key, PuffinExperiment.motionAwareWakeKey,
+            PuffinExperiment.bandSleepOnsetKey,
         ]
         let saved = keys.map { ($0, defaults.object(forKey: $0)) }
         defer {
@@ -35,6 +36,7 @@ final class IntelligenceRRSourceTests: XCTestCase {
         defaults.set(DayCycleMode.midnight.rawValue, forKey: DayCycleMode.storageKey)
         defaults.set(true, forKey: PuffinExperiment.experimentalSleepV2Key)
         defaults.set(false, forKey: PuffinExperiment.motionAwareWakeKey)
+        defaults.set(false, forKey: PuffinExperiment.bandSleepOnsetKey)
         try await body()
     }
 
@@ -197,6 +199,47 @@ final class IntelligenceRRSourceTests: XCTestCase {
             rr.append(RRInterval(ts: ts, rrMs: 900 + (i.isMultiple(of: 2) ? 16 : -16)))
         }
         return (day, hr, rr)
+    }
+
+    /// "Use the strap's sleep onset", through the engine: the same call the Settings switch makes must
+    /// re-score a night that is already cached, and switching back must restore it exactly.
+    func testStrapSleepOnsetSwitchRescoresACachedNightAndRestoresIt() async throws {
+        try await withPreferences {
+            let store = try await WhoopStore.inMemory()
+            try register(DeviceRegistryStore(dbQueue: store.registryWriter), canonicalModel: "5.0")
+            let input = night()
+            // Eight hours in bed, of which the strap itself scores the first 90 minutes as lying still.
+            let bed = try XCTUnwrap(input.hr.first).ts + 16 * 3_600
+            let band = stride(from: 0, to: 8 * 3_600, by: 10).map {
+                SleepStateSample(ts: bed + $0, state: $0 < 90 * 60 ? 1 : 2)
+            }
+            // The wrist moves all day; in bed it is still and the heart is clearly slower, so the whole
+            // time in bed is one detected night.
+            let hr = input.hr.map { HRSample(ts: $0.ts, bpm: $0.ts < bed ? $0.bpm : $0.bpm - 12) }
+            let gravity = input.hr.map { sample -> GravitySample in
+                let moving = sample.ts < bed && sample.ts.isMultiple(of: 2)
+                return GravitySample(ts: sample.ts, x: moving ? 0.6 : 0, y: 0, z: moving ? 0.8 : 1)
+            }
+            _ = try await store.insert(Streams(hr: hr, gravity: gravity, sleepState: band),
+                                       deviceId: canonical)
+            let repo = Repository(deviceId: canonical)
+            repo.setStoreForTesting(store)
+            let engine = IntelligenceEngine(repo: repo, profile: ProfileStore(), deviceId: canonical)
+            func asleep(_ on: Bool) async throws -> Double {
+                UserDefaults.standard.set(on, forKey: PuffinExperiment.bandSleepOnsetKey)
+                await engine.analyzeRecent()
+                let rows = try await store.dailyMetrics(deviceId: canonical + "-noop",
+                                                        from: input.day, to: input.day)
+                return try XCTUnwrap(rows.first?.totalSleepMin)
+            }
+            let off = try await asleep(false)
+            let on = try await asleep(true)
+            let offAgain = try await asleep(false)
+            XCTAssertGreaterThan(off, 300, "the fixture must detect the night")
+            XCTAssertGreaterThan(off - on, 30, "off \(off) min, on \(on) min")
+            XCTAssertGreaterThan(on, 0)
+            XCTAssertEqual(offAgain, off, accuracy: 0.001)
+        }
     }
 
     func testNightlyScoringRejectsLegacyAliasAndRecomputesAfterZeroInsertPromotion() async throws {
